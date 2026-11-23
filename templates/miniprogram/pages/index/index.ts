@@ -1,6 +1,6 @@
-import { ZKBrainMiniProgramSdk } from '@zkteco/zkbrain-miniprogram-sdk';
+import { ZKBrainManager, zkBrain } from '@zkteco/zkbrain-miniprogram-sdk';
 
-const sdk = new ZKBrainMiniProgramSdk();
+const sdk = zkBrain || ZKBrainManager.getInstance();
 
 /**
  * 1:1 DeviceScreen & DeviceShowTable Clone - WeChat Mini Program Edition
@@ -74,10 +74,12 @@ Page({
   },
 
   onLoad() {
-    sdk.init();
+    if (sdk && typeof sdk.init === 'function') {
+      sdk.init();
+    }
 
-    // Listen to real-time EEG data
-    sdk.on('brain_data', (eeg: any) => {
+    // Listen to real-time EEG data (Official SDK event: brainData)
+    const handleBrainData = (eeg: any) => {
       const bw = eeg.brainWaves || {};
       this.setData({
         attention: eeg.attentionLevel ?? eeg.attention ?? this.data.attention,
@@ -95,19 +97,26 @@ Page({
           middleGamma: bw.middleGamma ?? eeg.middleGamma ?? this.data.waves.middleGamma
         }
       });
-    });
+    };
 
-    // Listen to connection state
-    sdk.on('connection_state', (state: any) => {
-      const connected = state.status === 'CONNECTED';
-      this.setData({
-        isConnected: connected,
-        connectionStatusText: connected ? 'READY' : 'DISCONNECTED'
+    if (sdk && typeof sdk.on === 'function') {
+      sdk.on('brainData', handleBrainData);
+      sdk.on('rawWave', (raw: number) => {
+        this.setData({ rawEeg: raw });
       });
-      if (connected) {
-        this.appendLog('[System] Device connected successfully.');
-      }
-    });
+
+      // Listen to connection state change
+      sdk.on('connectionStateChange', (state: any) => {
+        const connected = state.status === 'CONNECTED' || state === 'CONNECTED';
+        this.setData({
+          isConnected: connected,
+          connectionStatusText: connected ? 'READY' : 'DISCONNECTED'
+        });
+        if (connected) {
+          this.appendLog('[System] Device connected successfully.');
+        }
+      });
+    }
   },
 
   appendLog(msg: string) {
