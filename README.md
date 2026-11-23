@@ -18,7 +18,7 @@
   - [1. BrainFlow & OpenBCI GUI 模式 ➔ 跨平台专业脑电分析工作站](#1-brainflow--openbci-gui-模式--跨平台专业脑电分析工作站)
   - [2. EEG-Notebooks & MNE-Python 模式 ➔ 认知心理学科研与实验平台](#2-eeg-notebooks--mne-python-模式--认知心理学科研与实验平台)
   - [3. Brain-Invaders & NeuroGaming 模式 ➔ 脑控念力游戏与 XR 空间交互](#3-brain-invaders--neurogaming-模式--脑控念力游戏与-xr-空间交互)
-  - [4. Muse S / Dreem 模式 ➔ 睡眠周期分期与脑波声疗助眠系统](#4-muse-s--dreem-模式--睡眠周期分期与脑波声疗助眠系统)
+  - [4. 睡眠周期分期与脑波声疗助眠系统](#4-睡眠周期分期与脑波声疗助眠系统)
   - [5. ADHD 儿童感统训练 & 考研考公高效专注番茄钟](#5-adhd-儿童感统训练--考研考公高效专注番茄钟)
   - [6. 工业智能安全帽 & 车载特种作业疲劳驾驶边缘预警网关](#6-工业智能安全帽--车载特种作业疲劳驾驶边缘预警网关)
   - [7. Web-Bluetooth 网页免驱直连与科技馆交互云展厅](#7-web-bluetooth-网页免驱直连与科技馆交互云展厅)
@@ -107,12 +107,12 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    subgraph GitHubTopProjects["全球流行开源项目与商业代表"]
+    subgraph GitHubTopProjects["全球流行开源标杆与商业应用形态"]
         P1["BrainFlow & OpenBCI GUI<br/>(通用生物传感工作站)"]
         P2["EEG-Notebooks & MNE-Python<br/>(心理认知与科研实验)"]
         P3["Brain-Invaders / NeuroGaming<br/>(脑控意念互动游戏)"]
-        P4["Muse S / Dreem<br/>(助眠监测与双耳节拍声疗)"]
-        P5["Focusmate / ADHD Neurofeedback<br/>(儿童专注力感统训练)"]
+        P4["ZKBrain XSleep 睡眠健康模式<br/>(助眠监测与双耳节拍声疗)"]
+        P5["ADHD & Focus Pomodoro<br/>(儿童专注力感统与番茄钟)"]
         P6["Smart Safety Helmet<br/>(工业特种作业疲劳驾驶预警)"]
         P7["Web-Bluetooth Cloud BCI<br/>(免安装在线脑机 SaaS)"]
         P8["Arduino BCI / Maker Robotics<br/>(嵌入式单片机与意念机械执行器)"]
@@ -168,8 +168,8 @@ flowchart TD
   - 核心脚本 `ForceLevitationController.cs` 示范了如何将平滑后的 `Attention` 数值实时映射为 Unity 物理刚体（Rigidbody）的垂直向浮力；
   - 支持直接构建部署到 PC、Android、iOS，或主流 XR 头显（Meta Quest 3、Pico 4、Apple Vision Pro）。
 
-### 4. Muse S / Dreem 模式 ➔ 睡眠周期分期与脑波声疗助眠系统
-- **商业代表**：Muse S (InteraXon), Dreem 3 睡眠头带
+### 4. 睡眠周期分期与脑波声疗助眠系统
+- **商业代表**：ZKBrain XSleep 睡眠健康头带、智能脑波声疗助眠仪系列
 - **产品核心功能**：
   整夜睡眠追踪、快速眼动期 (REM)/深睡/浅睡自动分期、根据脑电 Alpha/Theta 波强弱实时改变耳机中的白噪音、雨声或双耳节拍 (Binaural Beats)，引导大脑快速进入睡眠状态。
 - **推荐对应脚手架**：[`templates/flutter/`](templates/flutter/) 或 [`templates/ios-swiftui/`](templates/ios-swiftui/)

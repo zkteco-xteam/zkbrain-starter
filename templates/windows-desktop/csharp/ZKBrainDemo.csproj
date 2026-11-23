@@ -13,10 +13,10 @@
 
   <!-- Auto-copy 64-bit Core DLL and universal license to output directory -->
   <ItemGroup>
-    <None Include="..\..\bin\x64\zkbrain_sec.dll" Link="zkbrain_sec.dll">
+    <None Include="..\bin\x64\zkbrain_sec.dll" Link="zkbrain_sec.dll">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-    <None Include="..\..\license.lic" Link="license.lic">
+    <None Include="license.lic" Link="license.lic">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

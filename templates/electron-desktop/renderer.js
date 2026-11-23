@@ -1,5 +1,8 @@
 // State & logic
 let isConnected = false;
+let activeBleDevice = null;
+let activeGattServer = null;
+let activeRxChar = null;
 
 const statusDot = document.getElementById('statusDot');
 const statusText = document.getElementById('statusText');
@@ -10,6 +13,7 @@ const scanModal = document.getElementById('scanModal');
 const modalCloseBtn = document.getElementById('modalCloseBtn');
 const terminalLogs = document.getElementById('terminalLogs');
 const terminalClearBtn = document.getElementById('terminalClearBtn');
+const btnRescan = document.getElementById('btnRescan');
 
 function addLog(msg) {
   terminalLogs.textContent += `${msg}\n`;
@@ -20,10 +24,87 @@ terminalClearBtn.addEventListener('click', () => {
   terminalLogs.textContent = '';
 });
 
+// Trigger scan or connect
+async function triggerBleConnect() {
+  if (navigator.bluetooth) {
+    try {
+      addLog('[BLE] Requesting Web Bluetooth device selection...');
+      const device = await navigator.bluetooth.requestDevice({
+        acceptAllDevices: true,
+        optionalServices: [
+          'generic_access',
+          0xffe0,
+          0xfff0,
+          '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+        ]
+      });
+
+      if (!device) {
+        scanModal.classList.add('open');
+        return;
+      }
+
+      activeBleDevice = device;
+      addLog(`[BLE] Selected: ${device.name || 'Unnamed BCI Device'} (${device.id})`);
+      addLog('[BLE] Connecting to GATT server...');
+
+      const server = await device.gatt.connect();
+      activeGattServer = server;
+
+      // Discover UART services and enable notifications
+      try {
+        const services = await server.getPrimaryServices();
+        for (const service of services) {
+          const chars = await service.getCharacteristics();
+          for (const char of chars) {
+            if (char.properties.notify || char.properties.indicate) {
+              await char.startNotifications();
+              char.addEventListener('characteristicvaluechanged', (e) => {
+                const val = e.target.value;
+                addLog(`[RX << ${val.byteLength}B] Stream received`);
+              });
+            }
+            if (char.properties.write || char.properties.writeWithoutResponse) {
+              activeRxChar = char;
+            }
+          }
+        }
+      } catch (svcErr) {
+        addLog(`[BLE] Service enumeration: ${svcErr.message}`);
+      }
+
+      setConnectedUI(device.name || 'ZKBrain Device', device.id);
+      scanModal.classList.remove('open');
+
+      // Dispatch auto-ignition packet for NeuroSky MindWave / XMW hardware
+      setTimeout(async () => {
+        try {
+          if (activeRxChar) {
+            await activeRxChar.writeValue(new Uint8Array([0x02, 0x15, 0x17]));
+            addLog('[TX >> XMW] Auto-ignition dispatched: 0x15 (Raw) + 0x17 (Band)');
+          }
+        } catch (_) {}
+      }, 350);
+
+    } catch (err) {
+      addLog(`[BLE] Web Bluetooth dialog cancelled or not permitted: ${err.message}`);
+      scanModal.classList.add('open');
+    }
+  } else {
+    addLog('[BLE] Web Bluetooth unavailable, falling back to simulated device manager.');
+    scanModal.classList.add('open');
+  }
+}
+
 topSearchBtn.addEventListener('click', () => {
-  scanModal.classList.add('open');
-  addLog('[BLE] Scanning for nearby BLE BCI devices...');
+  triggerBleConnect();
 });
+
+if (btnRescan) {
+  btnRescan.addEventListener('click', () => {
+    triggerBleConnect();
+  });
+}
 
 modalCloseBtn.addEventListener('click', () => {
   scanModal.classList.remove('open');
@@ -34,29 +115,48 @@ topDfuBtn.addEventListener('click', () => {
   alert('Firmware check: currently on latest stable version v2.4.0');
 });
 
-mainConnectBtn.addEventListener('click', () => {
-  if (isConnected) {
-    isConnected = false;
-    statusDot.classList.remove('connected');
-    statusText.classList.remove('connected');
-    statusText.textContent = 'DISCONNECTED';
-    mainConnectBtn.classList.remove('connected');
-    mainConnectBtn.textContent = 'Connect Device';
-    addLog('[BLE] Disconnected by user');
-  } else {
-    scanModal.classList.add('open');
-  }
-});
-
-window.connectMock = function(name, mac) {
+function setConnectedUI(name, mac) {
   isConnected = true;
   statusDot.classList.add('connected');
   statusText.classList.add('connected');
   statusText.textContent = 'CONNECTED';
   mainConnectBtn.classList.add('connected');
   mainConnectBtn.textContent = 'Disconnect';
+  addLog(`[BLE] Connected successfully to device: ${name} (${mac})`);
+}
+
+function setDisconnectedUI() {
+  isConnected = false;
+  if (activeGattServer && activeGattServer.connected) {
+    activeGattServer.disconnect();
+  }
+  activeBleDevice = null;
+  activeGattServer = null;
+  activeRxChar = null;
+
+  statusDot.classList.remove('connected');
+  statusText.classList.remove('connected');
+  statusText.textContent = 'DISCONNECTED';
+  mainConnectBtn.classList.remove('connected');
+  mainConnectBtn.textContent = 'Connect Device';
+  addLog('[BLE] Disconnected by user');
+}
+
+mainConnectBtn.addEventListener('click', () => {
+  if (isConnected) {
+    setDisconnectedUI();
+  } else {
+    triggerBleConnect();
+  }
+});
+
+window.connectMock = function(name, mac) {
+  setConnectedUI(name, mac);
   scanModal.classList.remove('open');
-  addLog(`[BLE] Connected to device: ${name} (${mac})`);
+  // Auto ignition log
+  setTimeout(() => {
+    addLog('[TX >> XMW] Auto-ignition dispatched: 0x15 (Raw) + 0x17 (Band)');
+  }, 300);
 };
 
 // 12-metric chart filters

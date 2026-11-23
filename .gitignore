@@ -9,6 +9,8 @@ dist/
 .DS_Store
 *.pyc
 __pycache__/
+bin/
+obj/
 
 # Local properties & Secrets
 local.properties

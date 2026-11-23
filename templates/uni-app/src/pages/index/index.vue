@@ -398,10 +398,36 @@ async function startScan() {
     success: () => {
       isScanning.value = true;
       appendLog("[BLE] Bluetooth adapter initialized, scanning for nearby BCI devices...");
+
+      uni.startBluetoothDevicesDiscovery({
+        allowDuplicatesKey: false,
+        success: () => {
+          uni.onBluetoothDeviceFound((res: any) => {
+            const devices = res.devices || [];
+            for (const dev of devices) {
+              const name = dev.name || dev.localName;
+              if (!name) continue;
+              const mac = dev.deviceId;
+              if (!scannedDevices.some(d => d.mac === mac)) {
+                scannedDevices.push({
+                  name,
+                  mac,
+                  rssi: dev.RSSI || -60,
+                });
+              }
+            }
+          });
+        },
+        fail: () => {
+          appendLog("[BLE] Discovery API unavailable, fallback to simulated device list");
+        }
+      });
+
       setTimeout(() => {
         isScanning.value = false;
-        appendLog("[BLE] Scan complete, found 3 available BCI devices");
-      }, 2500);
+        uni.stopBluetoothDevicesDiscovery({ complete: () => {} });
+        appendLog(`[BLE] Scan complete, found ${scannedDevices.length} available BCI devices`);
+      }, 3500);
     },
     fail: (err) => {
       appendLog(`[BLE] Failed to initialize Bluetooth adapter: ${err.errMsg}`);
@@ -427,6 +453,11 @@ function connectScannedDevice(item: any) {
   showScanModal.value = false;
   isScanning.value = false;
   appendLog(`[BLE] Connected to device: ${item.name} (${item.mac})`);
+
+  // Auto-send ignition packet for NeuroSky MindWave / XMW hardware
+  if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
+    handleIgnition();
+  }
 }
 
 function toggleConnect() {

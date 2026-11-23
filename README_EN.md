@@ -18,7 +18,7 @@
   - [2.1 BrainFlow & OpenBCI GUI Model ➔ Professional BCI Analysis Workstation](#21-brainflow--openbci-gui-model--professional-bci-analysis-workstation)
   - [2.2 EEG-Notebooks & MNE-Python Model ➔ Cognitive Neuroscience & Research Workstation](#22-eeg-notebooks--mne-python-model--cognitive-neuroscience--research-workstation)
   - [2.3 Brain-Invaders & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing](#23-brain-invaders--neurogaming-model--mind-controlled-gaming--xr-computing)
-  - [2.4 Muse S / Dreem Model ➔ Sleep Staging & Auditory Biofeedback](#24-muse-s--dreem-model--sleep-staging--auditory-biofeedback)
+  - [2.4 Sleep Staging & Auditory Biofeedback System](#24-sleep-staging--auditory-biofeedback-system)
   - [2.5 ADHD Attention Training & Neurofeedback Focus Pomodoro](#25-adhd-attention-training--neurofeedback-focus-pomodoro)
   - [2.6 Smart Industrial Safety Helmet & Fleet Driver Fatigue Edge Gateway](#26-smart-industrial-safety-helmet--fleet-driver-fatigue-edge-gateway)
   - [2.7 Web-Bluetooth Browser Driver-Free Cloud BCI & Interactive Showroom](#27-web-bluetooth-browser-driver-free-cloud-bci--interactive-showroom)
@@ -107,12 +107,12 @@ The brain-computer interface community has seen prominent open-source innovation
 
 ```mermaid
 flowchart TD
-    subgraph GitHubTopProjects["Leading Open-Source Projects & Commercial Products"]
+    subgraph GitHubTopProjects["Leading Open-Source Benchmarks & Commercial Paradigms"]
         P1["BrainFlow & OpenBCI GUI<br/>(Universal Biosensing Workstation)"]
         P2["EEG-Notebooks & MNE-Python<br/>(Cognitive Psychology & Neuroscience)"]
         P3["Brain-Invaders / NeuroGaming<br/>(Mind-Controlled Games & XR)"]
-        P4["Muse S / Dreem<br/>(Sleep Staging & Binaural Biofeedback)"]
-        P5["Focusmate / ADHD Neurofeedback<br/>(Attention Training & Pomodoro)"]
+        P4["ZKBrain XSleep Sleep Paradigm<br/>(Sleep Staging & Binaural Biofeedback)"]
+        P5["ADHD & Focus Pomodoro<br/>(Attention Training & Pomodoro)"]
         P6["Smart Safety Helmet<br/>(Industrial IoT & Fleet Drowsiness Alert)"]
         P7["Web-Bluetooth Cloud BCI<br/>(Driver-Free Online BCI SaaS)"]
         P8["Arduino BCI / Maker Robotics<br/>(Embedded MCU & Mind-Controlled Actuators)"]
@@ -168,8 +168,8 @@ flowchart TD
   - `ForceLevitationController.cs` maps smoothed `Attention` values directly into vertical upward forces on Unity Rigidbodies;
   - Ready for PC, Android, iOS, or XR head-mounted displays (Meta Quest 3, Pico 4, Apple Vision Pro).
 
-### 2.4 Muse S / Dreem Model ➔ Sleep Staging & Auditory Biofeedback
-- **Commercial Benchmarks**: Muse S (InteraXon), Dreem 3 Sleep Headband
+### 2.4 Sleep Staging & Auditory Biofeedback System
+- **Commercial Benchmarks**: ZKBrain XSleep Smart Sleep Headband & EEG Audio-Relaxation Series
 - **Product Features**:
   Overnight sleep tracking, automated REM/Deep/Light sleep hypnogram classification, and closed-loop auditory feedback (adjusting rain sounds or binaural beats based on real-time Alpha/Theta waves to induce sleep).
 - **Recommended Templates**: [`templates/flutter/`](templates/flutter/) or [`templates/ios-swiftui/`](templates/ios-swiftui/)

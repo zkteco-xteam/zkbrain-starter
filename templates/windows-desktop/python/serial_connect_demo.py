@@ -38,7 +38,9 @@ except ImportError:
 # =========================================================================
 # 1. Load ZKBrain Windows Core Dynamic Library
 # =========================================================================
-DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../../bin/x64/zkbrain_sec.dll")
+DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../bin/x64/zkbrain_sec.dll")
+if not os.path.exists(DLL_REL_PATH):
+    DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../../bin/x64/zkbrain_sec.dll")
 DLL_PATH = os.path.abspath(DLL_REL_PATH)
 
 if not os.path.exists(DLL_PATH):

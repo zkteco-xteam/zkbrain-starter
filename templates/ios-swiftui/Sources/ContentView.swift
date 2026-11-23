@@ -1,6 +1,10 @@
 import SwiftUI
 import CoreBluetooth
+#if canImport(ZKBrainSDK)
+import ZKBrainSDK
+#elseif canImport(zkbrain_parser)
 import zkbrain_parser
+#endif
 
 /// 1:1 DeviceScreen & DeviceShowTable Clone - iOS SwiftUI Edition
 /// Technical Support: ZKTeco Brain-Computer Interface Division

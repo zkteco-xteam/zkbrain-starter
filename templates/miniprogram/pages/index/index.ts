@@ -268,9 +268,41 @@ Page({
   startScan() {
     this.setData({ isScanning: true });
     this.appendLog('[BLE] Scanning for nearby BLE BCI devices...');
+
+    // Attempt real WeChat Bluetooth discovery with fallback
+    wx.openBluetoothAdapter({
+      success: () => {
+        wx.startBluetoothDevicesDiscovery({
+          allowDuplicatesKey: false,
+          success: () => {
+            wx.onBluetoothDeviceFound((res: any) => {
+              const devices = res.devices || [];
+              const currentList = [...this.data.scannedDevices];
+              for (const dev of devices) {
+                const name = dev.name || dev.localName;
+                if (!name) continue;
+                const mac = dev.deviceId;
+                if (!currentList.some(d => d.mac === mac)) {
+                  currentList.push({ name, mac, rssi: dev.RSSI || -60 });
+                }
+              }
+              this.setData({ scannedDevices: currentList });
+            });
+          },
+          fail: () => {
+            this.appendLog('[BLE] Discovery API unavailable, using simulated peripheral list.');
+          }
+        });
+      },
+      fail: () => {
+        this.appendLog('[BLE] Bluetooth adapter not ready, using simulated peripheral list.');
+      }
+    });
+
     setTimeout(() => {
       this.setData({ isScanning: false });
-    }, 3000);
+      wx.stopBluetoothDevicesDiscovery({ complete: () => {} });
+    }, 4000);
   },
 
   connectScannedDevice(e: any) {
@@ -284,5 +316,10 @@ Page({
       isScanning: false
     });
     this.appendLog(`[BLE] Connected successfully to device: ${item.name} (${item.mac})`);
+    
+    // Auto-send ignition packet for NeuroSky / MindWave series upon connection
+    if (item.name.includes('MindWave') || item.name.includes('MW') || item.name.includes('TGAM')) {
+      this.handleIgnition();
+    }
   }
 });

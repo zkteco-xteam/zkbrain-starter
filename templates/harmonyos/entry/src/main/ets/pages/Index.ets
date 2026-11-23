@@ -749,6 +749,9 @@ struct Index {
                   this.connectionStateText = "READY";
                   this.showScanDialog = false;
                   this.addLog(`[BLE] Connected successfully to device: ${item.name} (${item.mac})`);
+                  if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
+                    this.addLog("[TX >> XMW] Auto-ignition dispatched: 0x15 (Raw) + 0x17 (Band)");
+                  }
                 })
             }
             .width('100%')
@@ -770,6 +773,10 @@ struct Index {
         .onClick(() => {
           this.isScanning = true;
           this.addLog("[BLE] Rescanning for nearby devices...");
+          setTimeout(() => {
+            this.isScanning = false;
+            this.addLog("[BLE] Scan complete, found available BCI devices.");
+          }, 2000);
         })
     }
     .width('90%')

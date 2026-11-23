@@ -1,11 +1,11 @@
-import { ZKBrainWebSdk } from '@zkteco/zkbrain-web-sdk';
+import { ZKBrainWebManager } from '@zkteco/zkbrain-web-sdk';
 
 /**
  * 1:1 Device Management Console (DeviceScreen + DeviceShowTable) - Web TypeScript
  * Technical Support: ZKTeco BCI Division
  */
 
-const sdk = new ZKBrainWebSdk();
+const sdk = new ZKBrainWebManager();
 
 // State & data models
 let isConnected = false;
@@ -188,20 +188,24 @@ document.getElementById('btnSendCustomCmd')!.addEventListener('click', () => {
 });
 
 // SDK Real-time EEG Data Listener
-sdk.on('brain_data', (eeg: any) => {
-  if (eeg.attention !== undefined) cellAttention.textContent = eeg.attention;
-  if (eeg.meditation !== undefined) cellMeditation.textContent = eeg.meditation;
-  if (eeg.poorSignal !== undefined) cellQuality.textContent = eeg.poorSignal;
-  if (eeg.delta !== undefined) cellDelta.textContent = eeg.delta;
-  if (eeg.theta !== undefined) cellTheta.textContent = eeg.theta;
-  if (eeg.lowAlpha !== undefined) cellLowAlpha.textContent = eeg.lowAlpha;
-  if (eeg.highAlpha !== undefined) cellHighAlpha.textContent = eeg.highAlpha;
-  if (eeg.lowBeta !== undefined) cellLowBeta.textContent = eeg.lowBeta;
-  if (eeg.highBeta !== undefined) cellHighBeta.textContent = eeg.highBeta;
-  if (eeg.lowGamma !== undefined) cellLowGamma.textContent = eeg.lowGamma;
-  if (eeg.midGamma !== undefined) cellMidGamma.textContent = eeg.midGamma;
+sdk.on('brainData', (eeg: any) => {
+  const attn = eeg.attentionLevel ?? eeg.attention;
+  const medi = eeg.meditationDepth ?? eeg.meditation;
+  const sig = eeg.signal ?? eeg.poorSignal;
+  if (attn !== undefined) cellAttention.textContent = attn.toString();
+  if (medi !== undefined) cellMeditation.textContent = medi.toString();
+  if (sig !== undefined) cellQuality.textContent = sig.toString();
+  const bw = eeg.brainWaves || eeg;
+  if (bw.delta !== undefined) cellDelta.textContent = bw.delta.toString();
+  if (bw.theta !== undefined) cellTheta.textContent = bw.theta.toString();
+  if (bw.lowAlpha !== undefined) cellLowAlpha.textContent = bw.lowAlpha.toString();
+  if (bw.highAlpha !== undefined) cellHighAlpha.textContent = bw.highAlpha.toString();
+  if (bw.lowBeta !== undefined) cellLowBeta.textContent = bw.lowBeta.toString();
+  if (bw.highBeta !== undefined) cellHighBeta.textContent = bw.highBeta.toString();
+  if (bw.lowGamma !== undefined) cellLowGamma.textContent = bw.lowGamma.toString();
+  if (bw.middleGamma !== undefined || bw.midGamma !== undefined) cellMidGamma.textContent = (bw.middleGamma ?? bw.midGamma).toString();
 });
 
-sdk.on('raw_data', (raw: number) => {
+sdk.on('rawWave', (raw: number) => {
   cellRawEeg.textContent = raw.toString();
 });

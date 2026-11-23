@@ -7,9 +7,11 @@ import os
 import sys
 import ctypes
 
-# 1. Dynamically load Windows DLL (located at ../../bin/x64/zkbrain_sec.dll)
+# 1. Dynamically load Windows DLL (located at ../bin/x64/zkbrain_sec.dll)
 script_dir = os.path.dirname(os.path.abspath(__file__))
-dll_path = os.path.abspath(os.path.join(script_dir, "..", "..", "bin", "x64", "zkbrain_sec.dll"))
+dll_path = os.path.abspath(os.path.join(script_dir, "..", "bin", "x64", "zkbrain_sec.dll"))
+if not os.path.exists(dll_path):
+    dll_path = os.path.abspath(os.path.join(script_dir, "..", "..", "bin", "x64", "zkbrain_sec.dll"))
 
 if not os.path.exists(dll_path):
     raise FileNotFoundError(f"SDK dynamic library not found: {dll_path}")

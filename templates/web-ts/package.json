@@ -11,6 +11,7 @@
     "@zkteco/zkbrain-web-sdk": "^1.0.1"
   },
   "devDependencies": {
+    "@types/web-bluetooth": "^0.0.20",
     "typescript": "^5.4.5",
     "vite": "^5.2.0"
   }

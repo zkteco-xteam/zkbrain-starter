@@ -147,8 +147,16 @@ class MainActivity : AppCompatActivity() {
 
         lifecycleScope.launch {
             ZKBrainManager.scannedDevices.collectLatest { devices ->
-                val target = devices.firstOrNull()
+                val target = devices.firstOrNull { dev ->
+                    val name = dev.name ?: ""
+                    name.contains("ZKBrain", ignoreCase = true) ||
+                    name.contains("MindWave", ignoreCase = true) ||
+                    name.contains("BrainLink", ignoreCase = true) ||
+                    name.contains("MW", ignoreCase = true)
+                } ?: devices.firstOrNull { it.rssi > -70 }
+
                 if (target != null && ZKBrainManager.connState.value == ZKBrainConnectionState.DISCONNECTED) {
+                    tvCmdLog.append("\n[BLE] Found compatible target: ${target.name} [${target.address}], connecting...")
                     ZKBrainManager.stopScan()
                     ZKBrainManager.connect(target)
                 }
@@ -158,6 +166,14 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             ZKBrainManager.connState.collectLatest { state ->
                 tvStatus.text = "链路状态: ${state.name}"
+                if (state == ZKBrainConnectionState.CONNECTED) {
+                    val address = ZKBrainManager.connectedDevice.value?.address
+                    if (address != null) {
+                        // Automatically dispatch ignition packet for NeuroSky devices
+                        ZKBrainManager.writeCommand(address, byteArrayOf(0x02, 0x15, 0x17))
+                        tvCmdLog.append("\n[Auto-Ignition] Dispatched 0x15 Raw + 0x17 Band ignition packet.")
+                    }
+                }
             }
         }
 

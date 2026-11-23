@@ -94,7 +94,9 @@ class ZKBrainBleService extends ChangeNotifier {
   }
 
   BluetoothCharacteristic? _writeCharacteristic;
+  BluetoothCharacteristic? _notifyCharacteristic;
   String lastCommandResponse = "No response received yet.";
+  final List<int> _rxBuffer = [];
 
   /// Connect to selected BLE device
   Future<void> connect(BluetoothDevice device) async {
@@ -109,17 +111,45 @@ class ZKBrainBleService extends ChangeNotifier {
       notifyListeners();
 
       final services = await device.discoverServices();
+      BluetoothCharacteristic? targetWrite;
+      BluetoothCharacteristic? targetNotify;
+
+      // Match UART characteristics with priority for NUS and standard BCI UUIDs
       for (final service in services) {
         for (final char in service.characteristics) {
-          if (char.properties.write || char.properties.writeWithoutResponse) {
-            _writeCharacteristic = char;
+          final uuid = char.uuid.str.toLowerCase();
+          final canWrite = char.properties.write || char.properties.writeWithoutResponse;
+          final canNotify = char.properties.notify || char.properties.indicate;
+
+          if (uuid.contains("6e400002") || uuid.contains("ffe2") || uuid.contains("fff2")) {
+            targetWrite = char;
+          } else if (targetWrite == null && canWrite) {
+            targetWrite = char;
           }
-          if (char.properties.notify || char.properties.indicate) {
-            await char.setNotifyValue(true);
-            _dataSub = char.lastValueStream.listen(_onDataReceived);
+
+          if (uuid.contains("6e400003") || uuid.contains("ffe1") || uuid.contains("fff1")) {
+            targetNotify = char;
+          } else if (targetNotify == null && canNotify) {
+            targetNotify = char;
           }
         }
       }
+
+      _writeCharacteristic = targetWrite;
+      _notifyCharacteristic = targetNotify;
+
+      if (_notifyCharacteristic != null) {
+        await _notifyCharacteristic!.setNotifyValue(true);
+        await _dataSub?.cancel();
+        _dataSub = _notifyCharacteristic!.lastValueStream.listen(_onDataReceived);
+      }
+
+      // Auto-ignition packet for NeuroSky MindWave / XMW hardware: [0x02, 0x15, 0x17]
+      Future.delayed(const Duration(milliseconds: 350), () async {
+        try {
+          await sendCommandBytes([0x02, 0x15, 0x17], "Auto-ignition (MindWave raw+eeg)");
+        } catch (_) {}
+      });
     } catch (e) {
       debugPrint("BLE connection error: $e");
       connectionState = BleConnectionState.disconnected;
@@ -175,14 +205,121 @@ class ZKBrainBleService extends ChangeNotifier {
   }
 
   void _onDataReceived(List<int> bytes) {
-    _rawCount++;
-    if (rawWaveBuffer.length >= 300) {
-      rawWaveBuffer.removeAt(0);
+    if (bytes.isEmpty) return;
+    _rxBuffer.addAll(bytes);
+    _parseBuffer();
+  }
+
+  void _parseBuffer() {
+    bool hasUpdate = false;
+    while (_rxBuffer.length >= 3) {
+      // Find 0xAA 0xAA preamble
+      if (_rxBuffer[0] != 0xAA || _rxBuffer[1] != 0xAA) {
+        _rxBuffer.removeAt(0);
+        continue;
+      }
+
+      final pLength = _rxBuffer[2];
+      if (pLength > 169) {
+        // Invalid payload length in ThinkGear protocol
+        _rxBuffer.removeAt(0);
+        continue;
+      }
+
+      final packetTotalLen = 3 + pLength + 1;
+      if (_rxBuffer.length < packetTotalLen) {
+        // Wait for more incoming bytes
+        break;
+      }
+
+      // Verify checksum
+      int sum = 0;
+      for (int i = 3; i < 3 + pLength; i++) {
+        sum += _rxBuffer[i];
+      }
+      final expectedChecksum = (~sum) & 0xFF;
+      final actualChecksum = _rxBuffer[3 + pLength];
+
+      if (expectedChecksum != actualChecksum) {
+        _rxBuffer.removeAt(0);
+        continue;
+      }
+
+      // Checksum verified! Parse payload bytes
+      int att = currentBrainData.attention;
+      int med = currentBrainData.meditation;
+      int quality = currentBrainData.signalQuality;
+      BrainWaves waves = currentBrainData.waves;
+
+      int idx = 3;
+      final end = 3 + pLength;
+      while (idx < end) {
+        final code = _rxBuffer[idx++];
+        if (code == 0x02) {
+          // Signal quality
+          if (idx < end) quality = _rxBuffer[idx++];
+        } else if (code == 0x04) {
+          // Attention
+          if (idx < end) att = _rxBuffer[idx++];
+        } else if (code == 0x05) {
+          // Meditation
+          if (idx < end) med = _rxBuffer[idx++];
+        } else if (code == 0x80) {
+          // Raw wave (16-bit signed integer)
+          if (idx < end) {
+            final vLength = _rxBuffer[idx++];
+            if (vLength == 2 && idx + 1 < end) {
+              final rawVal = (_rxBuffer[idx] << 8) | _rxBuffer[idx + 1];
+              final signedRaw = rawVal >= 32768 ? rawVal - 65536 : rawVal;
+              _rawCount++;
+              rawWaveBuffer.add(signedRaw.toDouble());
+              if (rawWaveBuffer.length > 500) {
+                rawWaveBuffer.removeAt(0);
+              }
+              idx += 2;
+              hasUpdate = true;
+            }
+          }
+        } else if (code == 0x83) {
+          // ASIC EEG 8-band power (24 bytes: 8 x 3-byte unsigned big-endian)
+          if (idx < end) {
+            final vLength = _rxBuffer[idx++];
+            if (vLength == 24 && idx + 24 <= end) {
+              int parse3Bytes(int offset) {
+                return (_rxBuffer[offset] << 16) | (_rxBuffer[offset + 1] << 8) | _rxBuffer[offset + 2];
+              }
+              waves = BrainWaves(
+                delta: parse3Bytes(idx),
+                theta: parse3Bytes(idx + 3),
+                lowAlpha: parse3Bytes(idx + 6),
+                highAlpha: parse3Bytes(idx + 9),
+                lowBeta: parse3Bytes(idx + 12),
+                highBeta: parse3Bytes(idx + 15),
+                lowGamma: parse3Bytes(idx + 18),
+                middleGamma: parse3Bytes(idx + 21),
+              );
+              idx += 24;
+              hasUpdate = true;
+            }
+          }
+        }
+      }
+
+      currentBrainData = BrainData(
+        attention: att,
+        meditation: med,
+        signalQuality: quality,
+        waves: waves,
+      );
+      hasUpdate = true;
+
+      // Consume valid packet
+      _rxBuffer.removeRange(0, packetTotalLen);
     }
-    if (bytes.isNotEmpty) {
-      rawWaveBuffer.add((bytes[0] - 128).toDouble());
+
+    if (hasUpdate) {
+      notifyListeners();
     }
-    notifyListeners();
   }
 
   void updateDemoData(BrainData data) {

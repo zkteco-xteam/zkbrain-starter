@@ -167,6 +167,10 @@ namespace ZKBrain.Unity
             deviceMac = mac;
             isConnected = true;
             Log($"[BLE] Connected to device: {name} ({mac})");
+            if (name.Contains("MindWave") || name.Contains("MW") || name.Contains("TGAM") || name.Contains("XMind"))
+            {
+                SendIgnitionPacket();
+            }
         }
 
         public void DisconnectDevice()

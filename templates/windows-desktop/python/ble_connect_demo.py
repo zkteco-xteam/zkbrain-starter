@@ -42,7 +42,9 @@ except ImportError:
 # =========================================================================
 # 1. Load ZKBrain Windows x64 Core Dynamic Library
 # =========================================================================
-DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../../bin/x64/zkbrain_sec.dll")
+DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../bin/x64/zkbrain_sec.dll")
+if not os.path.exists(DLL_REL_PATH):
+    DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../../bin/x64/zkbrain_sec.dll")
 DLL_PATH = os.path.abspath(DLL_REL_PATH)
 
 if not os.path.exists(DLL_PATH):
@@ -263,6 +265,13 @@ async def run_ble_workflow():
 
         if write_char:
             print(f"Found hardware write channel: {write_char.uuid}")
+            # Automatically send ignition packet for NeuroSky devices
+            try:
+                await client.write_gatt_char(write_char.uuid, bytearray([0x02, 0x15, 0x17]))
+                print("   [Auto-Ignition] Dispatched NeuroSky ignition packet (0x15 Raw + 0x17 Band).")
+            except Exception as e:
+                print(f"   [Auto-Ignition Warning] {e}")
+
             print("   [Hardware Protocol Guide]:")
             print("   1. ZKTeco (Custom BCI/MEMS) ASCII Protocol:")
             print("      - Enable MEMS stream:   await client.write_gatt_char(write_char.uuid, b'mems_on:1;\\n')")
