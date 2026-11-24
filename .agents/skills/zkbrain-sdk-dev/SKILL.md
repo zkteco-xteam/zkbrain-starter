@@ -59,3 +59,22 @@ When fulfilling BCI requirements, follow these delivery steps:
 3. **Anti-Collapse & Performance Constraints / 遵循防坍塌与性能约束**:
    - When rendering 512Hz raw EEG waves, never trigger high-frequency full Recomposition. Use a RingBuffer with Canvas or off-screen rendering.
    - All runtime log outputs and UI toasts must be in pure English.
+
+---
+
+## 4. Commercial SDK Mandatory Rule & Anti-Leakage Iron Law / 商业版 SDK 强制接入与防泄露铁律
+
+All 15 starter templates must strictly integrate official commercial release SDK artifacts:
+所有 15 款脚手架模板必须 100% 接入官方商业版 SDK，严禁协议源码外泄与内部私有密钥暴露：
+
+1. **Commercial Artifact Integration Across Platforms / 全平台商业版产物强制接入**:
+   - **WeChat MiniProgram / 微信小程序**: Must strictly use the official AST-obfuscated bundle [`zkbrain-sdk.obf.js`](file:///e:/zkt_git_project/blink/project_kpm/zkbrain-miniprogram-sdk/ZKBrain_MiniProgram_SDK_Permanent_Release/lib/zkbrain-sdk.obf.js) from `zkbrain-miniprogram-sdk/ZKBrain_MiniProgram_SDK_Permanent_Release/`. Unobfuscated source bundles are strictly prohibited.
+   - **Android**: Compose / Native templates must consume official release AARs or Maven dependencies.
+   - **iOS**: SwiftUI template must consume official commercial SPM / Framework releases.
+   - **Desktop / Windows**: Must consume official release P/Invoke dynamic libraries (`zkbrain_sec.dll` / `ThinkGear.dll`).
+   - **MCU / IoT**: Must consume official precompiled static libraries (`libZKBrain.a`) and standard headers.
+2. **Zero Plaintext Protocol Exposure / 杜绝明文协议与私钥暴露**:
+   - Never expose internal digital envelope packaging, private key constants, or detailed cryptographic comments in template deliverables.
+   - 严禁在模板交付物中暴露内部数字信封、签名私钥明文或加解密细节注释。
+3. **No Factory/Manufacturing Commands in Demos / 严禁在演示模板中暴露工厂特权指令**:
+   - Factory calibration and production flashing commands (e.g., `0xF2` Write SN, `0xF4` Query SN, `0xFC` Probe Classic MAC) must never appear in customer-facing starter templates.

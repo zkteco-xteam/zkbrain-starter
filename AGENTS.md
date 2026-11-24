@@ -26,3 +26,15 @@
 - **Web 模板**：位于 `templates/web-ts/`，使用 `@zkteco/zkbrain-web-sdk`；
 - **微信小程序模板**：位于 `templates/miniprogram/`，使用 `@zkteco/zkbrain-miniprogram-sdk`；
 - **Windows 桌面模板**：位于 `templates/windows-desktop/`，使用 C# / Python 驱动 `zkbrain_sec.dll`。
+
+---
+
+## 3. 全平台模板全量接入商业版 SDK 铁律（强制记忆）
+
+1. **商业版 SDK 强制规范**：
+   - 所有 15 款模板必须统一集成各平台官方商业发布版 SDK（编译二进制、AAR、Framework、C 动态库、静态库或 AST 深度混淆 JS Bundle）；
+   - 严禁在模板中存放或引入未混淆、暴露内部加解密实现、或包含内部私有密钥的明文源码。
+2. **微信小程序端标准产物**：
+   - 必须严格集成 `ZKBrain_MiniProgram_SDK_Permanent_Release/lib/zkbrain-sdk.obf.js` 官方商业混淆加固产物（控制流平坦化、字符串多重动态解密、死代码注入），杜绝明文源码交付。
+3. **严禁暴露工厂产测特权指令**：
+   - 任何客户与下游开发者的演示模板中，严禁出现 `0xF2`（写 SN）、`0xF4`（查 SN）、`0xFC`（嗅探经典 MAC）等硬件产线工装特权指令。一律只保留标准业务功能（开关流、滤波设置、频段显示）。

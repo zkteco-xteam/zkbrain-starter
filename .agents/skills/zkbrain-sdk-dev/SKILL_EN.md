@@ -51,3 +51,20 @@ When fulfilling BCI requirements, follow these delivery steps:
 3. **Anti-Collapse & Performance Constraints**:
    - When rendering 512Hz raw EEG waves, never trigger high-frequency full Recomposition. Use a RingBuffer with Canvas or off-screen rendering.
    - All runtime log outputs and UI toasts must be in pure English.
+
+---
+
+## 4. Commercial SDK Mandatory Rule & Anti-Leakage Standard
+
+All 15 starter templates must strictly integrate official commercial release SDK artifacts:
+
+1. **Commercial Artifact Integration**:
+   - **WeChat MiniProgram**: Must bundle the official AST-obfuscated artifact `zkbrain-sdk.obf.js` from `ZKBrain_MiniProgram_SDK_Permanent_Release`. Unobfuscated source code is strictly prohibited.
+   - **Android**: Compose/Native templates must consume official release AARs or Maven packages.
+   - **iOS**: SwiftUI template must consume official commercial SPM / Framework releases.
+   - **Desktop / Windows**: Must consume official release P/Invoke dynamic libraries (`zkbrain_sec.dll` / `ThinkGear.dll`).
+   - **MCU / IoT**: Must consume official precompiled static libraries (`libZKBrain.a`) and standard headers.
+2. **Zero Plaintext Protocol Exposure**:
+   - Never expose internal digital envelope packaging, private key constants, or detailed cryptographic comments in template deliverables.
+3. **No Factory/Manufacturing Commands in Demos**:
+   - Factory calibration and production flashing commands (e.g., `0xF2` Write SN, `0xF4` Query SN, `0xFC` Probe Classic MAC) must never appear in customer-facing starter templates.
