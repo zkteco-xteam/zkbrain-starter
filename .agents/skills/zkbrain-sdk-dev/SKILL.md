@@ -78,3 +78,6 @@ All 15 starter templates must strictly integrate official commercial release SDK
    - 严禁在模板交付物中暴露内部数字信封、签名私钥明文或加解密细节注释。
 3. **No Factory/Manufacturing Commands in Demos / 严禁在演示模板中暴露工厂特权指令**:
    - Factory calibration and production flashing commands (e.g., `0xF2` Write SN, `0xF4` Query SN, `0xFC` Probe Classic MAC) must never appear in customer-facing starter templates.
+4. **SDK Modification Triggers Simultaneous Template Update / SDK 修改必须联动更新模板**:
+   - Whenever any core SDK is modified (e.g. `zkbrain/`, `zkbrain-miniprogram-sdk/`, C++ parser, Windows DLL), the engineer or AI Agent **MUST proactively evaluate and update the corresponding commercial SDK release artifacts bundled in `templates/`**.
+   - 任何涉及 SDK 核心源码的修改（协议升级、接口变动、Bug 修复），必须主动判断并同步重新编译/混淆商业版产物更新至脚手架模板；每次更新后必须运行 `verify_templates.py` 确保 15/15 模板全部全绿，并自动同步至发布目录 [`D:/Android/sdk_demo/zkbrain-starter`](file:///D:/Android/sdk_demo/zkbrain-starter)。严禁只改 SDK 源码却遗漏更新模板。

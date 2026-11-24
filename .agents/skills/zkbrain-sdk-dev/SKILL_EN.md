@@ -68,3 +68,6 @@ All 15 starter templates must strictly integrate official commercial release SDK
    - Never expose internal digital envelope packaging, private key constants, or detailed cryptographic comments in template deliverables.
 3. **No Factory/Manufacturing Commands in Demos**:
    - Factory calibration and production flashing commands (e.g., `0xF2` Write SN, `0xF4` Query SN, `0xFC` Probe Classic MAC) must never appear in customer-facing starter templates.
+4. **SDK Modification Triggers Simultaneous Template Update**:
+   - Whenever any core SDK is modified (e.g. `zkbrain/`, `zkbrain-miniprogram-sdk/`, C++ parser, Windows DLL), the engineer or AI Agent **MUST proactively evaluate and update the corresponding commercial SDK release artifacts bundled in `templates/`**.
+   - After updating templates, always execute `verify_templates.py` to confirm 15/15 PASS, and sync to `D:/Android/sdk_demo/zkbrain-starter`. Never leave template deliverables out of sync with SDK source changes.

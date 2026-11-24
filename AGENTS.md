@@ -38,3 +38,6 @@
    - 必须严格集成 `ZKBrain_MiniProgram_SDK_Permanent_Release/lib/zkbrain-sdk.obf.js` 官方商业混淆加固产物（控制流平坦化、字符串多重动态解密、死代码注入），杜绝明文源码交付。
 3. **严禁暴露工厂产测特权指令**：
    - 任何客户与下游开发者的演示模板中，严禁出现 `0xF2`（写 SN）、`0xF4`（查 SN）、`0xFC`（嗅探经典 MAC）等硬件产线工装特权指令。一律只保留标准业务功能（开关流、滤波设置、频段显示）。
+4. **SDK 核心修改联动模板同步铁律**：
+   - 当对主工程任何端侧 SDK 核心（如 `zkbrain/`、`zkbrain-miniprogram-sdk/`、C++ 底层解析器、Windows DLL 等）进行任何修改或升级后，**必须主动判断并同步更新 15 款模板中对应的商业版 SDK 产物与依赖**；
+   - 每次同步后执行 `python scripts/verify_templates.py` 确保 15/15 模板全绿，并自动同步至发布目录 `D:/Android/sdk_demo/zkbrain-starter`。严禁改了 SDK 却遗漏同步更新模板。
