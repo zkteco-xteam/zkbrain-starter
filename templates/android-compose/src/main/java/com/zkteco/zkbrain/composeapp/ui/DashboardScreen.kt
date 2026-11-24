@@ -418,6 +418,22 @@ fun DashboardScreen() {
                                     color = Color(0xFF0288D1)
                                 )
                             }
+
+                            if (dev.model.isNotEmpty()) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(4.dp))
+                                        .background(Color(0xFFEDE7F6))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                                ) {
+                                    Text(
+                                        text = "Model: ${dev.model}",
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color(0xFF512DA8)
+                                    )
+                                }
+                            }
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
@@ -428,7 +444,7 @@ fun DashboardScreen() {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "MAC: ${dev.address}",
+                                text = "MAC: ${dev.address}" + if (dev.model.isNotEmpty()) "  |  Model: ${dev.model}" else "  |  Model: NRF52832",
                                 fontSize = 11.sp,
                                 fontFamily = FontFamily.Monospace,
                                 color = Color(0xFF616161)
@@ -1309,7 +1325,7 @@ fun DashboardScreen() {
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = "MAC: ${dev.address} | RSSI: ${dev.rssi} dBm",
+                                            text = "MAC: ${dev.address}" + if (dev.model.isNotEmpty()) " | Model: ${dev.model}" else "" + " | RSSI: ${dev.rssi} dBm",
                                             fontSize = 11.sp,
                                             fontFamily = FontFamily.Monospace,
                                             color = Color(0xFF64748B)

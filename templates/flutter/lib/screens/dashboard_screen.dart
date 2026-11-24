@@ -227,7 +227,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF0F172A)),
             ),
             const SizedBox(height: 6),
-            Text("MAC: $deviceMac  |  SN: ZK-2026-DEV001", style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+            Text("MAC: $deviceMac  |  Model: NRF52832  |  SN: ZK-2026-DEV001", style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -236,6 +236,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 _buildBadge(isNeuroSky ? "NeuroSky TGAM" : "ZKBrain Core", const Color(0xFF0284C7)),
                 _buildBadge("Single-Ch (FP1)", const Color(0xFF0D9488)),
                 _buildBadge(isNeuroSky ? "XMW-20B Binary" : "ASCII + MEMS", const Color(0xFF7C3AED)),
+                _buildBadge("Model: NRF52832", const Color(0xFF0284C7)),
               ],
             ),
             const SizedBox(height: 12),
@@ -824,7 +825,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               return ListTile(
                                 leading: const Icon(Icons.bluetooth, color: Color(0xFF2563EB)),
                                 title: Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                                subtitle: Text("${item.device.remoteId.str} | RSSI: ${item.rssi} dBm", style: const TextStyle(fontSize: 12)),
+                                subtitle: Text("${item.device.remoteId.str} | Model: NRF52832 | RSSI: ${item.rssi} dBm", style: const TextStyle(fontSize: 12)),
                                 trailing: ElevatedButton(
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF16A34A),

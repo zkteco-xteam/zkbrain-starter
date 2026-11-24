@@ -147,14 +147,27 @@ namespace ZKBrain.Windows.Demo
                 // Auto scan for nearby devices containing brain, mind, eeg, tgam, zkt keywords
                 await bleManager.StartAutoScanAndConnectAsync(timeoutSeconds: 15);
 
+                if (!string.IsNullOrEmpty(bleManager.ModelNumber))
+                {
+                    Console.WriteLine($"[Device Info] Hardware Model: {bleManager.ModelNumber}");
+                }
+
                 if (bleManager.CanWrite)
                 {
+                    Console.WriteLine("\n[Auto-Ignition] Dispatching NeuroSky 20-byte standard XMW ignition frames...");
+                    // Raw 512Hz ignition: 77 01 15 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 e9
+                    await bleManager.SendBytesAsync(MakeXmwPacket(0x15));
+                    await Task.Delay(150);
+                    // Band power ignition: 77 01 17 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 e7
+                    await bleManager.SendBytesAsync(MakeXmwPacket(0x17));
+                    Console.WriteLine("[Auto-Ignition] 20-byte ignition sequence completed successfully. EEG stream activated.");
+
                     Console.WriteLine("\n[Hardware Protocol Command Examples]:");
                     Console.WriteLine("  1. ZKTeco Enable MEMS motion stream: await bleManager.SendCommandAsync(\"mems_on:1;\\n\");");
                     Console.WriteLine("  2. ZKTeco Set 512Hz sample rate:     await bleManager.SendCommandAsync(\"eeg_data_rate:512;\\n\");");
                     Console.WriteLine("  3. ZKTeco Query battery level:       await bleManager.SendCommandAsync(\"battery:?\\n\");");
-                    Console.WriteLine("  4. Sky (NeuroSky) Ignition packet:   await bleManager.SendBytesAsync(new byte[] { 0x02, 0x15, 0x17 });");
-                    Console.WriteLine("  5. Sky 50Hz Notch filter:            await bleManager.SendBytesAsync(new byte[] { 0x02, 0x1B });");
+                    Console.WriteLine("  4. Sky (NeuroSky) Ignition packet:   await bleManager.SendBytesAsync(MakeXmwPacket(0x15)); await Task.Delay(150); await bleManager.SendBytesAsync(MakeXmwPacket(0x17));");
+                    Console.WriteLine("  5. Sky 50Hz Notch filter:            await bleManager.SendBytesAsync(MakeXmwPacket(0x1B));");
                 }
 
                 Console.WriteLine("\nPress Enter to disconnect and exit...\n");
@@ -166,6 +179,20 @@ namespace ZKBrain.Windows.Demo
                 ZKBrainNative.zkbrain_parser_destroy(parser);
                 Console.WriteLine("Application exited cleanly. Resources released.");
             }
+        }
+        /// <summary>
+        /// Constructs standard 20-byte NeuroSky XMW binary command packet (0x77 header + 0x01 length + opCode + 16 zero padding + XOR checksum)
+        /// </summary>
+        public static byte[] MakeXmwPacket(byte opCode)
+        {
+            byte[] pkt = new byte[20];
+            pkt[0] = 0x77;
+            pkt[1] = 0x01;
+            pkt[2] = opCode;
+            int sum = 0;
+            for (int i = 1; i < 19; i++) sum += pkt[i];
+            pkt[19] = (byte)((sum ^ 0xFF) & 0xFF);
+            return pkt;
         }
     }
 }

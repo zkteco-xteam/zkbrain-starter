@@ -44,8 +44,9 @@ class ZKBrainBleService extends ChangeNotifier {
           (statuses[Permission.bluetoothConnect]?.isGranted ?? false);
       final locGranted = statuses[Permission.locationWhenInUse]?.isGranted ?? false;
 
-      if (!bleGranted && !locGranted) {
-        lastCommandResponse = "[Permission] Bluetooth or location permission denied. Please grant in settings.";
+      // On Android 12+, bluetoothScan & bluetoothConnect are mandatory; fail if not granted
+      if (!bleGranted) {
+        lastCommandResponse = "[Permission] Bluetooth Scan and Connect permissions are required. Please grant in settings.";
         notifyListeners();
         return false;
       }
@@ -127,7 +128,10 @@ class ZKBrainBleService extends ChangeNotifier {
             targetWrite = char;
           }
 
-          if (uuid.contains("6e400003") || uuid.contains("ffe1") || uuid.contains("fff1")) {
+          if (uuid.contains("6e400003") ||
+              uuid.contains("ffe1") ||
+              uuid.contains("fff1") ||
+              uuid.contains("fff4")) {
             targetNotify = char;
           } else if (targetNotify == null && canNotify) {
             targetNotify = char;
@@ -144,11 +148,15 @@ class ZKBrainBleService extends ChangeNotifier {
         _dataSub = _notifyCharacteristic!.lastValueStream.listen(_onDataReceived);
       }
 
-      // Auto-ignition packet for NeuroSky MindWave / XMW hardware: [0x02, 0x15, 0x17]
+      // Auto-ignition sequence for NeuroSky MindWave / XMW hardware: 0x15 (Raw) + 0x17 (Band)
       Future.delayed(const Duration(milliseconds: 350), () async {
         try {
-          await sendCommandBytes([0x02, 0x15, 0x17], "Auto-ignition (MindWave raw+eeg)");
-        } catch (_) {}
+          await sendXmwCommand(0x15, "Auto-ignition Raw (0x15)");
+          await Future.delayed(const Duration(milliseconds: 150));
+          await sendXmwCommand(0x17, "Auto-ignition Band (0x17)");
+        } catch (e) {
+          debugPrint("Auto-ignition failed: $e");
+        }
       });
     } catch (e) {
       debugPrint("BLE connection error: $e");
@@ -169,7 +177,7 @@ class ZKBrainBleService extends ChangeNotifier {
   Future<void> sendXmwCommand(int opCode, [String desc = ""]) async {
     final packet = List<int>.filled(20, 0);
     packet[0] = 0x77;
-    packet[1] = 0x02;
+    packet[1] = 0x01;
     packet[2] = opCode & 0xFF;
     int sum = 0;
     for (int i = 1; i <= 18; i++) {

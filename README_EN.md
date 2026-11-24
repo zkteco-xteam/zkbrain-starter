@@ -266,7 +266,7 @@ The SDK features an intelligent hardware routing engine:
 
 All screen-enabled templates share an identical 7-module layout (with ESP32 presenting real-time telemetry via a standard 0.96" OLED display and serial console):
 - **Module 1: Top Navigation Bar** ➔ Search modal button, DFU/OTA firmware check, and license authorization badge;
-- **Module 2: Unified Device Status Card** ➔ Indicator dot, device name, battery capsule, 3 capability badges, MAC/SN display, and Connect/Disconnect button;
+- **Module 2: Unified Device Status Card** ➔ Indicator dot, device name, battery capsule, capability badges (including hardware Model identification, e.g. `NRF52832`), MAC / Model / SN display, and Connect/Disconnect button;
 - **Module 3: Channel Settings** ➔ Left (FP1) channel toggle with Right (FP2) greyed-out safeguard;
 - **Module 4: Chart Display Filter Matrix** ➔ Independent visibility toggles for 12 metrics;
 - **Module 5: NeuroSky / MindWave Protocol Panel** ➔ Binary ignition, notch filters, battery query, and SN read/write buttons;
@@ -281,7 +281,7 @@ All screen-enabled templates share an identical 7-module layout (with ESP32 pres
 To guarantee international production consistency, all templates enforce **100% Pure English Runtime Outputs** across terminals, console prints, toasts, and dialogs:
 - `[System] ZKBrain <Platform> console initialized successfully.`
 - `[BLE] Scanning for nearby BLE BCI devices...`
-- `[BLE] Connected successfully to: <DeviceName> (<MAC>)`
+- `[BLE] Connected successfully to: <DeviceName> (<MAC>, Model: <Model>)`
 - `[TX >> XMW] Ignition start packet: 0x15 (Raw) + 0x17 (Band)`
 - `[Channel] Left (FP1): true`
 - `[DFU] OTA firmware check: Already on latest stable release v2.4.0`

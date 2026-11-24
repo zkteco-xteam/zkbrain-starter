@@ -374,13 +374,14 @@
         <div class="battery-capsule">85%</div>
       </div>
 
-      <div class="device-name">ZKBrain Headband PRO</div>
-      <div class="device-mac">MAC: DC:23:4F:9A:88:01</div>
+      <div class="device-name" id="deviceName">ZKBrain Headband PRO</div>
+      <div class="device-mac" id="deviceMac">MAC: DC:23:4F:9A:88:01  |  Model: NRF52832  |  SN: ZK-2026-DEV001</div>
 
       <div class="badges-row">
         <div class="chip chip-blue">Nordic BLE 5.0</div>
         <div class="chip chip-teal">ASCII 512Hz</div>
         <div class="chip chip-purple">NeuroSky XMW</div>
+        <div class="chip chip-blue" id="deviceModelChip">Model: NRF52832</div>
       </div>
 
       <button id="mainConnectBtn" class="btn-connect">Connect Device</button>
@@ -494,12 +495,12 @@
         </div>
         <p style="font-size: 12px; color: #64748b; margin-bottom: 12px;">Scan complete. Choose a device to connect:</p>
         <div class="device-item">
-          <div><strong>ZKBrain-PRO-8801</strong><br><span style="font-size: 11px; color: #64748b;">DC:23:4F:9A:88:01 | -58 dBm</span></div>
-          <button class="btn-item-connect" onclick="connectMock('ZKBrain-PRO-8801', 'DC:23:4F:9A:88:01')">Connect</button>
+          <div><strong>ZKBrain-PRO-8801</strong><br><span style="font-size: 11px; color: #64748b;">DC:23:4F:9A:88:01 | Model: NRF52832 | -58 dBm</span></div>
+          <button class="btn-item-connect" onclick="connectMock('ZKBrain-PRO-8801', 'DC:23:4F:9A:88:01', 'NRF52832')">Connect</button>
         </div>
         <div class="device-item">
-          <div><strong>MindWave Mobile 2</strong><br><span style="font-size: 11px; color: #64748b;">AA:BB:CC:11:22:33 | -72 dBm</span></div>
-          <button class="btn-item-connect" onclick="connectMock('MindWave Mobile 2', 'AA:BB:CC:11:22:33')">Connect</button>
+          <div><strong>MindWave Mobile 2</strong><br><span style="font-size: 11px; color: #64748b;">AA:BB:CC:11:22:33 | Model: MW-02 | -72 dBm</span></div>
+          <button class="btn-item-connect" onclick="connectMock('MindWave Mobile 2', 'AA:BB:CC:11:22:33', 'MW-02')">Connect</button>
         </div>
         <button id="btnRescan" class="btn-rescan">Rescan Nearby Devices</button>
       </div>

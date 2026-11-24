@@ -137,6 +137,17 @@ def handle_ble_notification(characteristic: BleakGATTCharacteristic, data: bytea
         c_bytes = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
         zkbrain.zkbrain_parser_parse(parser_handle, c_bytes, len(data))
 
+def make_xmw_packet(op_code: int) -> bytearray:
+    """Constructs standard 20-byte NeuroSky XMW binary command packet."""
+    pkt = bytearray(20)
+    pkt[0] = 0x77
+    pkt[1] = 0x01
+    pkt[2] = op_code
+    checksum = sum(pkt[1:19])
+    pkt[19] = (checksum ^ 0xFF) & 0xFF
+    return pkt
+
+
 # =========================================================================
 # 4. BLE Auto-Scan & Connection Workflow
 # =========================================================================
@@ -176,11 +187,19 @@ async def run_ble_workflow():
         None, None, None, None
     )
 
-    # 3. Scan for nearby BLE devices
+    # 3. Scan for nearby BLE devices (Bleak 3.0+ compatible)
     print("\nScanning for nearby BLE BCI devices via Windows native Bluetooth (5s)...")
-    devices = await BleakScanner.discover(timeout=5.0)
+    discovered = await BleakScanner.discover(timeout=5.0, return_adv=True)
 
-    if not devices:
+    device_entries = []
+    if isinstance(discovered, dict):
+        for addr, (dev, adv) in discovered.items():
+            device_entries.append((dev, adv.rssi))
+    else:
+        for dev in discovered:
+            device_entries.append((dev, getattr(dev, 'rssi', -100)))
+
+    if not device_entries:
         print("No Bluetooth devices discovered! Please verify:")
         print("   1. Windows Bluetooth is turned ON;")
         print("   2. Headband is powered on and in pairing/advertising mode (LED blinking).")
@@ -191,10 +210,9 @@ async def run_ble_workflow():
     KEYWORDS = ["brain", "mind", "eeg", "tgam", "zkt", "neuro", "macrotellect"]
     candidates = []
 
-    print(f"\nDiscovered {len(devices)} advertising device(s):")
-    for idx, d in enumerate(devices):
+    print(f"\nDiscovered {len(device_entries)} advertising device(s):")
+    for idx, (d, rssi) in enumerate(device_entries):
         name = d.name or "Unknown Device"
-        rssi = getattr(d, 'rssi', -100)
         is_matched = any(kw in name.lower() for kw in KEYWORDS)
         mark = "-> [BCI DEVICE MATCH]" if is_matched else ""
         print(f"  [{idx + 1:2d}] {name:30s} (MAC: {d.address}) RSSI: {rssi} dBm {mark}")
@@ -215,7 +233,7 @@ async def run_ble_workflow():
     else:
         print("\nNo devices matching Brain/EEG keywords found, enter index from list above:")
         choice = int(input("Enter device index (1 - N): ").strip()) - 1
-        target_device = devices[choice]
+        target_device = device_entries[choice][0]
 
     # 6. Establish GATT physical connection
     print(f"\nConnecting to device: {target_device.name} [{target_device.address}] ...")
@@ -227,48 +245,64 @@ async def run_ble_workflow():
 
         print("BLE physical link connected! Discovering GATT characteristics...")
 
-        # 7. Find Notify characteristics
-        notify_chars = []
+        # 7. Find Notify characteristics (prioritize standard NeuroSky EEG UUID 039afff4)
+        NEUROSKY_NOTIFY_UUID = "039afff4-2c94-11e3-9e06-0002a5d5c51b"
+        NEUROSKY_WRITE_UUID = "039affa0-2c94-11e3-9e06-0002a5d5c51b"
+
+        selected_chars = []
         for service in client.services:
             for char in service.characteristics:
                 if "notify" in char.properties:
-                    notify_chars.append(char)
+                    if char.uuid.lower() == NEUROSKY_NOTIFY_UUID.lower():
+                        selected_chars.insert(0, char)
+                    elif "fff8" in char.uuid.lower() or "6e400003" in char.uuid.lower():
+                        selected_chars.append(char)
 
-        if not notify_chars:
+        if not selected_chars:
+            for service in client.services:
+                for char in service.characteristics:
+                    if "notify" in char.properties and "2a19" not in char.uuid.lower():
+                        selected_chars.append(char)
+
+        if not selected_chars:
             print("No Notify-capable EEG data characteristics found on device!")
             zkbrain.zkbrain_parser_destroy(parser_handle)
             return
-
-        selected_chars = []
-        for ch in notify_chars:
-            u = ch.uuid.lower()
-            if "fff8" in u or "fff4" in u or "fff0" in u or len(notify_chars) <= 2:
-                selected_chars.append(ch)
-
-        if not selected_chars:
-            selected_chars = notify_chars
 
         print(f"Subscribing to {len(selected_chars)} characteristic channel(s)...")
         for ch in selected_chars:
             print(f"  -> Starting notify on: {ch.uuid}")
             await client.start_notify(ch.uuid, handle_ble_notification)
 
-        # Look for writable characteristic
+        # Look for writable characteristic (prioritize NeuroSky Write UUID 039affa0)
         write_char = None
         for service in client.services:
             for char in service.characteristics:
-                if "write" in char.properties or "write-without-response" in char.properties:
+                if char.uuid.lower() == NEUROSKY_WRITE_UUID.lower():
                     write_char = char
                     break
             if write_char:
                 break
 
+        if not write_char:
+            for service in client.services:
+                for char in service.characteristics:
+                    if "write" in char.properties or "write-without-response" in char.properties:
+                        write_char = char
+                        break
+                if write_char:
+                    break
+
         if write_char:
             print(f"Found hardware write channel: {write_char.uuid}")
-            # Automatically send ignition packet for NeuroSky devices
+            # Automatically send 20-byte standard XMW ignition packet sequence for NeuroSky devices
             try:
-                await client.write_gatt_char(write_char.uuid, bytearray([0x02, 0x15, 0x17]))
-                print("   [Auto-Ignition] Dispatched NeuroSky ignition packet (0x15 Raw + 0x17 Band).")
+                raw_pkt = make_xmw_packet(0x15)
+                await client.write_gatt_char(write_char.uuid, raw_pkt)
+                await asyncio.sleep(0.15)
+                band_pkt = make_xmw_packet(0x17)
+                await client.write_gatt_char(write_char.uuid, band_pkt)
+                print("   [Auto-Ignition] Dispatched NeuroSky standard 20-byte ignition sequence (0x15 Raw + 0x17 Band).")
             except Exception as e:
                 print(f"   [Auto-Ignition Warning] {e}")
 
@@ -277,6 +311,10 @@ async def run_ble_workflow():
             print("      - Enable MEMS stream:   await client.write_gatt_char(write_char.uuid, b'mems_on:1;\\n')")
             print("      - Switch 512Hz rate:    await client.write_gatt_char(write_char.uuid, b'eeg_data_rate:512;\\n')")
             print("      - Query battery level:  await client.write_gatt_char(write_char.uuid, b'battery:?\\n')")
+            print("   2. Sky (NeuroSky / MindWave) XMW 20B Binary Protocol:")
+            print("      - Raw 512Hz ignition: await client.write_gatt_char(write_char.uuid, make_xmw_packet(0x15))")
+            print("      - Band power spectrum: await client.write_gatt_char(write_char.uuid, make_xmw_packet(0x17))")
+            print("      - 50Hz notch filter: await client.write_gatt_char(write_char.uuid, make_xmw_packet(0x1B))")
             print("   2. Sky (NeuroSky / MindWave) XMW 20B Binary Protocol:")
             print("      - Ignition packet (0x15 Raw + 0x17 Band): await client.write_gatt_char(write_char.uuid, bytearray([0x02, 0x15, 0x17]))")
             print("      - 50Hz notch filter (0x1B):              await client.write_gatt_char(write_char.uuid, bytearray([0x02, 0x1B]))")

@@ -4,9 +4,76 @@
 Technical Support: ZKTeco Brain-Computer Interface Division
 """
 
+import os
+import sys
+import ctypes
+import asyncio
+import threading
 import tkinter as tk
 from tkinter import ttk, messagebox
 import random
+
+try:
+    from bleak import BleakScanner, BleakClient
+    from bleak.backends.characteristic import BleakGATTCharacteristic
+except ImportError:
+    BleakScanner = None
+    BleakClient = None
+
+# =========================================================================
+# Load ZKBrain Windows x64 Core Dynamic Library
+# =========================================================================
+DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../bin/x64/zkbrain_sec.dll")
+if not os.path.exists(DLL_REL_PATH):
+    DLL_REL_PATH = os.path.join(os.path.dirname(__file__), "../../bin/x64/zkbrain_sec.dll")
+DLL_PATH = os.path.abspath(DLL_REL_PATH)
+
+zkbrain_dll = None
+BRAIN_DATA_CB = None
+RAW_WAVE_CB = None
+
+if os.path.exists(DLL_PATH):
+    try:
+        zkbrain_dll = ctypes.CDLL(DLL_PATH)
+        BRAIN_DATA_CB = ctypes.CFUNCTYPE(None, ctypes.POINTER(ctypes.c_int), ctypes.c_double, ctypes.c_float, ctypes.c_void_p)
+        RAW_WAVE_CB = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_void_p)
+
+        zkbrain_dll.zkbrain_sec_init.argtypes = [ctypes.c_char_p]
+        zkbrain_dll.zkbrain_sec_init.restype = ctypes.c_int
+        zkbrain_dll.zkbrain_parser_create.restype = ctypes.c_void_p
+        zkbrain_dll.zkbrain_parser_destroy.argtypes = [ctypes.c_void_p]
+        zkbrain_dll.zkbrain_parser_reset.argtypes = [ctypes.c_void_p]
+        zkbrain_dll.zkbrain_parser_parse.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8), ctypes.c_int]
+        zkbrain_dll.zkbrain_parser_set_callbacks.argtypes = [
+            ctypes.c_void_p,
+            BRAIN_DATA_CB,
+            RAW_WAVE_CB,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p,
+            ctypes.c_void_p
+        ]
+
+        lic_path = os.path.join(os.path.dirname(__file__), "license.lic")
+        if not os.path.exists(lic_path):
+            lic_path = os.path.join(os.path.dirname(__file__), "../../license.lic")
+        if os.path.exists(lic_path):
+            with open(lic_path, "r", encoding="utf-8") as f:
+                zkbrain_dll.zkbrain_sec_init(f.read().encode("utf-8"))
+    except Exception as e:
+        print(f"[Warning] Failed to initialize zkbrain_sec.dll: {e}")
+
+
+def make_xmw_packet(op_code: int) -> bytearray:
+    """Constructs standard 20-byte NeuroSky XMW binary command packet."""
+    pkt = bytearray(20)
+    pkt[0] = 0x77
+    pkt[1] = 0x01
+    pkt[2] = op_code
+    checksum = sum(pkt[1:19])
+    pkt[19] = (checksum ^ 0xFF) & 0xFF
+    return pkt
+
 
 class DeviceScreenApp(tk.Tk):
     def __init__(self):
@@ -20,6 +87,7 @@ class DeviceScreenApp(tk.Tk):
         self.is_connected = False
         self.device_name = "ZKBrain Headband"
         self.device_mac = "DC:23:4F:9A:88:01"
+        self.device_model = "NRF52832"
         self.battery_val = 85
 
         # 12 metrics data
@@ -45,8 +113,28 @@ class DeviceScreenApp(tk.Tk):
         self.mems_q2 = -0.004
         self.mems_q3 = 0.129
 
+        # BLE & Parser runtime state
+        self.ble_loop = None
+        self.ble_thread = None
+        self.ble_client = None
+        self.write_char = None
+        self.parser_handle = None
+        self._c_brain_cb = None
+        self._c_raw_cb = None
+
+        self._start_async_worker()
         self._build_ui()
-        self.add_log("[System] ZKBrain Windows Desktop console initialized")
+        self.add_log("[System] ZKBrain Windows Desktop console initialized (Native BLE + Core DLL Engine Ready)")
+
+    def _start_async_worker(self):
+        """Starts persistent asyncio event loop on dedicated worker thread."""
+        def run_loop():
+            self.ble_loop = asyncio.new_event_loop()
+            asyncio.set_event_loop(self.ble_loop)
+            self.ble_loop.run_forever()
+
+        self.ble_thread = threading.Thread(target=run_loop, daemon=True)
+        self.ble_thread.start()
 
     def _build_ui(self):
         canvas = tk.Canvas(self, bg="#F1F5F9", highlightthickness=0)
@@ -103,7 +191,7 @@ class DeviceScreenApp(tk.Tk):
         self.dev_name_lbl = tk.Label(card2, text=self.device_name, font=("Segoe UI", 14, "bold"), fg="#0F172A", bg="white")
         self.dev_name_lbl.pack(anchor="w", pady=(8, 2))
 
-        self.dev_mac_lbl = tk.Label(card2, text=f"MAC: {self.device_mac}  |  SN: ZK-2026-DEV001", font=("Segoe UI", 9), fg="#64748B", bg="white")
+        self.dev_mac_lbl = tk.Label(card2, text=f"MAC: {self.device_mac}  |  Model: {self.device_model}  |  SN: ZK-2026-DEV001", font=("Segoe UI", 9), fg="#64748B", bg="white")
         self.dev_mac_lbl.pack(anchor="w", pady=(0, 8))
 
         badges_frame = tk.Frame(card2, bg="white")
@@ -111,6 +199,7 @@ class DeviceScreenApp(tk.Tk):
         self._build_chip(badges_frame, "ZKBrain Core", "#0284C7", "#E0F2FE")
         self._build_chip(badges_frame, "Single-Ch (FP1)", "#0D9488", "#CCFBF1")
         self._build_chip(badges_frame, "ASCII + MEMS", "#7C3AED", "#EDE9FE")
+        self.model_chip = self._build_chip(badges_frame, f"Model: {self.device_model}", "#0284C7", "#E0F2FE")
 
         self.btn_toggle_connect = tk.Button(card2, text="Connect Device", font=("Segoe UI", 10, "bold"), bg="#2563EB", fg="white", relief="flat", pady=6, cursor="hand2", command=self._toggle_connection)
         self.btn_toggle_connect.pack(fill="x")
@@ -167,13 +256,13 @@ class DeviceScreenApp(tk.Tk):
 
         btn_grid5 = tk.Frame(card5, bg="white")
         btn_grid5.pack(fill="x", pady=(0, 8))
-        self._build_action_btn(btn_grid5, "Ignition (0x15/17)", "#16A34A", lambda: self.add_log("[TX >> XMW] Ignition start packet: 0x15 (Raw) + 0x17 (Band)"))
-        self._build_action_btn(btn_grid5, "Stop Stream (0x16/18)", "#DC2626", lambda: self.add_log("[TX >> XMW] Stop transmission: 0x16 + 0x18"))
-        self._build_action_btn(btn_grid5, "50Hz Notch (0x1B)", "#475569", lambda: self.add_log("[TX >> XMW] Set 50Hz notch filter (0x1B)"))
-        self._build_action_btn(btn_grid5, "60Hz Notch (0x1C)", "#475569", lambda: self.add_log("[TX >> XMW] Set 60Hz notch filter (0x1C)"))
-        self._build_action_btn(btn_grid5, "Battery (0x06)", "#D97706", lambda: self.add_log("[TX >> XMW] Read battery level (0x06)"))
-        self._build_action_btn(btn_grid5, "Read SN (0xF4)", "#D97706", lambda: self.add_log("[TX >> XMW] Query serial number SN (0xF4)"))
-        self._build_action_btn(btn_grid5, "Probe Classic MAC (0xFC)", "#7C3AED", lambda: self.add_log("[TX >> XMW] Probe classic Bluetooth MAC (0xFC)"))
+        self._build_action_btn(btn_grid5, "Ignition (0x15/17)", "#16A34A", self._action_xmw_ignition)
+        self._build_action_btn(btn_grid5, "Stop Stream (0x16/18)", "#DC2626", self._action_xmw_stop)
+        self._build_action_btn(btn_grid5, "50Hz Notch (0x1B)", "#475569", lambda: self._send_xmw_cmd(0x1B, "Set 50Hz notch filter"))
+        self._build_action_btn(btn_grid5, "60Hz Notch (0x1C)", "#475569", lambda: self._send_xmw_cmd(0x1C, "Set 60Hz notch filter"))
+        self._build_action_btn(btn_grid5, "Battery (0x06)", "#D97706", lambda: self._send_xmw_cmd(0x06, "Read battery level"))
+        self._build_action_btn(btn_grid5, "Read SN (0xF4)", "#D97706", lambda: self._send_xmw_cmd(0xF4, "Query serial number SN"))
+        self._build_action_btn(btn_grid5, "Probe Classic MAC (0xFC)", "#7C3AED", lambda: self._send_xmw_cmd(0xFC, "Probe classic Bluetooth MAC"))
 
         sn_row = tk.Frame(card5, bg="white")
         sn_row.pack(fill="x")
@@ -192,16 +281,16 @@ class DeviceScreenApp(tk.Tk):
 
         btn_grid6 = tk.Frame(card6, bg="white")
         btn_grid6.pack(fill="x", pady=(0, 8))
-        self._build_action_btn(btn_grid6, "Check License (license:?)", "#0284C7", lambda: self.add_log("[TX >>] license:?"))
-        self._build_action_btn(btn_grid6, "Battery (battery:?)", "#0284C7", lambda: self.add_log("[TX >>] battery:?"))
-        self._build_action_btn(btn_grid6, "Firmware (version:?)", "#0284C7", lambda: self.add_log("[TX >>] version:?"))
-        self._build_action_btn(btn_grid6, "EEG ON (eeg_data_on:1)", "#16A34A", lambda: self.add_log("[TX >>] eeg_data_on:1"))
-        self._build_action_btn(btn_grid6, "EEG OFF (eeg_data_on:0)", "#DC2626", lambda: self.add_log("[TX >>] eeg_data_on:0"))
-        self._build_action_btn(btn_grid6, "256Hz Rate", "#475569", lambda: self.add_log("[TX >>] eeg_data_rate:2 (256Hz)"))
-        self._build_action_btn(btn_grid6, "512Hz Rate", "#475569", lambda: self.add_log("[TX >>] eeg_data_rate:1 (512Hz)"))
-        self._build_action_btn(btn_grid6, "MEMS ON (mems_on:1)", "#0D9488", lambda: self.add_log("[TX >>] mems_on:1"))
-        self._build_action_btn(btn_grid6, "MEMS OFF (mems_on:0)", "#94A3B8", lambda: self.add_log("[TX >>] mems_on:0"))
-        self._build_action_btn(btn_grid6, "DFU Mode", "#7C3AED", lambda: self.add_log("[TX >>] dfu_scan:1 (DFU OTA ready mode)"))
+        self._build_action_btn(btn_grid6, "Check License (license:?)", "#0284C7", lambda: self._send_ascii_cmd("license:?\n"))
+        self._build_action_btn(btn_grid6, "Battery (battery:?)", "#0284C7", lambda: self._send_ascii_cmd("battery:?\n"))
+        self._build_action_btn(btn_grid6, "Firmware (version:?)", "#0284C7", lambda: self._send_ascii_cmd("version:?\n"))
+        self._build_action_btn(btn_grid6, "EEG ON (eeg_data_on:1)", "#16A34A", lambda: self._send_ascii_cmd("eeg_data_on:1;\n"))
+        self._build_action_btn(btn_grid6, "EEG OFF (eeg_data_on:0)", "#DC2626", lambda: self._send_ascii_cmd("eeg_data_on:0;\n"))
+        self._build_action_btn(btn_grid6, "256Hz Rate", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:2;\n"))
+        self._build_action_btn(btn_grid6, "512Hz Rate", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:1;\n"))
+        self._build_action_btn(btn_grid6, "MEMS ON (mems_on:1)", "#0D9488", lambda: self._send_ascii_cmd("mems_on:1;\n"))
+        self._build_action_btn(btn_grid6, "MEMS OFF (mems_on:0)", "#94A3B8", lambda: self._send_ascii_cmd("mems_on:0;\n"))
+        self._build_action_btn(btn_grid6, "DFU Mode", "#7C3AED", lambda: self._send_ascii_cmd("dfu_scan:1;\n"))
 
         # MEMS attitude card
         mems_card = tk.Frame(card6, bg="#F8FAFC", padx=10, pady=8, relief="solid", bd=1)
@@ -238,8 +327,8 @@ class DeviceScreenApp(tk.Tk):
         card7 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card7.pack(fill="x", pady=6)
 
-        mac_bar = tk.Label(card7, text=f"Device MAC: {self.device_mac}", font=("Consolas", 10, "bold"), bg="#1E293B", fg="white", pady=6)
-        mac_bar.pack(fill="x", pady=(0, 8))
+        self.mac_bar = tk.Label(card7, text=f"Device MAC: {self.device_mac}", font=("Consolas", 10, "bold"), bg="#1E293B", fg="white", pady=6)
+        self.mac_bar.pack(fill="x", pady=(0, 8))
 
         # 4x3 Grid
         tbl_frame = tk.Frame(card7, bg="#CBD5E1", bd=1)
@@ -271,6 +360,7 @@ class DeviceScreenApp(tk.Tk):
     def _build_chip(self, parent, text, fg, bg):
         lbl = tk.Label(parent, text=text, font=("Segoe UI", 8, "bold"), fg=fg, bg=bg, padx=6, pady=2, relief="solid", bd=1)
         lbl.pack(side="left", padx=(0, 6))
+        return lbl
 
     def _build_action_btn(self, parent, text, color, cmd):
         btn = tk.Button(parent, text=text, font=("Segoe UI", 8, "bold"), fg=color, bg="#F1F5F9", relief="solid", bd=1, padx=6, pady=3, cursor="hand2", command=cmd)
@@ -308,68 +398,322 @@ class DeviceScreenApp(tk.Tk):
         sn = self.sn_entry.get().strip()
         if sn:
             self.add_log(f"[TX >> XMW] Write SN (0xF2): {sn}")
+            # Construct standard SN write packet if connected
+            pkt = bytearray(20)
+            pkt[0] = 0x77
+            pkt[1] = 0x01
+            pkt[2] = 0xF2
+            sn_bytes = sn.encode('utf-8')[:16]
+            pkt[3:3+len(sn_bytes)] = sn_bytes
+            pkt[19] = (sum(pkt[1:19]) ^ 0xFF) & 0xFF
+            self._async_write_bytes(pkt, f"Write SN {sn}")
             messagebox.showinfo("SN Written", f"Serial number command sent: {sn}")
 
     def _on_send_cmd(self):
         cmd = self.cmd_entry.get().strip()
         if cmd:
-            self.add_log(f"[TX >>] {cmd}")
+            self._send_ascii_cmd(f"{cmd}\n")
             self.cmd_entry.delete(0, "end")
+
+    def _action_xmw_ignition(self):
+        self.add_log("[TX >> XMW] Dispatching 20-byte standard XMW ignition frames (0x15 Raw + 0x17 Band)...")
+        if self.ble_loop and self.ble_client and self.ble_client.is_connected and self.write_char:
+            async def do_ignition():
+                try:
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, make_xmw_packet(0x15))
+                    await asyncio.sleep(0.15)
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, make_xmw_packet(0x17))
+                    self.after(0, lambda: self.add_log("[TX >> XMW] Standard ignition sequence delivered successfully!"))
+                except Exception as ex:
+                    self.after(0, lambda: self.add_log(f"[TX >> XMW Error] {ex}"))
+            asyncio.run_coroutine_threadsafe(do_ignition(), self.ble_loop)
+        else:
+            self.add_log("[Warning] Device not connected or write channel unavailable.")
+
+    def _action_xmw_stop(self):
+        self.add_log("[TX >> XMW] Dispatching stop streaming command (0x16 + 0x18)...")
+        if self.ble_loop and self.ble_client and self.ble_client.is_connected and self.write_char:
+            async def do_stop():
+                try:
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, make_xmw_packet(0x16))
+                    await asyncio.sleep(0.15)
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, make_xmw_packet(0x18))
+                    self.after(0, lambda: self.add_log("[TX >> XMW] Stream stopped successfully."))
+                except Exception as ex:
+                    self.after(0, lambda: self.add_log(f"[TX >> XMW Error] {ex}"))
+            asyncio.run_coroutine_threadsafe(do_stop(), self.ble_loop)
+
+    def _send_xmw_cmd(self, op_code: int, desc: str):
+        self.add_log(f"[TX >> XMW] {desc} (0x{op_code:02X})")
+        pkt = make_xmw_packet(op_code)
+        self._async_write_bytes(pkt, desc)
+
+    def _send_ascii_cmd(self, cmd: str):
+        self.add_log(f"[TX >> ASCII] {cmd.strip()}")
+        self._async_write_bytes(cmd.encode("utf-8"), cmd.strip())
+
+    def _async_write_bytes(self, data: bytes, desc: str):
+        if self.ble_loop and self.ble_client and self.ble_client.is_connected and self.write_char:
+            async def do_write():
+                try:
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, data)
+                except Exception as ex:
+                    self.after(0, lambda: self.add_log(f"[Write Error] {desc}: {ex}"))
+            asyncio.run_coroutine_threadsafe(do_write(), self.ble_loop)
 
     def _toggle_connection(self):
         if self.is_connected:
-            self.is_connected = False
-            self.dot_canvas.itemconfig(self.dot_item, fill="#EF4444")
-            self.status_lbl.config(text="DISCONNECTED", fg="#DC2626")
-            self.btn_toggle_connect.config(text="Connect Device", bg="#2563EB")
-            self.add_log("[BLE] Disconnected by user")
+            self._start_disconnection()
         else:
             self._show_scan_dialog()
 
     def _show_scan_dialog(self):
+        if not BleakScanner:
+            messagebox.showerror("Error", "bleak library is not installed in current Python environment!")
+            return
+
         dialog = tk.Toplevel(self)
         dialog.title("Search Nearby BCI Devices")
-        dialog.geometry("450", "360")
+        dialog.geometry("500", "420")
         dialog.configure(bg="white")
         dialog.transient(self)
         dialog.grab_set()
 
         tk.Label(dialog, text="Search Nearby BCI Devices", font=("Segoe UI", 12, "bold"), fg="#1E293B", bg="white").pack(anchor="w", padx=16, pady=(14, 4))
-        tk.Label(dialog, text="Scanning for BLE BCI hardware...", font=("Segoe UI", 8), fg="#64748B", bg="white").pack(anchor="w", padx=16, pady=(0, 10))
+        lbl_scan_status = tk.Label(dialog, text="Scanning for BLE BCI hardware (4s)...", font=("Segoe UI", 8), fg="#2563EB", bg="white")
+        lbl_scan_status.pack(anchor="w", padx=16, pady=(0, 10))
 
         list_frame = tk.Frame(dialog, bg="white")
         list_frame.pack(fill="both", expand=True, padx=16)
 
-        devices = [
-            ("ZKBrain-PRO-8801", "DC:23:4F:9A:88:01", -58),
-            ("MindWave Mobile 2", "AA:BB:CC:11:22:33", -72),
-            ("ZKBrain Headband Lite", "DC:23:4F:55:66:77", -64)
-        ]
+        KEYWORDS = ["brain", "mind", "eeg", "tgam", "zkt", "neuro", "macrotellect"]
 
-        for name, mac, rssi in devices:
-            item_frame = tk.Frame(list_frame, bg="#F8FAFC", relief="solid", bd=1, padx=10, pady=8)
-            item_frame.pack(fill="x", pady=4)
+        async def run_scan():
+            try:
+                discovered = await BleakScanner.discover(timeout=4.0, return_adv=True)
+                device_entries = []
+                if isinstance(discovered, dict):
+                    for addr, (dev, adv) in discovered.items():
+                        device_entries.append((dev, adv.rssi))
+                else:
+                    for dev in discovered:
+                        device_entries.append((dev, getattr(dev, 'rssi', -100)))
 
-            info_f = tk.Frame(item_frame, bg="#F8FAFC")
-            info_f.pack(side="left")
-            tk.Label(info_f, text=name, font=("Segoe UI", 10, "bold"), fg="#0F172A", bg="#F8FAFC").pack(anchor="w")
-            tk.Label(info_f, text=f"{mac} | RSSI: {rssi} dBm", font=("Segoe UI", 8), fg="#64748B", bg="#F8FAFC").pack(anchor="w")
+                def populate():
+                    lbl_scan_status.config(text=f"Scan complete. Discovered {len(device_entries)} device(s):", fg="#16A34A")
+                    for widget in list_frame.winfo_children():
+                        widget.destroy()
 
-            conn_btn = tk.Button(item_frame, text="Connect", font=("Segoe UI", 9, "bold"), bg="#16A34A", fg="white", relief="flat", padx=10, pady=2, cursor="hand2")
-            conn_btn.config(command=lambda n=name, m=mac, d=dialog: self._connect_device(n, m, d))
-            conn_btn.pack(side="right")
+                    if not device_entries:
+                        tk.Label(list_frame, text="No Bluetooth devices found nearby.", font=("Segoe UI", 9), fg="#64748B", bg="white").pack(pady=20)
+                        return
 
-    def _connect_device(self, name, mac, dialog):
+                    canvas = tk.Canvas(list_frame, bg="white", highlightthickness=0)
+                    scrollbar = ttk.Scrollbar(list_frame, orient="vertical", command=canvas.yview)
+                    scroll_inner = tk.Frame(canvas, bg="white")
+                    scroll_inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+                    canvas.create_window((0, 0), window=scroll_inner, anchor="nw", width=440)
+                    canvas.configure(yscrollcommand=scrollbar.set)
+                    canvas.pack(side="left", fill="both", expand=True)
+                    scrollbar.pack(side="right", fill="y")
+
+                    for dev, rssi in device_entries:
+                        name = dev.name or "Unknown Device"
+                        mac = dev.address
+                        is_matched = any(kw in name.lower() for kw in KEYWORDS)
+
+                        item_frame = tk.Frame(scroll_inner, bg="#F8FAFC" if not is_matched else "#F0FDF4", relief="solid", bd=1, padx=8, pady=6)
+                        item_frame.pack(fill="x", pady=3)
+
+                        info_f = tk.Frame(item_frame, bg=item_frame.cget("bg"))
+                        info_f.pack(side="left", fill="x", expand=True)
+
+                        name_text = f"★ {name} [BCI MATCH]" if is_matched else name
+                        name_fg = "#15803D" if is_matched else "#0F172A"
+                        tk.Label(info_f, text=name_text, font=("Segoe UI", 9, "bold"), fg=name_fg, bg=item_frame.cget("bg")).pack(anchor="w")
+                        tk.Label(info_f, text=f"{mac} | RSSI: {rssi} dBm", font=("Consolas", 8), fg="#64748B", bg=item_frame.cget("bg")).pack(anchor="w")
+
+                        conn_btn = tk.Button(item_frame, text="Connect", font=("Segoe UI", 8, "bold"), bg="#16A34A", fg="white", relief="flat", padx=10, pady=2, cursor="hand2")
+                        conn_btn.config(command=lambda n=name, m=mac, d=dialog: self._start_connection(n, m, d))
+                        conn_btn.pack(side="right")
+
+                self.after(0, populate)
+            except Exception as e:
+                def on_err():
+                    lbl_scan_status.config(text=f"Scan error: {e}", fg="#DC2626")
+                self.after(0, on_err)
+
+        asyncio.run_coroutine_threadsafe(run_scan(), self.ble_loop)
+
+    def _start_connection(self, name: str, mac: str, dialog: tk.Toplevel):
+        dialog.destroy()
         self.device_name = name
         self.device_mac = mac
         self.dev_name_lbl.config(text=name)
-        self.dev_mac_lbl.config(text=f"MAC: {mac}  |  SN: ZK-2026-DEV001")
-        self.is_connected = True
-        self.dot_canvas.itemconfig(self.dot_item, fill="#22C55E")
-        self.status_lbl.config(text="READY", fg="#16A34A")
-        self.btn_toggle_connect.config(text="Disconnect", bg="#DC2626")
-        self.add_log(f"[BLE] Connected successfully to: {name} ({mac})")
-        dialog.destroy()
+        self.dev_mac_lbl.config(text=f"MAC: {mac}  |  Connecting...")
+        self.mac_bar.config(text=f"Device MAC: {mac}")
+        self.dot_canvas.itemconfig(self.dot_item, fill="#EAB308")
+        self.status_lbl.config(text="CONNECTING...", fg="#CA8A04")
+        self.btn_toggle_connect.config(text="Connecting...", bg="#CA8A04")
+        self.add_log(f"[BLE] Initiating physical connection to: {name} ({mac})...")
+
+        async def connect_task():
+            try:
+                self.ble_client = BleakClient(mac)
+                await self.ble_client.connect()
+                if not self.ble_client.is_connected:
+                    raise RuntimeError("GATT connection failed")
+
+                self.after(0, lambda: self.add_log("[BLE] Link connected! Resolving GATT services and characteristics..."))
+
+                # 1. Precise binding for NeuroSky write (039affa0) and notify (039afff4)
+                NEUROSKY_NOTIFY_UUID = "039afff4-2c94-11e3-9e06-0002a5d5c51b"
+                NEUROSKY_WRITE_UUID = "039affa0-2c94-11e3-9e06-0002a5d5c51b"
+
+                notify_char = None
+                self.write_char = None
+
+                for service in self.ble_client.services:
+                    for ch in service.characteristics:
+                        if ch.uuid.lower() == NEUROSKY_WRITE_UUID.lower():
+                            self.write_char = ch
+                        elif ch.uuid.lower() == NEUROSKY_NOTIFY_UUID.lower():
+                            notify_char = ch
+
+                # Fallbacks if non-NeuroSky
+                if not self.write_char:
+                    for service in self.ble_client.services:
+                        for ch in service.characteristics:
+                            if "write" in ch.properties or "write-without-response" in ch.properties:
+                                self.write_char = ch
+                                break
+                        if self.write_char:
+                            break
+
+                if not notify_char:
+                    for service in self.ble_client.services:
+                        for ch in service.characteristics:
+                            if "notify" in ch.properties and "2a19" not in ch.uuid.lower():
+                                notify_char = ch
+                                break
+                        if notify_char:
+                            break
+
+                # 2. Instantiate ZKBrain core parser if DLL ready
+                if zkbrain_dll:
+                    if self.parser_handle:
+                        zkbrain_dll.zkbrain_parser_destroy(self.parser_handle)
+                    self.parser_handle = zkbrain_dll.zkbrain_parser_create()
+
+                    self._c_brain_cb = BRAIN_DATA_CB(self._native_brain_data_cb)
+                    self._c_raw_cb = RAW_WAVE_CB(self._native_raw_wave_cb)
+
+                    zkbrain_dll.zkbrain_parser_set_callbacks(
+                        self.parser_handle,
+                        self._c_brain_cb,
+                        self._c_raw_cb,
+                        None, None, None, None
+                    )
+
+                # 3. Subscribe notify
+                if notify_char:
+                    def on_rx(characteristic, data: bytearray):
+                        if self.parser_handle and zkbrain_dll and len(data) > 0:
+                            c_bytes = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
+                            zkbrain_dll.zkbrain_parser_parse(self.parser_handle, c_bytes, len(data))
+
+                    await self.ble_client.start_notify(notify_char.uuid, on_rx)
+                    self.after(0, lambda ch_uuid=notify_char.uuid: self.add_log(f"[BLE] Subscribed to notify channel: {ch_uuid}"))
+
+                # 4. Auto-ignition: Dispatch 20-byte standard XMW frames
+                if self.write_char:
+                    raw_pkt = make_xmw_packet(0x15)
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, raw_pkt)
+                    await asyncio.sleep(0.15)
+                    band_pkt = make_xmw_packet(0x17)
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, band_pkt)
+                    self.after(0, lambda: self.add_log("[Auto-Ignition] NeuroSky 20-byte standard frames (0x15 Raw + 0x17 Band) dispatched successfully!"))
+
+                def on_connected_ui():
+                    self.is_connected = True
+                    self.dot_canvas.itemconfig(self.dot_item, fill="#22C55E")
+                    self.status_lbl.config(text="READY", fg="#16A34A")
+                    self.btn_toggle_connect.config(text="Disconnect", bg="#DC2626")
+                    self.dev_mac_lbl.config(text=f"MAC: {mac}  |  Model: BCI-HW  |  SN: ZK-2026-DEV001")
+                    self.add_log(f"[BLE] Hardware session fully active. Live data stream driving DeviceShowTable 4x3.")
+
+                self.after(0, on_connected_ui)
+
+            except Exception as err:
+                def on_fail():
+                    self.is_connected = False
+                    self.dot_canvas.itemconfig(self.dot_item, fill="#EF4444")
+                    self.status_lbl.config(text="DISCONNECTED", fg="#DC2626")
+                    self.btn_toggle_connect.config(text="Connect Device", bg="#2563EB")
+                    self.add_log(f"[BLE Error] Connection failure: {err}")
+                self.after(0, on_fail)
+
+        asyncio.run_coroutine_threadsafe(connect_task(), self.ble_loop)
+
+    def _native_brain_data_cb(self, data_ptr, hw_ver, temp, user_data):
+        data = [data_ptr[i] for i in range(15)]
+        sig = data[0]
+        att = data[1]
+        med = data[2]
+        delta = data[7]
+        theta = data[8]
+        low_alpha = data[9]
+        high_alpha = data[10]
+        low_beta = data[11]
+        high_beta = data[12]
+        low_gamma = data[13]
+        mid_gamma = data[14]
+
+        self.after(0, lambda: self._update_metrics(att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma))
+
+    def _native_raw_wave_cb(self, raw, user_data):
+        self.after(0, lambda: self.cell_raw.config(text=str(raw)))
+
+    def _update_metrics(self, att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma):
+        self.cell_att.config(text=str(att))
+        self.cell_med.config(text=str(med))
+        self.cell_qua.config(text=str(sig))
+        self.cell_del.config(text=str(delta))
+        self.cell_the.config(text=str(theta))
+        self.cell_l_alp.config(text=str(low_alpha))
+        self.cell_h_alp.config(text=str(high_alpha))
+        self.cell_l_bet.config(text=str(low_beta))
+        self.cell_h_bet.config(text=str(high_beta))
+        self.cell_l_gam.config(text=str(low_gamma))
+        self.cell_m_gam.config(text=str(mid_gamma))
+
+    def _start_disconnection(self):
+        self.add_log("[BLE] Disconnecting from device...")
+        async def disconnect_task():
+            try:
+                if self.ble_client and self.ble_client.is_connected:
+                    await self.ble_client.disconnect()
+            except Exception:
+                pass
+            finally:
+                if self.parser_handle and zkbrain_dll:
+                    zkbrain_dll.zkbrain_parser_destroy(self.parser_handle)
+                    self.parser_handle = None
+
+                def on_disconnected():
+                    self.is_connected = False
+                    self.dot_canvas.itemconfig(self.dot_item, fill="#EF4444")
+                    self.status_lbl.config(text="DISCONNECTED", fg="#DC2626")
+                    self.btn_toggle_connect.config(text="Connect Device", bg="#2563EB")
+                    self.add_log("[BLE] Disconnected and hardware resources released.")
+
+                self.after(0, on_disconnected)
+
+        if self.ble_loop:
+            asyncio.run_coroutine_threadsafe(disconnect_task(), self.ble_loop)
+        else:
+            self.is_connected = False
+            self.status_lbl.config(text="DISCONNECTED", fg="#DC2626")
 
 if __name__ == "__main__":
     app = DeviceScreenApp()

@@ -15,8 +15,13 @@
 // ----------------------------------------------------------------------------
 // Set MODE_BLE_CENTRAL to 1 to connect wirelessly to ZKBrain / NeuroSky headband
 // Set MODE_UART_DIRECT to 1 to read directly from TGAM module pins (Serial2)
+#ifndef MODE_BLE_CENTRAL
 #define MODE_BLE_CENTRAL    1
+#endif
+
+#ifndef MODE_UART_DIRECT
 #define MODE_UART_DIRECT    0
+#endif
 
 // ----------------------------------------------------------------------------
 // Hardware Serial Pins (For TGAM / Direct ASIC Connection)

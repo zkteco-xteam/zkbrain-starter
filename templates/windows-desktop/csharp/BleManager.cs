@@ -14,14 +14,20 @@ namespace ZKBrain.Windows.Demo
     /// </summary>
     public class BleManager
     {
+        private static readonly Guid NeuroSkyWriteUuid = new Guid("039affa0-2c94-11e3-9e06-0002a5d5c51b");
+        private static readonly Guid NeuroSkyNotifyUuid = new Guid("039afff4-2c94-11e3-9e06-0002a5d5c51b");
+        private static readonly Guid NeuroSkyNotifyUuid2 = new Guid("039afff8-2c94-11e3-9e06-0002a5d5c51b");
+
         private BluetoothLEAdvertisementWatcher _watcher;
         private BluetoothLEDevice _currentDevice;
         private List<GattCharacteristic> _subscribedCharacteristics = new List<GattCharacteristic>();
         private GattCharacteristic _writeCharacteristic;
+        private bool _isExactWriteBound = false;
         private Action<byte[]> _onDataReceived;
 
         public bool IsConnected => _currentDevice != null && _currentDevice.ConnectionStatus == BluetoothConnectionStatus.Connected;
         public bool CanWrite => _writeCharacteristic != null;
+        public string ModelNumber { get; private set; } = "";
 
         public BleManager(Action<byte[]> onDataReceived)
         {
@@ -109,7 +115,8 @@ namespace ZKBrain.Windows.Demo
                 return false;
             }
 
-            // Find all characteristics with Notify permission
+            // Find all characteristics with Notify/Write permission
+            _isExactWriteBound = false;
             foreach (var service in gattResult.Services)
             {
                 var charResult = await service.GetCharacteristicsAsync(BluetoothCacheMode.Uncached);
@@ -117,15 +124,58 @@ namespace ZKBrain.Windows.Demo
                 {
                     foreach (var ch in charResult.Characteristics)
                     {
+                        // 1. Precise binding for EEG notify characteristic (039afff4-2c94-11e3-9e06-0002a5d5c51b)
                         if (ch.CharacteristicProperties.HasFlag(GattCharacteristicProperties.Notify))
                         {
-                            await SubscribeCharacteristicAsync(ch);
+                            if (ch.Uuid == NeuroSkyNotifyUuid)
+                            {
+                                await SubscribeCharacteristicAsync(ch);
+                                Console.WriteLine($"  [Exact Match] Subscribed primary NeuroSky EEG notify channel: {ch.Uuid}");
+                            }
+                            else if (ch.Uuid == NeuroSkyNotifyUuid2)
+                            {
+                                await SubscribeCharacteristicAsync(ch);
+                                Console.WriteLine($"  [Exact Match] Subscribed secondary NeuroSky EEG notify channel: {ch.Uuid}");
+                            }
+                            else if (ch.Uuid != new Guid("00002a19-0000-1000-8000-00805f9b34fb"))
+                            {
+                                // Fallback subscription for non-battery notify channels
+                                await SubscribeCharacteristicAsync(ch);
+                            }
                         }
-                        if (ch.CharacteristicProperties.HasFlag(GattCharacteristicProperties.Write) ||
-                            ch.CharacteristicProperties.HasFlag(GattCharacteristicProperties.WriteWithoutResponse))
+
+                        // 2. Precise binding for write characteristic (039affa0-2c94-11e3-9e06-0002a5d5c51b)
+                        if (ch.Uuid == NeuroSkyWriteUuid)
                         {
                             _writeCharacteristic = ch;
-                            Console.WriteLine($"  Discovered command write channel: {ch.Uuid}");
+                            _isExactWriteBound = true;
+                            Console.WriteLine($"  [Exact Match] Bound target NeuroSky write channel: {ch.Uuid}");
+                        }
+                        else if (!_isExactWriteBound && (ch.CharacteristicProperties.HasFlag(GattCharacteristicProperties.Write) ||
+                                 ch.CharacteristicProperties.HasFlag(GattCharacteristicProperties.WriteWithoutResponse)))
+                        {
+                            if (_writeCharacteristic == null)
+                            {
+                                _writeCharacteristic = ch;
+                                Console.WriteLine($"  Discovered fallback command write channel: {ch.Uuid}");
+                            }
+                        }
+
+                        if (ch.Uuid.ToString().IndexOf("2a24", StringComparison.OrdinalIgnoreCase) >= 0)
+                        {
+                            try
+                            {
+                                var readRes = await ch.ReadValueAsync(BluetoothCacheMode.Uncached);
+                                if (readRes.Status == GattCommunicationStatus.Success)
+                                {
+                                    var reader = DataReader.FromBuffer(readRes.Value);
+                                    byte[] bytes = new byte[readRes.Value.Length];
+                                    reader.ReadBytes(bytes);
+                                    ModelNumber = System.Text.Encoding.UTF8.GetString(bytes).Trim('\0', ' ', '\r', '\n');
+                                    Console.WriteLine($"  Discovered hardware model (DIS 0x2A24): {ModelNumber}");
+                                }
+                            }
+                            catch { }
                         }
                     }
                 }
@@ -183,6 +233,7 @@ namespace ZKBrain.Windows.Demo
             }
             _subscribedCharacteristics.Clear();
             _writeCharacteristic = null;
+            _isExactWriteBound = false;
 
             if (_currentDevice != null)
             {

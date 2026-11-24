@@ -267,7 +267,7 @@ SDK 底层内置智能硬件路由器，开发者无需手动关心分包与粘�
 
 全套模板在交互规范与控制台上保持高度统一，在图形界面端（14 款具备屏幕呈现的模板）均包含以下 7 大核心功能板块（ESP32 端则通过标准 0.96 寸 OLED 屏与纯英文串口呈现）：
 - **板块 1：顶部操作栏** ➔ 包含设备搜索弹窗按钮、OTA/DFU 固件检测通道与授权徽章；
-- **板块 2：统一设备连接状态卡片** ➔ 状态指示圆点、设备名称、电量胶囊、3 个技术特性 Badges、MAC/SN 序列号展示与断开/重连主按钮；
+- **板块 2：统一设备连接状态卡片** ➔ 状态指示圆点、设备名称、电量胶囊、技术特性 Badges（包含硬件型号 Model 识别，如 `NRF52832`）、MAC / Model / SN 序列号展示与断开/重连主按钮；
 - **板块 3：Channel Settings 通道配置** ➔ Left (FP1) 单通道使能开关；
 - **板块 4：Chart Display Settings 图表显隐矩阵** ➔ 12 项生理指标独立显隐过滤；
 - **板块 5：NeuroSky / MindWave 专属协议控制台** ➔ 20 字节二进制点火、50/60Hz 陷波、读电量、查写 SN 按钮组；
@@ -282,7 +282,7 @@ SDK 底层内置智能硬件路由器，开发者无需手动关心分包与粘�
 为确保跨端系统在专业生产环境下的严谨性与整洁度，所有模板工程的运行时日志、控制台回显、Toast 提示及终端打印均严格遵循 **100% 纯英文规范 (Pure English Runtime Outputs)**：
 - `[System] ZKBrain <Platform> console initialized successfully.`
 - `[BLE] Scanning for nearby BLE BCI devices...`
-- `[BLE] Connected successfully to: <DeviceName> (<MAC>)`
+- `[BLE] Connected successfully to: <DeviceName> (<MAC>, Model: <Model>)`
 - `[TX >> XMW] Ignition start packet: 0x15 (Raw) + 0x17 (Band)`
 - `[Channel] Left (FP1): true`
 - `[DFU] OTA firmware check: Already on latest stable release v2.4.0`

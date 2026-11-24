@@ -11,6 +11,7 @@ const sdk = new ZKBrainWebManager();
 let isConnected = false;
 let deviceName = 'ZKBrain Headband';
 let deviceMac = 'DC:23:4F:9A:88:01';
+let deviceModel = 'NRF52832';
 let batteryLevel = 85;
 
 // DOM element references
@@ -99,13 +100,15 @@ async function triggerConnect() {
     const dev = await sdk.requestDeviceAndConnect();
     isConnected = true;
     deviceName = dev?.name || 'ZKBrain Device';
+    deviceModel = dev?.model || 'NRF52832';
     document.getElementById('deviceName')!.textContent = deviceName;
+    document.getElementById('deviceMac')!.textContent = `MAC: ${dev?.mac || 'DC:23:4F:9A:88:01'}  |  Model: ${deviceModel}  |  SN: ZK-2026-DEV001`;
     statusDot.classList.add('connected');
     statusText.classList.add('connected');
     statusText.textContent = 'CONNECTED';
     mainConnectBtn.classList.add('connected');
     mainConnectBtn.textContent = 'Disconnect';
-    addLog(`[BLE] Successfully connected to: ${deviceName}`);
+    addLog(`[BLE] Successfully connected to: ${deviceName} (Model: ${deviceModel})`);
   } catch (err: any) {
     addLog(`[BLE ERROR] ${err.message}`);
   }

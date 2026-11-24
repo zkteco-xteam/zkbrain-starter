@@ -6,6 +6,23 @@ import ZKBrainSDK
 import zkbrain_parser
 #endif
 
+// MARK: - MultiBrainEeg Extension & Field Mapping Contract (F11)
+#if canImport(ZKBrainSDK)
+extension MultiBrainEeg {
+    var attention: Int32 { Int32(attentionLevel) }
+    var meditation: Int32 { Int32(meditationDepth) }
+    var poorSignal: Int32 { Int32(signal) }
+    var delta: Int32 { Int32(brainWaves.delta) }
+    var theta: Int32 { Int32(brainWaves.theta) }
+    var lowAlpha: Int32 { Int32(brainWaves.lowAlpha) }
+    var highAlpha: Int32 { Int32(brainWaves.highAlpha) }
+    var lowBeta: Int32 { Int32(brainWaves.lowBeta) }
+    var highBeta: Int32 { Int32(brainWaves.highBeta) }
+    var lowGamma: Int32 { Int32(brainWaves.lowGamma) }
+    var midGamma: Int32 { Int32(brainWaves.middleGamma) }
+}
+#endif
+
 /// 1:1 DeviceScreen & DeviceShowTable Clone - iOS SwiftUI Edition
 /// Technical Support: ZKTeco Brain-Computer Interface Division
 
@@ -14,6 +31,7 @@ class BrainMonitorViewModel: ObservableObject {
     @Published var connectionStatus: String = "DISCONNECTED"
     @Published var connectedName: String = "Disconnected Device"
     @Published var connectedMac: String = "00:00:00:00:00:00"
+    @Published var connectedModel: String = "NRF52832"
     @Published var batteryLevel: Int = 85
     @Published var showBluetoothPermissionAlert: Bool = false
     @Published var showScanSheet: Bool = false
@@ -107,14 +125,28 @@ class BrainMonitorViewModel: ObservableObject {
     }
 
     func sendIgnitionBytes() {
-        addLog("[TX >> XMW] Ignition command sent: 0x15 (Raw) + 0x17 (Band)")
-        guard let dev = ZKBrainManager.shared.connectedDevice.value, connectionStatus == "CONNECTED" else { return }
-        let bytes: [UInt8] = [0x02, 0x15, 0x17]
-        let kBytes = KotlinByteArray(size: Int32(bytes.count))
-        for (i, b) in bytes.enumerated() {
-            kBytes.set(index: Int32(i), value: Int8(bitPattern: b))
+        addLog("[TX >> XMW] Standard 20-byte ignition sent: 0x15 (Raw) + 0x17 (Band)")
+        guard let dev = ZKBrainManager.shared.connectedDevice.value, connectionStatus == "CONNECTED" || connectionStatus == "READY" else { return }
+        // OpCode 0x15 Raw On (20 bytes) & 0x17 Band On (20 bytes) with standard checksums
+        let rawBytes: [UInt8] = [
+            0x77, 0x01, 0x15, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE9
+        ]
+        let bandBytes: [UInt8] = [
+            0x77, 0x01, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00,
+            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE7
+        ]
+        let kRaw = KotlinByteArray(size: Int32(rawBytes.count))
+        for (i, b) in rawBytes.enumerated() {
+            kRaw.set(index: Int32(i), value: Int8(bitPattern: b))
         }
-        ZKBrainManager.shared.writeCommand(address: dev.address, command: kBytes)
+        ZKBrainManager.shared.writeCommand(address: dev.address, command: kRaw)
+
+        let kBand = KotlinByteArray(size: Int32(bandBytes.count))
+        for (i, b) in bandBytes.enumerated() {
+            kBand.set(index: Int32(i), value: Int8(bitPattern: b))
+        }
+        ZKBrainManager.shared.writeCommand(address: dev.address, command: kBand)
     }
 
     func toggleScan() {
@@ -136,8 +168,9 @@ class BrainMonitorViewModel: ObservableObject {
         ZKBrainManager.shared.connect(device: device)
         connectedName = device.name ?? "ZKBrain Device"
         connectedMac = device.address
+        connectedModel = device.model.isEmpty ? "NRF52832" : device.model
         connectionStatus = "CONNECTED"
-        addLog("[BLE] Connected successfully to device: \(connectedName) (\(connectedMac))")
+        addLog("[BLE] Connected successfully to device: \(connectedName) (\(connectedMac), Model: \(connectedModel))")
     }
 
     func disconnect() {
@@ -149,6 +182,19 @@ class BrainMonitorViewModel: ObservableObject {
     func startListeningData() {
         Task {
             for await eeg in ZKBrainManager.shared.brainData {
+                #if canImport(ZKBrainSDK)
+                self.attention = Int32(eeg.attentionLevel)
+                self.meditation = Int32(eeg.meditationDepth)
+                self.signalQuality = Int32(eeg.signal)
+                self.delta = Int32(eeg.brainWaves.delta)
+                self.theta = Int32(eeg.brainWaves.theta)
+                self.lowAlpha = Int32(eeg.brainWaves.lowAlpha)
+                self.highAlpha = Int32(eeg.brainWaves.highAlpha)
+                self.lowBeta = Int32(eeg.brainWaves.lowBeta)
+                self.highBeta = Int32(eeg.brainWaves.highBeta)
+                self.lowGamma = Int32(eeg.brainWaves.lowGamma)
+                self.midGamma = Int32(eeg.brainWaves.middleGamma)
+                #else
                 self.attention = eeg.attention
                 self.meditation = eeg.meditation
                 self.signalQuality = eeg.poorSignal
@@ -160,6 +206,7 @@ class BrainMonitorViewModel: ObservableObject {
                 self.highBeta = eeg.highBeta
                 self.lowGamma = eeg.lowGamma
                 self.midGamma = eeg.midGamma
+                #endif
             }
         }
 
@@ -174,6 +221,9 @@ class BrainMonitorViewModel: ObservableObject {
                 if let dev = dev {
                     self.connectedName = dev.name ?? "Paired Device"
                     self.connectedMac = dev.address
+                    if !dev.model.isEmpty {
+                        self.connectedModel = dev.model
+                    }
                 }
             }
         }
@@ -294,7 +344,7 @@ struct DeviceStatusCard: View {
                 .font(.title3).bold()
                 .foregroundColor(.primary)
 
-            Text("MAC: \(vm.connectedMac)  |  SN: ZK-2026-DEV001")
+            Text("MAC: \(vm.connectedMac)  |  Model: \(vm.connectedModel)  |  SN: ZK-2026-DEV001")
                 .font(.caption)
                 .foregroundColor(.secondary)
 
@@ -302,6 +352,7 @@ struct DeviceStatusCard: View {
                 BadgeView(text: "ZKBrain Core", color: .blue)
                 BadgeView(text: "Single-Ch (FP1)", color: .teal)
                 BadgeView(text: "ASCII + MEMS", color: .purple)
+                BadgeView(text: "Model: \(vm.connectedModel)", color: .blue)
             }
 
             Button(action: {
@@ -645,25 +696,29 @@ struct DeviceShowTable: View {
                 .cornerRadius(6)
 
             VStack(spacing: 1) {
+                // Row 1: Signal (SQ) [Pink] | Attention [Cyan] | Meditation [Yellow]
                 HStack(spacing: 1) {
-                    TableCell(label: "Attention", value: "\(vm.attention)", bg: pinkBg)
-                    TableCell(label: "Meditation", value: "\(vm.meditation)", bg: pinkBg)
-                    TableCell(label: "Quality", value: "\(vm.signalQuality)", bg: pinkBg)
+                    TableCell(label: "Signal (SQ)", value: "\(vm.signalQuality)", bg: pinkBg)
+                    TableCell(label: "Attention", value: "\(vm.attention)", bg: cyanBg)
+                    TableCell(label: "Meditation", value: "\(vm.meditation)", bg: yellowBg)
                 }
+                // Row 2: Delta (δ) [Pink] | Theta (θ) [Cyan] | Low Alpha (α1) [Yellow]
                 HStack(spacing: 1) {
-                    TableCell(label: "Raw EEG", value: "\(vm.rawEeg)", bg: pinkBg)
-                    TableCell(label: "Delta", value: "\(vm.delta)", bg: cyanBg)
-                    TableCell(label: "Theta", value: "\(vm.theta)", bg: cyanBg)
+                    TableCell(label: "Delta (δ)", value: "\(vm.delta)", bg: pinkBg)
+                    TableCell(label: "Theta (θ)", value: "\(vm.theta)", bg: cyanBg)
+                    TableCell(label: "Low Alpha (α1)", value: "\(vm.lowAlpha)", bg: yellowBg)
                 }
+                // Row 3: Low Beta (β1) [Pink] | High Beta (β2) [Cyan] | Low Gamma (γ1) [Yellow]
                 HStack(spacing: 1) {
-                    TableCell(label: "Low Alpha", value: "\(vm.lowAlpha)", bg: cyanBg)
-                    TableCell(label: "High Alpha", value: "\(vm.highAlpha)", bg: cyanBg)
-                    TableCell(label: "Low Beta", value: "\(vm.lowBeta)", bg: yellowBg)
+                    TableCell(label: "Low Beta (β1)", value: "\(vm.lowBeta)", bg: pinkBg)
+                    TableCell(label: "High Beta (β2)", value: "\(vm.highBeta)", bg: cyanBg)
+                    TableCell(label: "Low Gamma (γ1)", value: "\(vm.lowGamma)", bg: yellowBg)
                 }
+                // Row 4: Mid Gamma (γ2) [Pink] | Battery [Cyan] | Raw Rate [Yellow]
                 HStack(spacing: 1) {
-                    TableCell(label: "High Beta", value: "\(vm.highBeta)", bg: yellowBg)
-                    TableCell(label: "Low Gamma", value: "\(vm.lowGamma)", bg: yellowBg)
-                    TableCell(label: "Mid Gamma", value: "\(vm.midGamma)", bg: yellowBg)
+                    TableCell(label: "Mid Gamma (γ2)", value: "\(vm.midGamma)", bg: pinkBg)
+                    TableCell(label: "Battery", value: "\(vm.batteryLevel)%", bg: cyanBg)
+                    TableCell(label: "Raw Rate", value: "512 Hz", bg: yellowBg)
                 }
             }
             .border(Color.gray.opacity(0.3), width: 1)
@@ -720,7 +775,7 @@ struct BleScanSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(dev.name ?? "Unknown Device")
                                     .font(.subheadline).bold()
-                                Text("\(dev.address)  |  RSSI: \(dev.rssi) dBm")
+                                Text("\(dev.address)" + (dev.model.isEmpty ? "" : "  |  Model: \(dev.model)") + "  |  RSSI: \(dev.rssi) dBm")
                                     .font(.caption2).foregroundColor(.secondary)
                             }
                             Spacer()

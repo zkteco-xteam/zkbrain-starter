@@ -19,6 +19,10 @@
     {
       "name": "location_reason",
       "value": "Location permission is required for BLE device discovery"
+    },
+    {
+      "name": "biometric_reason",
+      "value": "Biometric permission is required to analyze EEG cognitive metrics"
     }
   ]
 }

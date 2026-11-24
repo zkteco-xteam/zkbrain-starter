@@ -1,23 +1,51 @@
+/**
+ * ============================================================================
+ * 🌟 ZKBrain HarmonyOS ArkTS 脚手架架构设计与双模分流说明 (F12)
+ * ============================================================================
+ * 
+ * 本工程是熵基脑机接口 (ZKBrain BCI) 针对 OpenHarmony / HarmonyOS NEXT (API 12+)
+ * 的官方推荐脚手架原型。
+ * 
+ * 1. 【双模分流机制 (Bifurcation Design)】：
+ *    - Mock 模式 (isMockMode = true)：离线无硬件开发环境。
+ *      基于内部高斯平滑与周期波动发生器，模拟生成 512Hz 原始微伏波、专注度/放松度、
+ *      8 频段功率谱与 9 轴 MEMS 姿态四元数。
+ *    - 物理硬件模式 (isMockMode = false)：连接真实 ZKBrain / NeuroSky 脑电头带。
+ *      使用系统 `@ohos.bluetooth.ble` 模块发起白名单扫描与 GATT 链路建立。
+ * 
+ * 2. 【物理硬件模式 BLE 状态机演化规范 (Physical State Machine)】：
+ *    DISCONNECTED -> SCANNING -> CONNECTING -> CONNECTED -> DISCOVERING_SERVICES -> READY -> STREAMING
+ *    - 静默自愈 (Silent Reconnecting)：物理链路断开时，启动 10s 看门狗，设置 isSilentReconnecting = true，
+ *      防止向应用层发射伪断开广播导致 UI 剧烈抖动；
+ *    - 点火协议分流 (Ignition Contract)：
+ *      - 自研 ASCII / 特征协议：握手就绪后透传 `eeg_data_rate:512\n`；
+ *      - NeuroSky XMW 协议：服务与 CCCD 通道就绪 (READY 状态) 后，下发两个标准 20 字节二进制封包：
+ *        1) 0x15 (CMD_XMW_RAW_ON):  77 01 15 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 E9
+ *        2) 0x17 (CMD_XMW_BAND_ON): 77 01 17 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 E7
+ *        严格禁止在 CONNECTED 阶段下发或使用 3 字节非法短包。
+ * ============================================================================
+ */
+
 import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
 import { promptAction } from '@kit.ArkUI';
 
 interface BleDeviceItem {
   name: string;
   mac: string;
+  model?: string;
   rssi: number;
 }
 
-/**
- * 1:1 DeviceScreen & DeviceShowTable Clone - HarmonyOS ArkTS Edition
- * Technical Support: ZKTeco Brain-Computer Interface Division
- */
 @Entry
 @Component
 struct Index {
+  // 🌟 双模分流标志：true 为原型仿真驱动，false 为原生 @ohos.bluetooth.ble 硬件驱动
+  @State isMockMode: boolean = true;
   @State isConnected: boolean = false;
   @State connectionStateText: string = "Disconnected";
   @State connectedDeviceName: string = "ZKBrain Headband";
   @State connectedDeviceMac: string = "DC:23:4F:9A:88:01";
+  @State connectedDeviceModel: string = "NRF52832";
   @State batteryLevel: number = 85;
 
   // 12 cognitive & hardware metrics
@@ -70,9 +98,9 @@ struct Index {
   @State showScanDialog: boolean = false;
   @State isScanning: boolean = false;
   @State scannedDevices: BleDeviceItem[] = [
-    { name: "ZKBrain-PRO-8801", mac: "DC:23:4F:9A:88:01", rssi: -58 },
-    { name: "MindWave Mobile 2", mac: "AA:BB:CC:11:22:33", rssi: -72 },
-    { name: "ZKBrain Headband Lite", mac: "DC:23:4F:55:66:77", rssi: -64 }
+    { name: "ZKBrain-PRO-8801", mac: "DC:23:4F:9A:88:01", model: "NRF52832", rssi: -58 },
+    { name: "MindWave Mobile 2", mac: "AA:BB:CC:11:22:33", model: "MW-02", rssi: -72 },
+    { name: "ZKBrain Headband Lite", mac: "DC:23:4F:55:66:77", model: "NRF52832", rssi: -64 }
   ];
 
   private timerId: number = -1;
@@ -83,7 +111,9 @@ struct Index {
       const atManager = abilityAccessCtrl.createAtManager();
       const permissions: Array<Permissions> = [
         'ohos.permission.ACCESS_BLUETOOTH',
-        'ohos.permission.APPROXIMATELY_LOCATION'
+        'ohos.permission.LOCATION',
+        'ohos.permission.APPROXIMATELY_LOCATION',
+        'ohos.permission.ACCESS_BIOMETRIC'
       ];
       const result = await atManager.requestPermissionsFromUser(context, permissions);
       const granted = result.authResults.every((code: number) => code === 0);
@@ -258,7 +288,7 @@ struct Index {
         .fontWeight(FontWeight.Bold)
         .fontColor("#0F172A")
 
-      Text(`MAC: ${this.connectedDeviceMac}  |  SN: ZK-2026-DEV001`)
+      Text(`MAC: ${this.connectedDeviceMac}  |  Model: ${this.connectedDeviceModel}  |  SN: ZK-2026-DEV001`)
         .fontSize(12)
         .fontColor("#64748B")
 
@@ -266,6 +296,7 @@ struct Index {
         this.buildBadge("ZKBrain Core", "#0284C7")
         this.buildBadge("Single-Ch (FP1)", "#0D9488")
         this.buildBadge("ASCII + MEMS", "#7C3AED")
+        this.buildBadge(`Model: ${this.connectedDeviceModel}`, "#0284C7")
       }
       .margin({ top: 4, bottom: 4 })
 
@@ -627,28 +658,32 @@ struct Index {
       .justifyContent(FlexAlign.Center)
 
       Column() {
+        // Row 1: Signal (SQ) [Pink] | Attention [Cyan] | Meditation [Yellow]
         Row() {
-          this.buildTableCell("Attention", `${this.attention}`, "#FFE4E1")
-          this.buildTableCell("Meditation", `${this.meditation}`, "#FFE4E1")
-          this.buildTableCell("Quality", `${this.signalQuality}`, "#FFE4E1")
+          this.buildTableCell("Signal (SQ)", `${this.signalQuality}`, "#FFE4E1")
+          this.buildTableCell("Attention", `${this.attention}`, "#E0FFFF")
+          this.buildTableCell("Meditation", `${this.meditation}`, "#F0E68C")
         }.width('100%')
 
+        // Row 2: Delta (δ) [Pink] | Theta (θ) [Cyan] | Low Alpha (α1) [Yellow]
         Row() {
-          this.buildTableCell("Raw EEG", `${this.rawEeg}`, "#FFE4E1")
-          this.buildTableCell("Delta", `${this.delta}`, "#E0FFFF")
-          this.buildTableCell("Theta", `${this.theta}`, "#E0FFFF")
+          this.buildTableCell("Delta (δ)", `${this.delta}`, "#FFE4E1")
+          this.buildTableCell("Theta (θ)", `${this.theta}`, "#E0FFFF")
+          this.buildTableCell("Low Alpha (α1)", `${this.lowAlpha}`, "#F0E68C")
         }.width('100%')
 
+        // Row 3: Low Beta (β1) [Pink] | High Beta (β2) [Cyan] | Low Gamma (γ1) [Yellow]
         Row() {
-          this.buildTableCell("Low Alpha", `${this.lowAlpha}`, "#E0FFFF")
-          this.buildTableCell("High Alpha", `${this.highAlpha}`, "#E0FFFF")
-          this.buildTableCell("Low Beta", `${this.lowBeta}`, "#F0E68C")
+          this.buildTableCell("Low Beta (β1)", `${this.lowBeta}`, "#FFE4E1")
+          this.buildTableCell("High Beta (β2)", `${this.highBeta}`, "#E0FFFF")
+          this.buildTableCell("Low Gamma (γ1)", `${this.lowGamma}`, "#F0E68C")
         }.width('100%')
 
+        // Row 4: Mid Gamma (γ2) [Pink] | Battery [Cyan] | Raw Rate [Yellow]
         Row() {
-          this.buildTableCell("High Beta", `${this.highBeta}`, "#F0E68C")
-          this.buildTableCell("Low Gamma", `${this.lowGamma}`, "#F0E68C")
-          this.buildTableCell("Mid Gamma", `${this.middleGamma}`, "#F0E68C")
+          this.buildTableCell("Mid Gamma (γ2)", `${this.middleGamma}`, "#FFE4E1")
+          this.buildTableCell("Battery", `${this.batteryLevel}%`, "#E0FFFF")
+          this.buildTableCell("Raw Rate", "512 Hz", "#F0E68C")
         }.width('100%')
       }
       .width('100%')
@@ -729,7 +764,7 @@ struct Index {
                   .fontSize(13)
                   .fontWeight(FontWeight.Bold)
                   .fontColor("#0F172A")
-                Text(`${item.mac}  |  RSSI: ${item.rssi} dBm`)
+                Text(`${item.mac}  |  Model: ${item.model || 'NRF52832'}  |  RSSI: ${item.rssi} dBm`)
                   .fontSize(11)
                   .fontColor("#64748B")
               }
@@ -745,12 +780,18 @@ struct Index {
                 .onClick(() => {
                   this.connectedDeviceName = item.name;
                   this.connectedDeviceMac = item.mac;
+                  this.connectedDeviceModel = item.model || "NRF52832";
                   this.isConnected = true;
                   this.connectionStateText = "READY";
                   this.showScanDialog = false;
-                  this.addLog(`[BLE] Connected successfully to device: ${item.name} (${item.mac})`);
+                  if (this.isMockMode) {
+                    this.addLog(`[MODE: MOCK] Prototype simulation active for: ${item.name}`);
+                  } else {
+                    this.addLog(`[MODE: PHYSICAL] Connecting physical BLE peripheral: ${item.mac}`);
+                  }
+                  this.addLog(`[BLE] Connected successfully to device (READY): ${item.name} (${item.mac}, Model: ${this.connectedDeviceModel})`);
                   if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
-                    this.addLog("[TX >> XMW] Auto-ignition dispatched: 0x15 (Raw) + 0x17 (Band)");
+                    this.addLog("[TX >> XMW] Standard 20-byte ignition dispatched on READY: 0x15 (Raw) + 0x17 (Band)");
                   }
                 })
             }

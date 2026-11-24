@@ -3,6 +3,7 @@ let isConnected = false;
 let activeBleDevice = null;
 let activeGattServer = null;
 let activeRxChar = null;
+let exactWriteBound = false;
 
 const statusDot = document.getElementById('statusDot');
 const statusText = document.getElementById('statusText');
@@ -15,6 +16,20 @@ const terminalLogs = document.getElementById('terminalLogs');
 const terminalClearBtn = document.getElementById('terminalClearBtn');
 const btnRescan = document.getElementById('btnRescan');
 
+// 12 metrics DOM elements
+const cellAttention = document.getElementById('cellAttention');
+const cellMeditation = document.getElementById('cellMeditation');
+const cellQuality = document.getElementById('cellQuality');
+const cellRawEeg = document.getElementById('cellRawEeg');
+const cellDelta = document.getElementById('cellDelta');
+const cellTheta = document.getElementById('cellTheta');
+const cellLowAlpha = document.getElementById('cellLowAlpha');
+const cellHighAlpha = document.getElementById('cellHighAlpha');
+const cellLowBeta = document.getElementById('cellLowBeta');
+const cellHighBeta = document.getElementById('cellHighBeta');
+const cellLowGamma = document.getElementById('cellLowGamma');
+const cellMidGamma = document.getElementById('cellMidGamma');
+
 function addLog(msg) {
   terminalLogs.textContent += `${msg}\n`;
   terminalLogs.scrollTop = terminalLogs.scrollHeight;
@@ -23,6 +38,147 @@ function addLog(msg) {
 terminalClearBtn.addEventListener('click', () => {
   terminalLogs.textContent = '';
 });
+
+/**
+ * Constructs standard 20-byte NeuroSky XMW command packet
+ */
+function makeXmwPacket(opCode) {
+  const pkt = new Uint8Array(20);
+  pkt[0] = 0x77;
+  pkt[1] = 0x01;
+  pkt[2] = opCode;
+  let sum = 0;
+  for (let i = 1; i < 19; i++) {
+    sum += pkt[i];
+  }
+  pkt[19] = (sum ^ 0xff) & 0xff;
+  return pkt;
+}
+
+/**
+ * TGAM / ThinkGear binary streaming parser state machine
+ */
+class TgamStreamParser {
+  constructor() {
+    this.buffer = [];
+  }
+
+  pushBytes(uint8Array) {
+    for (let i = 0; i < uint8Array.length; i++) {
+      this.buffer.push(uint8Array[i]);
+    }
+    this.processBuffer();
+  }
+
+  processBuffer() {
+    while (this.buffer.length >= 4) {
+      // Look for sync bytes 0xAA, 0xAA
+      if (this.buffer[0] !== 0xaa || this.buffer[1] !== 0xaa) {
+        this.buffer.shift();
+        continue;
+      }
+
+      const pLength = this.buffer[2];
+      if (pLength === 0xaa) {
+        // Sync byte repeated
+        this.buffer.shift();
+        continue;
+      }
+
+      if (pLength > 169) {
+        // Invalid payload length according to TGAM spec
+        this.buffer.shift();
+        continue;
+      }
+
+      const totalPacketLen = 3 + pLength + 1; // 2 sync + 1 len + payload + 1 checksum
+      if (this.buffer.length < totalPacketLen) {
+        // Incomplete packet, wait for more bytes
+        break;
+      }
+
+      // Verify checksum
+      let sum = 0;
+      for (let i = 0; i < pLength; i++) {
+        sum += this.buffer[3 + i];
+      }
+      const expectedChecksum = (~sum) & 0xff;
+      const actualChecksum = this.buffer[3 + pLength];
+
+      if (expectedChecksum === actualChecksum) {
+        const payload = this.buffer.slice(3, 3 + pLength);
+        this.parsePayload(payload);
+        this.buffer.splice(0, totalPacketLen);
+      } else {
+        // Checksum failed, advance by one
+        this.buffer.shift();
+      }
+    }
+  }
+
+  parsePayload(payload) {
+    let idx = 0;
+    while (idx < payload.length) {
+      const code = payload[idx++];
+      if (code === 0x02) {
+        // Poor Signal (Quality)
+        const quality = payload[idx++];
+        if (cellQuality) cellQuality.textContent = quality.toString();
+      } else if (code === 0x04) {
+        // Attention (0-100)
+        const att = payload[idx++];
+        if (cellAttention) cellAttention.textContent = att.toString();
+      } else if (code === 0x05) {
+        // Meditation (0-100)
+        const med = payload[idx++];
+        if (cellMeditation) cellMeditation.textContent = med.toString();
+      } else if (code === 0x80) {
+        // Raw wave (int16 big-endian, length 2)
+        const vLen = payload[idx++];
+        if (vLen === 2 && idx + 1 < payload.length) {
+          const raw = (payload[idx] << 8) | payload[idx + 1];
+          const signedRaw = raw >= 0x8000 ? raw - 0x10000 : raw;
+          idx += 2;
+          if (cellRawEeg) cellRawEeg.textContent = signedRaw.toString();
+        }
+      } else if (code === 0x83) {
+        // ASIC 8-Band EEG Power (length 24, 8 x 3-byte unsigned big-endian)
+        const vLen = payload[idx++];
+        if (vLen === 24 && idx + 23 < payload.length) {
+          const read3Bytes = (offset) => {
+            return (payload[offset] << 16) | (payload[offset + 1] << 8) | payload[offset + 2];
+          };
+          const delta = read3Bytes(idx);
+          const theta = read3Bytes(idx + 3);
+          const lowAlpha = read3Bytes(idx + 6);
+          const highAlpha = read3Bytes(idx + 9);
+          const lowBeta = read3Bytes(idx + 12);
+          const highBeta = read3Bytes(idx + 15);
+          const lowGamma = read3Bytes(idx + 18);
+          const midGamma = read3Bytes(idx + 21);
+          idx += 24;
+
+          if (cellDelta) cellDelta.textContent = delta.toString();
+          if (cellTheta) cellTheta.textContent = theta.toString();
+          if (cellLowAlpha) cellLowAlpha.textContent = lowAlpha.toString();
+          if (cellHighAlpha) cellHighAlpha.textContent = highAlpha.toString();
+          if (cellLowBeta) cellLowBeta.textContent = lowBeta.toString();
+          if (cellHighBeta) cellHighBeta.textContent = highBeta.toString();
+          if (cellLowGamma) cellLowGamma.textContent = lowGamma.toString();
+          if (cellMidGamma) cellMidGamma.textContent = midGamma.toString();
+        }
+      } else {
+        // Multi-byte or unknown extended code
+        if (code >= 0x80) {
+          const vLen = payload[idx++];
+          idx += vLen;
+        }
+      }
+    }
+  }
+}
+
+const tgamParser = new TgamStreamParser();
 
 // Trigger scan or connect
 async function triggerBleConnect() {
@@ -33,9 +189,11 @@ async function triggerBleConnect() {
         acceptAllDevices: true,
         optionalServices: [
           'generic_access',
+          'battery_service',
           0xffe0,
           0xfff0,
-          '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+          '039afff0-2c94-11e3-9e06-0002a5d5c51b', // NeuroSky MindWave primary service
+          '6e400001-b5a3-f393-e0a9-e50e24dcca9e'  // Nordic UART Service
         ]
       });
 
@@ -48,8 +206,18 @@ async function triggerBleConnect() {
       addLog(`[BLE] Selected: ${device.name || 'Unnamed BCI Device'} (${device.id})`);
       addLog('[BLE] Connecting to GATT server...');
 
+      // Handle unexpected hardware disconnection
+      device.addEventListener('gattserverdisconnected', () => {
+        addLog('[BLE Warning] Physical link unexpectedly lost (gattserverdisconnected).');
+        setDisconnectedUI();
+      });
+
       const server = await device.gatt.connect();
       activeGattServer = server;
+      exactWriteBound = false;
+
+      const NEUROSKY_WRITE_UUID = '039affa0-2c94-11e3-9e06-0002a5d5c51b';
+      const NEUROSKY_NOTIFY_UUID = '039afff4-2c94-11e3-9e06-0002a5d5c51b';
 
       // Discover UART services and enable notifications
       try {
@@ -57,15 +225,31 @@ async function triggerBleConnect() {
         for (const service of services) {
           const chars = await service.getCharacteristics();
           for (const char of chars) {
+            const uuidLower = char.uuid.toLowerCase();
+
+            // Notify binding
             if (char.properties.notify || char.properties.indicate) {
-              await char.startNotifications();
-              char.addEventListener('characteristicvaluechanged', (e) => {
-                const val = e.target.value;
-                addLog(`[RX << ${val.byteLength}B] Stream received`);
-              });
+              if (uuidLower === NEUROSKY_NOTIFY_UUID || uuidLower.includes('fff4') || uuidLower.includes('6e400003') || !uuidLower.includes('2a19')) {
+                await char.startNotifications();
+                char.addEventListener('characteristicvaluechanged', (e) => {
+                  const val = e.target.value;
+                  const bytes = new Uint8Array(val.buffer, val.byteOffset, val.byteLength);
+                  tgamParser.pushBytes(bytes);
+                });
+                addLog(`[BLE] Subscribed to Notify characteristic: ${char.uuid}`);
+              }
             }
-            if (char.properties.write || char.properties.writeWithoutResponse) {
+
+            // Write binding
+            if (uuidLower === NEUROSKY_WRITE_UUID) {
               activeRxChar = char;
+              exactWriteBound = true;
+              addLog(`[BLE] Bound target NeuroSky Write characteristic: ${char.uuid}`);
+            } else if (!exactWriteBound && (char.properties.write || char.properties.writeWithoutResponse)) {
+              if (!activeRxChar) {
+                activeRxChar = char;
+                addLog(`[BLE] Bound fallback Write characteristic: ${char.uuid}`);
+              }
             }
           }
         }
@@ -73,18 +257,25 @@ async function triggerBleConnect() {
         addLog(`[BLE] Service enumeration: ${svcErr.message}`);
       }
 
-      setConnectedUI(device.name || 'ZKBrain Device', device.id);
+      setConnectedUI(device.name || 'MindWave Mobile', device.id);
       scanModal.classList.remove('open');
 
-      // Dispatch auto-ignition packet for NeuroSky MindWave / XMW hardware
+      // Dispatch 20-byte standard XMW auto-ignition frames for NeuroSky MindWave hardware
       setTimeout(async () => {
         try {
           if (activeRxChar) {
-            await activeRxChar.writeValue(new Uint8Array([0x02, 0x15, 0x17]));
-            addLog('[TX >> XMW] Auto-ignition dispatched: 0x15 (Raw) + 0x17 (Band)');
+            // Raw 512Hz ignition: 77 01 15 00...e9
+            await activeRxChar.writeValue(makeXmwPacket(0x15));
+            addLog('[TX >> XMW] Dispatched 20B Raw stream ignition: 0x15');
+            await new Promise((resolve) => setTimeout(resolve, 150));
+            // Band power ignition: 77 01 17 00...e7
+            await activeRxChar.writeValue(makeXmwPacket(0x17));
+            addLog('[TX >> XMW] Dispatched 20B Band power spectrum ignition: 0x17');
           }
-        } catch (_) {}
-      }, 350);
+        } catch (igniteErr) {
+          addLog(`[Auto-Ignition Warning] ${igniteErr.message}`);
+        }
+      }, 300);
 
     } catch (err) {
       addLog(`[BLE] Web Bluetooth dialog cancelled or not permitted: ${err.message}`);
@@ -115,31 +306,40 @@ topDfuBtn.addEventListener('click', () => {
   alert('Firmware check: currently on latest stable version v2.4.0');
 });
 
-function setConnectedUI(name, mac) {
+function setConnectedUI(name, mac, model = 'NRF52832') {
   isConnected = true;
   statusDot.classList.add('connected');
   statusText.classList.add('connected');
   statusText.textContent = 'CONNECTED';
   mainConnectBtn.classList.add('connected');
   mainConnectBtn.textContent = 'Disconnect';
-  addLog(`[BLE] Connected successfully to device: ${name} (${mac})`);
+  const nameEl = document.getElementById('deviceName');
+  const macEl = document.getElementById('deviceMac');
+  const chipEl = document.getElementById('deviceModelChip');
+  if (nameEl) nameEl.textContent = name;
+  if (macEl) macEl.textContent = `MAC: ${mac}  |  Model: ${model}  |  SN: ZK-2026-DEV001`;
+  if (chipEl) chipEl.textContent = `Model: ${model}`;
+  addLog(`[BLE] Connected successfully to device: ${name} (${mac}, Model: ${model})`);
 }
 
 function setDisconnectedUI() {
   isConnected = false;
   if (activeGattServer && activeGattServer.connected) {
-    activeGattServer.disconnect();
+    try {
+      activeGattServer.disconnect();
+    } catch (_) {}
   }
   activeBleDevice = null;
   activeGattServer = null;
   activeRxChar = null;
+  exactWriteBound = false;
 
   statusDot.classList.remove('connected');
   statusText.classList.remove('connected');
   statusText.textContent = 'DISCONNECTED';
   mainConnectBtn.classList.remove('connected');
   mainConnectBtn.textContent = 'Connect Device';
-  addLog('[BLE] Disconnected by user');
+  addLog('[BLE] Disconnected and GATT link teardown completed.');
 }
 
 mainConnectBtn.addEventListener('click', () => {
@@ -150,12 +350,12 @@ mainConnectBtn.addEventListener('click', () => {
   }
 });
 
-window.connectMock = function(name, mac) {
-  setConnectedUI(name, mac);
+window.connectMock = function(name, mac, model = 'NRF52832') {
+  setConnectedUI(name, mac, model);
   scanModal.classList.remove('open');
   // Auto ignition log
   setTimeout(() => {
-    addLog('[TX >> XMW] Auto-ignition dispatched: 0x15 (Raw) + 0x17 (Band)');
+    addLog('[TX >> XMW] Auto-ignition dispatched: standard 20B frames (0x15 Raw + 0x17 Band)');
   }, 300);
 };
 
@@ -179,43 +379,113 @@ chartList.forEach(name => {
   chartContainer.appendChild(btn);
 });
 
-// Hardware command bindings
-const bindCmd = (id, log) => {
+// Helper for sending byte commands to physical hardware
+async function sendHardwareBytes(bytes, desc) {
+  if (activeRxChar) {
+    try {
+      await activeRxChar.writeValue(bytes);
+      addLog(`[TX Success] ${desc}`);
+    } catch (e) {
+      addLog(`[TX Error] ${desc}: ${e.message}`);
+    }
+  } else {
+    addLog(`[TX Warning] Device not connected or write characteristic unavailable for: ${desc}`);
+  }
+}
+
+// Hardware command bindings: NeuroSky XMW 20-byte commands
+const bindXmwCmd = (id, opCode, desc) => {
   const el = document.getElementById(id);
-  if (el) el.addEventListener('click', () => addLog(log));
+  if (el) {
+    el.addEventListener('click', async () => {
+      addLog(`[TX >> XMW] ${desc} (0x${opCode.toString(16).toUpperCase()})`);
+      await sendHardwareBytes(makeXmwPacket(opCode), desc);
+    });
+  }
 };
 
-bindCmd('btnIgnition', '[TX >> XMW] Ignition Packet: 0x15 (Raw) + 0x17 (Band)');
-bindCmd('btnStopXmw', '[TX >> XMW] Stop transmission: 0x16 + 0x18');
-bindCmd('btn50Hz', '[TX >> XMW] Set 50Hz notch filter (0x1B)');
-bindCmd('btn60Hz', '[TX >> XMW] Set 60Hz notch filter (0x1C)');
-bindCmd('btnBatterySky', '[TX >> XMW] Read battery level (0x06)');
-bindCmd('btnReadSn', '[TX >> XMW] Query SN (0xF4)');
-bindCmd('btnDetectMac', '[TX >> XMW] Detect classic Bluetooth MAC (0xFC)');
+const elIgnition = document.getElementById('btnIgnition');
+if (elIgnition) {
+  elIgnition.addEventListener('click', async () => {
+    addLog('[TX >> XMW] Dispatching 20-byte ignition frames: 0x15 (Raw) + 0x17 (Band)');
+    await sendHardwareBytes(makeXmwPacket(0x15), 'Ignition 0x15 (Raw)');
+    await new Promise((r) => setTimeout(r, 150));
+    await sendHardwareBytes(makeXmwPacket(0x17), 'Ignition 0x17 (Band)');
+  });
+}
 
-document.getElementById('btnSendSn').addEventListener('click', () => {
-  const sn = document.getElementById('inputWriteSn').value.trim();
-  if (sn) {
-    addLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
-    alert(`SN command sent: ${sn}`);
+const elStop = document.getElementById('btnStopXmw');
+if (elStop) {
+  elStop.addEventListener('click', async () => {
+    addLog('[TX >> XMW] Dispatching stop streaming commands: 0x16 + 0x18');
+    await sendHardwareBytes(makeXmwPacket(0x16), 'Stop Raw 0x16');
+    await new Promise((r) => setTimeout(r, 150));
+    await sendHardwareBytes(makeXmwPacket(0x18), 'Stop Band 0x18');
+  });
+}
+
+bindXmwCmd('btn50Hz', 0x1b, 'Set 50Hz notch filter');
+bindXmwCmd('btn60Hz', 0x1c, 'Set 60Hz notch filter');
+bindXmwCmd('btnBatterySky', 0x06, 'Read battery level');
+bindXmwCmd('btnReadSn', 0xf4, 'Query SN');
+bindXmwCmd('btnDetectMac', 0xfc, 'Detect classic Bluetooth MAC');
+
+const btnSendSn = document.getElementById('btnSendSn');
+if (btnSendSn) {
+  btnSendSn.addEventListener('click', async () => {
+    const snInput = document.getElementById('inputWriteSn');
+    const sn = snInput ? snInput.value.trim() : '';
+    if (sn) {
+      addLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
+      const pkt = new Uint8Array(20);
+      pkt[0] = 0x77;
+      pkt[1] = 0x01;
+      pkt[2] = 0xf2;
+      const encoder = new TextEncoder();
+      const snBytes = encoder.encode(sn).slice(0, 16);
+      pkt.set(snBytes, 3);
+      let sum = 0;
+      for (let i = 1; i < 19; i++) sum += pkt[i];
+      pkt[19] = (sum ^ 0xff) & 0xff;
+      await sendHardwareBytes(pkt, `Write SN ${sn}`);
+      alert(`SN command sent: ${sn}`);
+    }
+  });
+}
+
+// Hardware command bindings: ZKTeco ASCII commands
+const bindAsciiCmd = (id, cmdStr, desc) => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('click', async () => {
+      addLog(`[TX >> ASCII] ${cmdStr}`);
+      const encoder = new TextEncoder();
+      await sendHardwareBytes(encoder.encode(`${cmdStr}\n`), desc || cmdStr);
+    });
   }
-});
+};
 
-bindCmd('btnLicense', '[TX >>] license:?');
-bindCmd('btnBatteryZk', '[TX >>] battery:?');
-bindCmd('btnVersion', '[TX >>] version:?');
-bindCmd('btnEegOn', '[TX >>] eeg_data_on:1');
-bindCmd('btnEegOff', '[TX >>] eeg_data_on:0');
-bindCmd('btnRate256', '[TX >>] eeg_data_rate:2 (256Hz)');
-bindCmd('btnRate512', '[TX >>] eeg_data_rate:1 (512Hz)');
-bindCmd('btnMemsOn', '[TX >>] mems_on:1');
-bindCmd('btnMemsOff', '[TX >>] mems_on:0');
-bindCmd('btnDfuScan', '[TX >>] dfu_scan:1 (DFU OTA Ready Mode)');
+bindAsciiCmd('btnLicense', 'license:?', 'Check license');
+bindAsciiCmd('btnBatteryZk', 'battery:?', 'Read battery');
+bindAsciiCmd('btnVersion', 'version:?', 'Read version');
+bindAsciiCmd('btnEegOn', 'eeg_data_on:1', 'Enable EEG stream');
+bindAsciiCmd('btnEegOff', 'eeg_data_on:0', 'Disable EEG stream');
+bindAsciiCmd('btnRate256', 'eeg_data_rate:2', 'Set 256Hz rate');
+bindAsciiCmd('btnRate512', 'eeg_data_rate:1', 'Set 512Hz rate');
+bindAsciiCmd('btnMemsOn', 'mems_on:1', 'Enable MEMS motion stream');
+bindAsciiCmd('btnMemsOff', 'mems_on:0', 'Disable MEMS motion stream');
+bindAsciiCmd('btnDfuScan', 'dfu_scan:1', 'DFU OTA Ready Mode');
 
-document.getElementById('btnSendCustomCmd').addEventListener('click', () => {
-  const cmd = document.getElementById('inputCustomCmd').value.trim();
-  if (cmd) {
-    addLog(`[TX >>] ${cmd}`);
-    document.getElementById('inputCustomCmd').value = '';
-  }
-});
+const btnSendCustom = document.getElementById('btnSendCustomCmd');
+if (btnSendCustom) {
+  btnSendCustom.addEventListener('click', async () => {
+    const input = document.getElementById('inputCustomCmd');
+    const cmd = input ? input.value.trim() : '';
+    if (cmd) {
+      addLog(`[TX >>] ${cmd}`);
+      const encoder = new TextEncoder();
+      await sendHardwareBytes(encoder.encode(`${cmd}\n`), cmd);
+      if (input) input.value = '';
+    }
+  });
+}

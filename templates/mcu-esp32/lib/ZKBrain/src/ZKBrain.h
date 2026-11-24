@@ -9,8 +9,13 @@
  * ============================================================================
  */
 
+#if defined(ARDUINO)
 #include <Arduino.h>
+#endif
 #include <functional>
+#include <cstdint>
+
+class HardwareSerial;
 
 /**
  * High-level BCI Telemetry Data Structure

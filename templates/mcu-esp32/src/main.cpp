@@ -43,7 +43,11 @@ void updateOledDisplay() {
     // Header: Mode & Status
     display.setTextSize(1);
     display.setCursor(0, 0);
-    display.printf("ZKBrain SDK [%s]", MODE_BLE_CENTRAL ? "BLE" : "UART");
+#if MODE_UART_DIRECT
+    display.print("ZKBrain SDK [UART]");
+#else
+    display.print("ZKBrain SDK [BLE]");
+#endif
 
     display.setCursor(0, 10);
     if (g_eeg.isGoodContact()) {

@@ -24,12 +24,13 @@
     </view>
 
     <view class="device-name">{{deviceName}}</view>
-    <view class="device-meta">MAC: {{deviceMac}}  |  SN: ZK-2026-DEV001</view>
+    <view class="device-meta">MAC: {{deviceMac}}  |  Model: {{deviceModel || 'NRF52832'}}  |  SN: ZK-2026-DEV001</view>
 
     <view class="badge-group">
       <view class="chip-badge chip-blue">ZKBrain Core</view>
       <view class="chip-badge chip-teal">Single-Ch (FP1)</view>
       <view class="chip-badge chip-purple">ASCII + MEMS</view>
+      <view class="chip-badge chip-blue">Model: {{deviceModel || 'NRF52832'}}</view>
     </view>
 
     <button class="btn-primary {{isConnected ? 'btn-danger' : 'btn-connect'}}" bindtap="toggleConnect">
@@ -225,7 +226,7 @@
         <view class="device-item" wx:for="{{scannedDevices}}" wx:key="mac">
           <view class="device-info">
             <text class="item-name">{{item.name}}</text>
-            <text class="item-mac">{{item.mac}} | RSSI: {{item.rssi}} dBm</text>
+            <text class="item-mac">{{item.mac}} | Model: {{item.model || 'NRF52832'}} | RSSI: {{item.rssi}} dBm</text>
           </view>
           <button class="btn-item-connect" bindtap="connectScannedDevice" data-item="{{item}}">Connect</button>
         </view>

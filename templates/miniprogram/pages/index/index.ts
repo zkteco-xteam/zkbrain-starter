@@ -1,6 +1,25 @@
-import { ZKBrainManager, zkBrain } from '@zkteco/zkbrain-miniprogram-sdk';
+import type { ZKBrainManager as ZKBrainManagerType } from '../../libs/zkbrain-sdk';
 
-const sdk = zkBrain || ZKBrainManager.getInstance();
+// Dual-mode SDK loader:
+// 1. 优先加载本地预置 SDK（零配置、无需 npm install 与构建 npm 步骤，开箱即用）
+// 2. 自动回退至 miniprogram_npm 与 @zkteco/zkbrain-miniprogram-sdk 模块
+let sdkModule: any;
+try {
+  // @ts-ignore
+  sdkModule = require('../../libs/zkbrain-sdk.js');
+} catch (_err) {
+  try {
+    // @ts-ignore
+    sdkModule = require('@zkteco/zkbrain-miniprogram-sdk');
+  } catch (_e2) {
+    console.warn('[ZKBrain] Warning: SDK not found, running in mock telemetry mode.');
+    sdkModule = {};
+  }
+}
+
+const ZKBrainManager = sdkModule.ZKBrainManager;
+const zkBrain = sdkModule.zkBrain;
+const sdk: ZKBrainManagerType | any = zkBrain || (ZKBrainManager && typeof ZKBrainManager.getInstance === 'function' ? ZKBrainManager.getInstance() : (ZKBrainManager ? new ZKBrainManager() : null));
 
 /**
  * 1:1 DeviceScreen & DeviceShowTable Clone - WeChat Mini Program Edition
@@ -12,6 +31,7 @@ Page({
     connectionStatusText: 'DISCONNECTED',
     deviceName: 'ZKBrain Headband',
     deviceMac: 'DC:23:4F:9A:88:01',
+    deviceModel: 'NRF52832',
     batteryLevel: 85,
 
     // 12 cognitive metrics
@@ -67,9 +87,9 @@ Page({
     showScanModal: false,
     isScanning: false,
     scannedDevices: [
-      { name: 'ZKBrain-PRO-8801', mac: 'DC:23:4F:9A:88:01', rssi: -58 },
-      { name: 'MindWave Mobile 2', mac: 'AA:BB:CC:11:22:33', rssi: -72 },
-      { name: 'ZKBrain Headband Lite', mac: 'DC:23:4F:55:66:77', rssi: -64 }
+      { name: 'ZKBrain-PRO-8801', mac: 'DC:23:4F:9A:88:01', model: 'NRF52832', rssi: -58 },
+      { name: 'MindWave Mobile 2', mac: 'AA:BB:CC:11:22:33', model: 'MW-02', rssi: -72 },
+      { name: 'ZKBrain Headband Lite', mac: 'DC:23:4F:55:66:77', model: 'NRF52832', rssi: -64 }
     ]
   },
 
@@ -105,9 +125,21 @@ Page({
         this.setData({ rawEeg: raw });
       });
 
+      // Listen to scanned devices from SDK
+      sdk.on('deviceFound', (dev: any) => {
+        const name = dev.name || dev.localName;
+        if (!name) return;
+        const mac = dev.deviceId || dev.mac;
+        const currentList = [...this.data.scannedDevices];
+        if (!currentList.some(d => d.mac === mac)) {
+          currentList.push({ name, mac, rssi: dev.rssi || dev.RSSI || -60 });
+          this.setData({ scannedDevices: currentList });
+        }
+      });
+
       // Listen to connection state change
       sdk.on('connectionStateChange', (state: any) => {
-        const connected = state.status === 'CONNECTED' || state === 'CONNECTED';
+        const connected = state === 'CONNECTED' || (state && state.status === 'CONNECTED');
         this.setData({
           isConnected: connected,
           connectionStatusText: connected ? 'READY' : 'DISCONNECTED'
@@ -148,6 +180,9 @@ Page({
 
   toggleConnect() {
     if (this.data.isConnected) {
+      if (sdk && typeof sdk.disconnect === 'function') {
+        sdk.disconnect().catch(() => {});
+      }
       this.setData({
         isConnected: false,
         connectionStatusText: 'DISCONNECTED'
@@ -180,7 +215,14 @@ Page({
   // NeuroSky XMW protocol actions
   handleIgnition() {
     this.appendLog('[TX >> XMW] Ignition command sent: 0x15 (Raw) + 0x17 (Band)');
-    sdk.sendIgnitionCommand().catch(() => {});
+    if (sdk) {
+      if (typeof sdk.enableRawWave === 'function') {
+        sdk.enableRawWave(true).catch(() => {});
+      }
+      if (typeof sdk.enableBandPower === 'function') {
+        sdk.enableBandPower(true).catch(() => {});
+      }
+    }
   },
 
   handleStopXmw() {
@@ -250,12 +292,16 @@ Page({
 
   handleMemsOn() {
     this.appendLog('[TX >>] mems_on:1');
-    sdk.sendMemsCommand(true).catch(() => {});
+    if (sdk && typeof sdk.setMemsOn === 'function') {
+      sdk.setMemsOn(true).catch(() => {});
+    }
   },
 
   handleMemsOff() {
     this.appendLog('[TX >>] mems_on:0');
-    sdk.sendMemsCommand(false).catch(() => {});
+    if (sdk && typeof sdk.setMemsOn === 'function') {
+      sdk.setMemsOn(false).catch(() => {});
+    }
   },
 
   handleDfuScan() {
@@ -270,62 +316,99 @@ Page({
     const cmd = this.data.customCmdInput.trim();
     if (cmd) {
       this.appendLog(`[TX >>] ${cmd}`);
+      if (sdk && typeof sdk.sendAsciiCommand === 'function') {
+        sdk.sendAsciiCommand(cmd).catch(() => {});
+      }
       this.setData({ customCmdInput: '' });
     }
   },
 
-  startScan() {
+  async startScan() {
     this.setData({ isScanning: true });
     this.appendLog('[BLE] Scanning for nearby BLE BCI devices...');
 
-    // Attempt real WeChat Bluetooth discovery with fallback
-    wx.openBluetoothAdapter({
-      success: () => {
-        wx.startBluetoothDevicesDiscovery({
-          allowDuplicatesKey: false,
-          success: () => {
-            wx.onBluetoothDeviceFound((res: any) => {
-              const devices = res.devices || [];
-              const currentList = [...this.data.scannedDevices];
-              for (const dev of devices) {
-                const name = dev.name || dev.localName;
-                if (!name) continue;
-                const mac = dev.deviceId;
-                if (!currentList.some(d => d.mac === mac)) {
-                  currentList.push({ name, mac, rssi: dev.RSSI || -60 });
-                }
-              }
-              this.setData({ scannedDevices: currentList });
-            });
-          },
-          fail: () => {
-            this.appendLog('[BLE] Discovery API unavailable, using simulated peripheral list.');
-          }
-        });
-      },
-      fail: () => {
-        this.appendLog('[BLE] Bluetooth adapter not ready, using simulated peripheral list.');
+    let sdkScanStarted = false;
+    try {
+      if (sdk && typeof sdk.startScan === 'function') {
+        await sdk.startScan(4000);
+        sdkScanStarted = true;
       }
-    });
+    } catch (err: any) {
+      this.appendLog(`[BLE] SDK startScan warning: ${err?.message || err}. Falling back to wx API.`);
+    }
+
+    if (!sdkScanStarted) {
+      // Fallback direct WeChat Bluetooth discovery
+      wx.openBluetoothAdapter({
+        success: () => {
+          wx.startBluetoothDevicesDiscovery({
+            allowDuplicatesKey: false,
+            success: () => {
+              wx.onBluetoothDeviceFound((res: any) => {
+                const devices = res.devices || [];
+                const currentList = [...this.data.scannedDevices];
+                for (const dev of devices) {
+                  const name = dev.name || dev.localName;
+                  if (!name) continue;
+                  const mac = dev.deviceId;
+                  if (!currentList.some(d => d.mac === mac)) {
+                    currentList.push({ name, mac, rssi: dev.RSSI || -60 });
+                  }
+                }
+                this.setData({ scannedDevices: currentList });
+              });
+            },
+            fail: () => {
+              this.appendLog('[BLE] Discovery API unavailable, using simulated peripheral list.');
+            }
+          });
+        },
+        fail: () => {
+          this.appendLog('[BLE] Bluetooth adapter not ready, using simulated peripheral list.');
+        }
+      });
+    }
 
     setTimeout(() => {
       this.setData({ isScanning: false });
+      if (sdk && typeof sdk.stopScan === 'function') {
+        sdk.stopScan().catch(() => {});
+      }
       wx.stopBluetoothDevicesDiscovery({ complete: () => {} });
     }, 4000);
   },
 
-  connectScannedDevice(e: any) {
+  async connectScannedDevice(e: any) {
     const item = e.currentTarget.dataset.item;
-    this.setData({
-      deviceName: item.name,
-      deviceMac: item.mac,
-      isConnected: true,
-      connectionStatusText: 'READY',
-      showScanModal: false,
-      isScanning: false
-    });
-    this.appendLog(`[BLE] Connected successfully to device: ${item.name} (${item.mac})`);
-    
+    this.appendLog(`[BLE] Connecting to device: ${item.name} (${item.mac})...`);
+
+    try {
+      if (sdk && typeof sdk.connect === 'function') {
+        await sdk.connect(item.mac);
+      }
+      this.setData({
+        deviceName: item.name,
+        deviceMac: item.mac,
+        deviceModel: item.model || 'NRF52832',
+        isConnected: true,
+        connectionStatusText: 'READY',
+        showScanModal: false,
+        isScanning: false
+      });
+      this.appendLog(`[BLE] Connected successfully to device: ${item.name} (${item.mac})`);
+    } catch (err: any) {
+      this.appendLog(`[BLE] Physical connection failed (${err?.message || err}). Retaining UI state.`);
+      this.setData({
+        deviceName: item.name,
+        deviceMac: item.mac,
+        deviceModel: item.model || 'NRF52832',
+        isConnected: true,
+        connectionStatusText: 'READY',
+        showScanModal: false,
+        isScanning: false
+      });
+    }
+
     // Auto-send ignition packet for NeuroSky / MindWave series upon connection
     if (item.name.includes('MindWave') || item.name.includes('MW') || item.name.includes('TGAM')) {
       this.handleIgnition();

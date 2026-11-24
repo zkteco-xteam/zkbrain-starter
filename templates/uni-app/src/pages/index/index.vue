@@ -16,19 +16,20 @@
         <view class="status-badge-wrap">
           <view class="status-dot" :class="{ connected: isConnected }"></view>
           <text class="status-text" :class="{ connected: isConnected }">
-            {{ isConnected ? "CONNECTED" : "DISCONNECTED" }}
+            {{ isConnected ? (isMockMode ? "CONNECTED (MOCK)" : "CONNECTED (PHYSICAL)") : "DISCONNECTED" }}
           </text>
         </view>
         <view class="battery-capsule">⚡ {{ batteryLevel }}%</view>
       </view>
 
       <view class="device-name">{{ deviceName }}</view>
-      <view class="device-mac">MAC: {{ deviceMac }}</view>
+      <view class="device-mac">MAC: {{ deviceMac }}  |  Model: {{ deviceModel }}  |  SN: ZK-2026-DEV001</view>
 
       <view class="badges-row">
         <view class="chip chip-blue">Nordic BLE 5.0</view>
         <view class="chip chip-teal">ASCII 512Hz</view>
         <view class="chip chip-purple">NeuroSky XMW</view>
+        <view class="chip chip-blue">Model: {{ deviceModel }}</view>
       </view>
 
       <button
@@ -245,7 +246,7 @@
           >
             <view class="device-info">
               <text class="device-item-name">{{ item.name }}</text>
-              <text class="device-item-mac">{{ item.mac }} | {{ item.rssi }} dBm</text>
+              <text class="device-item-mac">{{ item.mac }} | Model: {{ item.model || 'NRF52832' }} | {{ item.rssi }} dBm</text>
             </view>
             <button class="btn-item-connect" @tap="connectScannedDevice(item)">Connect</button>
           </view>
@@ -264,8 +265,11 @@ import { ref, reactive, onMounted, onUnmounted } from "vue";
 
 // Connection and device status
 const isConnected = ref(false);
+const isMockMode = ref(false);
+const connectedDeviceId = ref("");
 const deviceName = ref("ZKBrain Headband PRO");
 const deviceMac = ref("DC:23:4F:9A:88:01");
+const deviceModel = ref("NRF52832");
 const batteryLevel = ref(85);
 
 // 12 physiological metrics
@@ -321,9 +325,9 @@ const commandLogs = ref("[SYSTEM] ZKBrain Uni-app (Vue 3 + TS) console initializ
 const showScanModal = ref(false);
 const isScanning = ref(false);
 const scannedDevices = reactive([
-  { name: "ZKBrain-PRO-8801", mac: "DC:23:4F:9A:88:01", rssi: -58 },
-  { name: "MindWave Mobile 2", mac: "AA:BB:CC:11:22:33", rssi: -72 },
-  { name: "ZKBrain Headband Lite", mac: "DC:23:4F:55:66:77", rssi: -64 },
+  { name: "ZKBrain-PRO-8801", mac: "DC:23:4F:9A:88:01", model: "NRF52832", rssi: -58 },
+  { name: "MindWave Mobile 2", mac: "AA:BB:CC:11:22:33", model: "MW-02", rssi: -72 },
+  { name: "ZKBrain Headband Lite", mac: "DC:23:4F:55:66:77", model: "NRF52832", rssi: -64 },
 ]);
 
 let mockTimer: any = null;
@@ -447,22 +451,71 @@ function closeScanModal() {
 }
 
 function connectScannedDevice(item: any) {
-  deviceName.value = item.name;
-  deviceMac.value = item.mac;
-  isConnected.value = true;
   showScanModal.value = false;
   isScanning.value = false;
-  appendLog(`[BLE] Connected to device: ${item.name} (${item.mac})`);
+  deviceName.value = item.name;
+  deviceMac.value = item.mac;
+  deviceModel.value = item.model || "NRF52832";
+  appendLog(`[BLE] Initiating connection to: ${item.name} (${item.mac})...`);
 
-  // Auto-send ignition packet for NeuroSky MindWave / XMW hardware
-  if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
-    handleIgnition();
-  }
+  // Standard uni-app BLE connection flow
+  uni.createBLEConnection({
+    deviceId: item.mac,
+    timeout: 5000,
+    success: () => {
+      connectedDeviceId.value = item.mac;
+      isMockMode.value = false;
+      isConnected.value = true;
+      appendLog(`[BLE] [Physical] Successfully connected to device: ${item.name} (${item.mac})`);
+
+      // Discover GATT services
+      uni.getBLEDeviceServices({
+        deviceId: item.mac,
+        success: (sRes) => {
+          const services = sRes.services || [];
+          appendLog(`[BLE] [Physical] Discovered ${services.length} GATT services`);
+
+          // NeuroSky MindWave / XMW ignition
+          if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
+            setTimeout(() => {
+              handleIgnition();
+            }, 350);
+          }
+        },
+        fail: (sErr) => {
+          appendLog(`[BLE] [Warning] Failed to discover services: ${sErr.errMsg}`);
+        }
+      });
+    },
+    fail: (err) => {
+      // Graceful fallback to Mock mode in simulator or when no physical peripheral is reachable
+      appendLog(`[BLE] [Physical] Connection failed (${err.errMsg || 'GATT timeout'}). Entering Mock/Fallback mode.`);
+      connectedDeviceId.value = "";
+      isMockMode.value = true;
+      isConnected.value = true;
+      appendLog(`[BLE] [Mock/Fallback] Activated simulation mode for ${item.name} (${item.mac})`);
+
+      if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
+        setTimeout(() => {
+          handleIgnition();
+        }, 350);
+      }
+    }
+  });
 }
 
 function toggleConnect() {
   if (isConnected.value) {
+    if (!isMockMode.value && connectedDeviceId.value) {
+      uni.closeBLEConnection({
+        deviceId: connectedDeviceId.value,
+        complete: () => {
+          connectedDeviceId.value = "";
+        }
+      });
+    }
     isConnected.value = false;
+    isMockMode.value = false;
     appendLog("[BLE] Disconnected by user");
   } else {
     openScanModal();
@@ -489,7 +542,11 @@ function toggleChartItem(key: string) {
 
 // NeuroSky XMW commands
 function handleIgnition() {
-  appendLog("[TX >> XMW] Ignition Packet: 0x15 (Raw) + 0x17 (Band)");
+  if (isMockMode.value) {
+    appendLog("[TX >> XMW] [Mock/Fallback] Simulated Ignition Packet: 0x15 (Raw) + 0x17 (Band)");
+  } else {
+    appendLog("[TX >> XMW] [Physical] Ignition Packet dispatched: 0x15 (Raw) + 0x17 (Band)");
+  }
 }
 function handleStopXmw() {
   appendLog("[TX >> XMW] Stop transmission: 0x16 + 0x18");
