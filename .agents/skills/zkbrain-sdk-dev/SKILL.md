@@ -13,6 +13,23 @@ This skill serves as the sole authoritative guide for application development an
 
 ---
 
+## 0. Single Source of Truth: zkbrain as the Sole Benchmark / 核心基准：所有 SDK 必须以 zkbrain 为母本对齐
+
+1. **`zkbrain/` is the Universal Benchmark / zkbrain 为全平台唯一权威母本**：
+   - The root KMP module [`zkbrain/`](file:///e:/zkt_git_project/blink/project_kpm/zkbrain/) (including C++ core [`zkbrain/src/main/cpp/ZKBrainParserCore.cpp`](file:///e:/zkt_git_project/blink/project_kpm/zkbrain/src/main/cpp/ZKBrainParserCore.cpp)) is the **Single Source of Truth (SSOT)** for all BCI logic, models, protocols, state machines, and algorithms.
+   - 根目录 `zkbrain/`（含 C++ 双模解析器与 Kotlin Multiplatform 全栈抽象）是整个脑机接口生态的**唯一权威基准 (SSOT)**。
+2. **All SDKs Must Synchronize to zkbrain / 所有端侧 SDK 必须无条件跟随 zkbrain 对齐**：
+   - 所有端侧 SDK（小程序 `zkbrain-miniprogram-sdk`、Web `zkbrain-web-sdk`、Windows `zkbrain-windows-sdk`）以及 15 款脚手架模板，其数据模型、事件时序、点火机制、协议路由与云端三表封包，**必须 100% 严格对齐 `zkbrain`**，严禁私自变更。
+3. **Template to SDK Mapping / 模板与 SDK 的精准映射矩阵**：
+   - `android-compose` & `android-native` ➔ 直接接入 `zkbrain` (AAR/Maven)
+   - `ios-swiftui` ➔ 直接接入 `zkbrain` (SPM/Framework)
+   - `miniprogram` ➔ 直接接入 `zkbrain-miniprogram-sdk` (商业混淆版 `zkbrain-sdk.obf.js`)
+   - `web-ts` & `electron-desktop` ➔ 直接接入 `zkbrain-web-sdk` (`@zkteco/zkbrain-web-sdk`)
+   - `windows-desktop` ➔ 直接接入 `zkbrain-windows-sdk` (`zkbrain_sec.dll` + C#/Python)
+   - 其它跨端模板（Flutter, Uni-app, RN, HarmonyOS, Unity, ESP32, Python, 树莓派）全量遵循 `zkbrain` 协议标准。
+
+---
+
 ## 1. Core Reference Contract Index / 核心参考契约索引
 
 Before writing code, consult the following reference files according to specific requirements:

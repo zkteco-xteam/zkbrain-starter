@@ -6,6 +6,10 @@
 
 ## 1. 核心上下文与契约约束（杜绝幻觉）
 
+0. **所有 SDK 与模板必须以 zkbrain 为唯一母本基准（SSOT）**：
+   - 根工程的 `zkbrain/`（KMP 核心 + C++ 双模解析器）是整个脑机接口生态的唯一真理源 (Single Source of Truth)；
+   - 所有的分支 SDK（小程序 `zkbrain-miniprogram-sdk`、Web `zkbrain-web-sdk`、Windows `zkbrain-windows-sdk`）以及 15 款脚手架模板，其数据模型、事件时序、点火机制、协议路由与云端三表封包，必须 100% 严格跟随并对齐 `zkbrain`，严禁私自变更或各端割裂。
+
 1. **绝对禁止瞎编脑电 API**：
    - 所有的脑机设备连接、数据消费与控制方法，必须严格参考 `.agents/skills/zkbrain-sdk-dev/references/api-signatures.md`；
    - 任何高频代码必须优先复用 `.agents/skills/zkbrain-sdk-dev/references/recipes.md` 中的 20 行黄金样板。

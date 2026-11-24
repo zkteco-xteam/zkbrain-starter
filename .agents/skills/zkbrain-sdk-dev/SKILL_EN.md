@@ -11,6 +11,22 @@ This skill serves as the sole authoritative guide for application development an
 
 ---
 
+## 0. Single Source of Truth: zkbrain as the Sole Benchmark
+
+1. **`zkbrain/` is the Universal Benchmark**:
+   - The root KMP module `zkbrain/` (including C++ core `zkbrain/src/main/cpp/ZKBrainParserCore.cpp`) is the **Single Source of Truth (SSOT)** for all BCI logic, models, protocols, state machines, and algorithms.
+2. **All SDKs Must Synchronize to zkbrain**:
+   - All platform SDKs (`zkbrain-miniprogram-sdk`, `zkbrain-web-sdk`, `zkbrain-windows-sdk`) and all 15 starter templates must strictly follow data structures, event sequencing, ignition mechanisms, protocol routing, and cloud 3-table format defined in `zkbrain`.
+3. **Template to SDK Mapping**:
+   - `android-compose` & `android-native` ➔ direct `zkbrain` AAR/Maven
+   - `ios-swiftui` ➔ direct `zkbrain` SPM/Framework
+   - `miniprogram` ➔ direct `zkbrain-miniprogram-sdk` (commercial `zkbrain-sdk.obf.js`)
+   - `web-ts` & `electron-desktop` ➔ direct `zkbrain-web-sdk` (`@zkteco/zkbrain-web-sdk`)
+   - `windows-desktop` ➔ direct `zkbrain-windows-sdk` (`zkbrain_sec.dll` + C#/Python)
+   - Other templates follow the unified `zkbrain` protocol specifications.
+
+---
+
 ## 1. Core Reference Contract Index
 
 Before writing code, consult the following reference files according to specific requirements:
