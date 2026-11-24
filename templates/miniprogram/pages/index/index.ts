@@ -29,35 +29,35 @@ Page({
   data: {
     isConnected: false,
     connectionStatusText: 'DISCONNECTED',
-    deviceName: 'ZKBrain Headband',
-    deviceMac: 'DC:23:4F:9A:88:01',
-    deviceModel: 'NRF52832',
-    batteryLevel: 85,
+    deviceName: '--',
+    deviceMac: '--',
+    deviceModel: '--',
+    batteryLevel: 0,
 
     // 12 cognitive metrics
-    attention: 75,
-    meditation: 68,
-    signalQuality: 0,
-    rawEeg: 128,
+    attention: 0,
+    meditation: 0,
+    signalQuality: 200,
+    rawEeg: 0,
     waves: {
-      delta: 14500,
-      theta: 8900,
-      lowAlpha: 16200,
-      highAlpha: 21500,
-      lowBeta: 19800,
-      highBeta: 11400,
-      lowGamma: 4800,
-      middleGamma: 2200
+      delta: 0,
+      theta: 0,
+      lowAlpha: 0,
+      highAlpha: 0,
+      lowBeta: 0,
+      highBeta: 0,
+      lowGamma: 0,
+      middleGamma: 0
     },
 
     // MEMS posture & Euler angles
-    memsRoll: 1.2,
-    memsPitch: -0.5,
-    memsYaw: 14.8,
-    memsQ0: 0.992,
-    memsQ1: 0.010,
-    memsQ2: -0.004,
-    memsQ3: 0.129,
+    memsRoll: 0.0,
+    memsPitch: 0.0,
+    memsYaw: 0.0,
+    memsQ0: 1.0,
+    memsQ1: 0.0,
+    memsQ2: 0.0,
+    memsQ3: 0.0,
 
     // Channel toggle
     isFp1Checked: true,
@@ -81,16 +81,12 @@ Page({
     // Command & Terminal logs
     customCmdInput: '',
     writeSnInput: '',
-    commandLogs: '[System] ZKBrain WeChat MiniProgram console initialized successfully.\n',
+    commandLogs: '[System] ZKBrain WeChat MiniProgram console initialized.\n',
 
     // Modal & Scan state
     showScanModal: false,
     isScanning: false,
-    scannedDevices: [
-      { name: 'ZKBrain-PRO-8801', mac: 'DC:23:4F:9A:88:01', model: 'NRF52832', rssi: -58 },
-      { name: 'MindWave Mobile 2', mac: 'AA:BB:CC:11:22:33', model: 'MW-02', rssi: -72 },
-      { name: 'ZKBrain Headband Lite', mac: 'DC:23:4F:55:66:77', model: 'NRF52832', rssi: -64 }
-    ]
+    scannedDevices: [] as Array<{ name: string; mac: string; model?: string; rssi: number }>
   },
 
   onLoad() {
@@ -182,10 +178,30 @@ Page({
     if (this.data.isConnected) {
       if (sdk && typeof sdk.disconnect === 'function') {
         sdk.disconnect().catch(() => {});
+      } else if (this.data.deviceMac && this.data.deviceMac !== '--') {
+        wx.closeBLEConnection({ deviceId: this.data.deviceMac, complete: () => {} });
       }
       this.setData({
         isConnected: false,
-        connectionStatusText: 'DISCONNECTED'
+        connectionStatusText: 'DISCONNECTED',
+        deviceName: '--',
+        deviceMac: '--',
+        deviceModel: '--',
+        batteryLevel: 0,
+        attention: 0,
+        meditation: 0,
+        signalQuality: 200,
+        rawEeg: 0,
+        waves: {
+          delta: 0,
+          theta: 0,
+          lowAlpha: 0,
+          highAlpha: 0,
+          lowBeta: 0,
+          highBeta: 0,
+          lowGamma: 0,
+          middleGamma: 0
+        }
       });
       this.appendLog('[BLE] Device disconnected by user.');
     } else {
@@ -324,26 +340,28 @@ Page({
   },
 
   async startScan() {
-    this.setData({ isScanning: true });
-    this.appendLog('[BLE] Scanning for nearby BLE BCI devices...');
+    this.setData({ isScanning: true, scannedDevices: [] });
+    this.appendLog('[BLE] Starting physical Bluetooth adapter scan...');
 
     let sdkScanStarted = false;
     try {
       if (sdk && typeof sdk.startScan === 'function') {
-        await sdk.startScan(4000);
+        await sdk.startScan(6000);
         sdkScanStarted = true;
       }
     } catch (err: any) {
-      this.appendLog(`[BLE] SDK startScan warning: ${err?.message || err}. Falling back to wx API.`);
+      this.appendLog(`[BLE] SDK startScan note: ${err?.message || err}. Falling back to native wx BLE API.`);
     }
 
     if (!sdkScanStarted) {
-      // Fallback direct WeChat Bluetooth discovery
+      // Direct WeChat Bluetooth Adapter initialization & discovery
       wx.openBluetoothAdapter({
         success: () => {
           wx.startBluetoothDevicesDiscovery({
             allowDuplicatesKey: false,
+            powerLevel: 'high',
             success: () => {
+              this.appendLog('[BLE] Native discovery active. Listening for BCI advertisements...');
               wx.onBluetoothDeviceFound((res: any) => {
                 const devices = res.devices || [];
                 const currentList = [...this.data.scannedDevices];
@@ -358,13 +376,22 @@ Page({
                 this.setData({ scannedDevices: currentList });
               });
             },
-            fail: () => {
-              this.appendLog('[BLE] Discovery API unavailable, using simulated peripheral list.');
+            fail: (err) => {
+              this.appendLog(`[BLE] startBluetoothDevicesDiscovery failed: ${err.errMsg || err}`);
             }
           });
         },
-        fail: () => {
-          this.appendLog('[BLE] Bluetooth adapter not ready, using simulated peripheral list.');
+        fail: (res: any) => {
+          if (res.errCode === 10001) {
+            this.appendLog('[BLE] Bluetooth is powered off on this phone. Please enable Bluetooth.');
+            wx.showModal({
+              title: 'Bluetooth Disabled',
+              content: 'Please turn on Bluetooth on your device to discover BCI headbands.',
+              showCancel: false
+            });
+          } else {
+            this.appendLog(`[BLE] openBluetoothAdapter failed: ${res.errMsg || res}`);
+          }
         }
       });
     }
@@ -375,43 +402,58 @@ Page({
         sdk.stopScan().catch(() => {});
       }
       wx.stopBluetoothDevicesDiscovery({ complete: () => {} });
-    }, 4000);
+      this.appendLog(`[BLE] Scan cycle complete. Found ${this.data.scannedDevices.length} nearby device(s).`);
+    }, 6000);
   },
 
   async connectScannedDevice(e: any) {
     const item = e.currentTarget.dataset.item;
-    this.appendLog(`[BLE] Connecting to device: ${item.name} (${item.mac})...`);
+    this.appendLog(`[BLE] Connecting to physical device: ${item.name} (${item.mac})...`);
+    wx.showLoading({ title: 'Connecting BLE...' });
 
     try {
       if (sdk && typeof sdk.connect === 'function') {
         await sdk.connect(item.mac);
+      } else {
+        // Fallback direct WeChat BLE connection
+        await new Promise<void>((resolve, reject) => {
+          wx.createBLEConnection({
+            deviceId: item.mac,
+            timeout: 10000,
+            success: () => resolve(),
+            fail: (err) => reject(new Error(err.errMsg || 'BLE connection failed'))
+          });
+        });
       }
-      this.setData({
-        deviceName: item.name,
-        deviceMac: item.mac,
-        deviceModel: item.model || 'NRF52832',
-        isConnected: true,
-        connectionStatusText: 'READY',
-        showScanModal: false,
-        isScanning: false
-      });
-      this.appendLog(`[BLE] Connected successfully to device: ${item.name} (${item.mac})`);
-    } catch (err: any) {
-      this.appendLog(`[BLE] Physical connection failed (${err?.message || err}). Retaining UI state.`);
-      this.setData({
-        deviceName: item.name,
-        deviceMac: item.mac,
-        deviceModel: item.model || 'NRF52832',
-        isConnected: true,
-        connectionStatusText: 'READY',
-        showScanModal: false,
-        isScanning: false
-      });
-    }
 
-    // Auto-send ignition packet for NeuroSky / MindWave series upon connection
-    if (item.name.includes('MindWave') || item.name.includes('MW') || item.name.includes('TGAM')) {
-      this.handleIgnition();
+      this.setData({
+        deviceName: item.name,
+        deviceMac: item.mac,
+        deviceModel: item.model || 'BCI-Device',
+        isConnected: true,
+        connectionStatusText: 'CONNECTED',
+        showScanModal: false,
+        isScanning: false
+      });
+      wx.hideLoading();
+      wx.showToast({ title: 'Connected', icon: 'success' });
+      this.appendLog(`[BLE] Connected successfully to physical device: ${item.name} (${item.mac})`);
+
+      // Auto-send ignition packet for NeuroSky / MindWave series upon connection
+      if (item.name.includes('MindWave') || item.name.includes('MW') || item.name.includes('TGAM')) {
+        this.handleIgnition();
+      }
+    } catch (err: any) {
+      wx.hideLoading();
+      const errorMsg = err?.message || JSON.stringify(err);
+      this.appendLog(`[BLE] Physical connection failed: ${errorMsg}`);
+      this.setData({
+        isConnected: false,
+        connectionStatusText: 'DISCONNECTED',
+        showScanModal: false,
+        isScanning: false
+      });
+      wx.showToast({ title: 'Connect Failed', icon: 'error' });
     }
   }
 });
