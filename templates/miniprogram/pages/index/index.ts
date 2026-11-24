@@ -80,7 +80,6 @@ Page({
 
     // Command & Terminal logs
     customCmdInput: '',
-    writeSnInput: '',
     commandLogs: '[System] ZKBrain WeChat MiniProgram console initialized.\n',
 
     // Modal & Scan state
@@ -255,26 +254,6 @@ Page({
 
   handleBatterySky() {
     this.appendLog('[TX >> XMW] Read battery level (0x06)');
-  },
-
-  handleReadSn() {
-    this.appendLog('[TX >> XMW] Query serial number SN (0xF4)');
-  },
-
-  handleDetectMac() {
-    this.appendLog('[TX >> XMW] Probe classic Bluetooth MAC (0xFC)');
-  },
-
-  onWriteSnInput(e: any) {
-    this.setData({ writeSnInput: e.detail.value });
-  },
-
-  handleWriteSn() {
-    const sn = this.data.writeSnInput.trim();
-    if (sn) {
-      this.appendLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
-      wx.showToast({ title: 'SN command sent', icon: 'none' });
-    }
   },
 
   // ZKBrain proprietary device console actions

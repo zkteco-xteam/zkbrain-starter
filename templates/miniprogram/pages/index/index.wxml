@@ -83,7 +83,7 @@
       <text class="card-title-icon">⚙️</text>
       <text>NeuroSky / MindWave Protocol Console</text>
     </view>
-    <view class="card-subtitle">Supports 20-byte binary ignition frame, notch filter, SN read/write and classic MAC probing</view>
+    <view class="card-subtitle">Supports 20-byte binary ignition frame, notch filter, and battery telemetry</view>
     
     <view class="btn-grid">
       <button class="action-btn btn-green" bindtap="handleIgnition">🚀 Ignition (0x15/17)</button>
@@ -91,13 +91,6 @@
       <button class="action-btn btn-gray" bindtap="handleFilter50">50Hz Notch (0x1B)</button>
       <button class="action-btn btn-gray" bindtap="handleFilter60">60Hz Notch (0x1C)</button>
       <button class="action-btn btn-orange" bindtap="handleBatterySky">Battery (0x06)</button>
-      <button class="action-btn btn-orange" bindtap="handleReadSn">Serial SN (0xF4)</button>
-      <button class="action-btn btn-purple" bindtap="handleDetectMac">Classic MAC (0xFC)</button>
-    </view>
-
-    <view class="sn-input-row">
-      <input class="mini-input" value="{{writeSnInput}}" bindinput="onWriteSnInput" placeholder="Enter serial number SN..." />
-      <button class="btn-sn" bindtap="handleWriteSn">Write SN (0xF2)</button>
     </view>
   </view>
 
