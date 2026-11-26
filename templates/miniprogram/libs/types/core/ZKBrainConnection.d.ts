@@ -22,6 +22,8 @@ export declare class ZKBrainConnection {
     private connectTimer;
     private snFallbackTimer;
     private batteryPollTimer;
+    private onCharValueChangeBound;
+    private onConnStateChangeBound;
     onStateChange?: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
     onError?: (error: {
         code: number;
@@ -89,6 +91,18 @@ export declare class ZKBrainConnection {
      * 激活 ZKTeco / BrainLink 系列重力加速度传感器
      */
     activateBrainLinkGravity(): Promise<void>;
+    /**
+     * 发送 XMW (MindWave) 专属 20 字节二进制指令包 (1:1 对齐 shared1 规范)
+     */
+    sendXmwCommand(cmdCode: number, params?: Uint8Array | number[]): Promise<void>;
+    /**
+     * 写入设备 SN (OpCode 0xF2, 最多 16 字节 ASCII)
+     */
+    writeSn(sn: string): Promise<void>;
+    /**
+     * 进入 OTA 升级模式 (OpCode 0xF6)
+     */
+    enterOta(): Promise<void>;
     /**
      * 写入控制指令到脑机设备 (支持 write 与 writeNoResponse 双模自动切换)
      */

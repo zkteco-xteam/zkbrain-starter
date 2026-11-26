@@ -68,6 +68,10 @@ class ZKBrainBleService extends ChangeNotifier {
     return true;
   }
 
+  static const List<String> bciWhitelistPrefixes = [
+    "ZKBrain", "XMind", "XFocus", "XSleep", "BrainLink", "MindWave", "xpain", "MW", "TGAM"
+  ];
+
   /// Start scanning nearby BLE BCI devices
   Future<void> startScan() async {
     final hasPerm = await ensureBluetoothPermissions();
@@ -79,7 +83,11 @@ class ZKBrainBleService extends ChangeNotifier {
 
     _scanSub?.cancel();
     _scanSub = FlutterBluePlus.scanResults.listen((results) {
-      scanResults = results;
+      scanResults = results.where((r) {
+        final name = r.device.platformName.isNotEmpty ? r.device.platformName : r.advertisementData.advName;
+        if (name.isEmpty) return false;
+        return bciWhitelistPrefixes.any((p) => name.toLowerCase().startsWith(p.toLowerCase()));
+      }).toList();
       notifyListeners();
     });
 

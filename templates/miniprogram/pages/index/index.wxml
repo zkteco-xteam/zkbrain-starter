@@ -1,234 +1,387 @@
-<!-- 1:1 DeviceScreen & DeviceShowTable Clone - WeChat Mini Program Edition -->
+<!-- 1:1 DeviceScreen & HomeScreen (Dashboard) - WeChat Mini Program Edition -->
 <view class="container">
-  <!-- Section 1: Header Actions -->
+  <!-- Top Navigation Bar & Global Status -->
   <view class="header-bar">
-    <text class="page-title">Device Management</text>
+    <view class="tab-switcher">
+      <view class="tab-item {{currentTab === 'dashboard' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="dashboard">
+        <text class="tab-icon">💻</text> Dashboard
+      </view>
+      <view class="tab-item {{currentTab === 'device' ? 'tab-active' : ''}}" bindtap="switchTab" data-tab="device">
+        <text class="tab-icon">⚙️</text> Device Management
+      </view>
+    </view>
     <view class="header-actions">
       <button class="top-btn btn-search" bindtap="openScanModal">🔍 Search</button>
-      <button class="top-btn btn-dfu" bindtap="handleDfuUpgrade">🚀 DFU Upgrade</button>
-      <view class="badge-authorized">Authorized</view>
+      <button class="top-btn btn-dfu" bindtap="handleDfuUpgrade">🚀 DFU</button>
+      <view class="badge-authorized">Ready</view>
     </view>
   </view>
 
-  <!-- Section 2: Unified Device Status Card -->
-  <view class="card">
-    <view class="status-header">
-      <view class="status-left">
-        <view class="status-dot {{isConnected ? 'dot-green' : 'dot-red'}}"></view>
-        <text class="status-text {{isConnected ? 'text-green' : 'text-red'}}">{{connectionStatusText}}</text>
-      </view>
-      <view class="battery-capsule">
-        <text class="battery-icon">🔋</text>
-        <text class="battery-val">{{batteryLevel}}%</text>
-      </view>
-    </view>
-
-    <view class="device-name">{{deviceName}}</view>
-    <view class="device-meta">MAC: {{deviceMac}}  |  Model: {{deviceModel || 'NRF52832'}}  |  SN: ZK-2026-DEV001</view>
-
-    <view class="badge-group">
-      <view class="chip-badge chip-blue">ZKBrain Core</view>
-      <view class="chip-badge chip-teal">Single-Ch (FP1)</view>
-      <view class="chip-badge chip-purple">ASCII + MEMS</view>
-      <view class="chip-badge chip-blue">Model: {{deviceModel || 'NRF52832'}}</view>
-    </view>
-
-    <button class="btn-primary {{isConnected ? 'btn-danger' : 'btn-connect'}}" bindtap="toggleConnect">
-      {{isConnected ? 'Disconnect' : 'Scan & Connect'}}
-    </button>
-  </view>
-
-  <!-- Section 3: Channel Settings Card -->
-  <view class="card">
-    <view class="card-title">
-      <text class="card-title-icon">⚙️</text>
-      <text>Channel Settings</text>
-    </view>
-    <view class="channel-row">
-      <checkbox-group bindchange="onChannelChange">
-        <label class="checkbox-label">
-          <checkbox value="fp1" checked="{{isFp1Checked}}" color="#2563eb" />
-          <text>Left (FP1)</text>
-        </label>
-        <label class="checkbox-label disabled">
-          <checkbox value="fp2" disabled color="#94a3b8" />
-          <text>Right (FP2) [Unsupported]</text>
-        </label>
-      </checkbox-group>
-    </view>
-  </view>
-
-  <!-- Section 4: Chart Display Settings Card -->
-  <view class="card">
-    <view class="card-title">
-      <text class="card-title-icon">📈</text>
-      <text>Chart Display Settings</text>
-    </view>
-    <view class="chart-chips-grid">
-      <view 
-        wx:for="{{chartToggles}}" 
-        wx:key="key" 
-        class="chart-chip {{item.checked ? 'chip-active' : ''}}"
-        bindtap="toggleChartItem"
-        data-key="{{item.key}}"
-      >
-        {{item.key}}
-      </view>
-    </view>
-  </view>
-
-  <!-- Section 5: NeuroSky / MindWave Protocol Console -->
-  <view class="card">
-    <view class="card-title">
-      <text class="card-title-icon">⚙️</text>
-      <text>NeuroSky / MindWave Protocol Console</text>
-    </view>
-    <view class="card-subtitle">Supports 20-byte binary ignition frame, notch filter, and battery telemetry</view>
-    
-    <view class="btn-grid">
-      <button class="action-btn btn-green" bindtap="handleIgnition">🚀 Ignition (0x15/17)</button>
-      <button class="action-btn btn-red" bindtap="handleStopXmw">🛑 Stop (0x16/18)</button>
-      <button class="action-btn btn-gray" bindtap="handleFilter50">50Hz Notch (0x1B)</button>
-      <button class="action-btn btn-gray" bindtap="handleFilter60">60Hz Notch (0x1C)</button>
-      <button class="action-btn btn-orange" bindtap="handleBatterySky">Battery (0x06)</button>
-    </view>
-  </view>
-
-  <!-- Section 6: ZKBrain Proprietary Device Console -->
-  <view class="card">
-    <view class="card-title">
-      <text class="card-title-icon">🧠</text>
-      <text>ZKBrain Proprietary Device Console</text>
-    </view>
-    <view class="card-subtitle">Supports ASCII control, MEMS posture sensing, sample rate switching and terminal monitor</view>
-
-    <view class="btn-grid">
-      <button class="action-btn btn-blue" bindtap="handleLicenseQuery">License</button>
-      <button class="action-btn btn-blue" bindtap="handleBatteryQuery">Battery</button>
-      <button class="action-btn btn-blue" bindtap="handleVersionQuery">Version</button>
-      <button class="action-btn btn-green" bindtap="handleEegOn">Start EEG</button>
-      <button class="action-btn btn-red" bindtap="handleEegOff">Stop EEG</button>
-      <button class="action-btn btn-gray" bindtap="handleRate256">256Hz Rate</button>
-      <button class="action-btn btn-gray" bindtap="handleRate512">512Hz Rate</button>
-      <button class="action-btn btn-teal" bindtap="handleMemsOn">Start MEMS</button>
-      <button class="action-btn btn-gray" bindtap="handleMemsOff">Stop MEMS</button>
-      <button class="action-btn btn-purple" bindtap="handleDfuScan">DFU Scan</button>
-    </view>
-
-    <view class="mems-box">
-      <view class="mems-header">📐 Realtime MEMS Posture (Euler & Quaternion)</view>
-      <view class="mems-text">Euler:  Roll: {{memsRoll}}°   Pitch: {{memsPitch}}°   Yaw: {{memsYaw}}°</view>
-      <view class="mems-text text-dim">Quat:   Q0: {{memsQ0}}  Q1: {{memsQ1}}  Q2: {{memsQ2}}  Q3: {{memsQ3}}</view>
-    </view>
-
-    <view class="cmd-input-row">
-      <input class="mini-input" value="{{customCmdInput}}" bindinput="onCustomCmdInput" placeholder="Custom command (e.g. mems_on:1)" />
-      <button class="btn-send-cmd" bindtap="handleSendCustomCmd">Send</button>
-    </view>
-
-    <view class="terminal-box">
-      <view class="terminal-header">
-        <text>Terminal Monitor:</text>
-        <text class="btn-clear" bindtap="clearLogs">Clear</text>
-      </view>
-      <scroll-view scroll-y class="terminal-logs">
-        <text>{{commandLogs}}</text>
-      </scroll-view>
-    </view>
-  </view>
-
-  <!-- Section 7: Spectrum Data Table (DeviceShowTable 4x3) -->
-  <view class="card">
-    <view class="table-mac-header">Device MAC: {{deviceMac}}</view>
-
-    <view class="table-container">
-      <view class="table-row">
-        <view class="table-cell bg-pink">
-          <view class="cell-label">Attention</view>
-          <view class="cell-val">{{attention}}</view>
+  <!-- ================= TAB 1: DASHBOARD (电脑看板) - 使用 hidden 保持 Canvas 2D 节点常驻，杜绝重连销毁 ================= -->
+  <view hidden="{{currentTab !== 'dashboard'}}" class="tab-content">
+    <!-- 1. Top Status Header Card -->
+    <view class="card dashboard-summary-card">
+      <view class="summary-top">
+        <view class="summary-device-info">
+          <view class="status-left">
+            <view class="status-dot {{isConnected ? 'dot-green' : 'dot-red'}}"></view>
+            <text class="status-text {{isConnected ? 'text-green' : 'text-red'}}">{{connectionStatusText}}</text>
+          </view>
+          <view class="summary-name">{{deviceName}}</view>
+          <view class="summary-mac">MAC: {{deviceMac}}  |  SN: {{deviceSn}}</view>
         </view>
-        <view class="table-cell bg-pink">
-          <view class="cell-label">Meditation</view>
-          <view class="cell-val">{{meditation}}</view>
-        </view>
-        <view class="table-cell bg-pink">
-          <view class="cell-label">Quality</view>
-          <view class="cell-val">{{signalQuality}}</view>
+        <view class="summary-badges">
+          <view class="stat-capsule">
+            <text class="stat-label">Rate</text>
+            <text class="stat-val text-blue">{{sampleRateText}}</text>
+          </view>
+          <view class="stat-capsule">
+            <text class="stat-label">Battery</text>
+            <text class="stat-val text-green">{{batteryLevel}}%</text>
+          </view>
+          <view class="stat-capsule">
+            <text class="stat-label">SQ</text>
+            <text class="stat-val {{signalQuality === 0 && isConnected ? 'text-green' : 'text-orange'}}">{{signalQuality}}</text>
+          </view>
         </view>
       </view>
 
-      <view class="table-row">
-        <view class="table-cell bg-pink">
-          <view class="cell-label">Raw EEG</view>
-          <view class="cell-val">{{rawEeg}}</view>
+      <!-- Quick Action Controls -->
+      <view class="quick-actions-bar">
+        <button class="quick-btn {{isConnected ? 'btn-danger' : 'btn-connect'}}" bindtap="toggleConnect">
+          {{isConnected ? 'Disconnect' : 'Connect Device'}}
+        </button>
+        <button class="quick-btn btn-gray" bindtap="handleRate256">256Hz</button>
+        <button class="quick-btn btn-gray" bindtap="handleRate512">512Hz</button>
+        <button class="quick-btn btn-green" bindtap="handleIgnition">Ignition</button>
+        <button class="quick-btn btn-red" bindtap="handleXmwRawOff">Stop Wave</button>
+      </view>
+    </view>
+
+    <!-- 2. High-Frequency Raw EEG Live Oscilloscope Canvas (FP1 亮黄色 512Hz) -->
+    <view class="card chart-card">
+      <view class="chart-header">
+        <view class="chart-title">
+          <text class="chart-indicator-dot dot-yellow"></text>
+          <text>Raw EEG Oscilloscope (FP1 - {{sampleRateText}})</text>
         </view>
-        <view class="table-cell bg-cyan">
-          <view class="cell-label">Delta</view>
-          <view class="cell-val">{{waves.delta}}</view>
+        <view class="chart-meta">Val: {{rawEeg}} µV</view>
+      </view>
+      <view class="canvas-container osc-bg">
+        <canvas type="2d" id="rawCanvas" class="live-canvas"></canvas>
+      </view>
+    </view>
+
+    <!-- 3. Realtime Cognitive Trend Line Chart (Attention & Meditation 0-100) -->
+    <view class="card chart-card">
+      <view class="chart-header">
+        <view class="chart-title">
+          <text class="chart-indicator-dot dot-red"></text>
+          <text>Cognitive Trends (Attention & Meditation)</text>
         </view>
-        <view class="table-cell bg-cyan">
-          <view class="cell-label">Theta</view>
-          <view class="cell-val">{{waves.theta}}</view>
+        <view class="chart-legend">
+          <text class="legend-item text-red">● Att: {{attention}}</text>
+          <text class="legend-item text-teal">● Med: {{meditation}}</text>
         </view>
       </view>
+      <view class="canvas-container">
+        <canvas type="2d" id="trendCanvas" class="live-canvas"></canvas>
+      </view>
+    </view>
 
-      <view class="table-row">
-        <view class="table-cell bg-cyan">
-          <view class="cell-label">Low Alpha</view>
-          <view class="cell-val">{{waves.lowAlpha}}</view>
+    <!-- 4. 8-Band Frequency Spectrum Trend Chart -->
+    <view class="card chart-card">
+      <view class="chart-header">
+        <view class="chart-title">
+          <text class="chart-indicator-dot dot-purple"></text>
+          <text>8-Band Power Spectrum</text>
         </view>
-        <view class="table-cell bg-cyan">
-          <view class="cell-label">High Alpha</view>
-          <view class="cell-val">{{waves.highAlpha}}</view>
-        </view>
-        <view class="table-cell bg-yellow">
-          <view class="cell-label">Low Beta</view>
-          <view class="cell-val">{{waves.lowBeta}}</view>
+        <view class="chart-legend">
+          <text class="legend-item text-dim">δ/θ/α/β/γ</text>
         </view>
       </view>
+      <view class="canvas-container">
+        <canvas type="2d" id="spectrumCanvas" class="live-canvas"></canvas>
+      </view>
+    </view>
 
-      <view class="table-row">
-        <view class="table-cell bg-yellow">
-          <view class="cell-label">High Beta</view>
-          <view class="cell-val">{{waves.highBeta}}</view>
+    <!-- 5. Spectrum Data Table (DeviceShowTable 4x3 三色数据表) -->
+    <view class="card">
+      <view class="table-mac-header">Device MAC: {{deviceMac}}</view>
+
+      <view class="table-container">
+        <!-- Row 1: Signal | Attention | Meditation -->
+        <view class="table-row">
+          <view class="table-cell bg-pink">
+            <view class="cell-label">Signal (SQ)</view>
+            <view class="cell-val">{{signalQuality}}</view>
+          </view>
+          <view class="table-cell bg-cyan">
+            <view class="cell-label">Attention</view>
+            <view class="cell-val">{{attention}}</view>
+          </view>
+          <view class="table-cell bg-yellow">
+            <view class="cell-label">Meditation</view>
+            <view class="cell-val">{{meditation}}</view>
+          </view>
         </view>
-        <view class="table-cell bg-yellow">
-          <view class="cell-label">Low Gamma</view>
-          <view class="cell-val">{{waves.lowGamma}}</view>
+
+        <!-- Row 2: Delta | Theta | Low Alpha -->
+        <view class="table-row">
+          <view class="table-cell bg-pink">
+            <view class="cell-label">Delta (δ)</view>
+            <view class="cell-val">{{waves.delta}}</view>
+          </view>
+          <view class="table-cell bg-cyan">
+            <view class="cell-label">Theta (θ)</view>
+            <view class="cell-val">{{waves.theta}}</view>
+          </view>
+          <view class="table-cell bg-yellow">
+            <view class="cell-label">Low Alpha (α1)</view>
+            <view class="cell-val">{{waves.lowAlpha}}</view>
+          </view>
         </view>
-        <view class="table-cell bg-yellow">
-          <view class="cell-label">Mid Gamma</view>
-          <view class="cell-val">{{waves.middleGamma}}</view>
+
+        <!-- Row 3: Low Beta | High Beta | Low Gamma -->
+        <view class="table-row">
+          <view class="table-cell bg-pink">
+            <view class="cell-label">Low Beta (β1)</view>
+            <view class="cell-val">{{waves.lowBeta}}</view>
+          </view>
+          <view class="table-cell bg-cyan">
+            <view class="cell-label">High Beta (β2)</view>
+            <view class="cell-val">{{waves.highBeta}}</view>
+          </view>
+          <view class="table-cell bg-yellow">
+            <view class="cell-label">Low Gamma (γ1)</view>
+            <view class="cell-val">{{waves.lowGamma}}</view>
+          </view>
+        </view>
+
+        <!-- Row 4: Mid Gamma | Battery | Raw 采样率 -->
+        <view class="table-row">
+          <view class="table-cell bg-pink">
+            <view class="cell-label">Mid Gamma (γ2)</view>
+            <view class="cell-val">{{waves.middleGamma}}</view>
+          </view>
+          <view class="table-cell bg-cyan">
+            <view class="cell-label">Battery</view>
+            <view class="cell-val">{{batteryLevel}}%</view>
+          </view>
+          <view class="table-cell bg-yellow">
+            <view class="cell-label">Raw 采样率</view>
+            <view class="cell-val">{{sampleRateText}}</view>
+          </view>
         </view>
       </view>
     </view>
   </view>
 
-  <view style="height: 48rpx;"></view>
+  <!-- ================= TAB 2: DEVICE MANAGEMENT (设备管理) ================= -->
+  <view hidden="{{currentTab !== 'device'}}" class="tab-content">
+    <!-- Section 1: Unified Device Status Card -->
+    <view class="card">
+      <view class="status-header">
+        <view class="status-left">
+          <view class="status-dot {{isConnected ? 'dot-green' : 'dot-red'}}"></view>
+          <text class="status-text {{isConnected ? 'text-green' : 'text-red'}}">{{connectionStatusText}}</text>
+        </view>
+        <view class="battery-capsule">
+          <text class="battery-icon">🔋</text>
+          <text class="battery-val">{{batteryLevel}}%</text>
+        </view>
+      </view>
 
-  <!-- Section 8: Bluetooth Scan Modal (BleScanModal) -->
-  <view class="modal-mask" wx:if="{{showScanModal}}" bindtap="closeScanModal">
-    <view class="modal-content" catchtap="stopBubble">
+      <view class="device-name">{{deviceName}}</view>
+      <view class="device-meta">MAC: {{deviceMac}}  |  Model: {{deviceModel || 'NRF52832'}}</view>
+
+      <view class="badge-group">
+        <view class="chip-badge chip-blue">{{isNeuroSky ? 'NeuroSky TGAM' : 'ZKBrain Core'}}</view>
+        <view class="chip-badge chip-teal">Single-Ch (FP1)</view>
+        <view class="chip-badge chip-purple">{{isNeuroSky ? 'XMW 20-Byte' : 'ASCII + MEMS'}}</view>
+        <view class="chip-badge chip-blue">Model: {{deviceModel || 'NRF52832'}}</view>
+      </view>
+
+      <button class="btn-primary {{isConnected ? 'btn-danger' : 'btn-connect'}}" bindtap="toggleConnect">
+        {{isConnected ? 'Disconnect' : 'Scan & Connect'}}
+      </button>
+    </view>
+
+    <!-- Section 2: Channel Settings Card -->
+    <view class="card">
+      <view class="card-title">
+        <text class="card-title-icon">⚙️</text>
+        <text>Channel Settings</text>
+      </view>
+      <view class="channel-row">
+        <checkbox-group bindchange="onChannelChange">
+          <label class="checkbox-label">
+            <checkbox value="fp1" checked="{{isFp1Checked}}" color="#2563eb" />
+            <text>Left (FP1)</text>
+          </label>
+          <label class="checkbox-label disabled">
+            <checkbox value="fp2" disabled color="#94a3b8" />
+            <text>Right (FP2) [Unsupported]</text>
+          </label>
+        </checkbox-group>
+      </view>
+    </view>
+
+    <!-- Section 3: Chart Display Settings Card -->
+    <view class="card">
+      <view class="card-title">
+        <text class="card-title-icon">📈</text>
+        <text>Chart Display Settings</text>
+      </view>
+      <view class="chart-chips-grid">
+        <view
+          wx:for="{{chartToggles}}"
+          wx:key="key"
+          class="chart-chip {{item.checked ? 'chip-active' : ''}}"
+          bindtap="toggleChartItem"
+          data-key="{{item.key}}"
+        >
+          {{item.key}}
+        </view>
+      </view>
+    </view>
+
+    <!-- Section 4: ⚙️ NeuroSky / MindWave 专属 20 字节协议控制台 (1:1 完整对齐 shared1 DeviceScreen) -->
+    <view class="card {{isNeuroSky ? 'card-highlight-xmw' : ''}}">
+      <view class="card-title-row">
+        <view class="card-title">
+          <text class="card-title-icon">⚙️</text>
+          <text>NeuroSky / MindWave 控制台</text>
+        </view>
+        <view class="xmw-badge {{isNeuroSky ? 'badge-matched' : 'badge-unmatched'}}">
+          {{isNeuroSky ? '🌟 当前适配 (20B 校验帧)' : 'MindWave 专属 (20B 帧)'}}
+        </view>
+      </view>
+      <view class="card-subtitle">支持官方 20 字节二进制点火、双频带独立开关、工频滤波配置及固件维护</view>
+
+      <!-- 1. Raw EEG 波形数据推送开关 (0x15 / 0x16) -->
+      <view class="xmw-group-title">1. Raw EEG 原始波形 (512Hz 数据流)</view>
+      <view class="btn-grid-pair">
+        <button class="action-btn btn-green" bindtap="handleXmwRawOn">开启 Raw (0x15)</button>
+        <button class="action-btn btn-red" bindtap="handleXmwRawOff">关闭 Raw (0x16)</button>
+      </view>
+
+      <!-- 2. 8 频段数据开关 (0x17 / 0x18) -->
+      <view class="xmw-group-title">2. 脑电 8 频段数据 (Delta/Theta/Alpha/Beta/Gamma)</view>
+      <view class="btn-grid-pair">
+        <button class="action-btn btn-blue" bindtap="handleXmwBandOn">开启频段 (0x17)</button>
+        <button class="action-btn btn-slate" bindtap="handleXmwBandOff">关闭频段 (0x18)</button>
+      </view>
+
+      <!-- 3. 工频陷波滤波设置 (0x1B: 50Hz / 0x1C: 60Hz) -->
+      <view class="xmw-group-title">3. 工频滤波配置 (Notch Filter)</view>
+      <view class="btn-grid-pair">
+        <button class="action-btn btn-teal" bindtap="handleFilter50">50Hz 滤波 (0x1B)</button>
+        <button class="action-btn btn-teal" bindtap="handleFilter60">60Hz 滤波 (0x1C)</button>
+      </view>
+
+      <!-- 4. 电量查询、读取 SN 与 OTA (0x06 / 0xF4 / 0xF6) -->
+      <view class="xmw-group-title">4. 设备查询与系统维护</view>
+      <view class="btn-grid-tri">
+        <button class="action-btn btn-gray" bindtap="handleBatterySky">读电量 (0x06)</button>
+        <button class="action-btn btn-purple" bindtap="handleReadSn">读取 SN (0xF4)</button>
+        <button class="action-btn btn-orange" bindtap="handleEnterOta">🚀 OTA (0xF6)</button>
+      </view>
+
+      <!-- 5. 写入设备 SN (OpCode 0xF2, 最多 16 字节 ASCII) -->
+      <view class="xmw-group-title">5. 写入设备 SN (OpCode 0xF2, 最多 16 字节 ASCII)</view>
+      <view class="cmd-input-row">
+        <input class="mini-input" value="{{writeSnInput}}" bindinput="onWriteSnInput" placeholder="输入 SN (如 MW_001)" />
+        <button class="btn-send-cmd btn-brown" bindtap="handleWriteSn">写入 (0xF2)</button>
+      </view>
+    </view>
+
+    <!-- Section 5: ZKBrain Proprietary Device Console -->
+    <view class="card">
+      <view class="card-title">
+        <text class="card-title-icon">🧠</text>
+        <text>ZKBrain Proprietary Device Console</text>
+      </view>
+      <view class="card-subtitle">Supports ASCII control, MEMS posture sensing, sample rate switching and terminal monitor</view>
+
+      <view class="btn-grid">
+        <button class="action-btn btn-blue" bindtap="handleLicenseQuery">License</button>
+        <button class="action-btn btn-blue" bindtap="handleBatteryQuery">Battery</button>
+        <button class="action-btn btn-blue" bindtap="handleVersionQuery">Version</button>
+        <button class="action-btn btn-green" bindtap="handleEegOn">Start EEG</button>
+        <button class="action-btn btn-red" bindtap="handleEegOff">Stop EEG</button>
+        <button class="action-btn btn-gray" bindtap="handleRate256">256Hz Rate</button>
+        <button class="action-btn btn-gray" bindtap="handleRate512">512Hz Rate</button>
+        <button class="action-btn btn-teal" bindtap="handleMemsOn">Start MEMS</button>
+        <button class="action-btn btn-gray" bindtap="handleMemsOff">Stop MEMS</button>
+        <button class="action-btn btn-purple" bindtap="handleDfuScan">DFU Scan</button>
+      </view>
+
+      <view class="mems-box">
+        <view class="mems-header">📐 Realtime MEMS Posture (Euler & Quaternion)</view>
+        <view class="mems-text">Euler:  Roll: {{memsRoll}}°   Pitch: {{memsPitch}}°   Yaw: {{memsYaw}}°</view>
+        <view class="mems-text text-dim">Quat:   Q0: {{memsQ0}}  Q1: {{memsQ1}}  Q2: {{memsQ2}}  Q3: {{memsQ3}}</view>
+      </view>
+
+      <view class="cmd-input-row">
+        <input class="mini-input" value="{{customCmdInput}}" bindinput="onCustomCmdInput" placeholder="自定义指令 (支持 xmw:15, xmw:06 或 mems_on:1)" />
+        <button class="btn-send-cmd" bindtap="handleSendCustomCmd">Send</button>
+      </view>
+
+      <view class="terminal-box">
+        <view class="terminal-header">
+          <text>Terminal Monitor:</text>
+          <text class="btn-clear" bindtap="clearLogs">Clear</text>
+        </view>
+        <scroll-view scroll-y class="terminal-logs">
+          <text>{{commandLogs}}</text>
+        </scroll-view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Bluetooth Scan Modal -->
+  <view wx:if="{{showScanModal}}" class="modal-backdrop" bindtap="closeScanModal">
+    <view class="modal-card" catchtap="stopBubble">
       <view class="modal-header">
-        <text class="modal-title">🔍 Search Nearby BCI Devices</text>
-        <view class="modal-close" bindtap="closeScanModal">✕</view>
+        <text class="modal-title">Available BCI Devices</text>
+        <text class="modal-close" bindtap="closeScanModal">✕</text>
       </view>
-      <view class="modal-status">{{isScanning ? 'Scanning for nearby BLE BCI devices...' : 'Scan completed'}}</view>
+      <view class="modal-subtitle">
+        <text wx:if="{{isScanning}}">Scanning nearby Bluetooth devices...</text>
+        <text wx:else>Scan completed. Found {{scannedDevices.length}} device(s).</text>
+      </view>
 
       <scroll-view scroll-y class="device-list">
-        <view class="device-item" wx:for="{{scannedDevices}}" wx:key="mac">
-          <view class="device-info">
-            <text class="item-name">{{item.name}}</text>
-            <text class="item-mac">{{item.mac}} | Model: {{item.model || 'NRF52832'}} | RSSI: {{item.rssi}} dBm</text>
+        <view
+          wx:for="{{scannedDevices}}"
+          wx:key="mac"
+          class="device-item"
+          bindtap="connectScannedDevice"
+          data-item="{{item}}"
+        >
+          <view class="device-item-left">
+            <view class="device-item-name">{{item.name}}</view>
+            <view class="device-item-mac">{{item.mac}}</view>
           </view>
-          <button class="btn-item-connect" bindtap="connectScannedDevice" data-item="{{item}}">Connect</button>
+          <view class="device-item-right">
+            <text class="device-item-rssi">{{item.rssi}} dBm</text>
+            <button class="btn-item-connect">Connect</button>
+          </view>
         </view>
-        <view class="empty-tip" wx:if="{{scannedDevices.length === 0}}">
-          No BCI devices found. Please ensure device is powered on.
+
+        <view wx:if="{{scannedDevices.length === 0}}" class="device-empty">
+          <text wx:if="{{isScanning}}">Searching for nearby BCI hardware...</text>
+          <text wx:else>No devices found. Tap Search to refresh.</text>
         </view>
       </scroll-view>
 
-      <button class="btn-rescan" bindtap="startScan">{{isScanning ? 'Scanning...' : 'Rescan'}}</button>
+      <view class="modal-actions">
+        <button class="modal-btn btn-rescan" bindtap="startScan" disabled="{{isScanning}}">
+          {{isScanning ? 'Scanning...' : 'Rescan'}}
+        </button>
+        <button class="modal-btn btn-close" bindtap="closeScanModal">Close</button>
+      </view>
     </view>
   </view>
 </view>

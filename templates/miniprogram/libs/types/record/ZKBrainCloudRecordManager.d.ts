@@ -1,4 +1,5 @@
-import { BaselineOptions, TaskOptions, EventOptions, ReportOptions, BaselineInputPayload, BaselineBundle, RecordQualityConfig, PendingCloudSession } from './types';
+import { RecordQualityTracker } from './RecordQualityTracker';
+import { BaselineOptions, TaskOptions, EventOptions, ReportOptions, BaselineInputPayload, BaselineBundle, RecordQualityConfig, RecordQualityValidationResult, PendingCloudSession } from './types';
 import { BrainscapeApiClient } from '../api/BrainscapeApiClient';
 import { BrainscapeClientConfig, BrainscapeInitSessionResponse, BrainscapeSessionDetailResponse, BrainscapeSessionStatus, BrainscapeTokenProvider, BrainscapeDeviceRequest, BrainscapeDeviceResponse, PaginatedDeviceResponse } from '../api/types';
 import { ActiveBaselineInfo, BaselineRecordOptions } from '../baseline/types';
@@ -128,6 +129,9 @@ export declare class ZKBrainCloudRecordManager {
     private writeQueues;
     private brainDataListener;
     private rawWaveListener;
+    private connectionStateListener;
+    private qualityTracker;
+    private qualityConfig;
     private constructor();
     /**
      * 获取单例
@@ -266,5 +270,15 @@ export declare class ZKBrainCloudRecordManager {
     private unlinkFileAsync;
     private deleteDirRecursive;
     private zipDirectory;
+    /**
+     * 预检当前录制会话的脑机数据有效性与各阶段时长 (非破坏性，UI 与业务层可随时调用)
+     */
+    validateRecordQuality(overrideConfig?: RecordQualityConfig): RecordQualityValidationResult;
+    /** 获取实时数据质量追踪器实例 */
+    getQualityTracker(): RecordQualityTracker;
+    /** 更新录制质检门槛配置 */
+    setQualityConfig(config: RecordQualityConfig): void;
+    /** 获取当前质检配置 */
+    getQualityConfig(): RecordQualityConfig;
 }
 export declare const zkBrainCloudRecord: ZKBrainCloudRecordManager;

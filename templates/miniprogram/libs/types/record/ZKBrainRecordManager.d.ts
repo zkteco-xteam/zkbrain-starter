@@ -95,7 +95,7 @@ export declare class ZKBrainRecordManager {
     /**
      * 记录静息基线开始
      */
-    startBaseline(options?: BaselineOptions): void;
+    startBaseline(options?: BaselineOptions, overrideTimestampMs?: number): void;
     /**
      * 记录静息基线结束
      */

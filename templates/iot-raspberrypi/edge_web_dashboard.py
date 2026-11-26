@@ -5,7 +5,9 @@ import json
 import time
 
 """
-ZKBrain Raspberry Pi LAN 1:1 Web Monitoring Dashboard (DeviceScreen)
+ZKBrain Raspberry Pi LAN 1:1 Dual-Screen Web Dashboard
+- 💻 Computer Dashboard (Realtime 512Hz Oscilloscope, Dual Trends, 8-Band Spectrum, 4x3 DeviceShowTable)
+- ⚙️ Device Management (MEMS 6-Axis, BLE Telemetry, GPIO Watchdog, Alarm Dispatcher)
 Starts a lightweight HTTP server with dynamic REST API (/api/status).
 Open http://<Pi_IP>:8080 from any browser on the LAN.
 """
@@ -21,179 +23,447 @@ def get_current_state():
                 return json.load(f)
         except Exception:
             pass
-    # Fallback default initial state
+    # Strict initial zero state when disconnected
     return {
-        "connected": True,
-        "mode": "STANDBY",
-        "device_name": "ZKBrain-PRO-8801 (Smart Helmet / In-Vehicle Terminal)",
-        "device_mac": "DC:23:4F:9A:88:01",
-        "battery": 85,
-        "signal": 0,
-        "attention": 75,
-        "meditation": 65,
-        "fatigue": 22,
-        "raw_eeg": 142,
+        "connected": False,
+        "mode": "DISCONNECTED",
+        "device_name": "--",
+        "device_mac": "--",
+        "battery": 0,
+        "signal": 200,
+        "attention": 0,
+        "meditation": 0,
+        "fatigue": 0,
+        "raw_eeg": 0,
+        "raw_rate": 0,
         "bands": {
-            "delta": 12450,
-            "theta": 8320,
-            "low_alpha": 15300,
-            "high_alpha": 21040,
-            "low_beta": 18900,
-            "high_beta": 11200,
-            "low_gamma": 4600,
-            "mid_gamma": 2100
+            "delta": 0,
+            "theta": 0,
+            "low_alpha": 0,
+            "high_alpha": 0,
+            "low_beta": 0,
+            "high_beta": 0,
+            "low_gamma": 0,
+            "mid_gamma": 0
         },
         "alarm_active": False,
         "timestamp": time.time(),
-        "last_log": "Edge gateway initialized in standby mode."
+        "last_log": "Edge gateway initialized in standby mode. Awaiting BCI connection."
     }
 
 HTML_CONTENT = """<!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Device Management (DeviceScreen) - Raspberry Pi Edge Dashboard</title>
+  <title>ZKBrain Raspberry Pi Edge Console</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; padding: 14px; color: #0f172a; }
-    .container { max-width: 900px; margin: 0 auto; }
-    .header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-    .header-title { font-size: 18px; font-weight: bold; }
-    .card { background: white; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .card-title { font-size: 14px; font-weight: bold; margin-bottom: 4px; color: #1e293b; }
-    .status-row { display: flex; justify-content: space-between; align-items: center; }
-    .status-badge { color: #16a34a; font-weight: bold; font-size: 13px; }
-    .table-mac { background: #1e293b; color: white; text-align: center; padding: 6px; font-family: monospace; border-radius: 4px; margin-bottom: 8px; font-size: 12px; }
-    .table-container { border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; }
-    .table-row { display: flex; border-bottom: 1px solid #cbd5e1; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif; background: #0b1120; padding: 14px; color: #f1f5f9; }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Nav Tabs */
+    .nav-tabs { display: flex; gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 6px; border-radius: 10px; border: 1px solid #334155; }
+    .tab-btn { flex: 1; padding: 10px; border: none; background: transparent; color: #94a3b8; font-size: 14px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .tab-btn.active { background: #3b82f6; color: white; box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4); }
+
+    /* Top Banner */
+    .top-banner { display: flex; justify-content: space-between; align-items: center; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+    .banner-left { display: flex; align-items: center; gap: 12px; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; }
+    .status-dot.online { background: #22c55e; box-shadow: 0 0 10px #22c55e; }
+    .status-text { font-weight: bold; font-size: 14px; }
+    .banner-right { display: flex; gap: 14px; font-size: 12px; color: #94a3b8; }
+    .stat-pill { background: #0f172a; padding: 4px 10px; border-radius: 6px; border: 1px solid #334155; }
+    .stat-pill b { color: #f8fafc; margin-left: 4px; }
+
+    /* Card Container */
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+    .card-title { font-size: 14px; font-weight: bold; margin-bottom: 10px; color: #e2e8f0; display: flex; justify-content: space-between; align-items: center; }
+
+    /* Action Bar */
+    .action-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .action-btn { padding: 8px 14px; background: #334155; color: white; border: 1px solid #475569; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+    .action-btn:hover { background: #475569; }
+    .action-btn.primary { background: #2563eb; border-color: #3b82f6; }
+    .action-btn.primary:hover { background: #1d4ed8; }
+    .action-btn.danger { background: #dc2626; border-color: #ef4444; }
+
+    /* Charts */
+    .canvas-container { position: relative; width: 100%; height: 150px; background: #090d16; border-radius: 8px; overflow: hidden; border: 1px solid #1e293b; margin-bottom: 8px; }
+    canvas { display: block; width: 100%; height: 100%; }
+    .chart-legend { display: flex; gap: 14px; font-size: 11px; margin-top: 4px; color: #94a3b8; }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+    .legend-box { width: 10px; height: 10px; border-radius: 2px; }
+
+    /* Spectrum Bars */
+    .spectrum-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; height: 90px; align-items: flex-end; background: #090d16; padding: 10px; border-radius: 8px; border: 1px solid #1e293b; }
+    .bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; }
+    .bar-fill { width: 80%; background: #3b82f6; border-radius: 3px 3px 0 0; min-height: 4px; transition: height 0.3s; }
+    .bar-name { font-size: 9px; color: #94a3b8; margin-top: 4px; }
+
+    /* 4x3 Table */
+    .table-mac { background: #0f172a; color: #38bdf8; text-align: center; padding: 8px; font-family: monospace; border-radius: 6px; margin-bottom: 8px; font-size: 12px; font-weight: bold; border: 1px solid #334155; }
+    .table-container { border: 1px solid #334155; border-radius: 6px; overflow: hidden; }
+    .table-row { display: flex; border-bottom: 1px solid #334155; }
     .table-row:last-child { border-bottom: none; }
-    .table-cell { flex: 1; padding: 8px 4px; text-align: center; border-right: 1px solid #cbd5e1; }
+    .table-cell { flex: 1; padding: 10px 6px; text-align: center; border-right: 1px solid #334155; }
     .table-cell:last-child { border-right: none; }
-    .cell-label { font-size: 10px; font-weight: bold; color: #334155; }
-    .cell-val { font-family: monospace; font-size: 13px; font-weight: bold; }
+    .cell-label { font-size: 11px; font-weight: bold; color: #1e293b; }
+    .cell-val { font-family: monospace; font-size: 14px; font-weight: bold; color: #0f172a; margin-top: 2px; }
     .bg-pink { background: #ffe4e1; }
     .bg-cyan { background: #e0ffff; }
     .bg-yellow { background: #f0e68c; }
-    .mems-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px; font-family: monospace; font-size: 11px; margin-bottom: 8px; }
-    .terminal-box { background: #0f172a; border-radius: 6px; padding: 10px; color: #4ade80; font-family: monospace; font-size: 11px; height: 120px; overflow-y: auto; }
-    .alarm-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; }
-    .alarm-off { background: #dcfce7; color: #16a34a; }
-    .alarm-on { background: #fee2e2; color: #dc2626; animation: blink 1s infinite; }
-    @keyframes blink { 50% { opacity: 0.5; } }
+
+    /* Device Info & MEMS */
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; margin-bottom: 8px; }
+    .info-item { background: #0f172a; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; }
+    .info-label { color: #94a3b8; font-size: 11px; }
+    .info-value { font-family: monospace; font-weight: bold; color: #f8fafc; margin-top: 2px; }
+    .terminal-box { background: #090d16; border-radius: 6px; padding: 10px; color: #4ade80; font-family: monospace; font-size: 11px; height: 140px; overflow-y: auto; border: 1px solid #1e293b; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header-bar">
-      <div class="header-title">Device Management (DeviceScreen) - Raspberry Pi Edge Gateway</div>
-      <div id="alarm-indicator" class="alarm-badge alarm-off">Watchdog Active &bull; Buzzer Idle</div>
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button id="tab-btn-dash" class="tab-btn active" onclick="switchTab('dashboard')">💻 电脑看板 (Dashboard)</button>
+      <button id="tab-btn-dev" class="tab-btn" onclick="switchTab('device')">⚙️ 设备管理 (Device Management)</button>
     </div>
 
-    <div class="card">
-      <div class="status-row">
-        <span id="val-status" class="status-badge">CONNECTED</span>
-        <span id="val-battery" style="background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">85%</span>
+    <!-- Status Banner -->
+    <div class="top-banner">
+      <div class="banner-left">
+        <div id="status-dot" class="status-dot"></div>
+        <div id="val-status-text" class="status-text">DISCONNECTED</div>
       </div>
-      <div id="val-device-name" style="font-size:16px; font-weight:bold; margin-top:6px;">ZKBrain-PRO-8801 (Smart Helmet / In-Vehicle Terminal)</div>
-      <div id="val-mac" style="font-size:11px; color:#64748b; font-family:monospace; margin-bottom:8px;">MAC: DC:23:4F:9A:88:01 | Model: NRF52832 | GPIO Pin 18 Alert Armed</div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">MEMS 6-Axis Spatial Attitude</div>
-      <div class="mems-box">
-        Roll: 1.2 | Pitch: -0.5 | Yaw: 14.8<br>
-        Q0: 0.992 | Q1: 0.010 | Q2: -0.004 | Q3: 0.129
+      <div class="banner-right">
+        <div class="stat-pill">电量: <b id="val-banner-battery">--</b></div>
+        <div class="stat-pill">信号 (SQ): <b id="val-banner-sq">200</b></div>
+        <div class="stat-pill">采样率: <b id="val-banner-rate">--</b></div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">4x3 Full-Band Spectrum Metrics (DeviceShowTable)</div>
-      <div id="table-mac-header" class="table-mac">MAC: DC:23:4F:9A:88:01</div>
-      <div class="table-container">
-        <div class="table-row">
-          <div class="table-cell bg-pink"><div class="cell-label">Attention</div><div id="val-attention" class="cell-val">75</div></div>
-          <div class="table-cell bg-pink"><div class="cell-label">Meditation</div><div id="val-meditation" class="cell-val">65</div></div>
-          <div class="table-cell bg-pink"><div class="cell-label">Quality</div><div id="val-quality" class="cell-val">0</div></div>
+    <!-- TAB 1: 电脑看板 (Dashboard) -->
+    <div id="view-dashboard">
+      <!-- Quick Action Bar -->
+      <div class="action-bar">
+        <button class="action-btn primary" onclick="sendAction('scan')">🔍 开始扫描</button>
+        <button class="action-btn" onclick="sendAction('calibrate')">🎯 基线标定 (30s)</button>
+        <button class="action-btn" onclick="sendAction('reset_filter')">⚡ 重置陷波滤波</button>
+        <button class="action-btn danger" onclick="sendAction('disconnect')">🔌 断开连接</button>
+      </div>
+
+      <!-- Realtime Oscilloscope -->
+      <div class="card">
+        <div class="card-title">
+          <span>高频 EEG 实时示波器 (512Hz Oscilloscope)</span>
+          <span style="font-size: 11px; color: #ffd700; font-weight: normal;">±300 μV 动态窗口</span>
         </div>
-        <div class="table-row">
-          <div class="table-cell bg-pink"><div class="cell-label">Raw EEG</div><div id="val-raw" class="cell-val">142</div></div>
-          <div class="table-cell bg-cyan"><div class="cell-label">Delta</div><div id="val-delta" class="cell-val">12450</div></div>
-          <div class="table-cell bg-cyan"><div class="cell-label">Theta</div><div id="val-theta" class="cell-val">8320</div></div>
+        <div class="canvas-container">
+          <canvas id="oscCanvas" width="900" height="150"></canvas>
         </div>
-        <div class="table-row">
-          <div class="table-cell bg-cyan"><div class="cell-label">Low Alpha</div><div id="val-low-alpha" class="cell-val">15300</div></div>
-          <div class="table-cell bg-cyan"><div class="cell-label">High Alpha</div><div id="val-high-alpha" class="cell-val">21040</div></div>
-          <div class="table-cell bg-yellow"><div class="cell-label">Low Beta</div><div id="val-low-beta" class="cell-val">18900</div></div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-box" style="background:#ffd700;"></div><span>Raw Waveform (512Hz)</span></div>
+          <div class="legend-item"><div class="legend-box" style="background:rgba(255,255,255,0.2);"></div><span>Center Zero Baseline</span></div>
         </div>
-        <div class="table-row">
-          <div class="table-cell bg-yellow"><div class="cell-label">High Beta</div><div id="val-high-beta" class="cell-val">11200</div></div>
-          <div class="table-cell bg-yellow"><div class="cell-label">Low Gamma</div><div id="val-low-gamma" class="cell-val">4600</div></div>
-          <div class="table-cell bg-yellow"><div class="cell-label">Mid Gamma</div><div id="val-mid-gamma" class="cell-val">2100</div></div>
+      </div>
+
+      <!-- Attention & Meditation Trend -->
+      <div class="card">
+        <div class="card-title">
+          <span>专注度 / 放松度 双指标趋势分析 (0 ~ 100)</span>
+          <span id="trend-val-text" style="font-size: 11px; color: #94a3b8; font-weight: normal;">Att: 0 | Med: 0</span>
+        </div>
+        <div class="canvas-container" style="height: 120px;">
+          <canvas id="trendCanvas" width="900" height="120"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-item"><div class="legend-box" style="background:#ef4444;"></div><span>Attention (专注度)</span></div>
+          <div class="legend-item"><div class="legend-box" style="background:#06b6d4;"></div><span>Meditation (放松度)</span></div>
+        </div>
+      </div>
+
+      <!-- 8-Band Spectral Power -->
+      <div class="card">
+        <div class="card-title">8 频段功率谱能量分布 (ASIC Band Powers)</div>
+        <div class="spectrum-grid">
+          <div class="bar-col"><div id="bar-delta" class="bar-fill" style="height: 4px; background: #6366f1;"></div><span class="bar-name">Delta</span></div>
+          <div class="bar-col"><div id="bar-theta" class="bar-fill" style="height: 4px; background: #8b5cf6;"></div><span class="bar-name">Theta</span></div>
+          <div class="bar-col"><div id="bar-l-alpha" class="bar-fill" style="height: 4px; background: #ec4899;"></div><span class="bar-name">L-Alpha</span></div>
+          <div class="bar-col"><div id="bar-h-alpha" class="bar-fill" style="height: 4px; background: #f43f5e;"></div><span class="bar-name">H-Alpha</span></div>
+          <div class="bar-col"><div id="bar-l-beta" class="bar-fill" style="height: 4px; background: #f59e0b;"></div><span class="bar-name">L-Beta</span></div>
+          <div class="bar-col"><div id="bar-h-beta" class="bar-fill" style="height: 4px; background: #eab308;"></div><span class="bar-name">H-Beta</span></div>
+          <div class="bar-col"><div id="bar-l-gamma" class="bar-fill" style="height: 4px; background: #10b981;"></div><span class="bar-name">L-Gamma</span></div>
+          <div class="bar-col"><div id="bar-m-gamma" class="bar-fill" style="height: 4px; background: #14b8a6;"></div><span class="bar-name">M-Gamma</span></div>
+        </div>
+      </div>
+
+      <!-- 4x3 DeviceShowTable (Tri-color Matrix) -->
+      <div class="card">
+        <div class="card-title">4x3 全频段全景指标看板 (DeviceShowTable)</div>
+        <div id="table-mac-header" class="table-mac">DEVICE: -- | MAC: --</div>
+        <div class="table-container">
+          <div class="table-row">
+            <div class="table-cell bg-pink"><div class="cell-label">Signal (SQ)</div><div id="tbl-sq" class="cell-val">200</div></div>
+            <div class="table-cell bg-cyan"><div class="cell-label">Attention</div><div id="tbl-att" class="cell-val">0</div></div>
+            <div class="table-cell bg-yellow"><div class="cell-label">Meditation</div><div id="tbl-med" class="cell-val">0</div></div>
+          </div>
+          <div class="table-row">
+            <div class="table-cell bg-pink"><div class="cell-label">Delta</div><div id="tbl-delta" class="cell-val">0</div></div>
+            <div class="table-cell bg-cyan"><div class="cell-label">Theta</div><div id="tbl-theta" class="cell-val">0</div></div>
+            <div class="table-cell bg-yellow"><div class="cell-label">Low Alpha</div><div id="tbl-l-alpha" class="cell-val">0</div></div>
+          </div>
+          <div class="table-row">
+            <div class="table-cell bg-pink"><div class="cell-label">Low Beta</div><div id="tbl-l-beta" class="cell-val">0</div></div>
+            <div class="table-cell bg-cyan"><div class="cell-label">High Beta</div><div id="tbl-h-beta" class="cell-val">0</div></div>
+            <div class="table-cell bg-yellow"><div class="cell-label">Low Gamma</div><div id="tbl-l-gamma" class="cell-val">0</div></div>
+          </div>
+          <div class="table-row">
+            <div class="table-cell bg-pink"><div class="cell-label">Mid Gamma</div><div id="tbl-m-gamma" class="cell-val">0</div></div>
+            <div class="table-cell bg-cyan"><div class="cell-label">Battery</div><div id="tbl-battery" class="cell-val">0%</div></div>
+            <div class="table-cell bg-yellow"><div class="cell-label">Raw Rate</div><div id="tbl-rate" class="cell-val">0 Hz</div></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-title">Edge Gateway Live Telemetry & Alarm Stream</div>
-      <div id="terminal-log" class="terminal-box">
-        [System] Edge gateway dashboard ready<br>
-        [BLE] Monitoring real-time fatigue index<br>
-        [GPIO] Pin 18 buzzer alert armed
+    <!-- TAB 2: 设备管理 (Device Management) -->
+    <div id="view-device" style="display: none;">
+      <!-- Hardware Telemetry Info -->
+      <div class="card">
+        <div class="card-title">硬件属性与边缘看门狗 (Hardware & Gateway Attributes)</div>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">设备名称</div><div id="dev-name" class="info-value">--</div></div>
+          <div class="info-item"><div class="info-label">MAC 地址</div><div id="dev-mac" class="info-value">--</div></div>
+          <div class="info-item"><div class="info-label">运行模式</div><div id="dev-mode" class="info-value">STANDBY</div></div>
+          <div class="info-item"><div class="info-label">疲劳预警指数</div><div id="dev-fatigue" class="info-value">0%</div></div>
+          <div class="info-item"><div class="info-label">GPIO Pin 18 蜂鸣器</div><div id="dev-gpio" class="info-value">IDLE (Armed)</div></div>
+          <div class="info-item"><div class="info-label">看门狗自愈机制</div><div class="info-value" style="color: #4ade80;">Active (Auto-reconnect)</div></div>
+        </div>
+      </div>
+
+      <!-- MEMS 6-Axis Attitude -->
+      <div class="card">
+        <div class="card-title">MEMS 6 轴空间姿态解算 (Spatial Attitude)</div>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">欧拉角 (Roll / Pitch / Yaw)</div><div id="mems-euler" class="info-value">R: 0.0° | P: 0.0° | Y: 0.0°</div></div>
+          <div class="info-item"><div class="info-label">姿态四元数 (Q0 ~ Q3)</div><div id="mems-quat" class="info-value">Q: [1.00, 0.00, 0.00, 0.00]</div></div>
+        </div>
+      </div>
+
+      <!-- Terminal Logs -->
+      <div class="card">
+        <div class="card-title">边缘网关实时运行日志 (Gateway Console Output)</div>
+        <div id="terminal-log" class="terminal-box">
+          <div>[System] ZKBrain Edge Gateway running on Raspberry Pi.</div>
+          <div>[Init] Dual-screen dashboard active. Ready for live BCI streaming.</div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // Tab switching
+    function switchTab(tab) {
+      document.getElementById('view-dashboard').style.display = tab === 'dashboard' ? 'block' : 'none';
+      document.getElementById('view-device').style.display = tab === 'device' ? 'block' : 'none';
+      document.getElementById('tab-btn-dash').className = tab === 'dashboard' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('tab-btn-dev').className = tab === 'device' ? 'tab-btn active' : 'tab-btn';
+    }
+
+    // Canvas Oscilloscope setup
+    const oscCanvas = document.getElementById('oscCanvas');
+    const oscCtx = oscCanvas.getContext('2d');
+    const rawBuffer = new Array(512).fill(0);
+
+    // Canvas Trend setup
+    const trendCanvas = document.getElementById('trendCanvas');
+    const trendCtx = trendCanvas.getContext('2d');
+    const attHistory = new Array(60).fill(0);
+    const medHistory = new Array(60).fill(0);
+
+    function drawOscilloscope() {
+      const w = oscCanvas.width;
+      const h = oscCanvas.height;
+      oscCtx.fillStyle = '#090d16';
+      oscCtx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      oscCtx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      oscCtx.lineWidth = 1;
+      for (let y = 0; y <= h; y += 30) {
+        oscCtx.beginPath();
+        oscCtx.moveTo(0, y);
+        oscCtx.lineTo(w, y);
+        oscCtx.stroke();
+      }
+
+      // Center baseline
+      oscCtx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      oscCtx.beginPath();
+      oscCtx.moveTo(0, h / 2);
+      oscCtx.lineTo(w, h / 2);
+      oscCtx.stroke();
+
+      // Yellow waveform
+      oscCtx.strokeStyle = '#ffd700';
+      oscCtx.lineWidth = 1.8;
+      oscCtx.lineCap = 'round';
+      oscCtx.beginPath();
+
+      const step = w / (rawBuffer.length - 1);
+      for (let i = 0; i < rawBuffer.length; i++) {
+        // Clamp ±300 uV into canvas height
+        const val = Math.max(-300, Math.min(300, rawBuffer[i]));
+        const y = (h / 2) - (val / 300) * (h / 2 * 0.9);
+        const x = i * step;
+        if (i === 0) oscCtx.moveTo(x, y);
+        else oscCtx.lineTo(x, y);
+      }
+      oscCtx.stroke();
+    }
+
+    function drawTrend() {
+      const w = trendCanvas.width;
+      const h = trendCanvas.height;
+      trendCtx.fillStyle = '#090d16';
+      trendCtx.fillRect(0, 0, w, h);
+
+      // Grid lines (0, 50, 100)
+      trendCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+      trendCtx.lineWidth = 1;
+      for (let level of [0, 50, 100]) {
+        const y = h - (level / 100) * (h - 10) - 5;
+        trendCtx.beginPath();
+        trendCtx.moveTo(0, y);
+        trendCtx.lineTo(w, y);
+        trendCtx.stroke();
+      }
+
+      // Attention (Red)
+      trendCtx.strokeStyle = '#ef4444';
+      trendCtx.lineWidth = 2;
+      trendCtx.beginPath();
+      const step = w / (attHistory.length - 1);
+      for (let i = 0; i < attHistory.length; i++) {
+        const y = h - (attHistory[i] / 100) * (h - 10) - 5;
+        const x = i * step;
+        if (i === 0) trendCtx.moveTo(x, y);
+        else trendCtx.lineTo(x, y);
+      }
+      trendCtx.stroke();
+
+      // Meditation (Cyan)
+      trendCtx.strokeStyle = '#06b6d4';
+      trendCtx.lineWidth = 2;
+      trendCtx.beginPath();
+      for (let i = 0; i < medHistory.length; i++) {
+        const y = h - (medHistory[i] / 100) * (h - 10) - 5;
+        const x = i * step;
+        if (i === 0) trendCtx.moveTo(x, y);
+        else trendCtx.lineTo(x, y);
+      }
+      trendCtx.stroke();
+    }
+
+    function animateCharts() {
+      drawOscilloscope();
+      requestAnimationFrame(animateCharts);
+    }
+    animateCharts();
+
+    let isConnected = false;
+
     async function pollState() {
       try {
         const resp = await fetch('/api/status');
         if (!resp.ok) return;
         const s = await resp.json();
+        isConnected = !!s.connected;
 
-        // Connection badge
-        const badge = document.getElementById('val-status');
-        badge.textContent = s.connected ? (s.mode === 'EMULATION' ? 'EMULATION [OK]' : 'CONNECTED') : 'DISCONNECTED';
-        badge.style.color = s.connected ? '#16a34a' : '#dc2626';
-
-        // Battery
-        document.getElementById('val-battery').textContent = (s.battery || 85) + '%';
-
-        // Alarm indicator
-        const alarmEl = document.getElementById('alarm-indicator');
-        if (s.alarm_active) {
-          alarmEl.className = 'alarm-badge alarm-on';
-          alarmEl.textContent = '🚨 DROWSINESS DETECTED • BUZZER ACTIVE';
+        // Top Banner
+        const dot = document.getElementById('status-dot');
+        const statusText = document.getElementById('val-status-text');
+        if (isConnected) {
+          dot.className = 'status-dot online';
+          statusText.textContent = s.mode === 'EMULATION' ? 'EMULATION [OK]' : 'CONNECTED';
+          statusText.style.color = '#22c55e';
+          document.getElementById('val-banner-battery').textContent = (s.battery || 0) + '%';
+          document.getElementById('val-banner-sq').textContent = s.signal !== undefined ? s.signal : '0';
+          document.getElementById('val-banner-rate').textContent = (s.raw_rate || 512) + ' Hz';
         } else {
-          alarmEl.className = 'alarm-badge alarm-off';
-          alarmEl.textContent = 'Watchdog Active • Buzzer Idle';
+          dot.className = 'status-dot';
+          statusText.textContent = 'DISCONNECTED';
+          statusText.style.color = '#ef4444';
+          document.getElementById('val-banner-battery').textContent = '--';
+          document.getElementById('val-banner-sq').textContent = '200';
+          document.getElementById('val-banner-rate').textContent = '--';
         }
 
-        // Device info
-        if (s.device_name) document.getElementById('val-device-name').textContent = s.device_name;
-        if (s.device_mac) {
-          document.getElementById('val-mac').textContent = 'MAC: ' + s.device_mac + ' | Fatigue: ' + (s.fatigue || 0) + '% | Mode: ' + (s.mode || 'N/A');
-          document.getElementById('table-mac-header').textContent = 'MAC: ' + s.device_mac;
+        // Push Raw EEG into buffer
+        if (isConnected) {
+          const raw = s.raw_eeg || 0;
+          rawBuffer.shift();
+          rawBuffer.push(raw);
+        } else {
+          rawBuffer.shift();
+          rawBuffer.push(0);
         }
 
-        // 4x3 Table metrics
-        document.getElementById('val-attention').textContent = s.attention !== undefined ? s.attention : '--';
-        document.getElementById('val-meditation').textContent = s.meditation !== undefined ? s.meditation : '--';
-        document.getElementById('val-quality').textContent = s.signal !== undefined ? s.signal : '0';
-        document.getElementById('val-raw').textContent = s.raw_eeg !== undefined ? s.raw_eeg : '0';
+        // Trend points
+        const att = isConnected ? (s.attention || 0) : 0;
+        const med = isConnected ? (s.meditation || 0) : 0;
+        attHistory.shift();
+        attHistory.push(att);
+        medHistory.shift();
+        medHistory.push(med);
+        drawTrend();
+        document.getElementById('trend-val-text').textContent = `Att: ${att} | Med: ${med}`;
 
-        if (s.bands) {
-          document.getElementById('val-delta').textContent = s.bands.delta || 0;
-          document.getElementById('val-theta').textContent = s.bands.theta || 0;
-          document.getElementById('val-low-alpha').textContent = s.bands.low_alpha || 0;
-          document.getElementById('val-high-alpha').textContent = s.bands.high_alpha || 0;
-          document.getElementById('val-low-beta').textContent = s.bands.low_beta || 0;
-          document.getElementById('val-high-beta').textContent = s.bands.high_beta || 0;
-          document.getElementById('val-low-gamma').textContent = s.bands.low_gamma || 0;
-          document.getElementById('val-mid-gamma').textContent = s.bands.mid_gamma || 0;
+        // Spectrum Bars
+        if (s.bands && isConnected) {
+          const maxVal = Math.max(1, s.bands.delta || 0, s.bands.theta || 0, s.bands.low_alpha || 0, s.bands.high_alpha || 0, s.bands.low_beta || 0, s.bands.high_beta || 0, s.bands.low_gamma || 0, s.bands.mid_gamma || 0);
+          document.getElementById('bar-delta').style.height = `${Math.min(100, (s.bands.delta || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-theta').style.height = `${Math.min(100, (s.bands.theta || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-l-alpha').style.height = `${Math.min(100, (s.bands.low_alpha || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-h-alpha').style.height = `${Math.min(100, (s.bands.high_alpha || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-l-beta').style.height = `${Math.min(100, (s.bands.low_beta || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-h-beta').style.height = `${Math.min(100, (s.bands.high_beta || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-l-gamma').style.height = `${Math.min(100, (s.bands.low_gamma || 0) / maxVal * 70 + 4)}px`;
+          document.getElementById('bar-m-gamma').style.height = `${Math.min(100, (s.bands.mid_gamma || 0) / maxVal * 70 + 4)}px`;
+        } else {
+          for (let id of ['bar-delta', 'bar-theta', 'bar-l-alpha', 'bar-h-alpha', 'bar-l-beta', 'bar-h-beta', 'bar-l-gamma', 'bar-m-gamma']) {
+            document.getElementById(id).style.height = '4px';
+          }
         }
 
-        // Append log if present
+        // 4x3 DeviceShowTable
+        const mac = isConnected ? (s.device_mac || '--') : '--';
+        const name = isConnected ? (s.device_name || '--') : '--';
+        document.getElementById('table-mac-header').textContent = `DEVICE: ${name} | MAC: ${mac}`;
+        document.getElementById('tbl-sq').textContent = isConnected ? (s.signal !== undefined ? s.signal : 200) : '200';
+        document.getElementById('tbl-att').textContent = isConnected ? (s.attention || 0) : '0';
+        document.getElementById('tbl-med').textContent = isConnected ? (s.meditation || 0) : '0';
+        document.getElementById('tbl-delta').textContent = isConnected ? (s.bands?.delta || 0) : '0';
+        document.getElementById('tbl-theta').textContent = isConnected ? (s.bands?.theta || 0) : '0';
+        document.getElementById('tbl-l-alpha').textContent = isConnected ? (s.bands?.low_alpha || 0) : '0';
+        document.getElementById('tbl-l-beta').textContent = isConnected ? (s.bands?.low_beta || 0) : '0';
+        document.getElementById('tbl-h-beta').textContent = isConnected ? (s.bands?.high_beta || 0) : '0';
+        document.getElementById('tbl-l-gamma').textContent = isConnected ? (s.bands?.low_gamma || 0) : '0';
+        document.getElementById('tbl-m-gamma').textContent = isConnected ? (s.bands?.mid_gamma || 0) : '0';
+        document.getElementById('tbl-battery').textContent = isConnected ? `${s.battery || 0}%` : '0%';
+        document.getElementById('tbl-rate').textContent = isConnected ? `${s.raw_rate || 512} Hz` : '0 Hz';
+
+        // Device Management Info
+        document.getElementById('dev-name').textContent = name;
+        document.getElementById('dev-mac').textContent = mac;
+        document.getElementById('dev-mode').textContent = isConnected ? (s.mode || 'CONNECTED') : 'STANDBY';
+        document.getElementById('dev-fatigue').textContent = isConnected ? `${s.fatigue || 0}%` : '0%';
+        document.getElementById('dev-gpio').textContent = s.alarm_active ? '🚨 ALARM ACTIVE (Buzzer ON)' : 'IDLE (Armed)';
+        document.getElementById('dev-gpio').style.color = s.alarm_active ? '#ef4444' : '#f8fafc';
+
+        // Logs
         if (s.last_log) {
           const term = document.getElementById('terminal-log');
           const timeStr = new Date().toLocaleTimeString();
@@ -203,8 +473,14 @@ HTML_CONTENT = """<!DOCTYPE html>
           }
         }
       } catch (err) {
-        console.error("Dashboard polling error:", err);
+        console.error("Dashboard poll error:", err);
       }
+    }
+
+    function sendAction(action) {
+      const term = document.getElementById('terminal-log');
+      const timeStr = new Date().toLocaleTimeString();
+      term.innerHTML = `<div>[${timeStr}] User triggered action: ${action}</div>` + term.innerHTML;
     }
 
     setInterval(pollState, 1000);
@@ -252,7 +528,7 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
 
 def run():
     with socketserver.TCPServer(("", PORT), CustomHandler) as httpd:
-        print(f"ZKBrain Raspberry Pi Edge Web Console running at: http://0.0.0.0:{PORT}")
+        print(f"ZKBrain Raspberry Pi Dual-Screen Web Console running at: http://0.0.0.0:{PORT}")
         print("REST API endpoint available at: http://0.0.0.0:8080/api/status")
         try:
             httpd.serve_forever()

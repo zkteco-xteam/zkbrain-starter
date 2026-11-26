@@ -1,12 +1,17 @@
 package com.zkteco.zkbrain.nativeapp
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -21,10 +26,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
- * 🌟 纯原生 Android 开发者极速样板 (纯 Kotlin + LifecycleScope)
- * 包含：动态蓝牙权限申请、8 频段频谱、专注/放松度、512Hz 原始波与 MEMS/硬件指令下发
- * 以及 1:1 三色 4x3 DeviceShowTable 矩阵看板与安全设备选择弹窗
- * 技术支持：熵基科技脑机事业部 (ZKTeco Brain-Computer Interface Division)
+ * 1:1 Complete Dashboard (HomeScreen) & Device Management (DeviceScreen) - Android Native View
+ * Technical Support: ZKTeco Brain-Computer Interface Division
  */
 class MainActivity : AppCompatActivity() {
 
@@ -32,16 +35,16 @@ class MainActivity : AppCompatActivity() {
     private lateinit var deviceAdapter: ArrayAdapter<String>
     private var scanDialog: AlertDialog? = null
 
-    // 🌟 运行时动态蓝牙权限申请器 (兼容 Android 12+ 及 Android 6~11)
+    // 运行时动态蓝牙权限申请器
     private val blePermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { results ->
         val allGranted = results.values.all { it }
         if (allGranted) {
-            Toast.makeText(this, "Bluetooth permissions granted, scanning for BCI devices...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Bluetooth permissions granted, scanning...", Toast.LENGTH_SHORT).show()
             startScanAndShowDialog()
         } else {
-            Toast.makeText(this, "Bluetooth permission denied. Please enable in App Settings.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "Bluetooth permission denied.", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -49,7 +52,8 @@ class MainActivity : AppCompatActivity() {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             arrayOf(
                 Manifest.permission.BLUETOOTH_SCAN,
-                Manifest.permission.BLUETOOTH_CONNECT
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.ACCESS_FINE_LOCATION
             )
         } else {
             arrayOf(
@@ -109,16 +113,16 @@ class MainActivity : AppCompatActivity() {
         }
         val tvTitle = TextView(this).apply {
             text = title
-            textSize = 11f
+            textSize = 10f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.parseColor("#333333"))
             gravity = Gravity.CENTER
         }
         val tvValue = TextView(this).apply {
             text = initialValue
-            textSize = 14f
+            textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.parseColor("#111111"))
+            setTextColor(Color.parseColor("#0F172A"))
             gravity = Gravity.CENTER
         }
         cellLayout.addView(tvTitle)
@@ -129,299 +133,408 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // 核心：初始化 ZKBrain SDK 跨平台蓝牙协议解析与扫描引擎
+        ZKBrainManager.init(this)
+
+        // Proactively request Bluetooth & Location permissions on launch
+        val missingPerms = getRequiredBlePermissions().filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missingPerms.isNotEmpty()) {
+            blePermissionLauncher.launch(missingPerms.toTypedArray())
+        }
+
         deviceAdapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, mutableListOf())
 
-        val scrollView = ScrollView(this)
-        val layout = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(32, 32, 32, 32)
+            setBackgroundColor(Color.parseColor("#F1F5F9"))
         }
-        scrollView.addView(layout)
 
-        // 1. 状态与连接卡片
-        val tvStatus = TextView(this).apply {
-            text = "链路状态: 未连接"
+        // Top Navigation Bar
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(Color.parseColor("#1E293B"))
+            setPadding(24, 16, 24, 16)
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val tvTitle = TextView(this).apply {
+            text = "ZKBrain Workstation"
             textSize = 17f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val btnScan = Button(this).apply {
-            text = "⚡ 扫描并选择脑电设备"
+        val btnTopScan = Button(this).apply {
+            text = "🔍 Search"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#2563EB"))
+            setOnClickListener { checkAndRequestBlePermissionsThenScan() }
+        }
+        topBar.addView(tvTitle)
+        topBar.addView(btnTopScan)
+        root.addView(topBar)
+
+        // Tab Selector Row
+        val tabRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setBackgroundColor(Color.WHITE)
+            setPadding(16, 12, 16, 12)
+        }
+        val btnTabDashboard = Button(this).apply {
+            text = "💻 Dashboard"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#2563EB"))
+            setBackgroundColor(Color.parseColor("#E2E8F0"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val btnTabDevice = Button(this).apply {
+            text = "⚙️ Device Management"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#64748B"))
+            setBackgroundColor(Color.WHITE)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                setMargins(8, 0, 0, 0)
+            }
+        }
+        tabRow.addView(btnTabDashboard)
+        tabRow.addView(btnTabDevice)
+        root.addView(tabRow)
+
+        val scrollView = ScrollView(this)
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 16, 24, 24)
+        }
+        scrollView.addView(container)
+        root.addView(scrollView)
+
+        setContentView(root)
+
+        // ================= TAB 1: DASHBOARD (电脑看板) =================
+        val dashboardLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
         }
 
-        // 2. 🌟 1:1 三色 4x3 DeviceShowTable 矩阵 (粉色/青色/黄色 对齐 Compose 规范)
-        val bgPink = Color.parseColor("#FFE4E1")    // #FFE4E1 (Pink)
-        val bgCyan = Color.parseColor("#E0FFFF")    // #E0FFFF (Cyan)
-        val bgYellow = Color.parseColor("#F0E68C")  // #F0E68C (Yellow)
-
-        val tableContainer = LinearLayout(this).apply {
+        // Summary Card
+        val summaryCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.WHITE)
-            setPadding(16, 16, 16, 16)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
+            setPadding(20, 20, 20, 20)
+        }
+        val tvStatus = TextView(this).apply {
+            text = "DISCONNECTED"
+            textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#EF4444"))
+        }
+        val tvDeviceName = TextView(this).apply {
+            text = "--"
+            textSize = 17f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#0F172A"))
+        }
+        val tvMac = TextView(this).apply {
+            text = "MAC: --"
+            textSize = 11f
+            setTextColor(Color.parseColor("#64748B"))
+        }
+        val tvRawRate = TextView(this).apply {
+            text = "Rate: --"
+            textSize = 11f
+            setTextColor(Color.parseColor("#64748B"))
+        }
+        summaryCard.addView(tvStatus)
+        summaryCard.addView(tvDeviceName)
+        summaryCard.addView(tvMac)
+        summaryCard.addView(tvRawRate)
+
+        val quickBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 16, 0, 0)
+        }
+        val btnQuickConnect = Button(this).apply {
+            text = "Connect Device"
+            textSize = 11f
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#2563EB"))
+            setOnClickListener {
+                val isConn = ZKBrainManager.connState.value == ZKBrainConnectionState.CONNECTED ||
+                             ZKBrainManager.connState.value == ZKBrainConnectionState.READY
+                if (isConn) {
+                    ZKBrainManager.disconnect()
+                } else {
+                    checkAndRequestBlePermissionsThenScan()
+                }
+            }
+        }
+        val btnQuick256 = Button(this).apply {
+            text = "256Hz"
+            textSize = 11f
+            setOnClickListener { ZKBrainManager.sendConfigCommand(mapOf("eeg_data_rate" to "2")) }
+        }
+        val btnQuick512 = Button(this).apply {
+            text = "512Hz"
+            textSize = 11f
+            setOnClickListener { ZKBrainManager.sendConfigCommand(mapOf("eeg_data_rate" to "1")) }
+        }
+        quickBar.addView(btnQuickConnect)
+        quickBar.addView(btnQuick256)
+        quickBar.addView(btnQuick512)
+        summaryCard.addView(quickBar)
+        dashboardLayout.addView(summaryCard)
+
+        // Oscilloscope Card (512Hz Raw EEG 亮黄色 #FFD700)
+        val oscCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            setPadding(20, 20, 20, 20)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 setMargins(0, 16, 0, 16)
             }
         }
-
-        val tvDeviceMac = TextView(this).apply {
-            text = "Device MAC: --:--:--:--:--:--"
-            textSize = 14f
-            typeface = Typeface.DEFAULT_BOLD
-            setTextColor(Color.BLACK)
-            gravity = Gravity.CENTER
-            setPadding(0, 8, 0, 12)
-        }
-        tableContainer.addView(tvDeviceMac)
-
-        // Row 1: Signal (SQ) [Pink] | Attention [Cyan] | Meditation [Yellow]
-        val row1 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            weightSum = 3f
-        }
-        val (c00, tvCellSignal) = createTableCell("Signal (SQ)", "200", bgPink)
-        val (c01, tvCellAttention) = createTableCell("Attention", "0", bgCyan)
-        val (c02, tvCellMeditation) = createTableCell("Meditation", "0", bgYellow)
-        row1.addView(c00)
-        row1.addView(c01)
-        row1.addView(c02)
-        tableContainer.addView(row1)
-
-        // Row 2: Delta (δ) [Pink] | Theta (θ) [Cyan] | Low Alpha (α1) [Yellow]
-        val row2 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            weightSum = 3f
-        }
-        val (c10, tvCellDelta) = createTableCell("Delta (δ)", "0", bgPink)
-        val (c11, tvCellTheta) = createTableCell("Theta (θ)", "0", bgCyan)
-        val (c12, tvCellLowAlpha) = createTableCell("Low Alpha (α1)", "0", bgYellow)
-        row2.addView(c10)
-        row2.addView(c11)
-        row2.addView(c12)
-        tableContainer.addView(row2)
-
-        // Row 3: Low Beta (β1) [Pink] | High Beta (β2) [Cyan] | Low Gamma (γ1) [Yellow]
-        val row3 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            weightSum = 3f
-        }
-        val (c20, tvCellLowBeta) = createTableCell("Low Beta (β1)", "0", bgPink)
-        val (c21, tvCellHighBeta) = createTableCell("High Beta (β2)", "0", bgCyan)
-        val (c22, tvCellLowGamma) = createTableCell("Low Gamma (γ1)", "0", bgYellow)
-        row3.addView(c20)
-        row3.addView(c21)
-        row3.addView(c22)
-        tableContainer.addView(row3)
-
-        // Row 4: Mid Gamma (γ2) [Pink] | Battery [Cyan] | Raw Rate [Yellow]
-        val row4 = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            weightSum = 3f
-        }
-        val (c30, tvCellMidGamma) = createTableCell("Mid Gamma (γ2)", "0", bgPink)
-        val (c31, tvCellBattery) = createTableCell("Battery", "0%", bgCyan)
-        val (c32, tvCellRawRate) = createTableCell("Raw Rate", "512 Hz", bgYellow)
-        row4.addView(c30)
-        row4.addView(c31)
-        row4.addView(c32)
-        tableContainer.addView(row4)
-
-        // 3. 专注与放松核心进度条与图表展示
-        val tvAttention = TextView(this).apply { text = "实时专注度 (Attention): 0 / 100" }
-        val pbAttention = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-        val tvMeditation = TextView(this).apply { text = "实时放松度 (Meditation): 0 / 100" }
-        val pbMeditation = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100 }
-
-        // 4. 脑波 8 频段绝对功率
-        val tvBandsTitle = TextView(this).apply {
-            text = "\n📊 脑波 8 频段能量分布 (EEG Power Spectrum):"
-            textSize = 15f
-        }
-        val tvBands = TextView(this).apply {
-            text = "Delta: 0 | Theta: 0 | LowAlpha: 0 | HighAlpha: 0\nLowBeta: 0 | HighBeta: 0 | LowGamma: 0 | MidGamma: 0"
+        val tvOscTitle = TextView(this).apply {
+            text = "Raw EEG Oscilloscope (FP1 - 512 Hz)"
             textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.parseColor("#334155"))
         }
+        val oscView = OscilloscopeView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 260)
+        }
+        oscCard.addView(tvOscTitle)
+        oscCard.addView(oscView)
+        dashboardLayout.addView(oscCard)
 
-        // 5. 🌟 MEMS 传感器与硬件指令交互区 (命令发送模板)
-        val tvCmdTitle = TextView(this).apply {
-            text = "\n🛠️ MEMS 传感器与硬件指令交互控制台:"
-            textSize = 15f
+        // 4x3 DeviceShowTable 三色矩阵
+        val bgPink = Color.parseColor("#FFE4E1")
+        val bgCyan = Color.parseColor("#E0FFFF")
+        val bgYellow = Color.parseColor("#F0E68C")
+
+        val tableCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            setPadding(16, 16, 16, 16)
         }
-        val btnMemsStream = Button(this).apply {
-            text = "📡 开启 MEMS 惯导/姿态流 (mems_on:1)"
-        }
-        val btnIgnite = Button(this).apply {
-            text = "🔥 下发标准 20 字节点火包 (0x15 Raw + 0x17 Band)"
-        }
-        val etCustomCmd = EditText(this).apply {
-            hint = "输入自定义键值对或 ASCII 指令 (如 eeg_data_rate:512)"
-        }
-        val btnSendCustom = Button(this).apply {
-            text = "📤 发送自定义指令"
-        }
-        val tvCmdLog = TextView(this).apply {
-            text = "指令回包监控: 暂无数据"
+        val tvTableMac = TextView(this).apply {
+            text = "Device MAC: --"
             textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(Color.WHITE)
+            setBackgroundColor(Color.parseColor("#1E293B"))
+            gravity = Gravity.CENTER
+            setPadding(0, 10, 0, 10)
         }
+        tableCard.addView(tvTableMac)
 
-        // 组装视图
-        layout.addView(tvStatus)
-        layout.addView(btnScan)
-        layout.addView(tableContainer)
-        layout.addView(tvAttention)
-        layout.addView(pbAttention)
-        layout.addView(tvMeditation)
-        layout.addView(pbMeditation)
-        layout.addView(tvBandsTitle)
-        layout.addView(tvBands)
-        layout.addView(tvCmdTitle)
-        layout.addView(btnMemsStream)
-        layout.addView(btnIgnite)
-        layout.addView(etCustomCmd)
-        layout.addView(btnSendCustom)
-        layout.addView(tvCmdLog)
-        setContentView(scrollView)
+        val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; weightSum = 3f }
+        val (c00, tvSignal) = createTableCell("Signal (SQ)", "200", bgPink)
+        val (c01, tvAttention) = createTableCell("Attention", "0", bgCyan)
+        val (c02, tvMeditation) = createTableCell("Meditation", "0", bgYellow)
+        row1.addView(c00); row1.addView(c01); row1.addView(c02)
+        tableCard.addView(row1)
 
-        // ==========================================
-        // 业务逻辑与协程处理
-        // ==========================================
+        val row2 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; weightSum = 3f }
+        val (c10, tvDelta) = createTableCell("Delta (δ)", "0", bgPink)
+        val (c11, tvTheta) = createTableCell("Theta (θ)", "0", bgCyan)
+        val (c12, tvLowAlpha) = createTableCell("Low Alpha (α1)", "0", bgYellow)
+        row2.addView(c10); row2.addView(c11); row2.addView(c12)
+        tableCard.addView(row2)
 
-        // 1. 扫描与连接交互 (用户通过弹窗列表自主确认设备，杜绝盲连反模式)
-        btnScan.setOnClickListener {
-            checkAndRequestBlePermissionsThenScan()
+        val row3 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; weightSum = 3f }
+        val (c20, tvHighAlpha) = createTableCell("High Alpha (α2)", "0", bgPink)
+        val (c21, tvLowBeta) = createTableCell("Low Beta (β1)", "0", bgCyan)
+        val (c22, tvHighBeta) = createTableCell("High Beta (β2)", "0", bgYellow)
+        row3.addView(c20); row3.addView(c21); row3.addView(c22)
+        tableCard.addView(row3)
+
+        val row4 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; weightSum = 3f }
+        val (c30, tvLowGamma) = createTableCell("Low Gamma (γ1)", "0", bgPink)
+        val (c31, tvMidGamma) = createTableCell("Mid Gamma (γ2)", "0", bgCyan)
+        val (c32, tvBattery) = createTableCell("Battery", "--", bgYellow)
+        row4.addView(c30); row4.addView(c31); row4.addView(c32)
+        tableCard.addView(row4)
+        dashboardLayout.addView(tableCard)
+
+        container.addView(dashboardLayout)
+
+        // ================= TAB 2: DEVICE MANAGEMENT (设备管理) =================
+        val deviceLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
         }
-
-        // 监听扫描设备流，实时更新选择列表弹窗
-        lifecycleScope.launch {
-            ZKBrainManager.scannedDevices.collectLatest { devices ->
-                discoveredDevices.clear()
-                discoveredDevices.addAll(devices)
-                deviceAdapter.clear()
-                for (dev in devices) {
-                    val modelStr = if (dev.model.isNotEmpty()) " (Model: ${dev.model})" else ""
-                    deviceAdapter.add("${dev.name.ifEmpty { "Unknown" }} [${dev.address}]$modelStr\nRSSI: ${dev.rssi} dBm")
+        val devStatusCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            setPadding(20, 20, 20, 20)
+        }
+        val btnIgnition = Button(this).apply {
+            text = "🚀 Ignition (0x15/17)"
+            setBackgroundColor(Color.parseColor("#16A34A"))
+            setTextColor(Color.WHITE)
+            setOnClickListener {
+                val dev = ZKBrainManager.connectedDevice.value
+                if (dev != null) {
+                    ZKBrainManager.writeCommand(dev.address, byteArrayOf(0x77, 0x01, 0x15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xE9.toByte()))
+                    ZKBrainManager.writeCommand(dev.address, byteArrayOf(0x77, 0x01, 0x17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xE7.toByte()))
                 }
+            }
+        }
+        val btnMems = Button(this).apply {
+            text = "Start MEMS (mems_on:1)"
+            setOnClickListener { ZKBrainManager.sendConfigCommand(mapOf("mems_on" to "1")) }
+        }
+        devStatusCard.addView(btnIgnition)
+        devStatusCard.addView(btnMems)
+        deviceLayout.addView(devStatusCard)
+        container.addView(deviceLayout)
+
+        // Tab Switching Listener
+        btnTabDashboard.setOnClickListener {
+            btnTabDashboard.setBackgroundColor(Color.parseColor("#E2E8F0"))
+            btnTabDashboard.setTextColor(Color.parseColor("#2563EB"))
+            btnTabDevice.setBackgroundColor(Color.WHITE)
+            btnTabDevice.setTextColor(Color.parseColor("#64748B"))
+            dashboardLayout.visibility = View.VISIBLE
+            deviceLayout.visibility = View.GONE
+        }
+        btnTabDevice.setOnClickListener {
+            btnTabDevice.setBackgroundColor(Color.parseColor("#E2E8F0"))
+            btnTabDevice.setTextColor(Color.parseColor("#2563EB"))
+            btnTabDashboard.setBackgroundColor(Color.WHITE)
+            btnTabDashboard.setTextColor(Color.parseColor("#64748B"))
+            dashboardLayout.visibility = View.GONE
+            deviceLayout.visibility = View.VISIBLE
+        }
+
+        // Real Telemetry Listeners
+        lifecycleScope.launch {
+            ZKBrainManager.connState.collectLatest { state ->
+                val connected = state == ZKBrainConnectionState.CONNECTED || state == ZKBrainConnectionState.READY
+                tvStatus.text = if (connected) "CONNECTED" else "DISCONNECTED"
+                tvStatus.setTextColor(if (connected) Color.parseColor("#16A34A") else Color.parseColor("#EF4444"))
+                btnQuickConnect.text = if (connected) "Disconnect" else "Connect Device"
+                btnQuickConnect.setBackgroundColor(if (connected) Color.parseColor("#DC2626") else Color.parseColor("#2563EB"))
+                if (!connected) {
+                    tvDeviceName.text = "--"
+                    tvMac.text = "MAC: --"
+                    tvTableMac.text = "Device MAC: --"
+                    tvBattery.text = "--"
+                    tvRawRate.text = "--"
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            ZKBrainManager.connectedDevice.collectLatest { dev ->
+                if (dev != null) {
+                    tvDeviceName.text = dev.name ?: "ZKBrain Headband"
+                    tvMac.text = "MAC: ${dev.address}"
+                    tvTableMac.text = "Device MAC: ${dev.address}"
+                    tvRawRate.text = "512 Hz"
+                }
+            }
+        }
+
+        lifecycleScope.launch {
+            ZKBrainManager.scannedDevices.collectLatest { list ->
+                discoveredDevices.clear()
+                discoveredDevices.addAll(list)
+                deviceAdapter.clear()
+                deviceAdapter.addAll(list.map { "${it.name ?: "Unnamed"} [${it.address}]" })
                 deviceAdapter.notifyDataSetChanged()
             }
         }
 
-        // 2. 连接状态机监听 (移除 CONNECTED 阶段的伪点火，对齐 READY 规范)
         lifecycleScope.launch {
-            ZKBrainManager.connState.collectLatest { state ->
-                val dev = ZKBrainManager.connectedDevice.value
-                val modelStr = if (dev != null && dev.model.isNotEmpty()) " | Model: ${dev.model}" else ""
-                tvStatus.text = "链路状态: ${state.name} ${dev?.name ?: ""}$modelStr"
-
-                if (state == ZKBrainConnectionState.READY) {
-                    tvCmdLog.append("\n[GATT] 脑电数据通信通道已就绪 (READY)。SDK底层已自动执行点火与配置。")
-                }
+            ZKBrainManager.brainData.collectLatest { data ->
+                tvSignal.text = "${data.signal}"
+                tvAttention.text = "${data.attentionLevel}"
+                tvMeditation.text = "${data.meditationDepth}"
+                tvBattery.text = "${data.batteryCapacity}%"
+                val bw = data.brainWaves
+                tvDelta.text = "${bw.delta}"
+                tvTheta.text = "${bw.theta}"
+                tvLowAlpha.text = "${bw.lowAlpha}"
+                tvHighAlpha.text = "${bw.highAlpha}"
+                tvLowBeta.text = "${bw.lowBeta}"
+                tvHighBeta.text = "${bw.highBeta}"
+                tvLowGamma.text = "${bw.lowGamma}"
+                tvMidGamma.text = "${bw.middleGamma}"
             }
         }
 
-        // 3. 监听已连接设备更新 MAC 地址
         lifecycleScope.launch {
-            ZKBrainManager.connectedDevice.collectLatest { dev ->
-                tvDeviceMac.text = "Device MAC: ${dev?.address ?: "--:--:--:--:--:--"}"
-            }
-        }
-
-        // 4. 监听 1Hz 专注度、放松度与 8 频段数据，驱动 1:1 三色 4x3 DeviceShowTable 刷新
-        lifecycleScope.launch {
-            ZKBrainManager.brainData.collectLatest { eeg ->
-                tvAttention.text = "实时专注度 (Attention): ${eeg.attentionLevel} / 100"
-                pbAttention.progress = eeg.attentionLevel
-
-                tvMeditation.text = "实时放松度 (Meditation): ${eeg.meditationDepth} / 100"
-                pbMeditation.progress = eeg.meditationDepth
-
-                val bw = eeg.brainWaves
-                tvBands.text = "Delta: ${bw.delta} | Theta: ${bw.theta} | LowAlpha: ${bw.lowAlpha} | HighAlpha: ${bw.highAlpha}\n" +
-                        "LowBeta: ${bw.lowBeta} | HighBeta: ${bw.highBeta} | LowGamma: ${bw.lowGamma} | MidGamma: ${bw.middleGamma}"
-
-                // 4x3 矩阵指标刷新
-                tvCellSignal.text = "${eeg.signal}"
-                tvCellAttention.text = "${eeg.attentionLevel}"
-                tvCellMeditation.text = "${eeg.meditationDepth}"
-
-                tvCellDelta.text = "${bw.delta}"
-                tvCellTheta.text = "${bw.theta}"
-                tvCellLowAlpha.text = "${bw.lowAlpha}"
-
-                tvCellLowBeta.text = "${bw.lowBeta}"
-                tvCellHighBeta.text = "${bw.highBeta}"
-                tvCellLowGamma.text = "${bw.lowGamma}"
-
-                tvCellMidGamma.text = "${bw.middleGamma}"
-                tvCellBattery.text = "${eeg.batteryCapacity}%"
-                tvCellRawRate.text = "512 Hz"
-            }
-        }
-
-        // 5. 🌟 硬件指令下发逻辑 / Hardware command dispatching
-        fun sendDeviceCommand(bytes: ByteArray, desc: String) {
-            val dev = ZKBrainManager.connectedDevice.value
-            if (dev == null) {
-                Toast.makeText(this, "Device not connected. Please connect first.", Toast.LENGTH_SHORT).show()
-                return
-            }
-            ZKBrainManager.writeCommand(dev.address, bytes)
-            Toast.makeText(this, "Command dispatched: $desc", Toast.LENGTH_SHORT).show()
-            tvCmdLog.text = "[TX >>] $desc\n${tvCmdLog.text}"
-        }
-
-        fun sendConfig(key: String, value: String) {
-            // sendConfigCommand with 2s deduplication
-            ZKBrainManager.sendConfigCommand(mapOf(key to value))
-            Toast.makeText(this, "Config sent: $key:$value", Toast.LENGTH_SHORT).show()
-            tvCmdLog.text = "[TX >> sendConfig] $key:$value\n${tvCmdLog.text}"
-        }
-
-        btnMemsStream.setOnClickListener {
-            // 1. ZKTeco 开启 MEMS 惯导流 (mems_on:1)
-            sendConfig("mems_on", "1")
-        }
-
-        btnIgnite.setOnClickListener {
-            // 2. Sky (NeuroSky) 标准 20 字节点火包 (0x15 Raw + 0x17 Band)，确保在 READY 阶段使用标准 20 字节规范
-            val state = ZKBrainManager.connState.value
-            if (state != ZKBrainConnectionState.READY) {
-                Toast.makeText(this, "设备未就绪 (当前状态: ${state.name})，请在 READY 状态后下发点火", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            val rawIgnition = byteArrayOf(
-                0x77.toByte(), 0x01.toByte(), 0x15.toByte(), 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe9.toByte()
-            )
-            val bandIgnition = byteArrayOf(
-                0x77.toByte(), 0x01.toByte(), 0x17.toByte(), 0x00, 0x00, 0x00, 0x00, 0x00,
-                0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xe7.toByte()
-            )
-            sendDeviceCommand(rawIgnition, "标准 20 字节点火包 1/2 (0x15 Raw On)")
-            sendDeviceCommand(bandIgnition, "标准 20 字节点火包 2/2 (0x17 Band On)")
-        }
-
-        btnSendCustom.setOnClickListener {
-            val input = etCustomCmd.text.toString().trim()
-            if (input.isNotEmpty()) {
-                if (input.contains(":")) {
-                    val parts = input.split(":", limit = 2)
-                    sendConfig(parts[0].trim(), parts[1].trim())
-                } else {
-                    sendDeviceCommand("$input\n".toByteArray(Charsets.UTF_8), input)
-                }
-            }
-        }
-
-        // 6. 监听设备指令回包与响应
-        lifecycleScope.launch {
-            ZKBrainManager.commandResponse.collectLatest { resp ->
-                tvCmdLog.text = "[RX << 硬件回包] $resp\n${tvCmdLog.text}"
+            ZKBrainManager.rawdata.collectLatest { raw ->
+                oscView.pushSample(raw.toFloat())
             }
         }
     }
 }
 
-// 🌟 便捷兼容扩展：支持开发者使用简写 .attention / .meditation 及安全访问 .model
-val MultiBrainEeg.attention: Int get() = attentionLevel
-val MultiBrainEeg.meditation: Int get() = meditationDepth
-val ZKBrainDevice.model: String get() = deviceVersion.ifEmpty { "NRF52832" }
+/**
+ * 512Hz Raw EEG Live Oscilloscope View (FP1 亮黄色 #FFD700)
+ */
+class OscilloscopeView(context: Context) : View(context) {
+    private val buffer = FloatArray(256)
+    private var writeIdx = 0
+    private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#FFD700")
+        strokeWidth = 3f
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val gridPaint = Paint().apply {
+        color = Color.parseColor("#22FFFFFF")
+        strokeWidth = 1f
+    }
+    private val centerPaint = Paint().apply {
+        color = Color.parseColor("#44FFFFFF")
+        strokeWidth = 1.5f
+    }
+    private val wavePath = Path()
+
+    fun pushSample(valUv: Float) {
+        buffer[writeIdx] = valUv
+        writeIdx = (writeIdx + 1) % buffer.size
+        postInvalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        canvas.drawColor(Color.parseColor("#090D16"))
+
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val centerY = h / 2f
+
+        // Grid lines
+        for (i in 0..12) {
+            val x = w * (i / 12f)
+            canvas.drawLine(x, 0f, x, h, gridPaint)
+        }
+        for (i in 0..4) {
+            val y = h * (i / 4f)
+            canvas.drawLine(0f, y, w, y, gridPaint)
+        }
+
+        // Centerline
+        canvas.drawLine(0f, centerY, w, centerY, centerPaint)
+
+        wavePath.reset()
+        val stepX = w / (buffer.size - 1)
+        val scaleY = (h * 0.42f) / 300f
+
+        for (i in buffer.indices) {
+            val actualIdx = (writeIdx + i) % buffer.size
+            val x = i * stepX
+            val y = centerY - (buffer[actualIdx] * scaleY)
+            if (i == 0) wavePath.moveTo(x, y) else wavePath.lineTo(x, y)
+        }
+        canvas.drawPath(wavePath, wavePaint)
+    }
+}

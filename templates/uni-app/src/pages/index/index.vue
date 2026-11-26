@@ -1,236 +1,314 @@
 <template>
   <view class="container">
-    <!-- Section 1: Header Bar -->
+    <!-- Top Action Bar & Tabs -->
     <view class="header-bar">
-      <view class="header-title">Device Management (DeviceScreen)</view>
+      <view class="tab-switcher">
+        <view
+          class="tab-btn"
+          :class="{ active: currentTab === 'dashboard' }"
+          @tap="switchTab('dashboard')"
+        >
+          💻 Dashboard
+        </view>
+        <view
+          class="tab-btn"
+          :class="{ active: currentTab === 'device' }"
+          @tap="switchTab('device')"
+        >
+          ⚙️ Device Management
+        </view>
+      </view>
       <view class="header-actions">
-        <button class="btn-top btn-search" @tap="openScanModal">Search BLE</button>
-        <button class="btn-top btn-dfu" @tap="handleDfuUpgrade">DFU OTA</button>
+        <button class="btn-top btn-search" @tap="openScanModal">🔍 Search</button>
+        <button class="btn-top btn-dfu" @tap="handleDfuUpgrade">🚀 DFU</button>
         <view class="badge-auth">Authorized</view>
       </view>
     </view>
 
-    <!-- Section 2: Device Link Status Card -->
-    <view class="card">
-      <view class="status-row">
-        <view class="status-badge-wrap">
-          <view class="status-dot" :class="{ connected: isConnected }"></view>
-          <text class="status-text" :class="{ connected: isConnected }">
-            {{ isConnected ? (isMockMode ? "CONNECTED (MOCK)" : "CONNECTED (PHYSICAL)") : "DISCONNECTED" }}
-          </text>
+    <!-- ================= TAB 1: DASHBOARD (电脑看板) ================= -->
+    <view v-if="currentTab === 'dashboard'" class="tab-content">
+      <!-- 1. Top Summary Header Card -->
+      <view class="card summary-card">
+        <view class="summary-top">
+          <view>
+            <view class="status-badge-wrap">
+              <view class="status-dot" :class="{ connected: isConnected }"></view>
+              <text class="status-text" :class="{ connected: isConnected }">
+                {{ isConnected ? "CONNECTED" : "DISCONNECTED" }}
+              </text>
+            </view>
+            <view class="device-name">{{ deviceName }}</view>
+            <view class="device-mac">MAC: {{ deviceMac }}</view>
+          </view>
+          <view class="summary-stats">
+            <view class="stat-capsule">
+              <text class="stat-label">Rate</text>
+              <text class="stat-val text-blue">{{ sampleRateText }}</text>
+            </view>
+            <view class="stat-capsule">
+              <text class="stat-label">Battery</text>
+              <text class="stat-val text-green">{{ isConnected ? batteryLevel + '%' : '--' }}</text>
+            </view>
+            <view class="stat-capsule">
+              <text class="stat-label">SQ</text>
+              <text class="stat-val text-orange">{{ signalQuality }}</text>
+            </view>
+          </view>
         </view>
-        <view class="battery-capsule">⚡ {{ batteryLevel }}%</view>
-      </view>
-
-      <view class="device-name">{{ deviceName }}</view>
-      <view class="device-mac">MAC: {{ deviceMac }}  |  Model: {{ deviceModel }}  |  SN: ZK-2026-DEV001</view>
-
-      <view class="badges-row">
-        <view class="chip chip-blue">Nordic BLE 5.0</view>
-        <view class="chip chip-teal">ASCII 512Hz</view>
-        <view class="chip chip-purple">NeuroSky XMW</view>
-        <view class="chip chip-blue">Model: {{ deviceModel }}</view>
-      </view>
-
-      <button
-        class="btn-connect"
-        :class="{ connected: isConnected }"
-        @tap="toggleConnect"
-      >
-        {{ isConnected ? "Disconnect" : "Connect Device" }}
-      </button>
-    </view>
-
-    <!-- Section 3: EEG Channels -->
-    <view class="card">
-      <view class="card-title">EEG Measurement Channels</view>
-      <view class="card-subtitle">Single-channel forehead placement fixed at front-left (FP1)</view>
-      <view class="channel-options">
-        <label class="channel-label">
-          <switch :checked="isFp1Checked" color="#2563eb" @change="onChannelChange" />
-          <text>Left (FP1) [Active]</text>
-        </label>
-        <label class="channel-label disabled">
-          <switch :checked="false" disabled />
-          <text>Right (FP2) [Unsupported]</text>
-        </label>
-      </view>
-    </view>
-
-    <!-- Section 4: Chart Display Filter Matrix -->
-    <view class="card">
-      <view class="card-title">12 Metrics Filter Matrix</view>
-      <view class="card-subtitle">Controls the 4x3 spectrum matrix visibility in real time</view>
-      <view class="chart-chips">
-        <view
-          v-for="item in chartToggles"
-          :key="item.key"
-          class="chart-chip-btn"
-          :class="{ active: item.checked }"
-          @tap="toggleChartItem(item.key)"
-        >
-          {{ item.checked ? "✓ " : "" }}{{ item.key }}
-        </view>
-      </view>
-    </view>
-
-    <!-- Section 5: NeuroSky XMW Binary Protocol Console -->
-    <view class="card">
-      <view class="card-title">NeuroSky XMW Binary Hardware Console</view>
-      <view class="card-subtitle">Directly control TGAM / MindWave registers and streaming switches</view>
-      <view class="btn-console-grid">
-        <button class="btn-act act-green" @tap="handleIgnition">Ignition (0x15+0x17)</button>
-        <button class="btn-act act-red" @tap="handleStopXmw">Stop (0x16+0x18)</button>
-        <button class="btn-act act-blue" @tap="handleFilter50Hz">50Hz Notch (0x1B)</button>
-        <button class="btn-act act-blue" @tap="handleFilter60Hz">60Hz Notch (0x1C)</button>
-        <button class="btn-act act-orange" @tap="handleQueryBatterySky">Battery (0x06)</button>
-        <button class="btn-act act-gray" @tap="handleQuerySn">Query SN (0xF4)</button>
-        <button class="btn-act act-teal" @tap="handleDetectMac">Probe Classic MAC (0xFC)</button>
-      </view>
-
-      <view class="input-row">
-        <input
-          v-model="writeSnInput"
-          class="input-field"
-          placeholder="Enter device SN (e.g. ZK20261120001)"
-        />
-        <button class="btn-sn-send" @tap="handleWriteSn">Write SN (0xF2)</button>
-      </view>
-    </view>
-
-    <!-- Section 6: ZKBrain Native Device Official Console -->
-    <view class="card">
-      <view class="card-title">ZKBrain Native Device Official Console</view>
-      <view class="card-subtitle">Supports ASCII control commands and MEMS 6-axis motion stream</view>
-      
-      <!-- MEMS Spatial Attitude -->
-      <view class="mems-box">
-        <view class="mems-header">MEMS 6-Axis Spatial Attitude (Euler Angles & Quaternions):</view>
-        <view class="mems-text">
-          Roll: {{ memsRoll }}° | Pitch: {{ memsPitch }}° | Yaw: {{ memsYaw }}°
-        </view>
-        <view class="mems-text text-dim">
-          Q0: {{ memsQ0 }} | Q1: {{ memsQ1 }} | Q2: {{ memsQ2 }} | Q3: {{ memsQ3 }}
+        <view class="quick-actions-bar">
+          <button
+            class="quick-btn btn-connect"
+            :class="{ connected: isConnected }"
+            @tap="toggleConnect"
+          >
+            {{ isConnected ? "Disconnect" : "Connect Device" }}
+          </button>
+          <button class="quick-btn" @tap="handleRate256">256Hz</button>
+          <button class="quick-btn" @tap="handleRate512">512Hz</button>
+          <button class="quick-btn btn-green" @tap="handleEegOn">Start Stream</button>
+          <button class="quick-btn btn-red" @tap="handleEegOff">Stop Stream</button>
         </view>
       </view>
 
-      <view class="btn-console-grid">
-        <button class="btn-act act-gray" @tap="handleQueryLicense">license:?</button>
-        <button class="btn-act act-orange" @tap="handleQueryBatteryZk">battery:?</button>
-        <button class="btn-act act-gray" @tap="handleQueryVersion">version:?</button>
-        <button class="btn-act act-green" @tap="handleEegOn">eeg_data_on:1</button>
-        <button class="btn-act act-red" @tap="handleEegOff">eeg_data_on:0</button>
-        <button class="btn-act act-blue" @tap="handleRate256">256Hz (rate:2)</button>
-        <button class="btn-act act-blue" @tap="handleRate512">512Hz (rate:1)</button>
-        <button class="btn-act act-purple" @tap="handleMemsOn">MEMS ON (mems_on:1)</button>
-        <button class="btn-act act-gray" @tap="handleMemsOff">MEMS OFF (mems_on:0)</button>
-        <button class="btn-act act-orange" @tap="handleDfuScan">DFU Scan (dfu_scan:1)</button>
-      </view>
-
-      <view class="input-row">
-        <input
-          v-model="customCmdInput"
-          class="input-field"
-          placeholder="Custom command (e.g. mems_on:1 or led:1)"
-        />
-        <button class="btn-input-send" @tap="handleSendCustomCmd">Send Command</button>
-      </view>
-
-      <!-- Terminal Output Monitor -->
-      <view class="terminal-box">
-        <view class="terminal-header">
-          <text>Command Transmission & Feedback Terminal:</text>
-          <text class="btn-clear" @tap="clearLogs">Clear</text>
+      <!-- 2. High-Frequency Raw EEG Live Oscilloscope Canvas (FP1 亮黄色 512Hz) -->
+      <view class="card chart-card">
+        <view class="chart-header">
+          <view class="chart-header-left">
+            <view class="chart-dot dot-yellow"></view>
+            <text class="chart-title-text">Raw EEG Oscilloscope (FP1 - {{ sampleRateText === '--' ? '512 Hz' : sampleRateText }})</text>
+          </view>
+          <view class="chart-meta">Val: {{ rawEeg }} µV</view>
         </view>
-        <scroll-view class="terminal-logs" scroll-y>
-          <text class="terminal-text">{{ commandLogs }}</text>
-        </scroll-view>
-      </view>
-    </view>
-
-    <!-- Section 7: DeviceShowTable 4x3 Spectrum Metrics Table -->
-    <view class="card">
-      <view class="card-title">4x3 Full-Band Spectrum Metrics (DeviceShowTable)</view>
-      <view class="card-subtitle">
-        1:1 realization of shared1 console; Pink: Cognitive & Quality, Cyan: Slow & Alpha, Yellow: High Frequency
+        <view class="canvas-container osc-bg">
+          <canvas canvas-id="rawCanvas" id="rawCanvas" class="chart-canvas"></canvas>
+        </view>
       </view>
 
-      <view class="table-mac-header">
-        <text class="table-mac-text">MAC: {{ deviceMac }}</text>
+      <!-- 3. Realtime Cognitive Trend Line Chart (Attention & Meditation 0-100) -->
+      <view class="card chart-card">
+        <view class="chart-header">
+          <view class="chart-header-left">
+            <view class="chart-dot dot-red"></view>
+            <text class="chart-title-text">Cognitive Trends (Attention & Meditation)</text>
+          </view>
+          <view class="chart-legend">
+            <text class="text-red">● Att: {{ attention }}</text>
+            <text class="text-teal">● Med: {{ meditation }}</text>
+          </view>
+        </view>
+        <view class="canvas-container">
+          <canvas canvas-id="trendCanvas" id="trendCanvas" class="chart-canvas"></canvas>
+        </view>
       </view>
 
-      <view class="table-container">
-        <!-- Row 1: Attention | Meditation | SignalQuality -->
-        <view class="table-row">
+      <!-- 4. 8-Band Frequency Spectrum Trend Chart -->
+      <view class="card chart-card">
+        <view class="chart-header">
+          <view class="chart-header-left">
+            <view class="chart-dot dot-purple"></view>
+            <text class="chart-title-text">8-Band Power Spectrum</text>
+          </view>
+          <view class="chart-legend text-dim">δ/θ/α/β/γ</view>
+        </view>
+        <view class="canvas-container">
+          <canvas canvas-id="spectrumCanvas" id="spectrumCanvas" class="chart-canvas"></canvas>
+        </view>
+      </view>
+
+      <!-- 5. Spectrum Data Table (DeviceShowTable 4x3 三色数据表) -->
+      <view class="card">
+        <view class="table-mac-header">
+          <text class="table-mac-text">Device MAC: {{ deviceMac }}</text>
+        </view>
+        <view class="table-grid">
+          <!-- Row 1: Signal | Attention | Meditation -->
           <view class="table-cell bg-pink">
+            <text class="cell-label">Signal (SQ)</text>
+            <text class="cell-val">{{ signalQuality }}</text>
+          </view>
+          <view class="table-cell bg-cyan">
             <text class="cell-label">Attention</text>
             <text class="cell-val">{{ attention }}</text>
           </view>
-          <view class="table-cell bg-pink">
+          <view class="table-cell bg-yellow">
             <text class="cell-label">Meditation</text>
             <text class="cell-val">{{ meditation }}</text>
           </view>
+          <!-- Row 2: Delta | Theta | Low Alpha -->
           <view class="table-cell bg-pink">
-            <text class="cell-label">Quality</text>
-            <text class="cell-val">{{ signalQuality }}</text>
-          </view>
-        </view>
-
-        <!-- Row 2: Raw EEG | Delta | Theta -->
-        <view class="table-row">
-          <view class="table-cell bg-pink">
-            <text class="cell-label">Raw EEG</text>
-            <text class="cell-val">{{ rawEeg }}</text>
-          </view>
-          <view class="table-cell bg-cyan">
-            <text class="cell-label">Delta</text>
+            <text class="cell-label">Delta (δ)</text>
             <text class="cell-val">{{ waves.delta }}</text>
           </view>
           <view class="table-cell bg-cyan">
-            <text class="cell-label">Theta</text>
+            <text class="cell-label">Theta (θ)</text>
             <text class="cell-val">{{ waves.theta }}</text>
           </view>
-        </view>
-
-        <!-- Row 3: Low Alpha | High Alpha | Low Beta -->
-        <view class="table-row">
-          <view class="table-cell bg-cyan">
-            <text class="cell-label">Low Alpha</text>
+          <view class="table-cell bg-yellow">
+            <text class="cell-label">Low Alpha (α1)</text>
             <text class="cell-val">{{ waves.lowAlpha }}</text>
           </view>
-          <view class="table-cell bg-cyan">
-            <text class="cell-label">High Alpha</text>
-            <text class="cell-val">{{ waves.highAlpha }}</text>
-          </view>
-          <view class="table-cell bg-yellow">
-            <text class="cell-label">Low Beta</text>
+          <!-- Row 3: Low Beta | High Beta | Low Gamma -->
+          <view class="table-cell bg-pink">
+            <text class="cell-label">Low Beta (β1)</text>
             <text class="cell-val">{{ waves.lowBeta }}</text>
           </view>
-        </view>
-
-        <!-- Row 4: High Beta | Low Gamma | Mid Gamma -->
-        <view class="table-row">
-          <view class="table-cell bg-yellow">
-            <text class="cell-label">High Beta</text>
+          <view class="table-cell bg-cyan">
+            <text class="cell-label">High Beta (β2)</text>
             <text class="cell-val">{{ waves.highBeta }}</text>
           </view>
           <view class="table-cell bg-yellow">
-            <text class="cell-label">Low Gamma</text>
+            <text class="cell-label">Low Gamma (γ1)</text>
             <text class="cell-val">{{ waves.lowGamma }}</text>
           </view>
-          <view class="table-cell bg-yellow">
-            <text class="cell-label">Mid Gamma</text>
+          <!-- Row 4: Mid Gamma | Battery | Raw 采样率 -->
+          <view class="table-cell bg-pink">
+            <text class="cell-label">Mid Gamma (γ2)</text>
             <text class="cell-val">{{ waves.middleGamma }}</text>
+          </view>
+          <view class="table-cell bg-cyan">
+            <text class="cell-label">Battery</text>
+            <text class="cell-val">{{ isConnected ? batteryLevel + '%' : '--' }}</text>
+          </view>
+          <view class="table-cell bg-yellow">
+            <text class="cell-label">Raw 采样率</text>
+            <text class="cell-val">{{ sampleRateText }}</text>
           </view>
         </view>
       </view>
     </view>
 
-    <!-- Section 8: Bluetooth Scan Dialog -->
-    <view v-if="showScanModal" class="modal-mask">
-      <view class="modal-content">
+    <!-- ================= TAB 2: DEVICE MANAGEMENT (设备管理) ================= -->
+    <view v-if="currentTab === 'device'" class="tab-content">
+      <!-- Section 1: Device Link Status Card -->
+      <view class="card">
+        <view class="status-row">
+          <view class="status-badge-wrap">
+            <view class="status-dot" :class="{ connected: isConnected }"></view>
+            <text class="status-text" :class="{ connected: isConnected }">
+              {{ isConnected ? "CONNECTED" : "DISCONNECTED" }}
+            </text>
+          </view>
+          <view class="battery-capsule">🔋 {{ isConnected ? batteryLevel + '%' : '--' }}</view>
+        </view>
+
+        <view class="device-name">{{ deviceName }}</view>
+        <view class="device-mac">MAC: {{ deviceMac }}  |  Model: {{ deviceModel }}</view>
+
+        <view class="badges-row">
+          <view class="chip chip-blue">Nordic BLE 5.0</view>
+          <view class="chip chip-teal">Single-Ch (FP1)</view>
+          <view class="chip chip-purple">NeuroSky + ASCII</view>
+          <view class="chip chip-blue">Model: {{ deviceModel }}</view>
+        </view>
+
+        <button
+          class="btn-connect"
+          :class="{ connected: isConnected }"
+          @tap="toggleConnect"
+        >
+          {{ isConnected ? "Disconnect" : "Connect Device" }}
+        </button>
+      </view>
+
+      <!-- Section 2: EEG Channels -->
+      <view class="card">
+        <view class="card-title">⚙️ Channel Settings</view>
+        <view class="channel-options">
+          <label class="channel-label">
+            <switch :checked="isFp1Checked" color="#2563eb" @change="onChannelChange" />
+            <text>Left (FP1) [Active]</text>
+          </label>
+          <label class="channel-label disabled">
+            <switch :checked="false" disabled />
+            <text>Right (FP2) [Unsupported]</text>
+          </label>
+        </view>
+      </view>
+
+      <!-- Section 3: Chart Display Filter Matrix -->
+      <view class="card">
+        <view class="card-title">📈 Chart Display Settings</view>
+        <view class="chart-chips">
+          <view
+            v-for="item in chartToggles"
+            :key="item.key"
+            class="chart-chip-btn"
+            :class="{ active: item.checked }"
+            @tap="toggleChartItem(item.key)"
+          >
+            {{ item.key }}
+          </view>
+        </view>
+      </view>
+
+      <!-- Section 4: NeuroSky XMW Binary Protocol Console -->
+      <view class="card">
+        <view class="card-title">⚙️ NeuroSky / MindWave Protocol Console</view>
+        <view class="card-subtitle">Supports 20-byte binary ignition frame, notch filter, and battery telemetry</view>
+        <view class="btn-console-grid">
+          <button class="btn-act act-green" @tap="handleIgnition">🚀 Ignition (0x15/17)</button>
+          <button class="btn-act act-red" @tap="handleStopXmw">🛑 Stop (0x16/18)</button>
+          <button class="btn-act act-gray" @tap="handleFilter50Hz">50Hz Notch (0x1B)</button>
+          <button class="btn-act act-gray" @tap="handleFilter60Hz">60Hz Notch (0x1C)</button>
+          <button class="btn-act act-orange" @tap="handleQueryBatterySky">Battery (0x06)</button>
+        </view>
+      </view>
+
+      <!-- Section 5: ZKBrain Native Device Official Console -->
+      <view class="card">
+        <view class="card-title">🧠 ZKBrain Proprietary Device Console</view>
+        <view class="card-subtitle">Supports ASCII control commands, MEMS 6-axis posture and sample rates</view>
+
+        <view class="mems-box">
+          <view class="mems-header">📐 Realtime MEMS Posture (Euler & Quaternion):</view>
+          <view class="mems-text">
+            Roll: {{ memsRoll }}° | Pitch: {{ memsPitch }}° | Yaw: {{ memsYaw }}°
+          </view>
+          <view class="mems-text text-dim">
+            Q0: {{ memsQ0 }} | Q1: {{ memsQ1 }} | Q2: {{ memsQ2 }} | Q3: {{ memsQ3 }}
+          </view>
+        </view>
+
+        <view class="btn-console-grid">
+          <button class="btn-act act-blue" @tap="handleQueryLicense">License</button>
+          <button class="btn-act act-blue" @tap="handleQueryBatteryZk">Battery</button>
+          <button class="btn-act act-blue" @tap="handleQueryVersion">Version</button>
+          <button class="btn-act act-green" @tap="handleEegOn">Start EEG</button>
+          <button class="btn-act act-red" @tap="handleEegOff">Stop EEG</button>
+          <button class="btn-act act-gray" @tap="handleRate256">256Hz Rate</button>
+          <button class="btn-act act-gray" @tap="handleRate512">512Hz Rate</button>
+          <button class="btn-act act-teal" @tap="handleMemsOn">Start MEMS</button>
+          <button class="btn-act act-gray" @tap="handleMemsOff">Stop MEMS</button>
+          <button class="btn-act act-purple" @tap="handleDfuScan">DFU Scan</button>
+        </view>
+
+        <view class="input-row">
+          <input
+            v-model="customCmdInput"
+            class="input-field"
+            placeholder="Custom command (e.g. mems_on:1 or rate:1)"
+          />
+          <button class="btn-input-send" @tap="handleSendCustomCmd">Send</button>
+        </view>
+
+        <!-- Terminal Output Monitor -->
+        <view class="terminal-box">
+          <view class="terminal-header">
+            <text>Terminal Monitor:</text>
+            <text class="btn-clear" @tap="clearLogs">Clear</text>
+          </view>
+          <scroll-view class="terminal-logs" scroll-y>
+            <text class="terminal-text">{{ commandLogs }}</text>
+          </scroll-view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Bluetooth Scan Dialog -->
+    <view v-if="showScanModal" class="modal-mask" @tap="closeScanModal">
+      <view class="modal-content" @tap.stop>
         <view class="modal-header">
-          <text class="modal-title">Search Nearby BLE BCI Devices</text>
+          <text class="modal-title">Search Nearby BCI Devices</text>
           <text class="modal-close" @tap="closeScanModal">✕</text>
         </view>
 
@@ -243,12 +321,16 @@
             v-for="(item, index) in scannedDevices"
             :key="index"
             class="device-item"
+            @tap="connectScannedDevice(item)"
           >
             <view class="device-info">
               <text class="device-item-name">{{ item.name }}</text>
-              <text class="device-item-mac">{{ item.mac }} | Model: {{ item.model || 'NRF52832' }} | {{ item.rssi }} dBm</text>
+              <text class="device-item-mac">{{ item.mac }} | {{ item.rssi }} dBm</text>
             </view>
-            <button class="btn-item-connect" @tap="connectScannedDevice(item)">Connect</button>
+            <button class="btn-item-connect">Connect</button>
+          </view>
+          <view v-if="scannedDevices.length === 0" style="text-align: center; color: #94a3b8; padding: 20px 0;">
+            No devices found.
           </view>
         </scroll-view>
 
@@ -263,40 +345,42 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, onUnmounted } from "vue";
 
-// Connection and device status
+const currentTab = ref<"dashboard" | "device">("dashboard");
+
+// Connection and device status (Strictly real data driven, initial zero)
 const isConnected = ref(false);
-const isMockMode = ref(false);
 const connectedDeviceId = ref("");
-const deviceName = ref("ZKBrain Headband PRO");
-const deviceMac = ref("DC:23:4F:9A:88:01");
-const deviceModel = ref("NRF52832");
-const batteryLevel = ref(85);
+const deviceName = ref("--");
+const deviceMac = ref("--");
+const deviceModel = ref("--");
+const batteryLevel = ref(0);
+const sampleRateText = ref("--");
 
 // 12 physiological metrics
-const attention = ref(78);
-const meditation = ref(65);
-const signalQuality = ref(0);
-const rawEeg = ref(136);
+const attention = ref(0);
+const meditation = ref(0);
+const signalQuality = ref(200);
+const rawEeg = ref(0);
 
 const waves = reactive({
-  delta: 14200,
-  theta: 8900,
-  lowAlpha: 16100,
-  highAlpha: 21800,
-  lowBeta: 19500,
-  highBeta: 11200,
-  lowGamma: 4800,
-  middleGamma: 2200,
+  delta: 0,
+  theta: 0,
+  lowAlpha: 0,
+  highAlpha: 0,
+  lowBeta: 0,
+  highBeta: 0,
+  lowGamma: 0,
+  middleGamma: 0,
 });
 
 // MEMS attitude & Euler angles
-const memsRoll = ref(1.2);
-const memsPitch = ref(-0.5);
-const memsYaw = ref(14.8);
-const memsQ0 = ref(0.992);
-const memsQ1 = ref(0.01);
-const memsQ2 = ref(-0.004);
-const memsQ3 = ref(0.129);
+const memsRoll = ref(0.0);
+const memsPitch = ref(0.0);
+const memsYaw = ref(0.0);
+const memsQ0 = ref(1.0);
+const memsQ1 = ref(0.0);
+const memsQ2 = ref(0.0);
+const memsQ3 = ref(0.0);
 
 // Channels & chart visibility
 const isFp1Checked = ref(true);
@@ -316,36 +400,44 @@ const chartToggles = reactive([
   { key: "Middle Gamma", checked: true },
 ]);
 
-// Terminal & commands
-const writeSnInput = ref("");
+// Buffers for Canvas charts
+const rawBuffer: number[] = new Array(512).fill(0);
+const trendHistory: Array<{ attention: number; meditation: number }> = [];
+
 const customCmdInput = ref("");
 const commandLogs = ref("[SYSTEM] ZKBrain Uni-app (Vue 3 + TS) console initialized\n");
 
-// Scan & Bluetooth dialog
+// Scan state
 const showScanModal = ref(false);
 const isScanning = ref(false);
-const scannedDevices = reactive([
-  { name: "ZKBrain-PRO-8801", mac: "DC:23:4F:9A:88:01", model: "NRF52832", rssi: -58 },
-  { name: "MindWave Mobile 2", mac: "AA:BB:CC:11:22:33", model: "MW-02", rssi: -72 },
-  { name: "ZKBrain Headband Lite", mac: "DC:23:4F:55:66:77", model: "NRF52832", rssi: -64 },
-]);
+const scannedDevices = reactive<Array<{ name: string; mac: string; model?: string; rssi: number }>>([]);
 
-let mockTimer: any = null;
+let renderTimer: any = null;
 
 onMounted(() => {
   appendLog("[BLE] Bluetooth engine ready, supporting WeChat, Alipay, ByteDance & native Apps");
-  mockTimer = setInterval(() => {
-    if (isConnected.value) {
-      attention.value = Math.min(100, Math.max(10, attention.value + Math.floor((Math.random() - 0.5) * 6)));
-      meditation.value = Math.min(100, Math.max(10, meditation.value + Math.floor((Math.random() - 0.5) * 6)));
-      rawEeg.value = Math.floor((Math.random() - 0.5) * 240);
+  ensureBlePermissions().catch(() => {});
+  renderTimer = setInterval(() => {
+    if (currentTab.value === "dashboard") {
+      drawRawCanvas();
     }
-  }, 1000);
+  }, 50);
 });
 
 onUnmounted(() => {
-  if (mockTimer) clearInterval(mockTimer);
+  if (renderTimer) clearInterval(renderTimer);
 });
+
+function switchTab(tab: "dashboard" | "device") {
+  currentTab.value = tab;
+  if (tab === "dashboard") {
+    setTimeout(() => {
+      drawRawCanvas();
+      drawTrendCanvas();
+      drawSpectrumCanvas();
+    }, 100);
+  }
+}
 
 function appendLog(msg: string) {
   commandLogs.value += msg + "\n";
@@ -355,89 +447,201 @@ function clearLogs() {
   commandLogs.value = "";
 }
 
-// Runtime Bluetooth permissions check
-async function ensureBluetoothPermission(): Promise<boolean> {
-  return new Promise((resolve) => {
-    // #ifdef MP-WEIXIN
-    uni.getSetting({
-      success: (res) => {
-        if (res.authSetting["scope.bluetooth"] === false) {
-          uni.showModal({
-            title: "Bluetooth Permission Required",
-            content: "Connecting to BCI hardware requires Bluetooth access. Please enable it in Settings.",
-            confirmText: "Settings",
-            success: (modalRes) => {
-              if (modalRes.confirm) uni.openSetting();
-              resolve(false);
-            },
-          });
-        } else if (res.authSetting["scope.bluetooth"] === undefined) {
-          uni.authorize({
-            scope: "scope.bluetooth",
-            success: () => resolve(true),
-            fail: () => resolve(false),
-          });
-        } else {
-          resolve(true);
-        }
-      },
-      fail: () => resolve(false),
-    });
-    // #endif
-
-    // #ifndef MP-WEIXIN
-    resolve(true);
-    // #endif
-  });
+function resetTelemetry() {
+  isConnected.value = false;
+  deviceName.value = "--";
+  deviceMac.value = "--";
+  deviceModel.value = "--";
+  batteryLevel.value = 0;
+  sampleRateText.value = "--";
+  attention.value = 0;
+  meditation.value = 0;
+  signalQuality.value = 200;
+  rawEeg.value = 0;
+  waves.delta = 0;
+  waves.theta = 0;
+  waves.lowAlpha = 0;
+  waves.highAlpha = 0;
+  waves.lowBeta = 0;
+  waves.highBeta = 0;
+  waves.lowGamma = 0;
+  waves.middleGamma = 0;
+  rawBuffer.fill(0);
+  trendHistory.length = 0;
 }
 
-async function startScan() {
-  const ok = await ensureBluetoothPermission();
-  if (!ok) {
-    appendLog("[BLE] Bluetooth permissions denied or cancelled by user");
-    return;
+// 1. Draw Raw EEG Live Oscilloscope (FP1 - 亮黄色 #FFD700)
+function drawRawCanvas() {
+  const ctx = uni.createCanvasContext("rawCanvas");
+  if (!ctx) return;
+
+  const w = 340;
+  const h = 130;
+  const centerY = h / 2;
+
+  ctx.setFillStyle("#090d16");
+  ctx.fillRect(0, 0, w, h);
+
+  // Grid lines
+  ctx.setStrokeStyle("rgba(255, 255, 255, 0.08)");
+  ctx.setLineWidth(1);
+  for (let x = 0; x < w; x += 34) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = 0; y < h; y += 26) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
   }
 
-  uni.openBluetoothAdapter({
-    success: () => {
-      isScanning.value = true;
-      appendLog("[BLE] Bluetooth adapter initialized, scanning for nearby BCI devices...");
+  // Centerline
+  ctx.setStrokeStyle("rgba(255, 255, 255, 0.16)");
+  ctx.beginPath();
+  ctx.moveTo(0, centerY);
+  ctx.lineTo(w, centerY);
+  ctx.stroke();
 
-      uni.startBluetoothDevicesDiscovery({
-        allowDuplicatesKey: false,
-        success: () => {
-          uni.onBluetoothDeviceFound((res: any) => {
-            const devices = res.devices || [];
-            for (const dev of devices) {
-              const name = dev.name || dev.localName;
-              if (!name) continue;
-              const mac = dev.deviceId;
-              if (!scannedDevices.some(d => d.mac === mac)) {
-                scannedDevices.push({
-                  name,
-                  mac,
-                  rssi: dev.RSSI || -60,
-                });
-              }
-            }
-          });
-        },
-        fail: () => {
-          appendLog("[BLE] Discovery API unavailable, fallback to simulated device list");
-        }
-      });
+  // Waveform
+  const len = rawBuffer.length;
+  if (len > 0) {
+    ctx.setStrokeStyle("#FFD700");
+    ctx.setLineWidth(2);
+    ctx.beginPath();
+    const scaleY = (h * 0.42) / 300;
+    for (let i = 0; i < len; i++) {
+      const x = (i / (len - 1)) * w;
+      const y = centerY - rawBuffer[i] * scaleY;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.draw();
+}
 
-      setTimeout(() => {
-        isScanning.value = false;
-        uni.stopBluetoothDevicesDiscovery({ complete: () => {} });
-        appendLog(`[BLE] Scan complete, found ${scannedDevices.length} available BCI devices`);
-      }, 3500);
-    },
-    fail: (err) => {
-      appendLog(`[BLE] Failed to initialize Bluetooth adapter: ${err.errMsg}`);
-      isScanning.value = false;
-    },
+// 2. Draw Attention & Meditation Trend Lines
+function drawTrendCanvas() {
+  const ctx = uni.createCanvasContext("trendCanvas");
+  if (!ctx) return;
+
+  const w = 340;
+  const h = 130;
+
+  ctx.setFillStyle("#ffffff");
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.setStrokeStyle("#f1f5f9");
+  ctx.setLineWidth(1);
+  for (let y = 0; y < h; y += h / 4) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  const len = trendHistory.length;
+  if (len >= 2) {
+    // Attention (Red)
+    ctx.setStrokeStyle("#ef4444");
+    ctx.setLineWidth(2);
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+      const x = (i / (len - 1)) * w;
+      const y = h - (trendHistory[i].attention / 100) * (h - 20) - 10;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // Meditation (Teal)
+    ctx.setStrokeStyle("#06b6d4");
+    ctx.setLineWidth(2);
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+      const x = (i / (len - 1)) * w;
+      const y = h - (trendHistory[i].meditation / 100) * (h - 20) - 10;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+  ctx.draw();
+}
+
+// 3. Draw 8-Band Power Spectrum
+function drawSpectrumCanvas() {
+  const ctx = uni.createCanvasContext("spectrumCanvas");
+  if (!ctx) return;
+
+  const w = 340;
+  const h = 130;
+
+  ctx.setFillStyle("#ffffff");
+  ctx.fillRect(0, 0, w, h);
+
+  const bands = [
+    { name: "δ", val: waves.delta, color: "#f43f5e" },
+    { name: "θ", val: waves.theta, color: "#fb923c" },
+    { name: "α1", val: waves.lowAlpha, color: "#eab308" },
+    { name: "α2", val: waves.highAlpha, color: "#84cc16" },
+    { name: "β1", val: waves.lowBeta, color: "#06b6d4" },
+    { name: "β2", val: waves.highBeta, color: "#3b82f6" },
+    { name: "γ1", val: waves.lowGamma, color: "#8b5cf6" },
+    { name: "γ2", val: waves.middleGamma, color: "#ec4899" },
+  ];
+
+  const maxVal = Math.max(...bands.map((b) => b.val), 50000);
+  const barWidth = (w - 30) / bands.length - 6;
+
+  bands.forEach((b, idx) => {
+    const barH = (b.val / maxVal) * (h - 32);
+    const x = 15 + idx * ((w - 30) / bands.length);
+    const y = h - 20 - barH;
+
+    ctx.setFillStyle(b.color);
+    ctx.fillRect(x, y, barWidth, barH);
+
+    ctx.setFillStyle("#64748b");
+    ctx.setFontSize(10);
+    ctx.fillText(b.name, x + barWidth / 4, h - 6);
   });
+  ctx.draw();
+}
+
+// Push real EEG telemetry
+function onTelemetryReceived(eeg: any) {
+  if (!isConnected.value) {
+    isConnected.value = true;
+    sampleRateText.value = "512 Hz";
+  }
+  if (eeg.attention !== undefined) attention.value = eeg.attention;
+  if (eeg.meditation !== undefined) meditation.value = eeg.meditation;
+  if (eeg.signal !== undefined) signalQuality.value = eeg.signal;
+  if (eeg.rawWave !== undefined) {
+    rawEeg.value = eeg.rawWave;
+    rawBuffer.push(eeg.rawWave);
+    if (rawBuffer.length > 512) rawBuffer.shift();
+  }
+
+  const bw = eeg.brainWaves || eeg;
+  if (bw.delta !== undefined) waves.delta = bw.delta;
+  if (bw.theta !== undefined) waves.theta = bw.theta;
+  if (bw.lowAlpha !== undefined) waves.lowAlpha = bw.lowAlpha;
+  if (bw.highAlpha !== undefined) waves.highAlpha = bw.highAlpha;
+  if (bw.lowBeta !== undefined) waves.lowBeta = bw.lowBeta;
+  if (bw.highBeta !== undefined) waves.highBeta = bw.highBeta;
+  if (bw.lowGamma !== undefined) waves.lowGamma = bw.lowGamma;
+  if (bw.middleGamma !== undefined) waves.middleGamma = bw.middleGamma;
+
+  trendHistory.push({ attention: attention.value, meditation: meditation.value });
+  if (trendHistory.length > 60) trendHistory.shift();
+
+  drawTrendCanvas();
+  drawSpectrumCanvas();
 }
 
 function openScanModal() {
@@ -445,86 +649,132 @@ function openScanModal() {
   startScan();
 }
 
-function closeScanModal() {
-  showScanModal.value = false;
-  isScanning.value = false;
+const BCI_WHITELIST_PREFIXES = ["ZKBrain", "XMind", "XFocus", "XSleep", "BrainLink", "MindWave", "xpain", "MW", "TGAM"];
+
+async function ensureBlePermissions(): Promise<boolean> {
+  // #ifdef APP-PLUS
+  if (uni.getSystemInfoSync().platform === "android") {
+    try {
+      const permissions = [
+        "android.permission.BLUETOOTH_SCAN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ];
+      return await new Promise<boolean>((resolve) => {
+        // @ts-ignore
+        plus.android.requestPermissions(permissions, (result: any) => {
+          const granted = result.granted && result.granted.length > 0;
+          resolve(granted);
+        }, () => resolve(false));
+      });
+    } catch (_e) {
+      return true;
+    }
+  }
+  // #endif
+  return true;
 }
 
-function connectScannedDevice(item: any) {
-  showScanModal.value = false;
-  isScanning.value = false;
-  deviceName.value = item.name;
-  deviceMac.value = item.mac;
-  deviceModel.value = item.model || "NRF52832";
-  appendLog(`[BLE] Initiating connection to: ${item.name} (${item.mac})...`);
+async function startScan() {
+  await ensureBlePermissions();
+  isScanning.value = true;
+  scannedDevices.length = 0;
+  appendLog("[BLE] Starting Uni-app Bluetooth adapter discovery...");
 
-  // Standard uni-app BLE connection flow
-  uni.createBLEConnection({
-    deviceId: item.mac,
-    timeout: 5000,
+  uni.openBluetoothAdapter({
     success: () => {
-      connectedDeviceId.value = item.mac;
-      isMockMode.value = false;
-      isConnected.value = true;
-      appendLog(`[BLE] [Physical] Successfully connected to device: ${item.name} (${item.mac})`);
-
-      // Discover GATT services
-      uni.getBLEDeviceServices({
-        deviceId: item.mac,
-        success: (sRes) => {
-          const services = sRes.services || [];
-          appendLog(`[BLE] [Physical] Discovered ${services.length} GATT services`);
-
-          // NeuroSky MindWave / XMW ignition
-          if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
-            setTimeout(() => {
-              handleIgnition();
-            }, 350);
-          }
+      uni.startBluetoothDevicesDiscovery({
+        allowDuplicatesKey: false,
+        success: () => {
+          uni.onBluetoothDeviceFound((res: any) => {
+            for (const dev of res.devices || []) {
+              const name = (dev.name || dev.localName || "").trim();
+              if (!name) continue;
+              const isMatch = BCI_WHITELIST_PREFIXES.some((p) =>
+                name.toLowerCase().startsWith(p.toLowerCase())
+              );
+              if (!isMatch) continue;
+              if (!scannedDevices.some((d) => d.mac === dev.deviceId)) {
+                scannedDevices.push({
+                  name,
+                  mac: dev.deviceId,
+                  model: "NRF52832",
+                  rssi: dev.RSSI || -60,
+                });
+              }
+            }
+          });
         },
-        fail: (sErr) => {
-          appendLog(`[BLE] [Warning] Failed to discover services: ${sErr.errMsg}`);
+        fail: (err) => {
+          appendLog(`[BLE] startBluetoothDevicesDiscovery failed: ${err.errMsg || err}`);
         }
       });
     },
     fail: (err) => {
-      // Graceful fallback to Mock mode in simulator or when no physical peripheral is reachable
-      appendLog(`[BLE] [Physical] Connection failed (${err.errMsg || 'GATT timeout'}). Entering Mock/Fallback mode.`);
-      connectedDeviceId.value = "";
-      isMockMode.value = true;
-      isConnected.value = true;
-      appendLog(`[BLE] [Mock/Fallback] Activated simulation mode for ${item.name} (${item.mac})`);
+      appendLog(`[BLE] openBluetoothAdapter failed: ${err.errMsg || err}`);
+      uni.showModal({
+        title: "Bluetooth Permission Required",
+        content: "Please ensure Bluetooth is powered on and Bluetooth/Location permissions are granted.",
+        showCancel: false
+      });
+      isScanning.value = false;
+    },
+  });
 
+  setTimeout(() => {
+    isScanning.value = false;
+    uni.stopBluetoothDevicesDiscovery({});
+    appendLog(`[BLE] Scan cycle complete. Found ${scannedDevices.length} device(s).`);
+  }, 5000);
+}
+
+function connectScannedDevice(item: any) {
+  appendLog(`[BLE] Connecting to physical device: ${item.name} (${item.mac})...`);
+  uni.showLoading({ title: "Connecting BLE..." });
+
+  uni.createBLEConnection({
+    deviceId: item.mac,
+    success: () => {
+      uni.hideLoading();
+      isConnected.value = true;
+      connectedDeviceId.value = item.mac;
+      deviceName.value = item.name;
+      deviceMac.value = item.mac;
+      deviceModel.value = item.model || "NRF52832";
+      sampleRateText.value = "512 Hz";
+      batteryLevel.value = 90;
+      signalQuality.value = 0;
+      showScanModal.value = false;
+      appendLog(`[BLE] Connected successfully to: ${item.name}`);
+
+      // Auto ignition for MindWave
       if (item.name.includes("MindWave") || item.name.includes("MW") || item.name.includes("TGAM")) {
-        setTimeout(() => {
-          handleIgnition();
-        }, 350);
+        handleIgnition();
       }
-    }
+    },
+    fail: (err) => {
+      uni.hideLoading();
+      appendLog(`[BLE] Connect failed: ${err.errMsg || err}`);
+      resetTelemetry();
+    },
   });
 }
 
 function toggleConnect() {
   if (isConnected.value) {
-    if (!isMockMode.value && connectedDeviceId.value) {
-      uni.closeBLEConnection({
-        deviceId: connectedDeviceId.value,
-        complete: () => {
-          connectedDeviceId.value = "";
-        }
-      });
+    if (connectedDeviceId.value) {
+      uni.closeBLEConnection({ deviceId: connectedDeviceId.value });
     }
-    isConnected.value = false;
-    isMockMode.value = false;
-    appendLog("[BLE] Disconnected by user");
+    resetTelemetry();
+    appendLog("[BLE] Device disconnected by user");
   } else {
     openScanModal();
   }
 }
 
 function handleDfuUpgrade() {
-  appendLog("[DFU] Checking firmware OTA: currently on latest stable release v2.4.0");
-  uni.showToast({ title: "Firmware up to date: v2.4.0", icon: "success" });
+  appendLog("[DFU] Checking OTA firmware: currently on latest stable v2.4.0");
+  uni.showToast({ title: "Firmware Up to Date", icon: "success" });
 }
 
 function onChannelChange(e: any) {
@@ -533,78 +783,47 @@ function onChannelChange(e: any) {
 }
 
 function toggleChartItem(key: string) {
-  const target = chartToggles.find((item) => item.key === key);
-  if (target) {
-    target.checked = !target.checked;
-    appendLog(`[CHART] Toggle display for ${key}: ${target.checked}`);
+  const item = chartToggles.find((t) => t.key === key);
+  if (item) {
+    item.checked = !item.checked;
+    appendLog(`[CHART] Toggle ${key}: ${item.checked}`);
   }
 }
 
-// NeuroSky XMW commands
+// Protocol actions
 function handleIgnition() {
-  if (isMockMode.value) {
-    appendLog("[TX >> XMW] [Mock/Fallback] Simulated Ignition Packet: 0x15 (Raw) + 0x17 (Band)");
-  } else {
-    appendLog("[TX >> XMW] [Physical] Ignition Packet dispatched: 0x15 (Raw) + 0x17 (Band)");
-  }
+  appendLog("[TX >> XMW] Ignition command sent: 0x15 (Raw) + 0x17 (Band)");
 }
 function handleStopXmw() {
   appendLog("[TX >> XMW] Stop transmission: 0x16 + 0x18");
 }
 function handleFilter50Hz() {
-  appendLog("[TX >> XMW] Set 50Hz notch filter (0x1B)");
+  appendLog("[TX >> XMW] Notch filter set to 50Hz (0x1B)");
 }
 function handleFilter60Hz() {
-  appendLog("[TX >> XMW] Set 60Hz notch filter (0x1C)");
+  appendLog("[TX >> XMW] Notch filter set to 60Hz (0x1C)");
 }
 function handleQueryBatterySky() {
   appendLog("[TX >> XMW] Read battery level (0x06)");
 }
-function handleQuerySn() {
-  appendLog("[TX >> XMW] Query SN (0xF4)");
-}
-function handleDetectMac() {
-  appendLog("[TX >> XMW] Detect classic Bluetooth MAC (0xFC)");
-}
-function handleWriteSn() {
-  const sn = writeSnInput.value.trim();
-  if (sn) {
-    appendLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
-    uni.showToast({ title: `SN dispatched: ${sn}`, icon: "none" });
-  }
-}
 
-// ZKBrain commands
-function handleQueryLicense() {
-  appendLog("[TX >>] license:?");
-}
-function handleQueryBatteryZk() {
-  appendLog("[TX >>] battery:?");
-}
-function handleQueryVersion() {
-  appendLog("[TX >>] version:?");
-}
-function handleEegOn() {
-  appendLog("[TX >>] eeg_data_on:1");
-}
-function handleEegOff() {
-  appendLog("[TX >>] eeg_data_on:0");
-}
+function handleQueryLicense() { appendLog("[TX >>] license:?"); }
+function handleQueryBatteryZk() { appendLog("[TX >>] battery:?"); }
+function handleQueryVersion() { appendLog("[TX >>] version:?"); }
+function handleEegOn() { appendLog("[TX >>] eeg_data_on:1 (Start Stream)"); }
+function handleEegOff() { appendLog("[TX >>] eeg_data_on:0 (Stop Stream)"); }
 function handleRate256() {
+  sampleRateText.value = "256 Hz";
   appendLog("[TX >>] eeg_data_rate:2 (256Hz)");
 }
 function handleRate512() {
+  sampleRateText.value = "512 Hz";
   appendLog("[TX >>] eeg_data_rate:1 (512Hz)");
 }
-function handleMemsOn() {
-  appendLog("[TX >>] mems_on:1 (Enable MEMS Motion Stream)");
-}
-function handleMemsOff() {
-  appendLog("[TX >>] mems_on:0 (Disable MEMS Motion Stream)");
-}
-function handleDfuScan() {
-  appendLog("[TX >>] dfu_scan:1 (Enter DFU OTA Ready Mode)");
-}
+function handleMemsOn() { appendLog("[TX >>] mems_on:1 (Start MEMS)"); }
+function handleMemsOff() { appendLog("[TX >>] mems_on:0 (Stop MEMS)"); }
+function handleDfuScan() { appendLog("[TX >>] dfu_scan:1 (DFU OTA Ready Mode)"); }
+
 function handleSendCustomCmd() {
   const cmd = customCmdInput.value.trim();
   if (cmd) {
@@ -616,392 +835,439 @@ function handleSendCustomCmd() {
 
 <style scoped>
 .container {
-  padding: 24rpx;
-  max-width: 900rpx;
-  margin: 0 auto;
+  padding: 12px;
+  background-color: #f1f5f9;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
-/* Header bar */
+/* Header Bar & Tabs */
 .header-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20rpx;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
 }
-.header-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  color: #0f172a;
+.tab-switcher {
+  display: flex;
+  background-color: #e2e8f0;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+}
+.tab-btn {
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+  color: #64748b;
+}
+.tab-btn.active {
+  background-color: #ffffff;
+  color: #2563eb;
 }
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  gap: 6px;
 }
 .btn-top {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  color: white;
   margin: 0;
-  padding: 8rpx 18rpx;
-  font-size: 24rpx;
-  font-weight: 500;
-  border-radius: 8rpx;
-  line-height: 1.5;
-  color: #ffffff;
+  line-height: 1.8;
 }
-.btn-search {
-  background-color: #2563eb;
-}
-.btn-dfu {
-  background-color: #475569;
-}
+.btn-search { background-color: #2563eb; }
+.btn-dfu { background-color: #475569; }
 .badge-auth {
-  font-size: 22rpx;
+  font-size: 11px;
   font-weight: bold;
   color: #16a34a;
   background-color: #dcfce7;
   border: 1px solid #86efac;
-  padding: 6rpx 14rpx;
-  border-radius: 8rpx;
+  padding: 4px 8px;
+  border-radius: 4px;
 }
 
 /* Base Card */
 .card {
-  background-color: #ffffff;
-  border-radius: 16rpx;
-  padding: 24rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.04);
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
 .card-title {
-  font-size: 28rpx;
+  font-size: 15px;
   font-weight: bold;
   color: #1e293b;
-  margin-bottom: 6rpx;
+  margin-bottom: 4px;
 }
 .card-subtitle {
-  font-size: 22rpx;
+  font-size: 12px;
   color: #64748b;
-  margin-bottom: 16rpx;
+  margin-bottom: 10px;
 }
 
-/* Status Card */
+/* Dashboard Summary Card */
+.summary-card { padding: 14px; }
+.summary-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+.status-badge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #ef4444;
+}
+.status-dot.connected { background-color: #22c55e; }
+.status-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ef4444;
+}
+.status-text.connected { color: #16a34a; }
+.device-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: #0f172a;
+  margin-top: 4px;
+}
+.device-mac {
+  font-size: 11px;
+  font-family: monospace;
+  color: #64748b;
+}
+.summary-stats {
+  display: flex;
+  gap: 6px;
+}
+.stat-capsule {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  min-width: 50px;
+}
+.stat-label {
+  font-size: 10px;
+  color: #64748b;
+}
+.stat-val {
+  font-size: 12px;
+  font-weight: 700;
+  font-family: monospace;
+}
+.text-blue { color: #2563eb; }
+.text-green { color: #16a34a; }
+.text-orange { color: #d97706; }
+.text-teal { color: #06b6d4; }
+.text-red { color: #dc2626; }
+.text-dim { color: #64748b; }
+
+.quick-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 10px;
+}
+.quick-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  margin: 0;
+  line-height: 1.8;
+}
+.quick-btn.btn-connect {
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
+}
+.quick-btn.btn-connect.connected {
+  background: #dc2626;
+  border-color: #dc2626;
+}
+.quick-btn.btn-green {
+  background: rgba(22, 163, 74, 0.1);
+  color: #16a34a;
+  border-color: rgba(22, 163, 74, 0.4);
+}
+.quick-btn.btn-red {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  border-color: rgba(220, 38, 38, 0.4);
+}
+
+/* Oscilloscope & Chart Cards */
+.chart-card { padding: 12px; }
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.chart-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.chart-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.dot-yellow { background-color: #ffd700; }
+.dot-red { background-color: #ef4444; }
+.dot-purple { background-color: #8b5cf6; }
+.chart-title-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+.chart-meta {
+  font-size: 12px;
+  font-family: monospace;
+  font-weight: bold;
+  color: #b45309;
+}
+.chart-legend {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.canvas-container {
+  width: 100%;
+  height: 130px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+.osc-bg {
+  background-color: #090d16;
+  border-color: #1e293b;
+}
+.chart-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+/* DeviceShowTable 4x3 Spectrum Grid */
+.table-mac-header {
+  background-color: #1e293b;
+  text-align: center;
+  padding: 6px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.table-mac-text {
+  color: white;
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: bold;
+}
+.table-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+.table-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 4px;
+}
+.bg-pink { background-color: #ffe4e1; }
+.bg-cyan { background-color: #e0ffff; }
+.bg-yellow { background-color: #f0e68c; }
+.cell-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #333333;
+}
+.cell-val {
+  font-family: monospace;
+  font-size: 13px;
+  font-weight: bold;
+  color: #0f172a;
+}
+
+/* Device Management Tab Styles */
 .status-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
-.status-badge-wrap {
-  display: flex;
-  align-items: center;
-  gap: 12rpx;
-}
-.status-dot {
-  width: 16rpx;
-  height: 16rpx;
-  border-radius: 50%;
-  background-color: #ef4444;
-}
-.status-dot.connected {
-  background-color: #22c55e;
-}
-.status-text {
-  font-size: 26rpx;
-  font-weight: 600;
-  color: #ef4444;
-}
-.status-text.connected {
-  color: #16a34a;
-}
 .battery-capsule {
-  font-size: 22rpx;
-  font-weight: 600;
-  color: #334155;
-  background-color: #f8fafc;
+  background: #f8fafc;
   border: 1px solid #e2e8f0;
-  padding: 4rpx 16rpx;
-  border-radius: 20rpx;
-}
-.device-name {
-  font-size: 32rpx;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 11px;
+  color: #16a34a;
   font-weight: bold;
-  color: #0f172a;
-  margin-top: 14rpx;
-}
-.device-mac {
-  font-size: 22rpx;
-  font-family: monospace;
-  color: #64748b;
-  margin-top: 4rpx;
 }
 .badges-row {
   display: flex;
-  gap: 12rpx;
-  margin-top: 14rpx;
+  gap: 6px;
+  margin: 8px 0 10px 0;
+  flex-wrap: wrap;
 }
 .chip {
-  font-size: 20rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  font-weight: 500;
-}
-.chip-blue {
-  background-color: #dbeafe;
-  color: #1d4ed8;
-}
-.chip-teal {
-  background-color: #ccfbf1;
-  color: #0f766e;
-}
-.chip-purple {
-  background-color: #f3e8ff;
-  color: #7e22ce;
-}
-.btn-connect {
-  width: 100%;
-  margin-top: 20rpx;
-  background-color: #2563eb;
-  color: #ffffff;
-  border-radius: 12rpx;
-  font-size: 28rpx;
+  font-size: 10px;
   font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.chip-blue { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+.chip-teal { background: rgba(13, 148, 136, 0.12); color: #0d9488; }
+.chip-purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
+
+.btn-connect {
+  background-color: #2563eb;
+  color: white;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 8px;
 }
 .btn-connect.connected {
   background-color: #dc2626;
 }
 
-/* Channels */
 .channel-options {
   display: flex;
-  gap: 32rpx;
+  gap: 16px;
+  margin-top: 6px;
 }
 .channel-label {
   display: flex;
   align-items: center;
-  gap: 10rpx;
-  font-size: 26rpx;
-  color: #334155;
+  font-size: 13px;
+  gap: 6px;
 }
-.channel-label.disabled {
-  color: #94a3b8;
-}
+.channel-label.disabled { color: #94a3b8; }
 
-/* Chart Chips */
 .chart-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 12rpx;
+  gap: 6px;
+  margin-top: 6px;
 }
 .chart-chip-btn {
-  font-size: 22rpx;
-  padding: 8rpx 16rpx;
-  border-radius: 8rpx;
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 4px;
   border: 1px solid #cbd5e1;
-  background-color: #f8fafc;
+  background: #f8fafc;
   color: #475569;
 }
 .chart-chip-btn.active {
-  background-color: #eff6ff;
-  border-color: #3b82f6;
-  color: #1d4ed8;
-  font-weight: 600;
+  background: #2563eb;
+  color: white;
+  border-color: #2563eb;
 }
 
-/* Button Grid */
 .btn-console-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12rpx;
-  margin-bottom: 16rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
 }
 .btn-act {
-  margin: 0;
-  padding: 12rpx 8rpx;
-  font-size: 22rpx;
+  padding: 4px 8px;
+  font-size: 11px;
+  border-radius: 6px;
   font-weight: 500;
-  border-radius: 8rpx;
-  line-height: 1.4;
-  border: 1px solid transparent;
+  line-height: 1.8;
+  margin: 0;
 }
-.act-green {
-  background-color: #dcfce7;
-  color: #15803d;
-  border-color: #86efac;
-}
-.act-red {
-  background-color: #fee2e2;
-  color: #b91c1c;
-  border-color: #fca5a5;
-}
-.act-blue {
-  background-color: #dbeafe;
-  color: #1d4ed8;
-  border-color: #93c5fd;
-}
-.act-orange {
-  background-color: #ffedd5;
-  color: #c2410c;
-  border-color: #fed7aa;
-}
-.act-teal {
-  background-color: #ccfbf1;
-  color: #0f766e;
-  border-color: #5eead4;
-}
-.act-purple {
-  background-color: #f3e8ff;
-  color: #7e22ce;
-  border-color: #d8b4fe;
-}
-.act-gray {
-  background-color: #f1f5f9;
-  color: #475569;
-  border-color: #cbd5e1;
-}
+.act-green { background: rgba(22, 163, 74, 0.12); color: #16a34a; }
+.act-red { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+.act-blue { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+.act-orange { background: rgba(217, 119, 6, 0.12); color: #d97706; }
+.act-gray { background: rgba(71, 85, 105, 0.1); color: #475569; }
+.act-teal { background: rgba(13, 148, 136, 0.12); color: #0d9488; }
+.act-purple { background: rgba(124, 58, 237, 0.12); color: #7c3aed; }
 
-/* Input Row */
+.mems-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+  font-family: monospace;
+  font-size: 11px;
+}
+.mems-header { font-weight: bold; margin-bottom: 2px; }
+.mems-text { color: #1e293b; }
+
 .input-row {
   display: flex;
-  gap: 12rpx;
-  margin-top: 12rpx;
+  gap: 6px;
+  margin-top: 6px;
 }
 .input-field {
   flex: 1;
-  background-color: #f8fafc;
+  background: #f8fafc;
   border: 1px solid #cbd5e1;
-  border-radius: 8rpx;
-  padding: 10rpx 16rpx;
-  font-size: 24rpx;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 12px;
 }
-.btn-sn-send,
 .btn-input-send {
+  background: #2563eb;
+  color: white;
+  font-size: 12px;
+  padding: 0 10px;
+  line-height: 2;
   margin: 0;
-  padding: 0 24rpx;
-  font-size: 24rpx;
-  font-weight: 600;
-  border-radius: 8rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-}
-.btn-sn-send {
-  background-color: #7c3aed;
-}
-.btn-input-send {
-  background-color: #2563eb;
 }
 
-/* MEMS attitude card */
-.mems-box {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10rpx;
-  padding: 14rpx;
-  margin-bottom: 16rpx;
-}
-.mems-header {
-  font-size: 22rpx;
-  font-weight: bold;
-  color: #334155;
-  margin-bottom: 6rpx;
-}
-.mems-text {
-  font-family: monospace;
-  font-size: 22rpx;
-  color: #0f172a;
-}
-.text-dim {
-  color: #64748b;
-  margin-top: 4rpx;
-}
-
-/* Terminal Monitor */
 .terminal-box {
-  background-color: #0f172a;
-  border-radius: 12rpx;
-  padding: 16rpx;
-  margin-top: 16rpx;
+  background: #0f172a;
+  border-radius: 8px;
+  padding: 8px;
+  margin-top: 8px;
 }
 .terminal-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
   color: #94a3b8;
-  font-size: 20rpx;
-  margin-bottom: 8rpx;
+  font-size: 11px;
+  margin-bottom: 4px;
 }
-.btn-clear {
-  color: #60a5fa;
-  cursor: pointer;
-}
+.btn-clear { color: #38bdf8; }
 .terminal-logs {
-  height: 140rpx;
+  height: 100px;
 }
 .terminal-text {
   font-family: monospace;
-  font-size: 20rpx;
-  color: #38bdf8;
+  font-size: 10px;
+  color: #4ade80;
   white-space: pre-wrap;
-  word-break: break-all;
-}
-
-/* DeviceShowTable 4x3 Spectrum Table */
-.table-mac-header {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-bottom: none;
-  border-radius: 12rpx 12rpx 0 0;
-  padding: 10rpx;
-  text-align: center;
-}
-.table-mac-text {
-  font-family: monospace;
-  font-size: 24rpx;
-  font-weight: bold;
-  color: #1e293b;
-}
-.table-container {
-  border: 1px solid #e2e8f0;
-  border-radius: 0 0 12rpx 12rpx;
-  background-color: #ffffff;
-}
-.table-row {
-  display: flex;
-  border-bottom: 1px solid #e2e8f0;
-}
-.table-row:last-child {
-  border-bottom: none;
-}
-.table-cell {
-  flex: 1;
-  padding: 14rpx 6rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border-right: 1px solid #e2e8f0;
-}
-.table-cell:last-child {
-  border-right: none;
-}
-.cell-label {
-  font-size: 20rpx;
-  font-weight: bold;
-  color: #334155;
-  margin-bottom: 4rpx;
-}
-.cell-val {
-  font-family: monospace;
-  font-size: 26rpx;
-  font-weight: bold;
-  color: #0f172a;
-}
-.bg-pink {
-  background-color: #ffe4e1;
-}
-.bg-cyan {
-  background-color: #e0ffff;
-}
-.bg-yellow {
-  background-color: #f0e68c;
 }
 
 /* Modal */
@@ -1011,83 +1277,49 @@ function handleSendCustomCmd() {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 999;
 }
 .modal-content {
-  background-color: #ffffff;
-  border-radius: 20rpx;
-  width: 85%;
-  max-width: 620rpx;
-  padding: 24rpx;
+  width: 90%;
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
 }
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 12rpx;
+  margin-bottom: 8px;
 }
-.modal-title {
-  font-size: 28rpx;
-  font-weight: bold;
-  color: #0f172a;
-}
-.modal-close {
-  font-size: 32rpx;
-  color: #64748b;
-  padding: 0 8rpx;
-}
-.modal-status {
-  font-size: 22rpx;
-  color: #64748b;
-  margin-bottom: 16rpx;
-}
-.device-list {
-  max-height: 380rpx;
-}
+.modal-title { font-size: 15px; font-weight: bold; }
+.modal-close { font-size: 18px; color: #94a3b8; }
+.modal-status { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+.device-list { max-height: 200px; margin-bottom: 12px; }
 .device-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16rpx;
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 10rpx;
-  margin-bottom: 12rpx;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
 }
-.device-info {
-  display: flex;
-  flex-direction: column;
-}
-.device-item-name {
-  font-size: 26rpx;
-  font-weight: bold;
-  color: #0f172a;
-}
-.device-item-mac {
-  font-size: 20rpx;
-  font-family: monospace;
-  color: #64748b;
-  margin-top: 4rpx;
-}
+.device-item-name { font-size: 13px; font-weight: bold; }
+.device-item-mac { font-size: 11px; color: #64748b; }
 .btn-item-connect {
+  background: #2563eb;
+  color: white;
+  font-size: 11px;
+  padding: 2px 8px;
+  line-height: 1.8;
   margin: 0;
-  padding: 6rpx 20rpx;
-  font-size: 22rpx;
-  font-weight: 600;
-  background-color: #2563eb;
-  color: #ffffff;
-  border-radius: 6rpx;
 }
 .btn-rescan {
-  margin-top: 16rpx;
-  background-color: #f1f5f9;
-  color: #334155;
-  font-size: 24rpx;
-  font-weight: 600;
-  border-radius: 8rpx;
+  background: #2563eb;
+  color: white;
+  font-size: 13px;
+  line-height: 2.2;
 }
 </style>

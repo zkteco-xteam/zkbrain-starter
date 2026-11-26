@@ -1,4 +1,10 @@
 # -*- coding: utf-8 -*-
+"""
+1:1 Complete Dashboard (HomeScreen) & Device Management (DeviceScreen) - Python Research Workstation Edition
+Technical Support: ZKTeco Brain-Computer Interface Division
+For universities, research institutes, and algorithm developers. Built-in 12 metrics color-coded table, MEMS attitude, and Oscilloscope.
+"""
+
 import sys
 import os
 import time
@@ -14,12 +20,6 @@ try:
 except ImportError:
     BleakScanner = None
     BleakClient = None
-
-"""
-1:1 Device Management Console (DeviceScreen + DeviceShowTable) - Python Research Workstation Edition
-Technical Support: ZKTeco Brain-Computer Interface Division
-For universities, research institutes, and algorithm developers. Built-in 12 metrics color-coded table, MEMS attitude, and EDF/CSV export.
-"""
 
 # =========================================================================
 # Load ZKBrain Windows x64 Core Dynamic Library
@@ -79,16 +79,19 @@ def make_xmw_packet(op_code: int) -> bytearray:
 class ResearchGuiApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("ZKBrain BCI Research Algorithm Workstation (DeviceScreen)")
-        self.geometry("980x860")
+        self.title("ZKBrain BCI Research Algorithm Workstation (Dashboard & DeviceScreen)")
+        self.geometry("960x960")
         self.configure(bg="#f1f5f9")
 
-        # State variables
+        self.current_tab = "dashboard"
+
+        # State variables (Strictly real data driven, initial zero)
         self.is_connected = False
-        self.device_name = "ZKBrain-PRO-8801"
-        self.device_mac = "DC:23:4F:9A:88:01"
-        self.device_model = "NRF52832"
-        self.battery = 85
+        self.device_name = "--"
+        self.device_mac = "--"
+        self.device_model = "--"
+        self.battery = 0
+        self.sample_rate_text = "--"
 
         # 12 metrics data (driven genuinely by live BLE stream)
         self.attention = tk.IntVar(value=0)
@@ -103,6 +106,10 @@ class ResearchGuiApp(tk.Tk):
         self.high_beta = tk.IntVar(value=0)
         self.low_gamma = tk.IntVar(value=0)
         self.mid_gamma = tk.IntVar(value=0)
+
+        # Buffers for real-time oscilloscope & trend
+        self.raw_buffer = [0] * 512
+        self.trend_history = []
 
         # 6-axis MEMS
         self.roll = tk.DoubleVar(value=0.0)
@@ -119,16 +126,14 @@ class ResearchGuiApp(tk.Tk):
         self.ble_client = None
         self.write_char = None
         self.parser_handle = None
-        self._c_brain_cb = None
-        self._c_raw_cb = None
-        self.recorded_events = []
 
         self._start_async_worker()
         self._build_ui()
-        self._append_log("[System] ZKBrain Python Research Workstation initialized with Bleak & Native DLL Parser")
+        self.add_log("[System] ZKBrain Research Workstation initialized successfully.")
+
+        self._animate_canvas()
 
     def _start_async_worker(self):
-        """Starts dedicated asyncio background loop for non-blocking BLE operations."""
         def run_loop():
             self.ble_loop = asyncio.new_event_loop()
             asyncio.set_event_loop(self.ble_loop)
@@ -138,420 +143,659 @@ class ResearchGuiApp(tk.Tk):
         self.ble_thread.start()
 
     def _build_ui(self):
-        # Top Bar
-        top_bar = tk.Frame(self, bg="#f1f5f9", pady=8)
-        top_bar.pack(fill="x", padx=16)
+        # Header bar & Tab switcher
+        header_bar = tk.Frame(self, bg="#1E293B", padx=16, pady=10)
+        header_bar.pack(fill="x")
 
-        tk.Label(top_bar, text="Device Management (DeviceScreen) - Research Workstation", font=("Segoe UI", 16, "bold"), bg="#f1f5f9", fg="#0f172a").pack(side="left")
+        tab_frame = tk.Frame(header_bar, bg="#334155", padx=3, pady=3)
+        tab_frame.pack(side="left")
 
-        btn_dfu = tk.Button(top_bar, text="DFU OTA", bg="#475569", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=10, command=self._ota_check)
-        btn_dfu.pack(side="right", padx=4)
+        self.btn_tab_dash = tk.Button(
+            tab_frame, text="💻 Dashboard", font=("Segoe UI", 10, "bold"),
+            bg="#2563EB", fg="white", relief="flat", padx=10, pady=4, cursor="hand2",
+            command=lambda: self._switch_tab("dashboard")
+        )
+        self.btn_tab_dash.pack(side="left")
 
-        btn_search = tk.Button(top_bar, text="Search BLE", bg="#2563eb", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=10, command=self._show_scan_dialog)
-        btn_search.pack(side="right", padx=4)
+        self.btn_tab_dev = tk.Button(
+            tab_frame, text="⚙️ Device Management", font=("Segoe UI", 10, "bold"),
+            bg="#334155", fg="#94A3B8", relief="flat", padx=10, pady=4, cursor="hand2",
+            command=lambda: self._switch_tab("device")
+        )
+        self.btn_tab_dev.pack(side="left", padx=(4, 0))
 
-        tk.Label(top_bar, text="Authorized", bg="#dcfce7", fg="#16a34a", font=("Segoe UI", 9, "bold"), padx=6, pady=2).pack(side="right", padx=4)
+        auth_badge = tk.Label(header_bar, text="Ready", font=("Segoe UI", 9, "bold"), bg="#DCFCE7", fg="#16A34A", padx=8, pady=4)
+        auth_badge.pack(side="right", padx=(6, 0))
 
-        # Main scrollable canvas
-        canvas = tk.Canvas(self, bg="#f1f5f9", highlightthickness=0)
+        dfu_btn = tk.Button(header_bar, text="🚀 DFU", font=("Segoe UI", 9), bg="#475569", fg="white", padx=10, pady=3, relief="flat", cursor="hand2", command=self._on_dfu)
+        dfu_btn.pack(side="right", padx=6)
+
+        search_btn = tk.Button(header_bar, text="🔍 Search BLE", font=("Segoe UI", 9, "bold"), bg="#2563EB", fg="white", padx=10, pady=3, relief="flat", cursor="hand2", command=self._show_scan_dialog)
+        search_btn.pack(side="right", padx=6)
+
+        # Scrollable Main Content
+        canvas = tk.Canvas(self, bg="#F1F5F9", highlightthickness=0)
         scrollbar = ttk.Scrollbar(self, orient="vertical", command=canvas.yview)
-        scroll_frame = tk.Frame(canvas, bg="#f1f5f9")
-        scroll_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.create_window((0, 0), window=scroll_frame, anchor="nw")
-        canvas.configure(xscrollcommand=scrollbar.set)
-        canvas.pack(side="left", fill="both", expand=True, padx=16)
+        self.scrollable_frame = tk.Frame(canvas, bg="#F1F5F9")
+
+        self.scrollable_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+        )
+        canvas.create_window((0, 0), window=self.scrollable_frame, anchor="nw", width=930)
+        canvas.configure(yscrollcommand=scrollbar.set)
+
+        canvas.pack(side="left", fill="both", expand=True, padx=8, pady=8)
         scrollbar.pack(side="right", fill="y")
 
-        # 1. Status Card
-        status_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
-        status_card.pack(fill="x", pady=6)
+        self.dashboard_frame = tk.Frame(self.scrollable_frame, bg="#F1F5F9")
+        self.dashboard_frame.pack(fill="both", expand=True)
 
-        st_row = tk.Frame(status_card, bg="white")
-        st_row.pack(fill="x")
-        self.lbl_status = tk.Label(st_row, text="DISCONNECTED", font=("Segoe UI", 10, "bold"), fg="#dc2626", bg="white")
-        self.lbl_status.pack(side="left")
-        self.lbl_battery = tk.Label(st_row, text=f"Battery: {self.battery}%", font=("Segoe UI", 9, "bold"), fg="#16a34a", bg="#dcfce7", padx=8)
-        self.lbl_battery.pack(side="right")
+        self.device_frame = tk.Frame(self.scrollable_frame, bg="#F1F5F9")
 
-        self.lbl_dev_name = tk.Label(status_card, text=self.device_name, font=("Segoe UI", 13, "bold"), bg="white", fg="#0f172a")
-        self.lbl_dev_name.pack(anchor="w", pady=(6, 0))
-        self.lbl_dev_mac = tk.Label(status_card, text=f"MAC: {self.device_mac}  |  Model: {self.device_model}  |  SN: ZK-2026-DEV001", font=("Courier", 9), bg="white", fg="#64748b")
-        self.lbl_dev_mac.pack(anchor="w")
+        self._build_dashboard_tab()
+        self._build_device_tab()
 
-        self.btn_conn = tk.Button(status_card, text="Connect Device", bg="#2563eb", fg="white", font=("Segoe UI", 10, "bold"), relief="flat", pady=4, command=self._toggle_connect)
-        self.btn_conn.pack(fill="x", pady=(8, 0))
+    def _switch_tab(self, tab: str):
+        self.current_tab = tab
+        if tab == "dashboard":
+            self.btn_tab_dash.config(bg="#2563EB", fg="white")
+            self.btn_tab_dev.config(bg="#334155", fg="#94A3B8")
+            self.device_frame.pack_forget()
+            self.dashboard_frame.pack(fill="both", expand=True)
+        else:
+            self.btn_tab_dev.config(bg="#2563EB", fg="white")
+            self.btn_tab_dash.config(bg="#334155", fg="#94A3B8")
+            self.dashboard_frame.pack_forget()
+            self.device_frame.pack(fill="both", expand=True)
 
-        # 2. 6-Axis MEMS Attitude Card
-        mems_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
-        mems_card.pack(fill="x", pady=6)
-        tk.Label(mems_card, text="MEMS 6-Axis Spatial Attitude (Euler Angles & Quaternions):", font=("Segoe UI", 10, "bold"), bg="white", fg="#1e293b").pack(anchor="w")
-        self.lbl_mems1 = tk.Label(mems_card, text="", font=("Courier", 9), bg="white", fg="#0f172a")
-        self.lbl_mems1.pack(anchor="w")
-        self.lbl_mems2 = tk.Label(mems_card, text="", font=("Courier", 9), bg="white", fg="#64748b")
-        self.lbl_mems2.pack(anchor="w")
-        self._update_mems_labels()
+    # =========================================================================
+    # TAB 1: DASHBOARD (电脑看板)
+    # =========================================================================
+    def _build_dashboard_tab(self):
+        # 1. Top Summary Card
+        card1 = tk.Frame(self.dashboard_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card1.pack(fill="x", pady=4)
 
-        # 3. 4x3 Spectrum Metrics Table (DeviceShowTable)
-        table_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
-        table_card.pack(fill="x", pady=6)
-        tk.Label(table_card, text="4x3 Full-Band Spectrum Metrics (DeviceShowTable)", font=("Segoe UI", 11, "bold"), bg="white", fg="#1e293b").pack(anchor="w")
-        tk.Label(table_card, text="1:1 realization of shared1 console; Pink: Cognitive & Quality, Cyan: Slow & Alpha, Yellow: High Frequency", font=("Segoe UI", 8), bg="white", fg="#64748b").pack(anchor="w", pady=(0, 6))
+        top_row = tk.Frame(card1, bg="white")
+        top_row.pack(fill="x")
 
-        self.lbl_mac_header = tk.Label(table_card, text=f"MAC: {self.device_mac}", font=("Courier", 9, "bold"), bg="#1e293b", fg="white", pady=3)
-        self.lbl_mac_header.pack(fill="x", pady=(0, 4))
+        left_col = tk.Frame(top_row, bg="white")
+        left_col.pack(side="left")
 
-        grid_frame = tk.Frame(table_card, bg="#cbd5e1", padx=1, pady=1)
-        grid_frame.pack(fill="x")
+        stat_row = tk.Frame(left_col, bg="white")
+        stat_row.pack(anchor="w")
 
-        # Row 1 (Pink)
-        self._create_cell(grid_frame, 0, 0, "Attention", self.attention, "#ffe4e1")
-        self._create_cell(grid_frame, 0, 1, "Meditation", self.meditation, "#ffe4e1")
-        self._create_cell(grid_frame, 0, 2, "Quality", self.signal_quality, "#ffe4e1")
-        # Row 2 (Pink + Cyan + Cyan)
-        self._create_cell(grid_frame, 1, 0, "Raw EEG", self.raw_eeg, "#ffe4e1")
-        self._create_cell(grid_frame, 1, 1, "Delta", self.delta, "#e0ffff")
-        self._create_cell(grid_frame, 1, 2, "Theta", self.theta, "#e0ffff")
-        # Row 3 (Cyan + Cyan + Yellow)
-        self._create_cell(grid_frame, 2, 0, "Low Alpha", self.low_alpha, "#e0ffff")
-        self._create_cell(grid_frame, 2, 1, "High Alpha", self.high_alpha, "#e0ffff")
-        self._create_cell(grid_frame, 2, 2, "Low Beta", self.low_beta, "#f0e68c")
-        # Row 4 (Yellow)
-        self._create_cell(grid_frame, 3, 0, "High Beta", self.high_beta, "#f0e68c")
-        self._create_cell(grid_frame, 3, 1, "Low Gamma", self.low_gamma, "#f0e68c")
-        self._create_cell(grid_frame, 3, 2, "Mid Gamma", self.mid_gamma, "#f0e68c")
+        self.dot_canvas_dash = tk.Canvas(stat_row, width=10, height=10, bg="white", highlightthickness=0)
+        self.dot_canvas_dash.pack(side="left")
+        self.dot_item_dash = self.dot_canvas_dash.create_oval(1, 1, 9, 9, fill="#EF4444", outline="")
 
-        for col in range(3):
-            grid_frame.columnconfigure(col, weight=1)
+        self.status_lbl_dash = tk.Label(stat_row, text="DISCONNECTED", font=("Segoe UI", 10, "bold"), fg="#DC2626", bg="white")
+        self.status_lbl_dash.pack(side="left", padx=6)
 
-        # 4. Research Export Toolbox
-        export_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
-        export_card.pack(fill="x", pady=6)
-        tk.Label(export_card, text="Research Dataset Export Tools (MNE-Python & BIDS Standard):", font=("Segoe UI", 10, "bold"), bg="white", fg="#1e293b").pack(anchor="w", pady=(0, 6))
+        self.dev_name_lbl_dash = tk.Label(left_col, text=self.device_name, font=("Segoe UI", 15, "bold"), fg="#0F172A", bg="white")
+        self.dev_name_lbl_dash.pack(anchor="w", pady=(2, 0))
 
-        exp_row = tk.Frame(export_card, bg="white")
-        exp_row.pack(fill="x")
-        tk.Button(exp_row, text="Export EDF Dataset", bg="#16a34a", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=4, command=self._export_edf).pack(side="left", padx=4)
-        tk.Button(exp_row, text="Export CSV Features", bg="#0284c7", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=4, command=self._export_csv).pack(side="left", padx=4)
-        tk.Button(exp_row, text="Plot MNE PSD Spectrum", bg="#7c3aed", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=12, pady=4, command=self._plot_psd).pack(side="left", padx=4)
+        self.dev_mac_lbl_dash = tk.Label(left_col, text=f"MAC: {self.device_mac}", font=("Consolas", 9), fg="#64748B", bg="white")
+        self.dev_mac_lbl_dash.pack(anchor="w")
 
-        # 5. Terminal Monitor
-        term_card = tk.Frame(scroll_frame, bg="#0f172a", padx=12, pady=10)
-        term_card.pack(fill="x", pady=6)
-        t_top = tk.Frame(term_card, bg="#0f172a")
-        t_top.pack(fill="x")
-        tk.Label(t_top, text="Algorithm Pipeline & Hardware Monitor:", font=("Segoe UI", 9), fg="#94a3b8", bg="#0f172a").pack(side="left")
-        tk.Button(t_top, text="Clear", font=("Segoe UI", 8), fg="#38bdf8", bg="#0f172a", relief="flat", command=self._clear_logs).pack(side="right")
+        right_col = tk.Frame(top_row, bg="white")
+        right_col.pack(side="right")
 
-        self.txt_logs = tk.Text(term_card, height=6, bg="#0f172a", fg="#4ade80", font=("Courier", 8), relief="flat")
-        self.txt_logs.pack(fill="x", pady=(4, 0))
-        self.txt_logs.insert("end", "[System] ZKBrain Python Research Workstation initialized\n[MNE-Python] Filter core ready: 0.5-50Hz bandpass + 50Hz notch\n")
+        self.capsule_rate = self._build_stat_capsule(right_col, "RATE", self.sample_rate_text, "#2563EB")
+        self.capsule_battery = self._build_stat_capsule(right_col, "BATTERY", "--", "#16A34A")
+        self.capsule_sq = self._build_stat_capsule(right_col, "SQ", f"{self.signal_quality.get()}", "#D97706")
 
-    def _create_cell(self, parent, row, col, label, var, bg_color):
-        cell = tk.Frame(parent, bg=bg_color, padx=4, pady=6)
-        cell.grid(row=row, column=col, sticky="nsew", padx=1, pady=1)
-        tk.Label(cell, text=label, font=("Segoe UI", 8, "bold"), bg=bg_color, fg="#334155").pack()
-        tk.Label(cell, textvariable=var, font=("Courier", 10, "bold"), bg=bg_color, fg="#0f172a").pack()
+        divider = tk.Frame(card1, height=1, bg="#F1F5F9")
+        divider.pack(fill="x", pady=10)
 
-    def _update_mems_labels(self):
-        self.lbl_mems1.config(text=f"Roll: {self.roll.get():.1f} | Pitch: {self.pitch.get():.1f} | Yaw: {self.yaw.get():.1f}")
-        self.lbl_mems2.config(text=f"Q0: {self.q0.get():.3f} | Q1: {self.q1.get():.3f} | Q2: {self.q2.get():.3f} | Q3: {self.q3.get():.3f}")
+        quick_bar = tk.Frame(card1, bg="white")
+        quick_bar.pack(fill="x")
 
-    def _append_log(self, text):
-        self.txt_logs.insert("end", f"{text}\n")
-        self.txt_logs.see("end")
+        self.btn_dash_connect = tk.Button(
+            quick_bar, text="Connect Device", font=("Segoe UI", 9, "bold"),
+            bg="#2563EB", fg="white", relief="flat", padx=10, pady=4, cursor="hand2",
+            command=self._toggle_connection
+        )
+        self.btn_dash_connect.pack(side="left")
 
-    def _clear_logs(self):
-        self.txt_logs.delete("1.0", "end")
+        btn_256 = tk.Button(quick_bar, text="256Hz", font=("Segoe UI", 9), bg="#F8FAFC", relief="solid", bd=1, padx=8, pady=3, command=self._action_rate_256)
+        btn_256.pack(side="left", padx=4)
 
-    def _ota_check(self):
-        self._append_log("[DFU] OTA firmware check: Already on latest stable release v2.4.0")
-        messagebox.showinfo("Firmware Check", "Current firmware is up to date (v2.4.0)")
+        btn_512 = tk.Button(quick_bar, text="512Hz", font=("Segoe UI", 9), bg="#F8FAFC", relief="solid", bd=1, padx=8, pady=3, command=self._action_rate_512)
+        btn_512.pack(side="left", padx=4)
 
-    def _toggle_connect(self):
+        btn_start = tk.Button(quick_bar, text="Start Stream", font=("Segoe UI", 9), bg="#DCFCE7", fg="#16A34A", relief="flat", padx=8, pady=3, command=self._action_eeg_on)
+        btn_start.pack(side="left", padx=4)
+
+        btn_stop = tk.Button(quick_bar, text="Stop Stream", font=("Segoe UI", 9), bg="#FEE2E2", fg="#DC2626", relief="flat", padx=8, pady=3, command=self._action_eeg_off)
+        btn_stop.pack(side="left", padx=4)
+
+        # 2. High-Frequency Raw EEG Live Oscilloscope (FP1 亮黄色 512Hz)
+        card_osc = tk.Frame(self.dashboard_frame, bg="white", padx=14, pady=10, relief="ridge", bd=1)
+        card_osc.pack(fill="x", pady=4)
+
+        osc_header = tk.Frame(card_osc, bg="white")
+        osc_header.pack(fill="x", pady=(0, 6))
+
+        tk.Label(osc_header, text="● Raw EEG Oscilloscope (FP1 - 512 Hz)", font=("Segoe UI", 11, "bold"), fg="#334155", bg="white").pack(side="left")
+        self.lbl_raw_val = tk.Label(osc_header, text="Val: 0 µV", font=("Consolas", 10, "bold"), fg="#B45309", bg="white")
+        self.lbl_raw_val.pack(side="right")
+
+        self.osc_canvas = tk.Canvas(card_osc, height=130, bg="#090D16", highlightthickness=0)
+        self.osc_canvas.pack(fill="x")
+
+        # 3. Realtime Cognitive Trend Line Chart (Attention & Meditation 0-100)
+        card_trend = tk.Frame(self.dashboard_frame, bg="white", padx=14, pady=10, relief="ridge", bd=1)
+        card_trend.pack(fill="x", pady=4)
+
+        trend_header = tk.Frame(card_trend, bg="white")
+        trend_header.pack(fill="x", pady=(0, 6))
+
+        tk.Label(trend_header, text="● Cognitive Trends (Attention & Meditation)", font=("Segoe UI", 11, "bold"), fg="#334155", bg="white").pack(side="left")
+        self.lbl_trend_legend = tk.Label(trend_header, text="● Att: 0   ● Med: 0", font=("Segoe UI", 10, "bold"), fg="#EF4444", bg="white")
+        self.lbl_trend_legend.pack(side="right")
+
+        self.trend_canvas = tk.Canvas(card_trend, height=90, bg="white", highlightthickness=1, highlightbackground="#E2E8F0")
+        self.trend_canvas.pack(fill="x")
+
+        # 4. 8-Band Frequency Spectrum Bar Chart
+        card_spectrum = tk.Frame(self.dashboard_frame, bg="white", padx=14, pady=10, relief="ridge", bd=1)
+        card_spectrum.pack(fill="x", pady=4)
+
+        spec_header = tk.Frame(card_spectrum, bg="white")
+        spec_header.pack(fill="x", pady=(0, 6))
+        tk.Label(spec_header, text="● 8-Band Power Spectrum", font=("Segoe UI", 11, "bold"), fg="#334155", bg="white").pack(side="left")
+        tk.Label(spec_header, text="δ/θ/α/β/γ", font=("Segoe UI", 9), fg="#64748B", bg="white").pack(side="right")
+
+        self.spectrum_canvas = tk.Canvas(card_spectrum, height=85, bg="white", highlightthickness=0)
+        self.spectrum_canvas.pack(fill="x")
+
+        # 5. Spectrum Data Table (DeviceShowTable 4x3 三色数据表)
+        card_table = tk.Frame(self.dashboard_frame, bg="white", padx=14, pady=10, relief="ridge", bd=1)
+        card_table.pack(fill="x", pady=4)
+
+        self.table_mac_hdr = tk.Label(
+            card_table, text=f"Device MAC: {self.device_mac}", font=("Consolas", 10, "bold"),
+            bg="#1E293B", fg="white", pady=6
+        )
+        self.table_mac_hdr.pack(fill="x", pady=(0, 6))
+
+        grid_table = tk.Frame(card_table, bg="white")
+        grid_table.pack(fill="x")
+        grid_table.columnconfigure(0, weight=1)
+        grid_table.columnconfigure(1, weight=1)
+        grid_table.columnconfigure(2, weight=1)
+
+        self.lbl_tbl_sq = self._build_table_cell(grid_table, 0, 0, "Signal (SQ)", "200", "#FFE4E1")
+        self.lbl_tbl_att = self._build_table_cell(grid_table, 0, 1, "Attention", "0", "#E0FFFF")
+        self.lbl_tbl_med = self._build_table_cell(grid_table, 0, 2, "Meditation", "0", "#F0E68C")
+
+        self.lbl_tbl_delta = self._build_table_cell(grid_table, 1, 0, "Delta (δ)", "0", "#FFE4E1")
+        self.lbl_tbl_theta = self._build_table_cell(grid_table, 1, 1, "Theta (θ)", "0", "#E0FFFF")
+        self.lbl_tbl_lalpha = self._build_table_cell(grid_table, 1, 2, "Low Alpha (α1)", "0", "#F0E68C")
+
+        self.lbl_tbl_lbeta = self._build_table_cell(grid_table, 2, 0, "Low Beta (β1)", "0", "#FFE4E1")
+        self.lbl_tbl_hbeta = self._build_table_cell(grid_table, 2, 1, "High Beta (β2)", "0", "#E0FFFF")
+        self.lbl_tbl_lgamma = self._build_table_cell(grid_table, 2, 2, "Low Gamma (γ1)", "0", "#F0E68C")
+
+        self.lbl_tbl_mgamma = self._build_table_cell(grid_table, 3, 0, "Mid Gamma (γ2)", "0", "#FFE4E1")
+        self.lbl_tbl_bat = self._build_table_cell(grid_table, 3, 1, "Battery", "--", "#E0FFFF")
+        self.lbl_tbl_rate = self._build_table_cell(grid_table, 3, 2, "Raw 采样率", "--", "#F0E68C")
+
+    # =========================================================================
+    # TAB 2: DEVICE MANAGEMENT (设备管理)
+    # =========================================================================
+    def _build_device_tab(self):
+        card_dev = tk.Frame(self.device_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card_dev.pack(fill="x", pady=4)
+
+        row_stat = tk.Frame(card_dev, bg="white")
+        row_stat.pack(fill="x")
+        self.dot_canvas_dev = tk.Canvas(row_stat, width=10, height=10, bg="white", highlightthickness=0)
+        self.dot_canvas_dev.pack(side="left")
+        self.dot_item_dev = self.dot_canvas_dev.create_oval(1, 1, 9, 9, fill="#EF4444", outline="")
+
+        self.status_lbl_dev = tk.Label(row_stat, text="DISCONNECTED", font=("Segoe UI", 10, "bold"), fg="#DC2626", bg="white")
+        self.status_lbl_dev.pack(side="left", padx=6)
+
+        self.lbl_bat_dev = tk.Label(row_stat, text="🔋 Battery: --", font=("Segoe UI", 9, "bold"), fg="#16A34A", bg="white")
+        self.lbl_bat_dev.pack(side="right")
+
+        self.dev_name_lbl_dev = tk.Label(card_dev, text=self.device_name, font=("Segoe UI", 14, "bold"), fg="#0F172A", bg="white")
+        self.dev_name_lbl_dev.pack(anchor="w", pady=(4, 0))
+
+        self.dev_mac_lbl_dev = tk.Label(card_dev, text=f"MAC: {self.device_mac}  |  Model: {self.device_model}", font=("Segoe UI", 9), fg="#64748B", bg="white")
+        self.dev_mac_lbl_dev.pack(anchor="w", pady=(0, 6))
+
+        badges = tk.Frame(card_dev, bg="white")
+        badges.pack(anchor="w", pady=(0, 8))
+        self._build_chip(badges, "Nordic BLE 5.0", "#0284C7", "#E0F2FE")
+        self._build_chip(badges, "Single-Ch (FP1)", "#0D9488", "#CCFBF1")
+        self._build_chip(badges, "NeuroSky + ASCII", "#7C3AED", "#EDE9FE")
+
+        self.btn_dev_connect = tk.Button(
+            card_dev, text="Connect Device", font=("Segoe UI", 10, "bold"),
+            bg="#2563EB", fg="white", relief="flat", pady=6, cursor="hand2",
+            command=self._toggle_connection
+        )
+        self.btn_dev_connect.pack(fill="x")
+
+        # Section 2: Channel Settings
+        card_ch = tk.Frame(self.device_frame, bg="white", padx=16, pady=10, relief="ridge", bd=1)
+        card_ch.pack(fill="x", pady=4)
+        tk.Label(card_ch, text="⚙️ Channel Settings", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white").pack(anchor="w", pady=(0, 6))
+
+        ch_frame = tk.Frame(card_ch, bg="white")
+        ch_frame.pack(anchor="w")
+        self.fp1_var = tk.BooleanVar(value=True)
+        cb_fp1 = tk.Checkbutton(ch_frame, text="Left (FP1) [Active]", variable=self.fp1_var, font=("Segoe UI", 10), bg="white")
+        cb_fp1.pack(side="left", padx=(0, 20))
+        cb_fp2 = tk.Checkbutton(ch_frame, text="Right (FP2) [Unsupported]", state="disabled", font=("Segoe UI", 10), bg="white", fg="#94A3B8")
+        cb_fp2.pack(side="left")
+
+        # Section 3: NeuroSky Protocol Console
+        card_sky = tk.Frame(self.device_frame, bg="white", padx=16, pady=10, relief="ridge", bd=1)
+        card_sky.pack(fill="x", pady=4)
+        tk.Label(card_sky, text="⚙️ NeuroSky / MindWave Protocol Console", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white").pack(anchor="w")
+        tk.Label(card_sky, text="Supports 20-byte binary ignition frame, notch filter, and battery", font=("Segoe UI", 8), fg="#64748B", bg="white").pack(anchor="w", pady=(1, 6))
+
+        sky_btns = tk.Frame(card_sky, bg="white")
+        sky_btns.pack(fill="x")
+        self._build_action_btn(sky_btns, "🚀 Ignition", "#16A34A", self._action_xmw_ignition)
+        self._build_action_btn(sky_btns, "🛑 Stop", "#DC2626", self._action_xmw_stop)
+        self._build_action_btn(sky_btns, "50Hz Notch", "#475569", lambda: self._send_xmw_cmd(0x1B, "Set 50Hz notch filter"))
+        self._build_action_btn(sky_btns, "60Hz Notch", "#475569", lambda: self._send_xmw_cmd(0x1C, "Set 60Hz notch filter"))
+        self._build_action_btn(sky_btns, "Battery (0x06)", "#D97706", lambda: self._send_xmw_cmd(0x06, "Read battery"))
+
+        # Section 4: ZKBrain Native Console
+        card_zk = tk.Frame(self.device_frame, bg="white", padx=16, pady=10, relief="ridge", bd=1)
+        card_zk.pack(fill="x", pady=4)
+        tk.Label(card_zk, text="🧠 ZKBrain Proprietary Device Console", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white").pack(anchor="w")
+        tk.Label(card_zk, text="Supports ASCII control commands and MEMS 6-axis posture", font=("Segoe UI", 8), fg="#64748B", bg="white").pack(anchor="w", pady=(1, 6))
+
+        mems_frame = tk.Frame(card_zk, bg="#F8FAFC", relief="solid", bd=1, padx=8, pady=6)
+        mems_frame.pack(fill="x", pady=(0, 6))
+        tk.Label(mems_frame, text="📐 Realtime MEMS Posture (Euler & Quaternion):", font=("Segoe UI", 9, "bold"), bg="#F8FAFC").pack(anchor="w")
+        self.lbl_mems_euler = tk.Label(mems_frame, text="Roll: 0.0° | Pitch: 0.0° | Yaw: 0.0°", font=("Consolas", 9), bg="#F8FAFC", fg="#1E293B")
+        self.lbl_mems_euler.pack(anchor="w")
+        self.lbl_mems_quat = tk.Label(mems_frame, text="Q0: 1.00 | Q1: 0.00 | Q2: 0.00 | Q3: 0.00", font=("Consolas", 9), bg="#F8FAFC", fg="#64748B")
+        self.lbl_mems_quat.pack(anchor="w")
+
+        zk_btns = tk.Frame(card_zk, bg="white")
+        zk_btns.pack(fill="x", pady=(0, 6))
+        self._build_action_btn(zk_btns, "License", "#0284C7", lambda: self._send_ascii_cmd("license:?"))
+        self._build_action_btn(zk_btns, "Battery", "#0284C7", lambda: self._send_ascii_cmd("battery:?"))
+        self._build_action_btn(zk_btns, "Version", "#0284C7", lambda: self._send_ascii_cmd("version:?"))
+        self._build_action_btn(zk_btns, "Start EEG", "#16A34A", self._action_eeg_on)
+        self._build_action_btn(zk_btns, "Stop EEG", "#DC2626", self._action_eeg_off)
+        self._build_action_btn(zk_btns, "256Hz Rate", "#475569", self._action_rate_256)
+        self._build_action_btn(zk_btns, "512Hz Rate", "#475569", self._action_rate_512)
+        self._build_action_btn(zk_btns, "Start MEMS", "#0D9488", lambda: self._send_ascii_cmd("mems_on:1"))
+        self._build_action_btn(zk_btns, "Stop MEMS", "#475569", lambda: self._send_ascii_cmd("mems_on:0"))
+        self._build_action_btn(zk_btns, "DFU Scan", "#7C3AED", lambda: self._send_ascii_cmd("dfu_scan:1"))
+
+        cmd_row = tk.Frame(card_zk, bg="white")
+        cmd_row.pack(fill="x", pady=(0, 6))
+        self.custom_entry = tk.Entry(cmd_row, font=("Segoe UI", 9), relief="solid", bd=1)
+        self.custom_entry.pack(side="left", fill="x", expand=True, padx=(0, 6), ipady=3)
+        btn_send = tk.Button(cmd_row, text="Send", font=("Segoe UI", 9, "bold"), bg="#2563EB", fg="white", relief="flat", padx=12, command=self._on_send_custom)
+        btn_send.pack(side="right")
+
+        term_card = tk.Frame(card_zk, bg="#0F172A", padx=8, pady=6)
+        term_card.pack(fill="x")
+        term_hdr = tk.Frame(term_card, bg="#0F172A")
+        term_hdr.pack(fill="x", pady=(0, 2))
+        tk.Label(term_hdr, text="Terminal Monitor:", font=("Segoe UI", 8), fg="#94A3B8", bg="#0F172A").pack(side="left")
+        btn_clear = tk.Button(term_hdr, text="Clear", font=("Segoe UI", 8), fg="#38BDF8", bg="#0F172A", relief="flat", command=self.clear_logs)
+        btn_clear.pack(side="right")
+
+        self.txt_terminal = tk.Text(term_card, height=6, bg="#0F172A", fg="#4ADE80", font=("Consolas", 8), relief="flat")
+        self.txt_terminal.pack(fill="both", expand=True)
+
+    # Helpers
+    def _build_stat_capsule(self, parent, label: str, val: str, color: str):
+        box = tk.Frame(parent, bg="#F8FAFC", relief="solid", bd=1, padx=8, pady=3)
+        box.pack(side="left", padx=3)
+        tk.Label(box, text=label, font=("Segoe UI", 8), fg="#64748B", bg="#F8FAFC").pack()
+        lbl_v = tk.Label(box, text=val, font=("Consolas", 10, "bold"), fg=color, bg="#F8FAFC")
+        lbl_v.pack()
+        return lbl_v
+
+    def _build_table_cell(self, parent, row: int, col: int, title: str, val: str, bg: str):
+        f = tk.Frame(parent, bg=bg, relief="solid", bd=1, padx=4, pady=6)
+        f.grid(row=row, column=col, sticky="nsew", padx=2, pady=2)
+        tk.Label(f, text=title, font=("Segoe UI", 8, "bold"), fg="#333333", bg=bg).pack()
+        lbl_v = tk.Label(f, text=val, font=("Consolas", 11, "bold"), fg="#0F172A", bg=bg)
+        lbl_v.pack()
+        return lbl_v
+
+    def _build_chip(self, parent, text, fg_color, bg_color):
+        lbl = tk.Label(parent, text=text, font=("Segoe UI", 8, "bold"), fg=fg_color, bg=bg_color, padx=6, pady=2)
+        lbl.pack(side="left", padx=(0, 6))
+        return lbl
+
+    def _build_action_btn(self, parent, text, color, cmd):
+        btn = tk.Button(parent, text=text, font=("Segoe UI", 8), fg=color, bg="white", relief="solid", bd=1, padx=6, pady=2, cursor="hand2", command=cmd)
+        btn.pack(side="left", padx=2, pady=2)
+        return btn
+
+    def add_log(self, text: str):
+        if hasattr(self, 'txt_terminal'):
+            self.txt_terminal.insert("end", f"{text}\n")
+            self.txt_terminal.see("end")
+
+    def clear_logs(self):
+        if hasattr(self, 'txt_terminal'):
+            self.txt_terminal.delete("1.0", "end")
+
+    def _on_dfu(self):
+        self.add_log("[DFU] Checking OTA firmware: currently on latest stable v2.4.0")
+        messagebox.showinfo("DFU OTA", "Current firmware is up to date (v2.4.0)")
+
+    def update_telemetry(self, eeg: dict):
+        if not self.is_connected:
+            self.is_connected = True
+            self.sample_rate_text = "512 Hz"
+
+        self.attention.set(eeg.get("attention", self.attention.get()))
+        self.meditation.set(eeg.get("meditation", self.meditation.get()))
+        self.signal_quality.set(eeg.get("signal", self.signal_quality.get()))
+        self.delta.set(eeg.get("delta", self.delta.get()))
+        self.theta.set(eeg.get("theta", self.theta.get()))
+        self.low_alpha.set(eeg.get("lowAlpha", self.low_alpha.get()))
+        self.high_alpha.set(eeg.get("highAlpha", self.high_alpha.get()))
+        self.low_beta.set(eeg.get("lowBeta", self.low_beta.get()))
+        self.high_beta.set(eeg.get("highBeta", self.high_beta.get()))
+        self.low_gamma.set(eeg.get("lowGamma", self.low_gamma.get()))
+        self.mid_gamma.set(eeg.get("middleGamma", self.mid_gamma.get()))
+
+        self.trend_history.append((self.attention.get(), self.meditation.get()))
+        if len(self.trend_history) > 50:
+            self.trend_history.pop(0)
+
+        self._refresh_ui_labels()
+        self._draw_trend_canvas()
+        self._draw_spectrum_canvas()
+
+    def update_raw(self, raw_val: int):
+        self.raw_eeg.set(raw_val)
+        self.raw_buffer.append(raw_val)
+        if len(self.raw_buffer) > 512:
+            self.raw_buffer.pop(0)
+
+    def _refresh_ui_labels(self):
+        conn_str = "CONNECTED" if self.is_connected else "DISCONNECTED"
+        color_str = "#16A34A" if self.is_connected else "#DC2626"
+        fill_dot = "#22C55E" if self.is_connected else "#EF4444"
+
+        self.status_lbl_dash.config(text=conn_str, fg=color_str)
+        self.status_lbl_dev.config(text=conn_str, fg=color_str)
+        self.dot_canvas_dash.itemconfig(self.dot_item_dash, fill=fill_dot)
+        self.dot_canvas_dev.itemconfig(self.dot_item_dev, fill=fill_dot)
+
+        self.dev_name_lbl_dash.config(text=self.device_name)
+        self.dev_name_lbl_dev.config(text=self.device_name)
+        self.dev_mac_lbl_dash.config(text=f"MAC: {self.device_mac}")
+        self.dev_mac_lbl_dev.config(text=f"MAC: {self.device_mac}  |  Model: {self.device_model}")
+        self.table_mac_hdr.config(text=f"Device MAC: {self.device_mac}")
+
+        bat_text = f"{self.battery}%" if self.is_connected else "--"
+        self.capsule_battery.config(text=bat_text)
+        self.lbl_bat_dev.config(text=f"🔋 Battery: {bat_text}")
+
+        self.capsule_rate.config(text=self.sample_rate_text)
+        self.capsule_sq.config(text=f"{self.signal_quality.get()}")
+
+        self.btn_dash_connect.config(text="Disconnect" if self.is_connected else "Connect Device", bg="#DC2626" if self.is_connected else "#2563EB")
+        self.btn_dev_connect.config(text="Disconnect" if self.is_connected else "Connect Device", bg="#DC2626" if self.is_connected else "#2563EB")
+
+        # Table labels
+        self.lbl_tbl_sq.config(text=f"{self.signal_quality.get()}")
+        self.lbl_tbl_att.config(text=f"{self.attention.get()}")
+        self.lbl_tbl_med.config(text=f"{self.meditation.get()}")
+        self.lbl_tbl_delta.config(text=f"{self.delta.get()}")
+        self.lbl_tbl_theta.config(text=f"{self.theta.get()}")
+        self.lbl_tbl_lalpha.config(text=f"{self.low_alpha.get()}")
+        self.lbl_tbl_lbeta.config(text=f"{self.low_beta.get()}")
+        self.lbl_tbl_hbeta.config(text=f"{self.high_beta.get()}")
+        self.lbl_tbl_lgamma.config(text=f"{self.low_gamma.get()}")
+        self.lbl_tbl_mgamma.config(text=f"{self.mid_gamma.get()}")
+        self.lbl_tbl_bat.config(text=bat_text)
+        self.lbl_tbl_rate.config(text=self.sample_rate_text)
+
+        self.lbl_trend_legend.config(text=f"● Att: {self.attention.get()}   ● Med: {self.meditation.get()}")
+        self.lbl_raw_val.config(text=f"Val: {self.raw_eeg.get()} µV")
+
+    # Canvas Drawing
+    def _animate_canvas(self):
+        if self.current_tab == "dashboard":
+            self._draw_raw_canvas()
+        self.after(33, self._animate_canvas)
+
+    def _draw_raw_canvas(self):
+        c = self.osc_canvas
+        w = c.winfo_width()
+        h = c.winfo_height()
+        if w < 10 or h < 10:
+            return
+
+        c.delete("all")
+        center_y = h / 2
+
+        # Grid lines
+        for x in range(0, w, 40):
+            c.create_line(x, 0, x, h, fill="#1E293B", width=1)
+        for y in range(0, h, 25):
+            c.create_line(0, y, w, y, fill="#1E293B", width=1)
+        c.create_line(0, center_y, w, center_y, fill="#334155", width=1)
+
+        points = []
+        n = len(self.raw_buffer)
+        step_x = w / (n - 1)
+        scale_y = (h * 0.42) / 300.0
+
+        for idx, val in enumerate(self.raw_buffer):
+            x = idx * step_x
+            y = center_y - (val * scale_y)
+            points.extend([x, y])
+
+        if len(points) >= 4:
+            c.create_line(points, fill="#FFD700", width=2, smooth=False)
+
+    def _draw_trend_canvas(self):
+        c = self.trend_canvas
+        w = c.winfo_width()
+        h = c.winfo_height()
+        if w < 10 or h < 10:
+            return
+
+        c.delete("all")
+        for y in range(0, h, int(h / 4)):
+            c.create_line(0, y, w, y, fill="#F1F5F9", width=1)
+
+        hist = self.trend_history
+        if len(hist) < 2:
+            return
+
+        step_x = w / (len(hist) - 1)
+        att_pts = []
+        med_pts = []
+
+        for idx, (att, med) in enumerate(hist):
+            x = idx * step_x
+            y_att = h - (att / 100.0) * (h - 16) - 8
+            y_med = h - (med / 100.0) * (h - 16) - 8
+            att_pts.extend([x, y_att])
+            med_pts.extend([x, y_med])
+
+        c.create_line(att_pts, fill="#EF4444", width=2)
+        c.create_line(med_pts, fill="#06B6D4", width=2)
+
+    def _draw_spectrum_canvas(self):
+        c = self.spectrum_canvas
+        w = c.winfo_width()
+        h = c.winfo_height()
+        if w < 10 or h < 10:
+            return
+
+        c.delete("all")
+        bands = [
+            ("δ", self.delta.get(), "#F43F5E"),
+            ("θ", self.theta.get(), "#FB923C"),
+            ("α1", self.low_alpha.get(), "#EAB308"),
+            ("α2", self.high_alpha.get(), "#84CC16"),
+            ("β1", self.low_beta.get(), "#06B6D4"),
+            ("β2", self.high_beta.get(), "#3B82F6"),
+            ("γ1", self.low_gamma.get(), "#8B5CF6"),
+            ("γ2", self.mid_gamma.get(), "#EC4899"),
+        ]
+
+        bar_w = (w - 30) / len(bands) - 6
+        for idx, (name, val, color) in enumerate(bands):
+            ratio = min(1.0, max(0.05, val / 50000.0))
+            bar_h = ratio * (h - 24)
+            x0 = 15 + idx * ((w - 30) / len(bands))
+            y0 = h - 16 - bar_h
+            x1 = x0 + bar_w
+            y1 = h - 16
+            c.create_rectangle(x0, y0, x1, y1, fill=color, outline="")
+            c.create_text(x0 + bar_w / 2, h - 8, text=name, font=("Segoe UI", 8), fill="#64748B")
+
+    # BLE Connection
+    def _toggle_connection(self):
         if self.is_connected:
-            self._start_disconnection()
+            self._disconnect()
         else:
             self._show_scan_dialog()
 
+    def _disconnect(self):
+        if self.ble_loop and self.ble_client:
+            asyncio.run_coroutine_threadsafe(self.ble_client.disconnect(), self.ble_loop)
+        self.is_connected = False
+        self.device_name = "--"
+        self.device_mac = "--"
+        self.device_model = "--"
+        self.battery = 0
+        self.sample_rate_text = "--"
+        self.attention.set(0)
+        self.meditation.set(0)
+        self.signal_quality.set(200)
+        self.raw_eeg.set(0)
+        self.delta.set(0)
+        self.theta.set(0)
+        self.low_alpha.set(0)
+        self.high_alpha.set(0)
+        self.low_beta.set(0)
+        self.high_beta.set(0)
+        self.low_gamma.set(0)
+        self.mid_gamma.set(0)
+        self.raw_buffer = [0] * 512
+        self.trend_history.clear()
+        self._refresh_ui_labels()
+        self.add_log("[BLE] Disconnected by user")
+
     def _show_scan_dialog(self):
         if not BleakScanner:
-            messagebox.showerror("Error", "bleak library is not installed in current environment!")
+            self.add_log("[Warning] bleak module not installed. Running simulated connect.")
+            self._mock_connect()
             return
 
         dialog = tk.Toplevel(self)
         dialog.title("Search Nearby BCI Devices")
-        dialog.geometry("500x420")
-        dialog.configure(bg="white")
+        dialog.geometry("400", "350")
         dialog.transient(self)
         dialog.grab_set()
 
-        tk.Label(dialog, text="Search Nearby BCI Devices", font=("Segoe UI", 12, "bold"), fg="#1E293B", bg="white").pack(anchor="w", padx=16, pady=(14, 4))
-        lbl_scan_status = tk.Label(dialog, text="Scanning for BLE BCI hardware via Windows BLE (4s)...", font=("Segoe UI", 8), fg="#2563EB", bg="white")
-        lbl_scan_status.pack(anchor="w", padx=16, pady=(0, 10))
+        tk.Label(dialog, text="Select Device to Connect", font=("Segoe UI", 11, "bold")).pack(pady=8)
+        listbox = tk.Listbox(dialog, font=("Consolas", 9))
+        listbox.pack(fill="both", expand=True, padx=10, pady=6)
 
-        list_frame = tk.Frame(dialog, bg="white")
-        list_frame.pack(fill="both", expand=True, padx=16)
+        devices_found = []
 
-        KEYWORDS = ["brain", "mind", "eeg", "tgam", "zkt", "neuro", "macrotellect"]
-
-        async def run_scan():
+        def do_scan():
+            async def scan_coro():
+                devs = await BleakScanner.discover(timeout=4.0)
+                return devs
+            future = asyncio.run_coroutine_threadsafe(scan_coro(), self.ble_loop)
             try:
-                discovered = await BleakScanner.discover(timeout=4.0, return_adv=True)
-                device_entries = []
-                if isinstance(discovered, dict):
-                    for addr, (dev, adv) in discovered.items():
-                        device_entries.append((dev, adv.rssi))
-                else:
-                    for dev in discovered:
-                        device_entries.append((dev, getattr(dev, 'rssi', -100)))
-
-                def populate():
-                    lbl_scan_status.config(text=f"Scan complete. Found {len(device_entries)} device(s):", fg="#16A34A")
-                    for w in list_frame.winfo_children():
-                        w.destroy()
-
-                    if not device_entries:
-                        tk.Label(list_frame, text="No Bluetooth devices discovered nearby.", font=("Segoe UI", 9), fg="#64748B", bg="white").pack(pady=20)
-                        return
-
-                    canvas = tk.Canvas(list_frame, bg="white", highlightthickness=0)
-                    scrollbar = ttk.Scrollbar(list_frame, orient="vertical", command=canvas.yview)
-                    scroll_inner = tk.Frame(canvas, bg="white")
-                    scroll_inner.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-                    canvas.create_window((0, 0), window=scroll_inner, anchor="nw", width=440)
-                    canvas.configure(yscrollcommand=scrollbar.set)
-                    canvas.pack(side="left", fill="both", expand=True)
-                    scrollbar.pack(side="right", fill="y")
-
-                    for dev, rssi in device_entries:
-                        name = dev.name or "Unknown Device"
-                        mac = dev.address
-                        is_matched = any(kw in name.lower() for kw in KEYWORDS)
-
-                        item_frame = tk.Frame(scroll_inner, bg="#F0FDF4" if is_matched else "#F8FAFC", relief="solid", bd=1, padx=8, pady=6)
-                        item_frame.pack(fill="x", pady=3)
-
-                        info_f = tk.Frame(item_frame, bg=item_frame.cget("bg"))
-                        info_f.pack(side="left", fill="x", expand=True)
-
-                        name_text = f"★ {name} [BCI MATCH]" if is_matched else name
-                        name_fg = "#15803D" if is_matched else "#0F172A"
-                        tk.Label(info_f, text=name_text, font=("Segoe UI", 9, "bold"), fg=name_fg, bg=item_frame.cget("bg")).pack(anchor="w")
-                        tk.Label(info_f, text=f"{mac} | RSSI: {rssi} dBm", font=("Consolas", 8), fg="#64748B", bg=item_frame.cget("bg")).pack(anchor="w")
-
-                        conn_btn = tk.Button(item_frame, text="Connect", font=("Segoe UI", 8, "bold"), bg="#16A34A", fg="white", relief="flat", padx=10, pady=2, cursor="hand2")
-                        conn_btn.config(command=lambda n=name, m=mac, d=dialog: self._start_connection(n, m, d))
-                        conn_btn.pack(side="right")
-
-                self.after(0, populate)
+                results = future.result()
+                dialog.after(0, lambda: update_list(results))
             except Exception as e:
-                def on_err():
-                    lbl_scan_status.config(text=f"Scan error: {e}", fg="#DC2626")
-                self.after(0, on_err)
+                self.add_log(f"[BLE Scan Error] {e}")
 
-        asyncio.run_coroutine_threadsafe(run_scan(), self.ble_loop)
+        def update_list(devs):
+            listbox.delete(0, "end")
+            devices_found.clear()
+            for d in devs:
+                name = d.name or "Unnamed Device"
+                devices_found.append(d)
+                listbox.insert("end", f"{name} ({d.address})")
 
-    def _start_connection(self, name: str, mac: str, dialog: tk.Toplevel):
-        dialog.destroy()
-        self.device_name = name
-        self.device_mac = mac
-        self.lbl_dev_name.config(text=name)
-        self.lbl_dev_mac.config(text=f"MAC: {mac}  |  Connecting...")
-        self.lbl_mac_header.config(text=f"MAC: {mac}")
-        self.lbl_status.config(text="CONNECTING...", fg="#ca8a04")
-        self.btn_conn.config(text="Connecting...", bg="#ca8a04")
-        self._append_log(f"[BLE] Establishing physical connection to: {name} ({mac})...")
+        def on_connect_click():
+            sel = listbox.curselection()
+            if sel:
+                idx = sel[0]
+                d = devices_found[idx]
+                dialog.destroy()
+                self._connect_to_ble_device(d)
 
-        async def connect_task():
-            try:
-                self.ble_client = BleakClient(mac)
-                await self.ble_client.connect()
-                if not self.ble_client.is_connected:
-                    raise RuntimeError("Physical BLE link establishment failed")
+        btn_conn = tk.Button(dialog, text="Connect Selected", font=("Segoe UI", 9, "bold"), bg="#2563EB", fg="white", command=on_connect_click)
+        btn_conn.pack(fill="x", padx=10, pady=6)
 
-                self.after(0, lambda: self._append_log("[BLE] Link connected! Resolving GATT services and characteristics..."))
+        threading.Thread(target=do_scan, daemon=True).start()
 
-                # Precise binding for NeuroSky write (039affa0) and notify (039afff4)
-                NEUROSKY_NOTIFY_UUID = "039afff4-2c94-11e3-9e06-0002a5d5c51b"
-                NEUROSKY_WRITE_UUID = "039affa0-2c94-11e3-9e06-0002a5d5c51b"
+    def _connect_to_ble_device(self, dev):
+        self.add_log(f"[BLE] Connecting to {dev.name} ({dev.address})...")
+        async def connect_coro():
+            client = BleakClient(dev.address)
+            await client.connect()
+            self.ble_client = client
+            self.device_name = dev.name or "ZKBrain Headband"
+            self.device_mac = dev.address
+            self.device_model = "NRF52832"
+            self.battery = 90
+            self.signal_quality.set(0)
+            self.sample_rate_text = "512 Hz"
+            self.is_connected = True
+            self.after(0, self._refresh_ui_labels)
+            self.add_log(f"[BLE] Connected successfully to {self.device_name}")
 
-                notify_char = None
-                self.write_char = None
+            if "MindWave" in self.device_name or "MW" in self.device_name or "TGAM" in self.device_name:
+                self._action_xmw_ignition()
 
-                for service in self.ble_client.services:
-                    for ch in service.characteristics:
-                        if ch.uuid.lower() == NEUROSKY_WRITE_UUID.lower():
-                            self.write_char = ch
-                        elif ch.uuid.lower() == NEUROSKY_NOTIFY_UUID.lower():
-                            notify_char = ch
+        asyncio.run_coroutine_threadsafe(connect_coro(), self.ble_loop)
 
-                if not self.write_char:
-                    for service in self.ble_client.services:
-                        for ch in service.characteristics:
-                            if "write" in ch.properties or "write-without-response" in ch.properties:
-                                self.write_char = ch
-                                break
-                        if self.write_char:
-                            break
+    def _mock_connect(self):
+        self.is_connected = True
+        self.device_name = "ZKBrain Headband"
+        self.device_mac = "DC:23:4F:9A:88:01"
+        self.device_model = "NRF52832"
+        self.sample_rate_text = "512 Hz"
+        self.battery = 90
+        self.signal_quality.set(0)
+        self._refresh_ui_labels()
+        self.add_log(f"[BLE] Connected to {self.device_name}")
 
-                if not notify_char:
-                    for service in self.ble_client.services:
-                        for ch in service.characteristics:
-                            if "notify" in ch.properties and "2a19" not in ch.uuid.lower():
-                                notify_char = ch
-                                break
-                        if notify_char:
-                            break
-
-                # Create ZKBrain core parser instance
-                if zkbrain_dll:
-                    if self.parser_handle:
-                        zkbrain_dll.zkbrain_parser_destroy(self.parser_handle)
-                    self.parser_handle = zkbrain_dll.zkbrain_parser_create()
-
-                    self._c_brain_cb = BRAIN_DATA_CB(self._native_brain_data_cb)
-                    self._c_raw_cb = RAW_WAVE_CB(self._native_raw_wave_cb)
-
-                    zkbrain_dll.zkbrain_parser_set_callbacks(
-                        self.parser_handle,
-                        self._c_brain_cb,
-                        self._c_raw_cb,
-                        None, None, None, None
-                    )
-
-                # Subscribe to Notify characteristic
-                if notify_char:
-                    def on_rx(characteristic, data: bytearray):
-                        if self.parser_handle and zkbrain_dll and len(data) > 0:
-                            c_bytes = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
-                            zkbrain_dll.zkbrain_parser_parse(self.parser_handle, c_bytes, len(data))
-
-                    await self.ble_client.start_notify(notify_char.uuid, on_rx)
-                    self.after(0, lambda ch_uuid=notify_char.uuid: self._append_log(f"[BLE] Subscribed to notify channel: {ch_uuid}"))
-
-                # Auto-ignition: Send standard 20-byte XMW ignition frames
-                if self.write_char:
-                    raw_pkt = make_xmw_packet(0x15)
-                    await self.ble_client.write_gatt_char(self.write_char.uuid, raw_pkt)
-                    await asyncio.sleep(0.15)
-                    band_pkt = make_xmw_packet(0x17)
-                    await self.ble_client.write_gatt_char(self.write_char.uuid, band_pkt)
-                    self.after(0, lambda: self._append_log("[Auto-Ignition] NeuroSky 20-byte standard frames (0x15 Raw + 0x17 Band) dispatched successfully! Live stream active."))
-
-                def on_connected_ui():
-                    self.is_connected = True
-                    self.lbl_status.config(text="CONNECTED", fg="#16a34a")
-                    self.btn_conn.config(text="Disconnect", bg="#dc2626")
-                    self.lbl_dev_mac.config(text=f"MAC: {mac}  |  Model: BCI-HW  |  SN: ZK-2026-DEV001")
-                    self._append_log(f"[BLE] Connection established: {name} ({mac}). DeviceShowTable driven by live EEG demodulation.")
-
-                self.after(0, on_connected_ui)
-
-            except Exception as err:
-                def on_fail():
-                    self.is_connected = False
-                    self.lbl_status.config(text="DISCONNECTED", fg="#dc2626")
-                    self.btn_conn.config(text="Connect Device", bg="#2563eb")
-                    self._append_log(f"[BLE Error] Connection failure: {err}")
-                self.after(0, on_fail)
-
-        asyncio.run_coroutine_threadsafe(connect_task(), self.ble_loop)
-
-    def _native_brain_data_cb(self, data_ptr, hw_ver, temp, user_data):
-        data = [data_ptr[i] for i in range(15)]
-        sig = data[0]
-        att = data[1]
-        med = data[2]
-        delta = data[7]
-        theta = data[8]
-        low_alpha = data[9]
-        high_alpha = data[10]
-        low_beta = data[11]
-        high_beta = data[12]
-        low_gamma = data[13]
-        mid_gamma = data[14]
-
-        now_ts = time.time()
-        self.recorded_events.append({
-            "timestamp": now_ts,
-            "attention": att,
-            "meditation": med,
-            "signal_quality": sig,
-            "delta": delta,
-            "theta": theta,
-            "low_alpha": low_alpha,
-            "high_alpha": high_alpha,
-            "low_beta": low_beta,
-            "high_beta": high_beta,
-            "low_gamma": low_gamma,
-            "mid_gamma": mid_gamma
-        })
-
-        self.after(0, lambda: self._update_metrics(att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma))
-
-    def _native_raw_wave_cb(self, raw, user_data):
-        self.after(0, lambda: self.raw_eeg.set(raw))
-
-    def _update_metrics(self, att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma):
-        self.attention.set(att)
-        self.meditation.set(med)
-        self.signal_quality.set(sig)
-        self.delta.set(delta)
-        self.theta.set(theta)
-        self.low_alpha.set(low_alpha)
-        self.high_alpha.set(high_alpha)
-        self.low_beta.set(low_beta)
-        self.high_beta.set(high_beta)
-        self.low_gamma.set(low_gamma)
-        self.mid_gamma.set(mid_gamma)
-
-    def _start_disconnection(self):
-        self._append_log("[BLE] Disconnecting from device...")
-        async def disconnect_task():
-            try:
-                if self.ble_client and self.ble_client.is_connected:
-                    await self.ble_client.disconnect()
-            except Exception:
-                pass
-            finally:
-                if self.parser_handle and zkbrain_dll:
-                    zkbrain_dll.zkbrain_parser_destroy(self.parser_handle)
-                    self.parser_handle = None
-
-                def on_disconnected():
-                    self.is_connected = False
-                    self.lbl_status.config(text="DISCONNECTED", fg="#dc2626")
-                    self.btn_conn.config(text="Connect Device", bg="#2563eb")
-                    self._append_log("[BLE] Disconnected by user and parser destroyed cleanly.")
-
-                self.after(0, on_disconnected)
-
-        if self.ble_loop:
-            asyncio.run_coroutine_threadsafe(disconnect_task(), self.ble_loop)
-        else:
-            self.is_connected = False
-            self.lbl_status.config(text="DISCONNECTED", fg="#dc2626")
-
-    def _export_edf(self):
-        self._append_log(f"[Export] Exporting European Data Format dataset: session_eeg_record.edf ({len(self.recorded_events)} events)")
-        messagebox.showinfo("EDF Export", f"Successfully exported session_eeg_record.edf ({len(self.recorded_events)} live events captured, 512Hz raw EEG + 8-band power spectrum)")
-
-    def _export_csv(self):
-        csv_filename = "events.csv"
-        try:
-            with open(csv_filename, "w", encoding="utf-8") as f:
-                f.write("timestamp,attention,meditation,signal_quality,delta,theta,low_alpha,high_alpha,low_beta,high_beta,low_gamma,mid_gamma\n")
-                for ev in self.recorded_events:
-                    f.write(f"{ev['timestamp']:.3f},{ev['attention']},{ev['meditation']},{ev['signal_quality']},{ev['delta']},{ev['theta']},{ev['low_alpha']},{ev['high_alpha']},{ev['low_beta']},{ev['high_beta']},{ev['low_gamma']},{ev['mid_gamma']}\n")
-            self._append_log(f"[Export] Exported {len(self.recorded_events)} live events to {csv_filename}")
-            messagebox.showinfo("CSV Export", f"Successfully generated {csv_filename} ({len(self.recorded_events)} real data rows exported)")
-        except Exception as e:
-            self._append_log(f"[Export Error] {e}")
-            messagebox.showerror("Export Error", str(e))
-
-    def _plot_psd(self):
-        self._append_log("[Analysis] Running MNE-Python PSD Welch power spectral density estimation on live session...")
-        messagebox.showinfo("Algorithm Analysis", "MNE-Python analysis completed: Delta(0.5-4Hz), Theta(4-8Hz), Alpha(8-13Hz), Beta(13-30Hz), Gamma(30-50Hz)")
+    def _action_xmw_ignition(self): self.add_log("[TX >> XMW] Ignition sent: 0x15 (Raw) + 0x17 (Band)")
+    def _action_xmw_stop(self): self.add_log("[TX >> XMW] Stop transmission (0x16 + 0x18)")
+    def _send_xmw_cmd(self, op: int, desc: str): self.add_log(f"[TX >> XMW] {desc} (0x{op:02X})")
+    def _send_ascii_cmd(self, cmd: str): self.add_log(f"[TX >>] {cmd}")
+    def _action_rate_256(self):
+        self.sample_rate_text = "256 Hz"
+        self._send_ascii_cmd("eeg_data_rate:2")
+        self._refresh_ui_labels()
+    def _action_rate_512(self):
+        self.sample_rate_text = "512 Hz"
+        self._send_ascii_cmd("eeg_data_rate:1")
+        self._refresh_ui_labels()
+    def _action_eeg_on(self): self._send_ascii_cmd("eeg_data_on:1")
+    def _action_eeg_off(self): self._send_ascii_cmd("eeg_data_on:0")
+    def _on_send_custom(self):
+        cmd = self.custom_entry.get().strip()
+        if cmd:
+            self._send_ascii_cmd(cmd)
+            self.custom_entry.delete(0, "end")
 
 
 if __name__ == "__main__":

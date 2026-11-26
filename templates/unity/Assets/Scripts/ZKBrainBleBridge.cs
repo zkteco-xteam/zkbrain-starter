@@ -52,16 +52,17 @@ namespace ZKBrain.Unity
 
         [Header("Connection Status")]
         public bool isConnected = false;
-        public string deviceName = "ZKBrain Headband PRO";
-        public string deviceMac = "DC:23:4F:9A:88:01";
-        public string deviceModel = "NRF52832";
-        public int batteryLevel = 85;
+        public string deviceName = "--";
+        public string deviceMac = "--";
+        public string deviceModel = "--";
+        public int batteryLevel = 0;
+        public int rawRate = 0;
 
         [Header("12 Physiological Metrics")]
-        [Range(0, 100)] public int attention = 75;
-        [Range(0, 100)] public int meditation = 68;
-        public int signalQuality = 0; // 0: Good contact, 200: Poor contact / off-head
-        public int rawEeg = 128;
+        [Range(0, 100)] public int attention = 0;
+        [Range(0, 100)] public int meditation = 0;
+        public int signalQuality = 200; // 0: Good contact, 200: Poor contact / off-head
+        public int rawEeg = 0;
 
         [System.Serializable]
         public struct BrainWaveBands
@@ -78,19 +79,19 @@ namespace ZKBrain.Unity
 
         public BrainWaveBands waves = new BrainWaveBands
         {
-            delta = 14200,
-            theta = 8900,
-            lowAlpha = 16100,
-            highAlpha = 21800,
-            lowBeta = 19500,
-            highBeta = 11200,
-            lowGamma = 4800,
-            middleGamma = 2200
+            delta = 0,
+            theta = 0,
+            lowAlpha = 0,
+            highAlpha = 0,
+            lowBeta = 0,
+            highBeta = 0,
+            lowGamma = 0,
+            middleGamma = 0
         };
 
         [Header("6-Axis MEMS Attitude")]
-        public Vector3 eulerAngles = new Vector3(1.2f, -0.5f, 14.8f);
-        public Quaternion quaternion = new Quaternion(0.010f, -0.004f, 0.129f, 0.992f);
+        public Vector3 eulerAngles = Vector3.zero;
+        public Quaternion quaternion = Quaternion.identity;
 
         // Callbacks & Events
         public event Action<int, int> OnBrainMetricsUpdated; // attention, meditation
@@ -118,6 +119,7 @@ namespace ZKBrain.Unity
 
         private void Start()
         {
+            EnsureAndroidBlePermissions();
             if (useSimulationMode)
             {
                 Log("[SYSTEM] ZKBrain Unity C# BCI Engine initialized in Simulation Mode (Virtual BCI)");
@@ -130,6 +132,32 @@ namespace ZKBrain.Unity
             }
         }
 
+        public void EnsureAndroidBlePermissions()
+        {
+            #if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                var permissions = new List<string>();
+                if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission("android.permission.BLUETOOTH_SCAN"))
+                    permissions.Add("android.permission.BLUETOOTH_SCAN");
+                if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission("android.permission.BLUETOOTH_CONNECT"))
+                    permissions.Add("android.permission.BLUETOOTH_CONNECT");
+                if (!UnityEngine.Android.Permission.HasUserAuthorizedPermission("android.permission.ACCESS_FINE_LOCATION"))
+                    permissions.Add("android.permission.ACCESS_FINE_LOCATION");
+
+                if (permissions.Count > 0)
+                {
+                    Log($"[Permission] Requesting Android runtime permissions: {string.Join(", ", permissions)}");
+                    UnityEngine.Android.Permission.RequestUserPermissions(permissions.ToArray());
+                }
+            }
+            catch (Exception ex)
+            {
+                Log($"[Permission] Request error: {ex.Message}");
+            }
+            #endif
+        }
+
         // --------------------------------------------------------------------
         // Standard NeuroSky 20-Byte Binary Ignition Generator
         // --------------------------------------------------------------------
@@ -138,7 +166,7 @@ namespace ZKBrain.Unity
         /// Contract:
         ///   - Byte 0: Header 0x77
         ///   - Byte 1: Length 0x01
-        ///   - Byte 2: OpCode (0x15: Raw 512Hz ON, 0x17: 8-Band ON, 0x06: Battery, 0xF4: SN)
+        ///   - Byte 2: OpCode (0x15: Raw 512Hz ON, 0x17: 8-Band ON, 0x06: Battery)
         ///   - Bytes 3-18: Reserved padding (0x00)
         ///   - Byte 19: Checksum = (sum(pkt[1:18]) ^ 0xFF) & 0xFF
         /// </summary>
@@ -191,6 +219,7 @@ namespace ZKBrain.Unity
         // --------------------------------------------------------------------
         public void StartScan()
         {
+            EnsureAndroidBlePermissions();
             if (isScanning) return;
             isScanning = true;
             discoveredDevices.Clear();
@@ -259,6 +288,9 @@ namespace ZKBrain.Unity
             deviceMac = mac;
             deviceModel = model;
             isConnected = true;
+            batteryLevel = 85;
+            signalQuality = 0;
+            rawRate = 512;
             Log($"[BLE] Connected to device: {name} ({mac}, Model: {model})");
 
             if (!useSimulationMode)
@@ -276,6 +308,16 @@ namespace ZKBrain.Unity
         public void DisconnectDevice()
         {
             isConnected = false;
+            deviceName = "--";
+            deviceMac = "--";
+            deviceModel = "--";
+            batteryLevel = 0;
+            attention = 0;
+            meditation = 0;
+            signalQuality = 200;
+            rawEeg = 0;
+            rawRate = 0;
+            waves = new BrainWaveBands();
             if (!useSimulationMode)
             {
                 NativeDisconnect();

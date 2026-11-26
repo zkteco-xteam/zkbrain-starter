@@ -20,6 +20,7 @@ python ble_connect_demo.py
 ```
 - **`gui_demo.py`**: Complete 1:1 realization of the shared1 device management console (7 core sections, 4x3 color-coded spectrum matrix, and BLE device scan dialog).
 - **`ble_connect_demo.py`**: Automatically scans nearby BLE BCI devices, natively demodulating 512Hz raw waveform and 1Hz attention/meditation.
+- **`zkbrain_cloud_record.py`**: Standard 3-table cloud EEG recording, baseline calibration & stitching, AES-256-GCM digital envelope, and Brainscape REST API v1 integration.
 
 ---
 
@@ -31,4 +32,5 @@ cd csharp
 dotnet run
 ```
 - Built on Windows.Devices.Bluetooth native WinRT BLE protocol stack;
-- Built-in `BleManager.cs` automatically handles device reconnection and data flow dispatch.
+- Built-in `BleManager.cs` automatically handles device reconnection and data flow dispatch;
+- Built-in `ZKBrainCloudRecordManager.cs` providing .NET 6 AES-256-GCM digital envelope and 3-table ZIP packaging.

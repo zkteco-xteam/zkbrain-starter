@@ -13,7 +13,10 @@
     "strict": false,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@zkteco/zkbrain-web-sdk": ["./libs/types/index.d.ts"]
+    }
   },
   "include": ["src"]
 }
