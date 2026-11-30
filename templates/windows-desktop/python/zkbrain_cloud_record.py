@@ -185,23 +185,41 @@ class BrainscapeApiClient:
         return self._authed_request("/api/v1/session/init", method="POST", json_body=payload)
 
     def upload_to_presigned_url(self, presigned_info, file_bytes, filename="training.zip"):
-        url = presigned_info.get("url")
-        fields = presigned_info.get("fields") or {}
-        if fields:
-            files = {"file": (filename, file_bytes, "application/octet-stream")}
-            res = requests.post(url, data=fields, files=files, timeout=60)
+        raw_url = presigned_info.get("url") or ""
+        if not raw_url.startswith("http://") and not raw_url.startswith("https://"):
+            url = f"{self.base_url}/{raw_url.lstrip('/')}"
         else:
-            headers = {"Content-Type": "application/octet-stream"}
+            url = raw_url
+
+        fields = presigned_info.get("fields") or {}
+        token = self.current_token
+        headers = {}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+
+        if fields or "/upload/" in url:
+            files = {"file": (filename, file_bytes, "application/octet-stream")}
+            data = fields if fields else None
+            res = requests.post(url, data=data, files=files, headers=headers, timeout=60)
+        else:
+            headers["Content-Type"] = "application/octet-stream"
             res = requests.put(url, data=file_bytes, headers=headers, timeout=60)
         if res.status_code not in (200, 204):
-            raise RuntimeError(f"S3 预签名文件上传异常 [HTTP {res.status_code}]: {res.text[:200]}")
+            raise RuntimeError(f"文件上传异常 [HTTP {res.status_code}]: {res.text[:200]}")
 
     def start_session(self, session_id, language="cn"):
-        return self._authed_request(
-            f"/api/v1/session/{session_id}/start",
-            method="POST",
-            extra_headers={"Accept-Language": language}
-        )
+        try:
+            return self._authed_request(
+                f"/api/v1/session/{session_id}",
+                method="POST",
+                extra_headers={"Accept-Language": language}
+            )
+        except Exception:
+            return self._authed_request(
+                f"/api/v1/session/{session_id}/start",
+                method="POST",
+                extra_headers={"Accept-Language": language}
+            )
 
     def get_session(self, session_id):
         return self._authed_request(f"/api/v1/session/{session_id}", method="GET")

@@ -1,4 +1,3 @@
-import { DfuOptions, FirmwarePackage, OtaProgress } from '../dfu/types';
 import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, MultiBrainEeg } from '../types';
 /**
  * ZKBrain 微信小程序脑机 SDK 统一门面单例管理器 (Blackbox Facade)
@@ -8,7 +7,6 @@ export declare class ZKBrainManager {
     private emitter;
     private scanner;
     private connection;
-    private dfuManager;
     private licenseManager;
     private config;
     private activeParser;
@@ -119,20 +117,6 @@ export declare class ZKBrainManager {
      */
     activateBrainLinkGravity(): Promise<void>;
     /**
-     * 🌟 发送 XMW (MindWave) 专属 20 字节二进制指令包 (1:1 对齐 shared1 规范)
-     * @param cmdCode 指令码 (如 0x15, 0x16, 0x17, 0x18, 0x1B, 0x1C, 0x06, 0xF4, 0xF6, 0xF2 等)
-     * @param params 附加参数字节 (最多 16 字节)
-     */
-    sendXmwCommand(cmdCode: number, params?: Uint8Array | number[]): Promise<void>;
-    /**
-     * 🌟 写入设备 SN (OpCode 0xF2, 最多 16 字节 ASCII)
-     */
-    writeSn(sn: string): Promise<void>;
-    /**
-     * 🌟 进入 OTA 升级模式 (OpCode 0xF6)
-     */
-    enterOta(): Promise<void>;
-    /**
      * 获取当前连接状态
      */
     getConnectionState(): ZKBrainConnectionState;
@@ -145,42 +129,9 @@ export declare class ZKBrainManager {
      */
     getScannedDevices(): ZKBrainDevice[];
     /**
-     * 检查当前商用授权状态 (🌟 已全面取消 SDK 授权门禁，默认恒定为 true，全功能免授权开箱即用)
+     * 检查当前商用授权状态
      */
     isAuthorized(): boolean;
-    /**
-     * 🌟 开始搜索处于 DFU / Bootloader 模式的待升级设备
-     * @param timeoutMillis 搜索超时毫秒数 (默认 15000ms)
-     * @param targetSn 目标 SN 匹配过滤
-     */
-    startScanDfu(timeoutMillis?: number, targetSn?: string): Promise<void>;
-    /**
-     * 🌟 停止 DFU 设备搜索
-     */
-    stopScanDfu(): void;
-    /**
-     * 🌟 启动 DFU 固件升级 (支持一键智能切入 Bootloader 与升级全流程)
-     * @param target 设备对象、deviceId 或升级配置实体
-     * @param firmware 固件来源 (ArrayBuffer, Uint8Array 或小程序文件路径)
-     * @param targetSn 目标 SN (用于前世记忆继承与匹配)
-     */
-    startDfuUpdate(target: string | ZKBrainDevice | DfuOptions, firmware?: ArrayBuffer | Uint8Array | string | FirmwarePackage, targetSn?: string): Promise<void>;
-    /**
-     * 🌟 一键全自动智能 DFU 固件升级 (强制下发切入 Bootloader 指令并升级)
-     */
-    startSmartDfuUpdate(target: string | ZKBrainDevice | DfuOptions, firmware?: ArrayBuffer | Uint8Array | string | FirmwarePackage, targetSn?: string): Promise<void>;
-    /**
-     * 🌟 中止当前 DFU 固件升级
-     */
-    abortDfu(): void;
-    /**
-     * 🌟 获取当前 DFU 升级进度
-     */
-    getDfuProgress(): OtaProgress;
-    /**
-     * 🌟 获取当前扫描到的 DFU 模式设备列表
-     */
-    getDfuDevices(): ZKBrainDevice[];
     /**
      * 销毁并释放所有资源
      */

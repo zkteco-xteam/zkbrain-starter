@@ -55,6 +55,8 @@ export interface FinishRecordOptions {
     baselineFileName?: string;
     /** 关联的历史基线 ID */
     baselineId?: number | string;
+    /** 是否对导出的 ZIP 文件进行数字信封加密 (默认根据是否配置了公钥动态判断，个人版接入应为 false) */
+    isEncrypted?: boolean;
 }
 export interface BaselineOptions {
     /** 静息基线状态，默认 'eyes_open'，可选 'eyes_closed' */

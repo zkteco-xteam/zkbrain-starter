@@ -27,7 +27,7 @@ export declare class ZKBrainScanner {
     stopScan(): Promise<void>;
     private resetTimer;
     /**
-     * 处理微信发现的外设 (严格对齐 zkbrain SSOT 白名单门禁过滤)
+     * 处理微信发现的外设
      */
     private handleDeviceFound;
 }

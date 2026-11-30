@@ -19,6 +19,10 @@ export declare class BrainscapeApiClient {
     private tokenExpiresAt;
     constructor(config: BrainscapeClientConfig);
     /**
+     * 规范化拼接接口 URL：当 baseUrl 已包含 /api/v1 后缀时自动去重，避免拼出 /api/v1/api/v1/...
+     */
+    buildEndpointUrl(path: string): string;
+    /**
      * 静态工厂：客户服务端代理令牌模式专用配置 (前端不持有 clientSecret)
      */
     static forProxyToken(baseUrl?: string, timeoutMs?: number, externalTokenProvider?: BrainscapeTokenProvider): BrainscapeApiClient;
@@ -86,7 +90,8 @@ export declare class BrainscapeApiClient {
      */
     uploadToPresignedUrl(presignedInfo: BrainscapePresignedInfo, fileData: string | Uint8Array, fileName?: string): Promise<void>;
     /**
-     * 5.3.3 触发云端开始处理会话 (POST /api/v1/session/{session_id}/start)
+     * 5.3.3 触发云端开始处理会话 (POST /api/v1/session/{session_id})
+     * 对齐李娜文档标准规范：路径为 /api/v1/session/{id}，并向下兼容 /start
      */
     startSession(sessionId: string, language?: string): Promise<BrainscapeStartSessionResponse>;
     /**
@@ -127,7 +132,11 @@ export declare class BrainscapeApiClient {
     private authedRequest;
     private authedRawResponse;
     /**
-     * 无需认证的原始请求 (如 Baseline 接口)
+     * 强制清除当前 Token 缓存
+     */
+    invalidateToken(): void;
+    /**
+     * 无需认证或自定义认证头的原始请求 (如 Baseline、Mobile 登录注册等)
      */
     private rawRequest;
     /**
@@ -142,5 +151,38 @@ export declare class BrainscapeApiClient {
      * Node 环境下的 multipart/form-data 流式直传
      */
     private uploadMultipartNode;
+    /**
+     * 1. 个人版注册 (POST /api/v1/mobile/register)
+     * 注册成功直接返回包含 access_token 的用户信息
+     */
+    registerMobile(req: {
+        email: string;
+        password: string;
+        name?: string;
+    }): Promise<any>;
+    /**
+     * 2. 个人版登录 (POST /api/v1/mobile/login)
+     * 邮箱与密码登录换取 7 天有效的 access_token
+     */
+    loginMobile(req: {
+        email: string;
+        password: string;
+    }): Promise<any>;
+    /**
+     * 3. 获取个人资料 (GET /api/v1/account/me)
+     */
+    getAccountMe(): Promise<any>;
+    /**
+     * 4. 修改个人昵称 (PATCH /api/v1/account/me)
+     */
+    updateProfile(name: string): Promise<any>;
+    /**
+     * 5. 修改密码 (POST /api/v1/account/password)
+     */
+    changePassword(currentPassword: string, newPassword: string): Promise<any>;
+    /**
+     * 6. 退出登录 (POST /api/v1/account/logout)
+     */
+    logoutMobile(): Promise<boolean>;
     private generateNonce;
 }

@@ -27,7 +27,7 @@ export declare class RecordStitchEngine {
     /**
      * 从现场录制沙盒提取高保真可复用的 BaselineBundle
      */
-    static extractBaselineBundle(io: FileIoOperations, sessionDir: string, sessionId: string, durationSecs: number, baselineId?: number | string, startMs?: number): Promise<BaselineBundle>;
+    static extractBaselineBundle(io: FileIoOperations, sessionDir: string, sessionId: string, durationSecs: number, baselineId?: number | string): Promise<BaselineBundle>;
     /**
      * 将挂载的历史基线包物理前置缝合进任务三表并平移时间轴
      */

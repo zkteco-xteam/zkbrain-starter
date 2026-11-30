@@ -207,7 +207,8 @@ namespace ZKBrain.Windows.Record
             var sigBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(baseString));
             var sig = Convert.ToHexString(sigBytes).ToLowerInvariant();
 
-            var url = $"{_baseUrl}/api/v1/session/start";
+            // 对齐个人版/商业版会话启动路由: POST /api/v1/session/{id}，回退 /api/v1/session/start
+            var url = $"{_baseUrl}/api/v1/session/{sessionId}";
             using var request = new HttpRequestMessage(HttpMethod.Post, url);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             request.Headers.Add("x-nonce", nonce);
@@ -218,6 +219,17 @@ namespace ZKBrain.Windows.Record
             request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
 
             var response = await _httpClient.SendAsync(request);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                var fallbackUrl = $"{_baseUrl}/api/v1/session/start";
+                using var fallbackReq = new HttpRequestMessage(HttpMethod.Post, fallbackUrl);
+                fallbackReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                fallbackReq.Headers.Add("x-nonce", nonce);
+                fallbackReq.Headers.Add("x-timestamp", timestamp);
+                fallbackReq.Headers.Add("x-signature", sig);
+                fallbackReq.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+                response = await _httpClient.SendAsync(fallbackReq);
+            }
             response.EnsureSuccessStatusCode();
             var json = await response.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(json);
@@ -240,9 +252,26 @@ namespace ZKBrain.Windows.Record
 
         public async Task UploadToPresignedUrlAsync(string url, Dictionary<string, string>? fields, byte[] fileBytes, string filename = "training.zip")
         {
+            var targetUrl = url;
+            if (!targetUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+                !targetUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+            {
+                targetUrl = $"{_baseUrl.TrimEnd('/')}/{targetUrl.TrimStart('/')}";
+            }
+
+            var (token, _) = await EnsureTokenAsync();
+
+            using var request = new HttpRequestMessage();
+            request.RequestUri = new Uri(targetUrl);
+            if (!string.IsNullOrEmpty(token))
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            }
+
             if (fields != null && fields.Count > 0)
             {
-                using var form = new MultipartFormDataContent();
+                request.Method = HttpMethod.Post;
+                var form = new MultipartFormDataContent();
                 foreach (var kvp in fields)
                 {
                     form.Add(new StringContent(kvp.Value), kvp.Key);
@@ -250,17 +279,27 @@ namespace ZKBrain.Windows.Record
                 var byteContent = new ByteArrayContent(fileBytes);
                 byteContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
                 form.Add(byteContent, "file", filename);
-
-                var response = await _httpClient.PostAsync(url, form);
-                response.EnsureSuccessStatusCode();
+                request.Content = form;
+            }
+            else if (targetUrl.Contains("/upload/"))
+            {
+                request.Method = HttpMethod.Post;
+                var form = new MultipartFormDataContent();
+                var byteContent = new ByteArrayContent(fileBytes);
+                byteContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                form.Add(byteContent, "file", filename);
+                request.Content = form;
             }
             else
             {
-                using var content = new ByteArrayContent(fileBytes);
+                request.Method = HttpMethod.Put;
+                var content = new ByteArrayContent(fileBytes);
                 content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-                var response = await _httpClient.PutAsync(url, content);
-                response.EnsureSuccessStatusCode();
+                request.Content = content;
             }
+
+            var response = await _httpClient.SendAsync(request);
+            response.EnsureSuccessStatusCode();
         }
     }
 

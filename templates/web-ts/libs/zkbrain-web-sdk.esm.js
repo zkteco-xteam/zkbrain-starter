@@ -3667,50 +3667,45 @@ class BrainscapeApiClient {
      * 上传加密后的脑电训练数据文件至 S3 预签名 URL (支持 POST Multipart 与 PUT Binary 直传)
      */
     async uploadToPresignedUrl(presignedInfo, fileData, fileName = 'training.zip') {
-        const uploadUrl = presignedInfo.url;
+        let uploadUrl = presignedInfo.url;
+        if (!uploadUrl.startsWith('http://') && !uploadUrl.startsWith('https://')) {
+            uploadUrl = this.buildEndpointUrl(uploadUrl);
+        }
         const fields = presignedInfo.fields || {};
-        logger.info(`☁️ [BrainscapeClient] 开始向预签名存储服务直传密文文件...`);
+        logger.info(`☁️ [BrainscapeClient] 开始向存储服务直传数据文件 (携带Token=${!!this.currentToken})...`);
         const rawBytes = fileData instanceof Blob ? null : (fileData instanceof Uint8Array ? fileData : new Uint8Array(fileData));
         const blob = fileData instanceof Blob ? fileData : new Blob([rawBytes], { type: 'application/octet-stream' });
-        if (fields && Object.keys(fields).length > 0) {
-            // POST multipart/form-data
-            const formData = new FormData();
-            for (const [key, value] of Object.entries(fields)) {
-                formData.append(key, value);
-            }
-            formData.append('file', blob, fileName);
-            const res = await fetch(uploadUrl, {
-                method: 'POST',
-                body: formData,
-            });
-            if (res.ok) {
-                logger.info(`✅ [BrainscapeClient] 预签名文件上传成功 [HTTP ${res.status}]`);
-            }
-            else {
-                const text = await res.text();
-                throw new Error(`预签名文件上传失败 [HTTP ${res.status}]: ${text}`);
-            }
+        
+        const formData = new FormData();
+        for (const [key, value] of Object.entries(fields)) {
+            formData.append(key, value);
+        }
+        formData.append('file', blob, fileName);
+        
+        const headers = {};
+        if (this.currentToken) {
+            headers['Authorization'] = `Bearer ${this.currentToken}`;
+        }
+        
+        const res = await fetch(uploadUrl, {
+            method: 'POST',
+            body: formData,
+            headers: headers,
+        });
+        if (res.ok) {
+            logger.info(`✅ [BrainscapeClient] 文件上传成功 [HTTP ${res.status}]`);
         }
         else {
-            // PUT binary body
-            const res = await fetch(uploadUrl, {
-                method: 'PUT',
-                body: blob,
-                headers: {
-                    'Content-Type': 'application/octet-stream',
-                },
-            });
-            if (res.ok) {
-                logger.info(`✅ [BrainscapeClient] 预签名二进制直接 PUT 成功 [HTTP ${res.status}]`);
-            }
-            else {
-                const text = await res.text();
-                throw new Error(`预签名二进制 PUT 失败 [HTTP ${res.status}]: ${text}`);
-            }
+            const text = await res.text();
+            throw new Error(`文件上传失败 [HTTP ${res.status}]: ${text}`);
         }
     }
     async startSession(sessionId, language = 'cn') {
-        return this.authedRequest(`/api/v1/session/${encodeURIComponent(sessionId)}/start`, 'POST', undefined, { 'Accept-Language': language });
+        try {
+            return await this.authedRequest(`/api/v1/session/${encodeURIComponent(sessionId)}`, 'POST', undefined, { 'Accept-Language': language });
+        } catch (e) {
+            return await this.authedRequest(`/api/v1/session/${encodeURIComponent(sessionId)}/start`, 'POST', undefined, { 'Accept-Language': language });
+        }
     }
     async getSession(sessionId) {
         const res = await this.authedRawResponse(`/api/v1/session/${encodeURIComponent(sessionId)}`, 'GET');

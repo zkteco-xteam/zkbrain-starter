@@ -1,5 +1,4 @@
-import { RecordQualityTracker } from './RecordQualityTracker';
-import { BaselineOptions, TaskOptions, EventOptions, ReportOptions, BaselineInputPayload, BaselineBundle, RecordQualityConfig, RecordQualityValidationResult, PendingCloudSession } from './types';
+import { BaselineOptions, TaskOptions, EventOptions, ReportOptions, BaselineInputPayload, BaselineBundle, RecordQualityConfig, PendingCloudSession } from './types';
 import { BrainscapeApiClient } from '../api/BrainscapeApiClient';
 import { BrainscapeClientConfig, BrainscapeInitSessionResponse, BrainscapeSessionDetailResponse, BrainscapeSessionStatus, BrainscapeTokenProvider, BrainscapeDeviceRequest, BrainscapeDeviceResponse, PaginatedDeviceResponse } from '../api/types';
 import { ActiveBaselineInfo, BaselineRecordOptions } from '../baseline/types';
@@ -99,7 +98,7 @@ export declare class ZKBrainCloudRecordManager {
     /** 动态采样率 (默认 256Hz，支持 512Hz) */
     currentSampleRate: number;
     /** 内置 REST API 客户端 */
-    private apiClient;
+    apiClient: BrainscapeApiClient | null;
     /** 当前录制关联或沿用的基线 ID */
     private associatedBaselineId?;
     /** 是否为沿用历史基线模式 */
@@ -115,8 +114,8 @@ export declare class ZKBrainCloudRecordManager {
     private readonly PENDING_RECORDS_FILE;
     /** 并发补传执行互斥集合 (防止同一会话重复并发补传) */
     private activePendingRetries;
-    private currentUserId;
-    private currentSn;
+    currentUserId: string;
+    currentSn: string;
     private currentScene;
     private currentTaskType;
     private startTimestamp;
@@ -129,9 +128,6 @@ export declare class ZKBrainCloudRecordManager {
     private writeQueues;
     private brainDataListener;
     private rawWaveListener;
-    private connectionStateListener;
-    private qualityTracker;
-    private qualityConfig;
     private constructor();
     /**
      * 获取单例
@@ -270,15 +266,5 @@ export declare class ZKBrainCloudRecordManager {
     private unlinkFileAsync;
     private deleteDirRecursive;
     private zipDirectory;
-    /**
-     * 预检当前录制会话的脑机数据有效性与各阶段时长 (非破坏性，UI 与业务层可随时调用)
-     */
-    validateRecordQuality(overrideConfig?: RecordQualityConfig): RecordQualityValidationResult;
-    /** 获取实时数据质量追踪器实例 */
-    getQualityTracker(): RecordQualityTracker;
-    /** 更新录制质检门槛配置 */
-    setQualityConfig(config: RecordQualityConfig): void;
-    /** 获取当前质检配置 */
-    getQualityConfig(): RecordQualityConfig;
 }
 export declare const zkBrainCloudRecord: ZKBrainCloudRecordManager;

@@ -1,7 +1,5 @@
 export declare const DEFAULT_CONFIG: {
     whiteListPrefixes: string[];
-    jieliBrainPrefixes: string[];
-    audioBciPrefixes: string[];
     watchPrefixes: string[];
     headsetPrefixes: string[];
     scentPrefixes: string[];
