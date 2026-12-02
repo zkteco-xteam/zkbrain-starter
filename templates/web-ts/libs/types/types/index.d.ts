@@ -140,3 +140,20 @@ export interface ZKBrainHardwareErrorEvent {
     isRecovered: boolean;
     timestampMs: number;
 }
+export interface DiagnosticCheckItem {
+    name: string;
+    passed: boolean;
+    detail: string;
+}
+export interface ZKBrainSelfCheckReport {
+    sdkVersion: string;
+    platform: string;
+    allPassed: boolean;
+    checks: DiagnosticCheckItem[];
+    generatedAtSec: number;
+}
+export interface DiagnosticBreadcrumb {
+    timestampSec: number;
+    category: string;
+    message: string;
+}

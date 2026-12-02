@@ -6,6 +6,7 @@ export { CRC16 } from './parser/CRC16';
 export { SignalFilter } from './parser/Filter';
 export { XmwProtocol } from './protocol/XmwProtocol';
 export { ZKBrainSnGenerator } from './protocol/ZKBrainSnGenerator';
+export { ZKBrainDiagnostics } from './protocol/ZKBrainDiagnostics';
 export { LicenseManager } from './security/LicenseManager';
 export { RSAVerifier } from './security/RSA';
 export { HMAC } from './security/HMAC';

@@ -1,4 +1,4 @@
-import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent } from '../types';
+import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent, ZKBrainSelfCheckReport } from '../types';
 /**
  * ZKBrain H5 / Web 脑机接口 SDK 统一门面单例管理器 (Blackbox Web Facade)
  */
@@ -114,6 +114,11 @@ export declare class ZKBrainWebManager {
      * 检查当前商用授权状态
      */
     isAuthorized(): boolean;
+    /**
+     * SDK 运行时自检与可追溯诊断快照导出
+     */
+    runSelfCheck(): ZKBrainSelfCheckReport;
+    exportDiagnosticReport(): string;
     /**
      * 销毁并释放所有资源
      */

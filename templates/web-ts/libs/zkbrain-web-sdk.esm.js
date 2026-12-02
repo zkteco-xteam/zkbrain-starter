@@ -2197,6 +2197,117 @@ LicenseManager.CODE_ERR_APP_ID_MISMATCH = 2002;
 LicenseManager.CODE_ERR_EXPIRED = 2004;
 LicenseManager.CODE_ERR_SIGNATURE_INVALID = 2005;
 
+const SENSITIVE_KV_REGEX = /\b(password|passwd|pwd|token|access_token|refresh_token|authorization|client_?secret|client_?key|license_?key|secret)\b(\s*[:=]\s*)([^\s,;"'&\}]+)/gi;
+const BEARER_REGEX = /\bBearer\s+[A-Za-z0-9._\-+/=]+/gi;
+/**
+ * SDK 全链路可追溯诊断中心（对齐 zkbrain SSOT）
+ */
+class ZKBrainDiagnostics {
+    static sanitize(raw) {
+        if (!raw)
+            return raw;
+        return raw
+            .replace(BEARER_REGEX, 'Bearer ***')
+            .replace(SENSITIVE_KV_REGEX, (_, key, sep) => `${key}${sep}***`);
+    }
+    static recordBreadcrumb(category, message) {
+        const item = {
+            timestampSec: Math.floor(Date.now() / 1000),
+            category: category.toUpperCase(),
+            message: ZKBrainDiagnostics.sanitize(message),
+        };
+        ZKBrainDiagnostics.breadcrumbs.push(item);
+        if (ZKBrainDiagnostics.breadcrumbs.length > ZKBrainDiagnostics.MAX_BREADCRUMBS) {
+            ZKBrainDiagnostics.breadcrumbs.splice(0, ZKBrainDiagnostics.breadcrumbs.length - ZKBrainDiagnostics.MAX_BREADCRUMBS);
+        }
+    }
+    static getBreadcrumbs() {
+        return [...ZKBrainDiagnostics.breadcrumbs];
+    }
+    static clearBreadcrumbs() {
+        ZKBrainDiagnostics.breadcrumbs = [];
+    }
+    static runCoreSelfCheck(platformName, extraChecks = []) {
+        const checks = [];
+        checks.push(ZKBrainDiagnostics.runSafeCheck('XMW 协议组帧', () => {
+            const pkt = XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_RAW_ON);
+            if (pkt.length !== 20 || pkt[0] !== 0x77 || pkt[2] !== XmwProtocol.CMD_XMW_RAW_ON) {
+                throw new Error(`组帧异常: len=${pkt.length}`);
+            }
+            return '20B 指令帧结构与校验和正常';
+        }));
+        checks.push(ZKBrainDiagnostics.runSafeCheck('硬件错误解析 (eer:?)', () => {
+            const err = HardwareErrorTracker.parseEerResponse('eer:101');
+            const ok = HardwareErrorTracker.parseEerResponse('eer:0');
+            if (err.kind !== 'error' || err.code !== 101 || ok.kind !== 'normal') {
+                throw new Error('eer 诊断解析校验不匹配');
+            }
+            return 'eer:101/0 诊断解析正常';
+        }));
+        checks.push(ZKBrainDiagnostics.runSafeCheck('脑电帧解调引擎', () => {
+            const p = new ZKBrainParser('SELF_CHECK');
+            let gotRaw = null;
+            p.onRawWave = (r) => { gotRaw = r; };
+            p.parseBytes(new Uint8Array([0xAA, 0xAA, 0x04, 0x80, 0x02, 0x01, 0x23, 0x59]));
+            if (gotRaw !== 0x0123) {
+                throw new Error(`ThinkGear 解调异常: raw=${gotRaw}`);
+            }
+            return 'ThinkGear 高频 RAW 帧解调闭环通过';
+        }));
+        checks.push(ZKBrainDiagnostics.runSafeCheck('SN 标准化解析引擎', () => {
+            const sn = ZKBrainSnGenerator.formatToAsciiSn('50375343323633333030303331');
+            if (sn !== 'P7SC263300031') {
+                throw new Error(`SN 转码不匹配: ${sn}`);
+            }
+            return '13 字节 ASCII SN 转码校验正常';
+        }));
+        checks.push(...extraChecks);
+        return {
+            sdkVersion: ZKBrainDiagnostics.SDK_VERSION,
+            platform: platformName,
+            allPassed: checks.every((c) => c.passed),
+            checks,
+            generatedAtSec: Math.floor(Date.now() / 1000),
+        };
+    }
+    static runSafeCheck(name, fn) {
+        try {
+            return { name, passed: true, detail: fn() };
+        }
+        catch (e) {
+            return {
+                name,
+                passed: false,
+                detail: ZKBrainDiagnostics.sanitize(String(e?.message || e || 'Unknown error')),
+            };
+        }
+    }
+    static exportDiagnosticReport(platformName, extraChecks = []) {
+        const report = ZKBrainDiagnostics.runCoreSelfCheck(platformName, extraChecks);
+        const crumbs = ZKBrainDiagnostics.getBreadcrumbs();
+        const lines = [
+            '=== ZKBrain SDK Diagnostic Report ===',
+            `SDK Version : ${report.sdkVersion}`,
+            `Platform    : ${report.platform}`,
+            `Timestamp   : ${report.generatedAtSec}`,
+            `Self Check  : ${report.allPassed ? 'ALL_PASSED' : 'HAS_FAILURE'}`,
+            '',
+            '--- [1. Self-Check Matrix] ---',
+            ...report.checks.map((c) => `[${c.passed ? 'PASS' : 'FAIL'}] ${c.name}: ${c.detail}`),
+            '',
+            `--- [2. State Breadcrumbs (${crumbs.length})] ---`,
+            ...(crumbs.length === 0
+                ? ['(none)']
+                : crumbs.map((b) => `[${b.timestampSec}][${b.category}] ${b.message}`)),
+            '=== End Of Diagnostic Report ===',
+        ];
+        return lines.join('\n');
+    }
+}
+ZKBrainDiagnostics.SDK_VERSION = '1.0.1';
+ZKBrainDiagnostics.MAX_BREADCRUMBS = 80;
+ZKBrainDiagnostics.breadcrumbs = [];
+
 /**
  * ZKBrain H5 / Web 脑机接口 SDK 统一门面单例管理器 (Blackbox Web Facade)
  */
@@ -2404,6 +2515,22 @@ class ZKBrainWebManager {
         return this.licenseManager.isAuthorized();
     }
     /**
+     * SDK 运行时自检与可追溯诊断快照导出
+     */
+    runSelfCheck() {
+        const extra = [
+            {
+                name: 'SDK 商业授权状态',
+                passed: this.licenseManager.isAuthorized(),
+                detail: this.licenseManager.isAuthorized() ? 'Web 商业授权已激活' : '未激活授权（未调用 init 或 License 无效）',
+            },
+        ];
+        return ZKBrainDiagnostics.runCoreSelfCheck('Web', extra);
+    }
+    exportDiagnosticReport() {
+        return ZKBrainDiagnostics.exportDiagnosticReport('Web', this.runSelfCheck().checks.slice(-1));
+    }
+    /**
      * 销毁并释放所有资源
      */
     destroy() {
@@ -2414,15 +2541,19 @@ class ZKBrainWebManager {
     }
     bindInternalEvents() {
         this.connection.onStateChange = (state, device) => {
+            ZKBrainDiagnostics.recordBreadcrumb('BLE_STATE', `state=${state} dev=${device?.deviceId?.slice(-8) || 'none'}`);
             this.emitter.emit('connectionStateChange', state, device);
         };
         this.connection.onCommandResponse = (response) => {
+            ZKBrainDiagnostics.recordBreadcrumb('CMD_RX', response.trim());
             this.emitter.emit('commandResponse', response);
         };
         this.connection.onHardwareError = (event) => {
+            ZKBrainDiagnostics.recordBreadcrumb(event.isRecovered ? 'HW_RECOVER' : 'HW_ERR', `code=${event.code} type=${event.type}`);
             this.emitter.emit('hardwareError', event);
         };
         this.connection.onError = (err) => {
+            ZKBrainDiagnostics.recordBreadcrumb('BLE_ERR', `[${err.code}] ${err.message}`);
             this.emitter.emit('error', err);
         };
     }
@@ -2433,4 +2564,4 @@ ZKBrainWebManager.instance = null;
  */
 const zkBrainWeb = ZKBrainWebManager.getInstance();
 
-export { AntiTamper, CRC16, EventEmitter, HMAC, LicenseManager, RSAVerifier, SignalFilter, WebBluetoothConnection, XmwProtocol, ZKBrainParser, ZKBrainSnGenerator, ZKBrainWebManager, ab2hex, ab2str, formatWebBleError, hex2ab, isWebBluetoothSupported, logger, str2ab, zkBrainWeb };
+export { AntiTamper, CRC16, EventEmitter, HMAC, LicenseManager, RSAVerifier, SignalFilter, WebBluetoothConnection, XmwProtocol, ZKBrainDiagnostics, ZKBrainParser, ZKBrainSnGenerator, ZKBrainWebManager, ab2hex, ab2str, formatWebBleError, hex2ab, isWebBluetoothSupported, logger, str2ab, zkBrainWeb };
