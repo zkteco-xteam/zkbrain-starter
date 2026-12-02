@@ -27,6 +27,11 @@ export declare class ZKBrainRecordManager {
     clientKey: string;
     /** 开发者 ClientSecret */
     clientSecret: string;
+    /** 是否启用数字信封加密 (企业版默认为 true；个人版自动置为 false，或显式关闭) */
+    enableEncryption: boolean;
+    isPersonalMode: boolean;
+    setPersonalMode(enabled?: boolean): void;
+    setEncryptionEnabled(enabled: boolean): void;
     /**
      * 动态设置 API 基础 URL (支持带或不带斜杠，内部自动清洗规范化)
      */
@@ -75,6 +80,18 @@ export declare class ZKBrainRecordManager {
      * 🌟 个人账号注销退出 (POST /api/v1/account/logout)
      */
     logoutMobile(): Promise<boolean>;
+    /**
+     * 🌟 获取云端历史录制会话与报告列表 (GET /api/v1/session/list)
+     */
+    fetchCloudReportList(params?: {
+        page?: number;
+        pageSize?: number;
+        status?: number;
+    }): Promise<any>;
+    /**
+     * 🌟 单独查询单个会话的最新分析结果与报告状态 (GET /api/v1/session/{sessionId})
+     */
+    fetchSessionDetail(sessionId: string): Promise<any>;
     private sessionContext;
     private startTimestamp;
     private eventsBuffer;

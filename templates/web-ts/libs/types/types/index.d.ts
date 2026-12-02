@@ -113,6 +113,8 @@ export interface ZKBrainEvents {
     memsData: (data: Gravity) => void;
     /** 硬件配置回包与响应流 (ASCII 回包与 XMW 响应) */
     commandResponse: (response: string) => void;
+    /** 硬件故障与无数据诊断流 (eer:101/102/103/eer:0 与无数据超时) */
+    hardwareError: (event: ZKBrainHardwareErrorEvent) => void;
     /** 连接状态变更 */
     connectionStateChange: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
     /** 错误捕获 */
@@ -121,4 +123,20 @@ export interface ZKBrainEvents {
         message: string;
         originalError?: any;
     }) => void;
+}
+/**
+ * 脑电硬件故障与链路诊断错误类型 (对齐 zkbrain SSOT)
+ */
+export type ZKBrainHardwareErrorType = 'EEG_MODULE_DISCONNECTED' | 'EEG_COMM_UNSTABLE' | 'BLE_COMM_UNSTABLE' | 'NO_DATA_TIMEOUT' | 'UNKNOWN_HARDWARE_ERROR';
+/**
+ * 硬件故障与无数据诊断事件
+ */
+export interface ZKBrainHardwareErrorEvent {
+    type: ZKBrainHardwareErrorType;
+    code: number;
+    message: string;
+    deviceAddress: string;
+    rawResponse?: string;
+    isRecovered: boolean;
+    timestampMs: number;
 }

@@ -1,4 +1,4 @@
-import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, MultiBrainEeg } from '../types';
+import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent, MultiBrainEeg } from '../types';
 /**
  * ZKBrain 微信小程序脑机 SDK 统一门面单例管理器 (Blackbox Facade)
  */
@@ -116,6 +116,14 @@ export declare class ZKBrainManager {
      * 激活 ZKTeco / BrainLink 重力加速度传感器
      */
     activateBrainLinkGravity(): Promise<void>;
+    /**
+     * 主动查询固件错误标志 (eer:?)
+     */
+    queryHardwareErrorStatus(): Promise<void>;
+    /**
+     * 获取当前激活的硬件故障状态 (无异常返回 null)
+     */
+    getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
     /**
      * 获取当前连接状态
      */

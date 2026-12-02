@@ -1,5 +1,5 @@
 import { ZKBrainParser } from '../parser/ZKBrainParser';
-import { ZKBrainConfig, ZKBrainDevice, ZKBrainConnectionState } from '../types';
+import { ZKBrainConfig, ZKBrainDevice, ZKBrainConnectionState, ZKBrainHardwareErrorEvent } from '../types';
 /**
  * ZKBrain W3C Web Bluetooth (Web/H5) 蓝牙物理传输与协议管理层
  */
@@ -15,8 +15,11 @@ export declare class WebBluetoothConnection {
     private notifyCharacteristics;
     private parser;
     private config;
+    private dataHealthTimer;
+    private hardwareErrorTracker;
     onStateChange?: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
     onCommandResponse?: (response: string) => void;
+    onHardwareError?: (event: ZKBrainHardwareErrorEvent) => void;
     onError?: (error: {
         code: number;
         message: string;
@@ -42,6 +45,12 @@ export declare class WebBluetoothConnection {
      * 写入指令 (支持 ArrayBuffer, Uint8Array, Hex 字符串 或 纯 ASCII 字符串)
      */
     writeCommand(command: ArrayBuffer | Uint8Array | string): Promise<void>;
+    /**
+     * 主动查询固件错误状态标志 (eer:?)（若连接未满 10s 则自动顺延至满 10s 时补发）
+     */
+    queryHardwareErrorStatus(): Promise<void>;
+    getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
+    private startDataHealthWatchdog;
     /**
      * 下发 Key-Value 配置字典 (如 { eeg_data_on: 1, eeg_data_rate: 2 })
      */

@@ -1,4 +1,4 @@
-import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState } from '../types';
+import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent } from '../types';
 /**
  * ZKBrain H5 / Web 脑机接口 SDK 统一门面单例管理器 (Blackbox Web Facade)
  */
@@ -94,6 +94,14 @@ export declare class ZKBrainWebManager {
      * 主动探测经典蓝牙 MAC
      */
     queryClassicMac(): Promise<void>;
+    /**
+     * 主动查询固件错误标志 (eer:?)
+     */
+    queryHardwareErrorStatus(): Promise<void>;
+    /**
+     * 获取当前激活的硬件故障状态 (无异常返回 null)
+     */
+    getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
     /**
      * 获取当前连接状态
      */

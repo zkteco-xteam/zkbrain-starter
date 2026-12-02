@@ -111,6 +111,18 @@ export declare class BrainscapeApiClient {
      */
     getUserSessions(userId: string, limit?: number, offset?: number): Promise<BrainscapeSessionDetailResponse[]>;
     /**
+     * 5.3.6 分页查询会话历史与报告列表 (GET /api/v1/session/list)
+     * 对应文档规范：支持 page, page_size, status, keyword, start_time, end_time
+     */
+    listSessions(params?: {
+        page?: number;
+        pageSize?: number;
+        status?: number;
+        keyword?: string;
+        startTime?: string;
+        endTime?: string;
+    }): Promise<any>;
+    /**
      * 5.4.1 创建/登记基线记录 (POST /api/v1/baseline)
      */
     createBaseline(req: BrainscapeBaselineRequest): Promise<BrainscapeBaselineResponse>;
