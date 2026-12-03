@@ -84,17 +84,6 @@
         <button class="btn-act act-blue" @tap="handleFilter50Hz">50Hz Notch (0x1B)</button>
         <button class="btn-act act-blue" @tap="handleFilter60Hz">60Hz Notch (0x1C)</button>
         <button class="btn-act act-orange" @tap="handleQueryBatterySky">Battery (0x06)</button>
-        <button class="btn-act act-gray" @tap="handleQuerySn">Query SN (0xF4)</button>
-        <button class="btn-act act-teal" @tap="handleDetectMac">Probe Classic MAC (0xFC)</button>
-      </view>
-
-      <view class="input-row">
-        <input
-          v-model="writeSnInput"
-          class="input-field"
-          placeholder="Enter device SN (e.g. ZK20261120001)"
-        />
-        <button class="btn-sn-send" @tap="handleWriteSn">Write SN (0xF2)</button>
       </view>
     </view>
 
@@ -317,7 +306,6 @@ const chartToggles = reactive([
 ]);
 
 // Terminal & commands
-const writeSnInput = ref("");
 const customCmdInput = ref("");
 const commandLogs = ref("[SYSTEM] ZKBrain Uni-app (Vue 3 + TS) console initialized\n");
 
@@ -559,19 +547,6 @@ function handleFilter60Hz() {
 }
 function handleQueryBatterySky() {
   appendLog("[TX >> XMW] Read battery level (0x06)");
-}
-function handleQuerySn() {
-  appendLog("[TX >> XMW] Query SN (0xF4)");
-}
-function handleDetectMac() {
-  appendLog("[TX >> XMW] Detect classic Bluetooth MAC (0xFC)");
-}
-function handleWriteSn() {
-  const sn = writeSnInput.value.trim();
-  if (sn) {
-    appendLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
-    uni.showToast({ title: `SN dispatched: ${sn}`, icon: "none" });
-  }
 }
 
 // ZKBrain commands

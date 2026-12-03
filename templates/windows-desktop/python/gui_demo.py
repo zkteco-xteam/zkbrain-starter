@@ -252,7 +252,7 @@ class DeviceScreenApp(tk.Tk):
         card5 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card5.pack(fill="x", pady=6)
         tk.Label(card5, text="NeuroSky / MindWave Protocol Console", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white").pack(anchor="w")
-        tk.Label(card5, text="Supports 20B binary ignition packets, notch filters, SN R/W, and classic MAC probe", font=("Segoe UI", 8), fg="#64748B", bg="white").pack(anchor="w", pady=(2, 8))
+        tk.Label(card5, text="Supports 20B binary ignition packets, notch filters, and battery query", font=("Segoe UI", 8), fg="#64748B", bg="white").pack(anchor="w", pady=(2, 8))
 
         btn_grid5 = tk.Frame(card5, bg="white")
         btn_grid5.pack(fill="x", pady=(0, 8))
@@ -261,15 +261,6 @@ class DeviceScreenApp(tk.Tk):
         self._build_action_btn(btn_grid5, "50Hz Notch (0x1B)", "#475569", lambda: self._send_xmw_cmd(0x1B, "Set 50Hz notch filter"))
         self._build_action_btn(btn_grid5, "60Hz Notch (0x1C)", "#475569", lambda: self._send_xmw_cmd(0x1C, "Set 60Hz notch filter"))
         self._build_action_btn(btn_grid5, "Battery (0x06)", "#D97706", lambda: self._send_xmw_cmd(0x06, "Read battery level"))
-        self._build_action_btn(btn_grid5, "Read SN (0xF4)", "#D97706", lambda: self._send_xmw_cmd(0xF4, "Query serial number SN"))
-        self._build_action_btn(btn_grid5, "Probe Classic MAC (0xFC)", "#7C3AED", lambda: self._send_xmw_cmd(0xFC, "Probe classic Bluetooth MAC"))
-
-        sn_row = tk.Frame(card5, bg="white")
-        sn_row.pack(fill="x")
-        self.sn_entry = tk.Entry(sn_row, font=("Segoe UI", 9), relief="solid", bd=1)
-        self.sn_entry.pack(side="left", fill="x", expand=True, padx=(0, 6), ipady=3)
-        btn_write_sn = tk.Button(sn_row, text="Write SN (0xF2)", font=("Segoe UI", 9, "bold"), bg="#0F172A", fg="white", relief="flat", padx=10, pady=3, cursor="hand2", command=self._on_write_sn)
-        btn_write_sn.pack(side="right")
 
         # ==========================================
         # Section 6: ZKBrain Native Device Official Console
@@ -393,21 +384,6 @@ class DeviceScreenApp(tk.Tk):
     def _on_dfu(self):
         self.add_log("[DFU] Checking firmware OTA: currently on latest stable v2.4.0")
         messagebox.showinfo("DFU OTA", "Current device firmware is on latest stable v2.4.0")
-
-    def _on_write_sn(self):
-        sn = self.sn_entry.get().strip()
-        if sn:
-            self.add_log(f"[TX >> XMW] Write SN (0xF2): {sn}")
-            # Construct standard SN write packet if connected
-            pkt = bytearray(20)
-            pkt[0] = 0x77
-            pkt[1] = 0x01
-            pkt[2] = 0xF2
-            sn_bytes = sn.encode('utf-8')[:16]
-            pkt[3:3+len(sn_bytes)] = sn_bytes
-            pkt[19] = (sum(pkt[1:19]) ^ 0xFF) & 0xFF
-            self._async_write_bytes(pkt, f"Write SN {sn}")
-            messagebox.showinfo("SN Written", f"Serial number command sent: {sn}")
 
     def _on_send_cmd(self):
         cmd = self.cmd_entry.get().strip()

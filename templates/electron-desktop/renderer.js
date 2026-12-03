@@ -427,31 +427,6 @@ if (elStop) {
 bindXmwCmd('btn50Hz', 0x1b, 'Set 50Hz notch filter');
 bindXmwCmd('btn60Hz', 0x1c, 'Set 60Hz notch filter');
 bindXmwCmd('btnBatterySky', 0x06, 'Read battery level');
-bindXmwCmd('btnReadSn', 0xf4, 'Query SN');
-bindXmwCmd('btnDetectMac', 0xfc, 'Detect classic Bluetooth MAC');
-
-const btnSendSn = document.getElementById('btnSendSn');
-if (btnSendSn) {
-  btnSendSn.addEventListener('click', async () => {
-    const snInput = document.getElementById('inputWriteSn');
-    const sn = snInput ? snInput.value.trim() : '';
-    if (sn) {
-      addLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
-      const pkt = new Uint8Array(20);
-      pkt[0] = 0x77;
-      pkt[1] = 0x01;
-      pkt[2] = 0xf2;
-      const encoder = new TextEncoder();
-      const snBytes = encoder.encode(sn).slice(0, 16);
-      pkt.set(snBytes, 3);
-      let sum = 0;
-      for (let i = 1; i < 19; i++) sum += pkt[i];
-      pkt[19] = (sum ^ 0xff) & 0xff;
-      await sendHardwareBytes(pkt, `Write SN ${sn}`);
-      alert(`SN command sent: ${sn}`);
-    }
-  });
-}
 
 // Hardware command bindings: ZKTeco ASCII commands
 const bindAsciiCmd = (id, cmdStr, desc) => {

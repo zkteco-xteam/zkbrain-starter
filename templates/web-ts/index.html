@@ -416,19 +416,13 @@
     <!-- Section 5: NeuroSky / MindWave 20-Byte Protocol Console -->
     <div class="card">
       <div class="card-title">NeuroSky / MindWave Protocol Console</div>
-      <div class="card-subtitle">Supports 20B binary ignition packets, notch filters, SN R/W, and classic MAC probe</div>
+      <div class="card-subtitle">Supports 20B binary ignition packets, notch filters, and battery query</div>
       <div class="btn-console-grid">
         <button class="btn-act act-green" id="btnIgnition">Ignition (0x15/17)</button>
         <button class="btn-act act-red" id="btnStopXmw">Stop Stream (0x16/18)</button>
         <button class="btn-act act-gray" id="btn50Hz">50Hz Filter (0x1B)</button>
         <button class="btn-act act-gray" id="btn60Hz">60Hz Filter (0x1C)</button>
         <button class="btn-act act-orange" id="btnBatterySky">Battery (0x06)</button>
-        <button class="btn-act act-orange" id="btnReadSn">Read SN (0xF4)</button>
-        <button class="btn-act act-purple" id="btnDetectMac">Probe Classic MAC (0xFC)</button>
-      </div>
-      <div class="input-row">
-        <input type="text" class="input-field" id="inputWriteSn" placeholder="Enter SN (e.g. MW_001)...">
-        <button class="btn-sn-send" id="btnSendSn">Write SN (0xF2)</button>
       </div>
     </div>
 

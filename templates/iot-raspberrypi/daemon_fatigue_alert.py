@@ -67,7 +67,7 @@ def make_xmw_packet(op_code: int) -> bytearray:
     Contract:
       - Byte 0: Header 0x77
       - Byte 1: Length 0x01
-      - Byte 2: OpCode (0x15: Raw 512Hz ON, 0x17: 8-Band ON, 0x06: Battery, 0xF4: SN)
+      - Byte 2: OpCode (0x15: Raw 512Hz ON, 0x17: 8-Band ON, 0x06: Battery)
       - Bytes 3-18: Reserved (0x00)
       - Byte 19: Checksum = (sum(pkt[1:19]) ^ 0xFF) & 0xFF
     """

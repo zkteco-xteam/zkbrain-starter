@@ -133,21 +133,6 @@ document.getElementById('btn60Hz')!.addEventListener('click', () => {
 document.getElementById('btnBatterySky')!.addEventListener('click', () => {
   addLog('[TX >> XMW] Read battery level (0x06)');
 });
-document.getElementById('btnReadSn')!.addEventListener('click', () => {
-  addLog('[TX >> XMW] Query SN (0xF4)');
-});
-document.getElementById('btnDetectMac')!.addEventListener('click', () => {
-  addLog('[TX >> XMW] Detect classic Bluetooth MAC (0xFC)');
-});
-
-const inputWriteSn = document.getElementById('inputWriteSn') as HTMLInputElement;
-document.getElementById('btnSendSn')!.addEventListener('click', () => {
-  const sn = inputWriteSn.value.trim();
-  if (sn) {
-    addLog(`[TX >> XMW] Write SN (0xF2): ${sn}`);
-    alert(`SN command sent: ${sn}`);
-  }
-});
 
 // Section 6: ZKBrain Native Device Official Console
 document.getElementById('btnLicense')!.addEventListener('click', () => {

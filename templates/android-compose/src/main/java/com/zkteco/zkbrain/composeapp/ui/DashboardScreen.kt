@@ -88,7 +88,6 @@ fun DashboardScreen() {
     }
 
     var customCmdInput by remember { mutableStateOf("") }
-    var writeSnInput by remember { mutableStateOf("") }
     var dfuStatus by remember { mutableStateOf("DFU: Idle & Ready") }
 
     val isConnected = (connState == ZKBrainConnectionState.READY || connState == ZKBrainConnectionState.CONNECTED)
@@ -701,92 +700,18 @@ fun DashboardScreen() {
                 // 3. Hardware Info
                 Text("3. Hardware Information Query", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF424242))
                 Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = {
-                            connectedDevice?.let { dev ->
-                                ZKBrainManager.writeCommand(dev.address, byteArrayOf(0x02, 0x06))
-                                appendTerminal("[TX >>] Read battery level (0x06)")
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(6.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4527A0))
-                    ) {
-                        Text("Battery (0x06)", fontSize = 12.sp, color = Color.White)
-                    }
-
-                    Button(
-                        onClick = {
-                            connectedDevice?.let { dev ->
-                                ZKBrainManager.writeCommand(dev.address, byteArrayOf(0x02, 0xF4.toByte()))
-                                appendTerminal("[TX >>] Read hardware SN (0xF4)")
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(6.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFAD1457))
-                    ) {
-                        Text("Read SN (0xF4)", fontSize = 12.sp, color = Color.White)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // 4. Classic MAC Probe
-                Text("4. Probe Classic Bluetooth MAC (0xFC)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF424242))
-                Spacer(modifier = Modifier.height(4.dp))
                 Button(
                     onClick = {
                         connectedDevice?.let { dev ->
-                            ZKBrainManager.writeCommand(dev.address, byteArrayOf(0x02, 0xFC.toByte()))
-                            appendTerminal("[TX >>] Probe classic BT MAC (0xFC)")
+                            ZKBrainManager.writeCommand(dev.address, byteArrayOf(0x02, 0x06))
+                            appendTerminal("[TX >>] Read battery level (0x06)")
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(6.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF37474F))
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4527A0))
                 ) {
-                    Text("Probe Classic MAC (0xFC)", fontSize = 12.sp, color = Color.White)
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // 5. Write SN (0xF2)
-                Text("5. Write Device SN (OpCode 0xF2, max 16 bytes ASCII)", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF424242))
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedTextField(
-                        value = writeSnInput,
-                        onValueChange = { if (it.length <= 16) writeSnInput = it },
-                        modifier = Modifier.weight(1f),
-                        placeholder = { Text("Enter SN (e.g. MW_001)", fontSize = 12.sp) },
-                        singleLine = true
-                    )
-                    Button(
-                        onClick = {
-                            if (writeSnInput.isNotBlank()) {
-                                connectedDevice?.let { dev ->
-                                    val snBytes = writeSnInput.trim().toByteArray().take(16).toByteArray()
-                                    val packet = byteArrayOf(0x02, 0xF2.toByte()) + snBytes
-                                    ZKBrainManager.writeCommand(dev.address, packet)
-                                    appendTerminal("[TX >>] Write SN (0xF2): $writeSnInput")
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(6.dp),
-                        enabled = writeSnInput.isNotBlank(),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4E342E))
-                    ) {
-                        Text("Write (0xF2)", fontSize = 12.sp, color = Color.White)
-                    }
+                    Text("Battery (0x06)", fontSize = 12.sp, color = Color.White)
                 }
             }
         }

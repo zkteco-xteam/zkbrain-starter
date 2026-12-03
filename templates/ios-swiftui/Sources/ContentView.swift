@@ -80,7 +80,6 @@ class BrainMonitorViewModel: ObservableObject {
 
     @Published var scannedDevices: [ZKBrainDevice] = []
     @Published var commandInput: String = ""
-    @Published var writeSnInput: String = ""
     @Published var commandLogs: String = "[System] ZKBrain iOS SwiftUI console initialized successfully.\n"
 
     func addLog(_ text: String) {
@@ -495,7 +494,7 @@ struct NeuroSkyConsoleCard: View {
                 Text("NeuroSky / MindWave Protocol Console")
                     .font(.subheadline).bold()
             }
-            Text("Supports 20-byte binary ignition frame, notch filter, SN read/write and classic MAC probing")
+            Text("Supports 20-byte binary ignition frame, notch filter, and battery query")
                 .font(.caption2).foregroundColor(.secondary)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 105))], spacing: 6) {
@@ -514,31 +513,6 @@ struct NeuroSkyConsoleCard: View {
                 ActionBtn(label: "Battery (0x06)", color: .orange) {
                     vm.sendXmwCommand(opCode: 0x06, desc: "Read Battery")
                 }
-                ActionBtn(label: "Serial SN (0xF4)", color: .orange) {
-                    vm.sendXmwCommand(opCode: 0xF4, desc: "Query SN")
-                }
-                ActionBtn(label: "Classic MAC (0xFC)", color: .purple) {
-                    vm.sendXmwCommand(opCode: 0xFC, desc: "Probe Classic MAC")
-                }
-            }
-
-            HStack(spacing: 8) {
-                TextField("Enter serial number SN...", text: $vm.writeSnInput)
-                    .textFieldStyle(.roundedBorder)
-                    .font(.system(size: 12))
-
-                Button("Write SN (0xF2)") {
-                    let sn = vm.writeSnInput.trimmingCharacters(in: .whitespaces)
-                    if !sn.isEmpty {
-                        vm.addLog("[TX >> XMW] Write SN (0xF2): \(sn)")
-                    }
-                }
-                .font(.system(size: 11, weight: .bold))
-                .padding(.horizontal, 10)
-                .padding(.vertical, 7)
-                .background(Color.black)
-                .foregroundColor(.white)
-                .cornerRadius(6)
             }
         }
         .padding(14)

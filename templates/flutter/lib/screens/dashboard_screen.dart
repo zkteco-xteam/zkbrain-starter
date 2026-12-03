@@ -42,7 +42,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   };
 
   final TextEditingController _customCmdController = TextEditingController();
-  final TextEditingController _writeSnController = TextEditingController();
   final List<String> _terminalLogs = [];
   String _dfuStatus = "DFU: Ready / Idle";
 
@@ -55,7 +54,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void dispose() {
     _customCmdController.dispose();
-    _writeSnController.dispose();
     super.dispose();
   }
 
@@ -394,7 +392,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ],
             ),
             const SizedBox(height: 4),
-            Text("Supports 20-byte binary ignition frame, notch filter, SN read/write and classic MAC probing", style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+            Text("Supports 20-byte binary ignition frame, notch filter, and battery query", style: TextStyle(fontSize: 12, color: Colors.grey.shade600)),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,
@@ -420,49 +418,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ble.sendXmwCommand(0x06, "Read Battery (0x06)");
                   _addLog("[TX >> XMW] Read battery level (0x06)");
                 }),
-                _buildConsoleBtn("Serial SN (0xF4)", const Color(0xFFD97706), () {
-                  ble.sendXmwCommand(0xF4, "Read Serial SN (0xF4)");
-                  _addLog("[TX >> XMW] Query serial number SN (0xF4)");
-                }),
-                _buildConsoleBtn("Classic MAC (0xFC)", const Color(0xFF7C3AED), () {
-                  ble.sendXmwCommand(0xFC, "Probe Classic BT MAC (0xFC)");
-                  _addLog("[TX >> XMW] Probe classic Bluetooth MAC (0xFC)");
-                }),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: SizedBox(
-                    height: 38,
-                    child: TextField(
-                      controller: _writeSnController,
-                      decoration: const InputDecoration(
-                        hintText: "Enter serial number SN...",
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                        border: OutlineInputBorder(),
-                      ),
-                      style: const TextStyle(fontSize: 13),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F172A),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-                  ),
-                  onPressed: () {
-                    final sn = _writeSnController.text.trim();
-                    if (sn.isNotEmpty) {
-                      _addLog("[TX >> XMW] Write SN (0xF2): $sn");
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("SN command sent: $sn")));
-                    }
-                  },
-                  child: const Text("Write SN (0xF2)", style: TextStyle(fontSize: 12)),
-                ),
               ],
             ),
           ],

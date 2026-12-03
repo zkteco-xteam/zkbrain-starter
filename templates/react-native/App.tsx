@@ -95,7 +95,6 @@ export default function App(): React.JSX.Element {
   ]);
 
   // Console & Terminal
-  const [writeSnInput, setWriteSnInput] = useState("");
   const [customCmdInput, setCustomCmdInput] = useState("");
   const [terminalLogs, setTerminalLogs] = useState(
     "[SYSTEM] ZKBrain React Native console initialized\n"
@@ -426,33 +425,6 @@ export default function App(): React.JSX.Element {
               onPress={() => addLog("[TX >> XMW] Read battery level (0x06)")}
             >
               <Text style={styles.actOrangeText}>Battery (0x06)</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.btnAct, styles.actGray]}
-              onPress={() => addLog("[TX >> XMW] Query SN (0xF4)")}
-            >
-              <Text style={styles.actGrayText}>Read SN (0xF4)</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.inputRow}>
-            <TextInput
-              style={styles.inputField}
-              placeholder="Enter device SN (e.g. ZK20261120001)"
-              value={writeSnInput}
-              onChangeText={setWriteSnInput}
-            />
-            <TouchableOpacity
-              style={styles.btnSnSend}
-              onPress={() => {
-                if (writeSnInput.trim()) {
-                  addLog(`[TX >> XMW] Write SN (0xF2): ${writeSnInput}`);
-                  Alert.alert("SN Command", `Dispatched: ${writeSnInput}`);
-                  setWriteSnInput("");
-                }
-              }}
-            >
-              <Text style={styles.btnSendText}>Write SN</Text>
             </TouchableOpacity>
           </View>
         </View>

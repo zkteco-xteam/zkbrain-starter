@@ -91,7 +91,6 @@ struct Index {
 
   // Console & Terminal logs
   @State customCmdInput: string = "";
-  @State writeSnInput: string = "";
   @State terminalLogs: string = "[System] ZKBrain HarmonyOS ArkTS console initialized successfully.\n";
 
   // Scan modal state & scanned devices
@@ -430,7 +429,7 @@ struct Index {
       }
       .width('100%')
 
-      Text("Supports 20-byte binary ignition frame, notch filter, SN read/write and classic MAC probing")
+      Text("Supports 20-byte binary ignition frame, notch filter, and battery query")
         .fontSize(12)
         .fontColor("#64748B")
 
@@ -450,37 +449,7 @@ struct Index {
         this.buildConsoleActionBtn("Battery (0x06)", "#D97706", () => {
           this.addLog("[TX >> XMW] Read battery level (0x06)");
         })
-        this.buildConsoleActionBtn("Serial SN (0xF4)", "#D97706", () => {
-          this.addLog("[TX >> XMW] Query serial number SN (0xF4)");
-        })
-        this.buildConsoleActionBtn("Classic MAC (0xFC)", "#7C3AED", () => {
-          this.addLog("[TX >> XMW] Probe classic Bluetooth MAC (0xFC)");
-        })
       }
-
-      Row({ space: 6 }) {
-        TextInput({ text: this.writeSnInput, placeholder: "Enter serial number SN..." })
-          .layoutWeight(1)
-          .height(34)
-          .fontSize(12)
-          .backgroundColor("#F8FAFC")
-          .border({ width: 1, color: "#CBD5E1" })
-          .borderRadius(6)
-          .onChange((v: string) => this.writeSnInput = v)
-
-        Button("Write SN (0xF2)")
-          .fontSize(11)
-          .height(34)
-          .backgroundColor("#0F172A")
-          .borderRadius(6)
-          .onClick(() => {
-            if (this.writeSnInput.trim().length > 0) {
-              this.addLog(`[TX >> XMW] Write SN (0xF2): ${this.writeSnInput.trim()}`);
-              promptAction.showToast({ message: `SN command sent: ${this.writeSnInput.trim()}` });
-            }
-          })
-      }
-      .width('100%')
     }
     .width('100%')
     .padding(14)
