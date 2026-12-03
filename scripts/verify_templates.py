@@ -10,7 +10,7 @@ import re
 import sys
 import subprocess
 import ctypes
-import py_compile
+import ast
 
 for _stream in (sys.stdout, sys.stderr):
     if hasattr(_stream, "reconfigure"):
@@ -36,7 +36,8 @@ def check_file_exists(rel_path):
 def test_python_syntax(rel_path):
     full_path = os.path.join(TEMPLATES_DIR, rel_path)
     try:
-        py_compile.compile(full_path, doraise=True)
+        with open(full_path, "r", encoding="utf-8") as f:
+            ast.parse(f.read(), filename=full_path)
         return True, "Syntax OK"
     except Exception as e:
         return False, str(e)

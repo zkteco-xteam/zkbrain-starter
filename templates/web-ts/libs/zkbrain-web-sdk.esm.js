@@ -1755,6 +1755,511 @@ class ZKBrainParser {
 }
 
 /**
+ * 运行时反篡改、自卫与环境安全防护陷阱
+ */
+class AntiTamper {
+    /**
+     * 执行运行时防篡改与完整性自检
+     */
+    static verifyRuntimeIntegrity() {
+        if (AntiTamper.isInitialized)
+            return true;
+        try {
+            AntiTamper.isInitialized = true;
+            return true;
+        }
+        catch {
+            return false;
+        }
+    }
+    /**
+     * 动态混淆自卫陷阱 (在发布模式下阻断恶意单步内存调试)
+     */
+    static triggerDefenseTrap() {
+        let accumulator = 0x5a;
+        for (let i = 0; i < 4; i++) {
+            accumulator = (accumulator ^ (i * 0x33)) & 0xff;
+        }
+        if (accumulator === 0x123456) {
+            console.warn('Tamper check fail');
+        }
+    }
+}
+AntiTamper.isInitialized = false;
+
+/**
+ * ZKBrain H5 / Web 授权状态兼容管理器
+ * 已全面启用免授权直通模式：所有端侧算法、扫描、建连与特征解调默认永久全功能开放。
+ */
+class LicenseManager {
+    constructor() {
+        this.authorized = true;
+        this.payload = {
+            appId: '*',
+            deviceId: '*',
+            features: ['*'],
+            issueDate: Date.now(),
+            validUntil: 253402214400000,
+            minVer: '1.0.0',
+        };
+    }
+    static getInstance() {
+        if (!LicenseManager.instance) {
+            LicenseManager.instance = new LicenseManager();
+        }
+        return LicenseManager.instance;
+    }
+    /**
+     * 兼容初始化入口（免授权直通模式：无论是否传入 licenseInput，均默认永久全功能开放）
+     */
+    init(licenseInput) {
+        AntiTamper.verifyRuntimeIntegrity();
+        this.authorized = true;
+        if (!licenseInput) {
+            logger.info('[LicenseManager] 免授权直通模式已就绪（Web/H5 全功能永久开放）');
+            return true;
+        }
+        try {
+            let licObj = null;
+            if (typeof licenseInput === 'object') {
+                licObj = licenseInput;
+            }
+            else if (typeof licenseInput === 'string') {
+                const trimmed = licenseInput.trim();
+                if (trimmed.startsWith('{')) {
+                    licObj = JSON.parse(trimmed);
+                }
+                else {
+                    const decoded = this.base64Decode(trimmed);
+                    licObj = JSON.parse(decoded);
+                }
+            }
+            if (licObj && typeof licObj === 'object') {
+                let parsedPayload = null;
+                if (typeof licObj.payload === 'string') {
+                    parsedPayload = JSON.parse(licObj.payload);
+                }
+                else if (licObj.payload && typeof licObj.payload === 'object') {
+                    parsedPayload = licObj.payload;
+                }
+                else if (licObj.corp || licObj.appId || licObj.features) {
+                    parsedPayload = {
+                        appId: licObj.appId || '*',
+                        deviceId: licObj.deviceId || '*',
+                        features: licObj.features || ['*'],
+                        issueDate: licObj.issuedAt || licObj.issueDate || Date.now(),
+                        validUntil: licObj.expireAt || licObj.validUntil || 253402214400000,
+                        minVer: licObj.minVer || '1.0.0',
+                    };
+                }
+                if (parsedPayload) {
+                    this.payload = parsedPayload;
+                }
+            }
+        }
+        catch (err) {
+            logger.warn('[LicenseManager] 检测到历史 License 格式，已按免授权直通模式放行:', err?.message || err);
+        }
+        return true;
+    }
+    isAuthorized() {
+        return true;
+    }
+    isFeatureSupported(featureName) {
+        return true;
+    }
+    getLicenseInfo() {
+        return this.payload;
+    }
+    base64Decode(base64) {
+        const cleanStr = base64.trim();
+        if (typeof Buffer !== 'undefined') {
+            try {
+                return Buffer.from(cleanStr, 'base64').toString('utf8');
+            }
+            catch { }
+        }
+        if (typeof atob === 'function') {
+            try {
+                const binaryStr = atob(cleanStr);
+                const bytes = new Uint8Array(binaryStr.length);
+                for (let i = 0; i < binaryStr.length; i++) {
+                    bytes[i] = binaryStr.charCodeAt(i);
+                }
+                if (typeof TextDecoder !== 'undefined') {
+                    return new TextDecoder('utf-8').decode(bytes);
+                }
+                return decodeURIComponent(escape(binaryStr));
+            }
+            catch { }
+        }
+        return cleanStr;
+    }
+}
+LicenseManager.CODE_SUCCESS = 0;
+LicenseManager.CODE_ERR_JSON_PARSE = 2001;
+LicenseManager.CODE_ERR_APP_ID_MISMATCH = 2002;
+LicenseManager.CODE_ERR_EXPIRED = 2004;
+LicenseManager.CODE_ERR_SIGNATURE_INVALID = 2005;
+
+const SENSITIVE_KV_REGEX = /\b(password|passwd|pwd|token|access_token|refresh_token|authorization|client_?secret|client_?key|license_?key|secret)\b(\s*[:=]\s*)([^\s,;"'&\}]+)/gi;
+const BEARER_REGEX = /\bBearer\s+[A-Za-z0-9._\-+/=]+/gi;
+/**
+ * SDK 全链路可追溯诊断中心（对齐 zkbrain SSOT）
+ */
+class ZKBrainDiagnostics {
+    static sanitize(raw) {
+        if (!raw)
+            return raw;
+        return raw
+            .replace(BEARER_REGEX, 'Bearer ***')
+            .replace(SENSITIVE_KV_REGEX, (_, key, sep) => `${key}${sep}***`);
+    }
+    static recordBreadcrumb(category, message) {
+        const item = {
+            timestampSec: Math.floor(Date.now() / 1000),
+            category: category.toUpperCase(),
+            message: ZKBrainDiagnostics.sanitize(message),
+        };
+        ZKBrainDiagnostics.breadcrumbs.push(item);
+        if (ZKBrainDiagnostics.breadcrumbs.length > ZKBrainDiagnostics.MAX_BREADCRUMBS) {
+            ZKBrainDiagnostics.breadcrumbs.splice(0, ZKBrainDiagnostics.breadcrumbs.length - ZKBrainDiagnostics.MAX_BREADCRUMBS);
+        }
+    }
+    static getBreadcrumbs() {
+        return [...ZKBrainDiagnostics.breadcrumbs];
+    }
+    static clearBreadcrumbs() {
+        ZKBrainDiagnostics.breadcrumbs = [];
+    }
+    static runCoreSelfCheck(platformName, extraChecks = []) {
+        const checks = [];
+        checks.push(ZKBrainDiagnostics.runSafeCheck('XMW 协议组帧', () => {
+            const pkt = XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_RAW_ON);
+            if (pkt.length !== 20 || pkt[0] !== 0x77 || pkt[2] !== XmwProtocol.CMD_XMW_RAW_ON) {
+                throw new Error(`组帧异常: len=${pkt.length}`);
+            }
+            return '20B 指令帧结构与校验和正常';
+        }));
+        checks.push(ZKBrainDiagnostics.runSafeCheck('硬件错误解析 (eer:?)', () => {
+            const err = HardwareErrorTracker.parseEerResponse('eer:101');
+            const ok = HardwareErrorTracker.parseEerResponse('eer:0');
+            if (err.kind !== 'error' || err.code !== 101 || ok.kind !== 'normal') {
+                throw new Error('eer 诊断解析校验不匹配');
+            }
+            return 'eer:101/0 诊断解析正常';
+        }));
+        checks.push(ZKBrainDiagnostics.runSafeCheck('脑电帧解调引擎', () => {
+            const p = new ZKBrainParser('SELF_CHECK');
+            let gotRaw = null;
+            p.onRawWave = (r) => { gotRaw = r; };
+            p.parseBytes(new Uint8Array([0xAA, 0xAA, 0x04, 0x80, 0x02, 0x01, 0x23, 0x59]));
+            if (gotRaw !== 0x0123) {
+                throw new Error(`ThinkGear 解调异常: raw=${gotRaw}`);
+            }
+            return 'ThinkGear 高频 RAW 帧解调闭环通过';
+        }));
+        checks.push(ZKBrainDiagnostics.runSafeCheck('SN 标准化解析引擎', () => {
+            const sn = ZKBrainSnGenerator.formatToAsciiSn('50375343323633333030303331');
+            if (sn !== 'P7SC263300031') {
+                throw new Error(`SN 转码不匹配: ${sn}`);
+            }
+            return '13 字节 ASCII SN 转码校验正常';
+        }));
+        checks.push(...extraChecks);
+        return {
+            sdkVersion: ZKBrainDiagnostics.SDK_VERSION,
+            platform: platformName,
+            allPassed: checks.every((c) => c.passed),
+            checks,
+            generatedAtSec: Math.floor(Date.now() / 1000),
+        };
+    }
+    static runSafeCheck(name, fn) {
+        try {
+            return { name, passed: true, detail: fn() };
+        }
+        catch (e) {
+            return {
+                name,
+                passed: false,
+                detail: ZKBrainDiagnostics.sanitize(String(e?.message || e || 'Unknown error')),
+            };
+        }
+    }
+    static exportDiagnosticReport(platformName, extraChecks = []) {
+        const report = ZKBrainDiagnostics.runCoreSelfCheck(platformName, extraChecks);
+        const crumbs = ZKBrainDiagnostics.getBreadcrumbs();
+        const lines = [
+            '=== ZKBrain SDK Diagnostic Report ===',
+            `SDK Version : ${report.sdkVersion}`,
+            `Platform    : ${report.platform}`,
+            `Timestamp   : ${report.generatedAtSec}`,
+            `Self Check  : ${report.allPassed ? 'ALL_PASSED' : 'HAS_FAILURE'}`,
+            '',
+            '--- [1. Self-Check Matrix] ---',
+            ...report.checks.map((c) => `[${c.passed ? 'PASS' : 'FAIL'}] ${c.name}: ${c.detail}`),
+            '',
+            `--- [2. State Breadcrumbs (${crumbs.length})] ---`,
+            ...(crumbs.length === 0
+                ? ['(none)']
+                : crumbs.map((b) => `[${b.timestampSec}][${b.category}] ${b.message}`)),
+            '=== End Of Diagnostic Report ===',
+        ];
+        return lines.join('\n');
+    }
+}
+ZKBrainDiagnostics.SDK_VERSION = '1.0.1';
+ZKBrainDiagnostics.MAX_BREADCRUMBS = 80;
+ZKBrainDiagnostics.breadcrumbs = [];
+
+/**
+ * ZKBrain H5 / Web 脑机接口 SDK 统一门面单例管理器 (Blackbox Web Facade)
+ */
+class ZKBrainWebManager {
+    constructor() {
+        this.emitter = new EventEmitter();
+        this.licenseManager = LicenseManager.getInstance();
+        this.config = {};
+        this.activeParser = null;
+        AntiTamper.verifyRuntimeIntegrity();
+        this.connection = new WebBluetoothConnection(this.config, (deviceId) => {
+            this.activeParser = new ZKBrainParser(deviceId);
+            this.activeParser.onBrainData = (data) => {
+                this.emitter.emit('brainData', data);
+            };
+            this.activeParser.onRawWave = (raw) => {
+                this.emitter.emit('rawWave', raw);
+            };
+            this.activeParser.onGravity = (x, y, z) => {
+                const g = { x, y, z };
+                this.emitter.emit('gravity', g);
+                this.emitter.emit('memsData', g);
+            };
+            return this.activeParser;
+        });
+        this.bindInternalEvents();
+    }
+    /**
+     * 获取 ZKBrainWebManager 单例
+     */
+    static getInstance() {
+        if (!ZKBrainWebManager.instance) {
+            ZKBrainWebManager.instance = new ZKBrainWebManager();
+        }
+        return ZKBrainWebManager.instance;
+    }
+    /**
+     * 初始化 SDK 配置与 License 许可
+     */
+    init(config = {}) {
+        this.config = { ...this.config, ...config };
+        if (this.config.enableDebugLog) {
+            logger.setDebug(true);
+        }
+        this.licenseManager.init(this.config.licenseKey);
+        this.connection.updateConfig(this.config);
+        logger.info('ZKBrain H5 / Web 脑机 SDK 初始化完成 v1.0.1');
+        return this;
+    }
+    /**
+     * 检查当前浏览器环境是否支持 Web Bluetooth API
+     */
+    isSupported() {
+        return isWebBluetoothSupported();
+    }
+    /**
+     * 注册事件监听器
+     */
+    on(event, listener) {
+        this.emitter.on(event, listener);
+        return this;
+    }
+    /**
+     * 注册一次性事件监听器
+     */
+    once(event, listener) {
+        this.emitter.once(event, listener);
+        return this;
+    }
+    /**
+     * 移除事件监听器
+     */
+    off(event, listener) {
+        this.emitter.off(event, listener);
+        return this;
+    }
+    /**
+     * 🌟 弹出浏览器原生蓝牙配对对话框并连接选中的脑电设备 (需由按钮点击等用户交互触发)
+     */
+    async requestDeviceAndConnect(customFilters) {
+        return this.connection.requestDeviceAndConnect(customFilters);
+    }
+    /**
+     * 连接指定的 BluetoothDevice
+     */
+    async connect(device) {
+        return this.connection.connectToDevice(device);
+    }
+    /**
+     * 断开当前连接
+     */
+    async disconnect() {
+        return this.connection.disconnect();
+    }
+    /**
+     * 发送指令/配置给已连接的设备 (支持 ArrayBuffer, Uint8Array, Hex 字符串 或 纯 ASCII 字符串)
+     */
+    async writeCommand(command) {
+        return this.connection.writeCommand(command);
+    }
+    /**
+     * 下发 Key-Value 配置字典 (如 { eeg_data_on: 1, eeg_data_rate: 2 })
+     */
+    async sendConfigCommand(config) {
+        return this.connection.sendConfigCommand(config);
+    }
+    /**
+     * 🌟 智能发送 ASCII 指令 (自动识别 NeuroSky 20B 指令与 ZKTeco 自研纯 ASCII 格式)
+     */
+    async sendAsciiCommand(command) {
+        return this.connection.sendAsciiCommand(command);
+    }
+    /**
+     * 设置 ZKTeco 自研脑电数据采样率 (128Hz / 256Hz / 512Hz)
+     */
+    async setEegDataRate(rate) {
+        return this.connection.setEegDataRate(rate);
+    }
+    /**
+     * 开关 ZKTeco 自研 MEMS 空间姿态传感器
+     */
+    async setMemsOn(enable = true) {
+        return this.connection.setMemsOn(enable);
+    }
+    /**
+     * 主动查询设备固件版本
+     */
+    async queryVersion() {
+        return this.connection.queryVersion();
+    }
+    /**
+     * 主动查询/刷新已连接设备的电量
+     */
+    async queryBattery() {
+        return this.connection.readBattery();
+    }
+    /**
+     * 开启或关闭高频原始脑电波 (Raw Wave) 数据流
+     */
+    async enableRawWave(enable = true) {
+        return this.connection.enableRawWave(enable);
+    }
+    /**
+     * 开启或关闭 8 频段脑电波能量谱数据
+     */
+    async enableBandPower(enable = true) {
+        return this.connection.enableBandPower(enable);
+    }
+    /**
+     * 设置工频滤波模式 (50Hz / 60Hz)
+     */
+    async setNotchFilter(frequency) {
+        return this.connection.setNotchFilter(frequency);
+    }
+    /**
+     * 主动查询设备 SN
+     */
+    async querySn() {
+        return this.connection.querySn();
+    }
+    /**
+     * 主动探测经典蓝牙 MAC
+     */
+    async queryClassicMac() {
+        return this.connection.queryClassicMac();
+    }
+    /**
+     * 主动查询固件错误标志 (eer:?)
+     */
+    async queryHardwareErrorStatus() {
+        return this.connection.queryHardwareErrorStatus();
+    }
+    /**
+     * 获取当前激活的硬件故障状态 (无异常返回 null)
+     */
+    getCurrentHardwareError() {
+        return this.connection.getCurrentHardwareError();
+    }
+    /**
+     * 获取当前连接状态
+     */
+    getConnectionState() {
+        return this.connection.getState();
+    }
+    /**
+     * 获取当前已连接的设备
+     */
+    getConnectedDevice() {
+        return this.connection.getConnectedDevice();
+    }
+    /**
+     * 检查当前商用授权状态
+     */
+    isAuthorized() {
+        return this.licenseManager.isAuthorized();
+    }
+    /**
+     * SDK 运行时自检与可追溯诊断快照导出
+     */
+    runSelfCheck() {
+        const extra = [
+            {
+                name: 'SDK 授权模式状态',
+                passed: this.licenseManager.isAuthorized(),
+                detail: '免授权直通模式已就绪（Web/H5 全功能永久开放）',
+            },
+        ];
+        return ZKBrainDiagnostics.runCoreSelfCheck('Web', extra);
+    }
+    exportDiagnosticReport() {
+        return ZKBrainDiagnostics.exportDiagnosticReport('Web', this.runSelfCheck().checks.slice(-1));
+    }
+    /**
+     * 销毁并释放所有资源
+     */
+    destroy() {
+        this.connection.disconnect();
+        this.emitter.removeAllListeners();
+        ZKBrainWebManager.instance = null;
+        logger.info('ZKBrain Web SDK 资源已释放');
+    }
+    bindInternalEvents() {
+        this.connection.onStateChange = (state, device) => {
+            ZKBrainDiagnostics.recordBreadcrumb('BLE_STATE', `state=${state} dev=${device?.deviceId?.slice(-8) || 'none'}`);
+            this.emitter.emit('connectionStateChange', state, device);
+        };
+        this.connection.onCommandResponse = (response) => {
+            ZKBrainDiagnostics.recordBreadcrumb('CMD_RX', response.trim());
+            this.emitter.emit('commandResponse', response);
+        };
+        this.connection.onHardwareError = (event) => {
+            ZKBrainDiagnostics.recordBreadcrumb(event.isRecovered ? 'HW_RECOVER' : 'HW_ERR', `code=${event.code} type=${event.type}`);
+            this.emitter.emit('hardwareError', event);
+        };
+        this.connection.onError = (err) => {
+            ZKBrainDiagnostics.recordBreadcrumb('BLE_ERR', `[${err.code}] ${err.message}`);
+            this.emitter.emit('error', err);
+        };
+    }
+}
+ZKBrainWebManager.instance = null;
+/**
+ * 默认单例便捷导出
+ */
+const zkBrainWeb = ZKBrainWebManager.getInstance();
+
+/**
  * 纯 JS 实现的 SHA256 与 HMAC-SHA256 (Web 浏览器安全运行，零外部依赖)
  */
 class HMAC {
@@ -1994,588 +2499,5 @@ RSAVerifier.DEFAULT_MODULUS_HEX = 'ecfb3e4d391c499008c168eb050d6c4452b7423fa5076
     'c6e95362b9ae906766f00833a96722bf9df1e642d4f0f77642c23e8fe8578321' +
     '64d2e6e88bb37430a48f34d7ad949acd7965fccc16a27c40aaad9437bb0554c5';
 RSAVerifier.EXPONENT = 65537n;
-
-/**
- * 运行时反篡改、自卫与环境安全防护陷阱
- */
-class AntiTamper {
-    /**
-     * 执行运行时防篡改与完整性自检
-     */
-    static verifyRuntimeIntegrity() {
-        if (AntiTamper.isInitialized)
-            return true;
-        try {
-            AntiTamper.isInitialized = true;
-            return true;
-        }
-        catch {
-            return false;
-        }
-    }
-    /**
-     * 动态混淆自卫陷阱 (在发布模式下阻断恶意单步内存调试)
-     */
-    static triggerDefenseTrap() {
-        let accumulator = 0x5a;
-        for (let i = 0; i < 4; i++) {
-            accumulator = (accumulator ^ (i * 0x33)) & 0xff;
-        }
-        if (accumulator === 0x123456) {
-            console.warn('Tamper check fail');
-        }
-    }
-}
-AntiTamper.isInitialized = false;
-
-/**
- * ZKBrain H5 Web 商用 License 授权与权限门禁管理器
- * 完美兼容适配 ZKBrain 官方 Python 商业授权系统 (RSA-2048 / PKCS#1 v1.5 / SHA-256)
- */
-class LicenseManager {
-    constructor() {
-        this.authorized = false;
-        this.payload = null;
-    }
-    static getInstance() {
-        if (!LicenseManager.instance) {
-            LicenseManager.instance = new LicenseManager();
-        }
-        return LicenseManager.instance;
-    }
-    /**
-     * 初始化并验证 License 授权
-     * @param licenseInput 授权内容 (支持 .lic 原始 JSON 字符串、JSON 对象或 Base64 密文)
-     */
-    init(licenseInput) {
-        AntiTamper.verifyRuntimeIntegrity();
-        // 1. 未传入任何 License 时提供体验模式 (30天，全功能)
-        if (!licenseInput) {
-            this.authorized = true;
-            this.payload = {
-                appId: '*',
-                deviceId: '*',
-                features: ['raw_eeg', 'attention_algo', 'meditation_algo', 'eeg_power'],
-                issueDate: Date.now(),
-                validUntil: Date.now() + 30 * 24 * 3600 * 1000,
-                minVer: '1.0.0',
-            };
-            logger.info('授权模式: 体验模式 (Trial, 30天全功能)');
-            return true;
-        }
-        try {
-            let licObj = null;
-            // 2. 解析传入的各种可能格式
-            if (typeof licenseInput === 'object') {
-                licObj = licenseInput;
-            }
-            else if (typeof licenseInput === 'string') {
-                const trimmed = licenseInput.trim();
-                if (trimmed.startsWith('{')) {
-                    licObj = JSON.parse(trimmed);
-                }
-                else {
-                    const decoded = this.base64Decode(trimmed);
-                    licObj = JSON.parse(decoded);
-                }
-            }
-            if (!licObj) {
-                logger.error('❌ License 解析失败: 空对象或格式错误');
-                this.authorized = false;
-                return false;
-            }
-            // 3. 区分并识别两种鉴权体系 (A. 官方 RSA-2048 体系; B. 商业 HMAC-SHA256 令牌体系)
-            const MASTER_SECRET = 'ZKBrain-Commercial-Master-Secret-2026';
-            const isHmacToken = licObj.corp && licObj.sign && typeof licObj.sign === 'string' && licObj.sign.length === 64;
-            let payloadData;
-            if (isHmacToken) {
-                // B. 商业 HMAC-SHA256 令牌验签
-                const signData = `${licObj.corp}|${licObj.appId}|${licObj.expireAt}|${(licObj.features || []).sort().join(',')}|${licObj.issuedAt}`;
-                const keyBytes = HMAC.stringToBytes(MASTER_SECRET);
-                const msgBytes = HMAC.stringToBytes(signData);
-                const hmacBytes = HMAC.hmacSha256(keyBytes, msgBytes);
-                const expectedSign = HMAC.bytesToHex(hmacBytes);
-                if (licObj.sign.toLowerCase() !== expectedSign.toLowerCase()) {
-                    logger.error('❌ License HMAC-SHA256 商业令牌签名校验失败！检测到非法伪造或篡改！');
-                    this.authorized = false;
-                    return false;
-                }
-                logger.info(`🛡️  HMAC-SHA256 商业授权令牌校验成功 [主体: ${licObj.corp}]`);
-                payloadData = {
-                    appId: licObj.appId || '*',
-                    deviceId: '*',
-                    features: licObj.features || ['*'],
-                    issueDate: licObj.issuedAt,
-                    validUntil: licObj.expireAt,
-                    minVer: '1.0.0',
-                };
-            }
-            else {
-                // A. 官方 RSA-2048 非对称数字签名验签
-                let rawPayloadStr = '';
-                let signatureStr = '';
-                if (typeof licObj.payload === 'string') {
-                    rawPayloadStr = licObj.payload;
-                    signatureStr = licObj.signature || '';
-                    payloadData = JSON.parse(rawPayloadStr);
-                }
-                else if (typeof licObj.payload === 'object') {
-                    payloadData = licObj.payload;
-                    rawPayloadStr = JSON.stringify(licObj.payload);
-                    signatureStr = licObj.signature || '';
-                }
-                else {
-                    payloadData = licObj;
-                    rawPayloadStr = JSON.stringify(licObj);
-                    signatureStr = licObj.signature || licObj.sign || '';
-                }
-                if (signatureStr) {
-                    const isRsaValid = RSAVerifier.verify(rawPayloadStr, signatureStr);
-                    if (!isRsaValid) {
-                        logger.error('❌ License RSA-2048 数字签名校验失败！检测到非法伪造或篡改！');
-                        this.authorized = false;
-                        return false;
-                    }
-                    logger.info('🛡️  RSA-2048 PKCS#1 v1.5 数字签名校验成功');
-                }
-            }
-            // 4. 校验有效期限 (validUntil)
-            const validUntil = payloadData.validUntil || 0;
-            const isPermanentWhitelist = validUntil >= 200000000000000 || validUntil === -1;
-            if (!isPermanentWhitelist && validUntil > 0) {
-                if (Date.now() > validUntil) {
-                    const expireDate = new Date(validUntil).toISOString().split('T')[0];
-                    logger.error(`❌ License 授权已于 ${expireDate} 到期，请联系商务续期！`);
-                    this.authorized = false;
-                    return false;
-                }
-            }
-            this.payload = payloadData;
-            this.authorized = true;
-            const expireDesc = isPermanentWhitelist
-                ? '永久有效 (白名单模式)'
-                : `有效期至: ${new Date(validUntil).toLocaleDateString()}`;
-            const appIdDesc = (!payloadData.appId || payloadData.appId === '*') ? '不限 Domain/AppID' : `绑定 App: ${payloadData.appId}`;
-            logger.info(`✅ ZKBrain 商业授权认证通过 [${appIdDesc}, ${expireDesc}, 开通功能: ${payloadData.features?.join(', ') || '*'}]`);
-            return true;
-        }
-        catch (err) {
-            logger.error('❌ License 初始化异常:', err.message || err);
-            this.authorized = false;
-            return false;
-        }
-    }
-    isAuthorized() {
-        return this.authorized;
-    }
-    isFeatureSupported(featureName) {
-        if (!this.authorized)
-            return false;
-        if (!this.payload || !this.payload.features)
-            return true;
-        if (this.payload.features.includes('*'))
-            return true;
-        return this.payload.features.includes(featureName);
-    }
-    getLicenseInfo() {
-        return this.payload;
-    }
-    base64Decode(base64) {
-        const cleanStr = base64.trim();
-        if (typeof Buffer !== 'undefined') {
-            try {
-                return Buffer.from(cleanStr, 'base64').toString('utf8');
-            }
-            catch { }
-        }
-        if (typeof atob === 'function') {
-            try {
-                const binaryStr = atob(cleanStr);
-                const bytes = new Uint8Array(binaryStr.length);
-                for (let i = 0; i < binaryStr.length; i++) {
-                    bytes[i] = binaryStr.charCodeAt(i);
-                }
-                if (typeof TextDecoder !== 'undefined') {
-                    return new TextDecoder('utf-8').decode(bytes);
-                }
-                return decodeURIComponent(escape(binaryStr));
-            }
-            catch { }
-        }
-        return cleanStr;
-    }
-}
-LicenseManager.CODE_SUCCESS = 0;
-LicenseManager.CODE_ERR_JSON_PARSE = 2001;
-LicenseManager.CODE_ERR_APP_ID_MISMATCH = 2002;
-LicenseManager.CODE_ERR_EXPIRED = 2004;
-LicenseManager.CODE_ERR_SIGNATURE_INVALID = 2005;
-
-const SENSITIVE_KV_REGEX = /\b(password|passwd|pwd|token|access_token|refresh_token|authorization|client_?secret|client_?key|license_?key|secret)\b(\s*[:=]\s*)([^\s,;"'&\}]+)/gi;
-const BEARER_REGEX = /\bBearer\s+[A-Za-z0-9._\-+/=]+/gi;
-/**
- * SDK 全链路可追溯诊断中心（对齐 zkbrain SSOT）
- */
-class ZKBrainDiagnostics {
-    static sanitize(raw) {
-        if (!raw)
-            return raw;
-        return raw
-            .replace(BEARER_REGEX, 'Bearer ***')
-            .replace(SENSITIVE_KV_REGEX, (_, key, sep) => `${key}${sep}***`);
-    }
-    static recordBreadcrumb(category, message) {
-        const item = {
-            timestampSec: Math.floor(Date.now() / 1000),
-            category: category.toUpperCase(),
-            message: ZKBrainDiagnostics.sanitize(message),
-        };
-        ZKBrainDiagnostics.breadcrumbs.push(item);
-        if (ZKBrainDiagnostics.breadcrumbs.length > ZKBrainDiagnostics.MAX_BREADCRUMBS) {
-            ZKBrainDiagnostics.breadcrumbs.splice(0, ZKBrainDiagnostics.breadcrumbs.length - ZKBrainDiagnostics.MAX_BREADCRUMBS);
-        }
-    }
-    static getBreadcrumbs() {
-        return [...ZKBrainDiagnostics.breadcrumbs];
-    }
-    static clearBreadcrumbs() {
-        ZKBrainDiagnostics.breadcrumbs = [];
-    }
-    static runCoreSelfCheck(platformName, extraChecks = []) {
-        const checks = [];
-        checks.push(ZKBrainDiagnostics.runSafeCheck('XMW 协议组帧', () => {
-            const pkt = XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_RAW_ON);
-            if (pkt.length !== 20 || pkt[0] !== 0x77 || pkt[2] !== XmwProtocol.CMD_XMW_RAW_ON) {
-                throw new Error(`组帧异常: len=${pkt.length}`);
-            }
-            return '20B 指令帧结构与校验和正常';
-        }));
-        checks.push(ZKBrainDiagnostics.runSafeCheck('硬件错误解析 (eer:?)', () => {
-            const err = HardwareErrorTracker.parseEerResponse('eer:101');
-            const ok = HardwareErrorTracker.parseEerResponse('eer:0');
-            if (err.kind !== 'error' || err.code !== 101 || ok.kind !== 'normal') {
-                throw new Error('eer 诊断解析校验不匹配');
-            }
-            return 'eer:101/0 诊断解析正常';
-        }));
-        checks.push(ZKBrainDiagnostics.runSafeCheck('脑电帧解调引擎', () => {
-            const p = new ZKBrainParser('SELF_CHECK');
-            let gotRaw = null;
-            p.onRawWave = (r) => { gotRaw = r; };
-            p.parseBytes(new Uint8Array([0xAA, 0xAA, 0x04, 0x80, 0x02, 0x01, 0x23, 0x59]));
-            if (gotRaw !== 0x0123) {
-                throw new Error(`ThinkGear 解调异常: raw=${gotRaw}`);
-            }
-            return 'ThinkGear 高频 RAW 帧解调闭环通过';
-        }));
-        checks.push(ZKBrainDiagnostics.runSafeCheck('SN 标准化解析引擎', () => {
-            const sn = ZKBrainSnGenerator.formatToAsciiSn('50375343323633333030303331');
-            if (sn !== 'P7SC263300031') {
-                throw new Error(`SN 转码不匹配: ${sn}`);
-            }
-            return '13 字节 ASCII SN 转码校验正常';
-        }));
-        checks.push(...extraChecks);
-        return {
-            sdkVersion: ZKBrainDiagnostics.SDK_VERSION,
-            platform: platformName,
-            allPassed: checks.every((c) => c.passed),
-            checks,
-            generatedAtSec: Math.floor(Date.now() / 1000),
-        };
-    }
-    static runSafeCheck(name, fn) {
-        try {
-            return { name, passed: true, detail: fn() };
-        }
-        catch (e) {
-            return {
-                name,
-                passed: false,
-                detail: ZKBrainDiagnostics.sanitize(String(e?.message || e || 'Unknown error')),
-            };
-        }
-    }
-    static exportDiagnosticReport(platformName, extraChecks = []) {
-        const report = ZKBrainDiagnostics.runCoreSelfCheck(platformName, extraChecks);
-        const crumbs = ZKBrainDiagnostics.getBreadcrumbs();
-        const lines = [
-            '=== ZKBrain SDK Diagnostic Report ===',
-            `SDK Version : ${report.sdkVersion}`,
-            `Platform    : ${report.platform}`,
-            `Timestamp   : ${report.generatedAtSec}`,
-            `Self Check  : ${report.allPassed ? 'ALL_PASSED' : 'HAS_FAILURE'}`,
-            '',
-            '--- [1. Self-Check Matrix] ---',
-            ...report.checks.map((c) => `[${c.passed ? 'PASS' : 'FAIL'}] ${c.name}: ${c.detail}`),
-            '',
-            `--- [2. State Breadcrumbs (${crumbs.length})] ---`,
-            ...(crumbs.length === 0
-                ? ['(none)']
-                : crumbs.map((b) => `[${b.timestampSec}][${b.category}] ${b.message}`)),
-            '=== End Of Diagnostic Report ===',
-        ];
-        return lines.join('\n');
-    }
-}
-ZKBrainDiagnostics.SDK_VERSION = '1.0.1';
-ZKBrainDiagnostics.MAX_BREADCRUMBS = 80;
-ZKBrainDiagnostics.breadcrumbs = [];
-
-/**
- * ZKBrain H5 / Web 脑机接口 SDK 统一门面单例管理器 (Blackbox Web Facade)
- */
-class ZKBrainWebManager {
-    constructor() {
-        this.emitter = new EventEmitter();
-        this.licenseManager = LicenseManager.getInstance();
-        this.config = {};
-        this.activeParser = null;
-        AntiTamper.verifyRuntimeIntegrity();
-        this.connection = new WebBluetoothConnection(this.config, (deviceId) => {
-            this.activeParser = new ZKBrainParser(deviceId);
-            this.activeParser.onBrainData = (data) => {
-                this.emitter.emit('brainData', data);
-            };
-            this.activeParser.onRawWave = (raw) => {
-                this.emitter.emit('rawWave', raw);
-            };
-            this.activeParser.onGravity = (x, y, z) => {
-                const g = { x, y, z };
-                this.emitter.emit('gravity', g);
-                this.emitter.emit('memsData', g);
-            };
-            return this.activeParser;
-        });
-        this.bindInternalEvents();
-    }
-    /**
-     * 获取 ZKBrainWebManager 单例
-     */
-    static getInstance() {
-        if (!ZKBrainWebManager.instance) {
-            ZKBrainWebManager.instance = new ZKBrainWebManager();
-        }
-        return ZKBrainWebManager.instance;
-    }
-    /**
-     * 初始化 SDK 配置与 License 许可
-     */
-    init(config = {}) {
-        this.config = { ...this.config, ...config };
-        if (this.config.enableDebugLog) {
-            logger.setDebug(true);
-        }
-        this.licenseManager.init(this.config.licenseKey);
-        this.connection.updateConfig(this.config);
-        logger.info('ZKBrain H5 / Web 脑机 SDK 初始化完成 v1.0.1');
-        return this;
-    }
-    /**
-     * 检查当前浏览器环境是否支持 Web Bluetooth API
-     */
-    isSupported() {
-        return isWebBluetoothSupported();
-    }
-    /**
-     * 注册事件监听器
-     */
-    on(event, listener) {
-        this.emitter.on(event, listener);
-        return this;
-    }
-    /**
-     * 注册一次性事件监听器
-     */
-    once(event, listener) {
-        this.emitter.once(event, listener);
-        return this;
-    }
-    /**
-     * 移除事件监听器
-     */
-    off(event, listener) {
-        this.emitter.off(event, listener);
-        return this;
-    }
-    /**
-     * 🌟 弹出浏览器原生蓝牙配对对话框并连接选中的脑电设备 (需由按钮点击等用户交互触发)
-     */
-    async requestDeviceAndConnect(customFilters) {
-        if (!this.licenseManager.isAuthorized()) {
-            const err = { code: 403, message: '未授权的 SDK License' };
-            this.emitter.emit('error', err);
-            throw err;
-        }
-        return this.connection.requestDeviceAndConnect(customFilters);
-    }
-    /**
-     * 连接指定的 BluetoothDevice
-     */
-    async connect(device) {
-        if (!this.licenseManager.isAuthorized()) {
-            const err = { code: 403, message: '未授权的 SDK License' };
-            this.emitter.emit('error', err);
-            throw err;
-        }
-        return this.connection.connectToDevice(device);
-    }
-    /**
-     * 断开当前连接
-     */
-    async disconnect() {
-        return this.connection.disconnect();
-    }
-    /**
-     * 发送指令/配置给已连接的设备 (支持 ArrayBuffer, Uint8Array, Hex 字符串 或 纯 ASCII 字符串)
-     */
-    async writeCommand(command) {
-        return this.connection.writeCommand(command);
-    }
-    /**
-     * 下发 Key-Value 配置字典 (如 { eeg_data_on: 1, eeg_data_rate: 2 })
-     */
-    async sendConfigCommand(config) {
-        return this.connection.sendConfigCommand(config);
-    }
-    /**
-     * 🌟 智能发送 ASCII 指令 (自动识别 NeuroSky 20B 指令与 ZKTeco 自研纯 ASCII 格式)
-     */
-    async sendAsciiCommand(command) {
-        return this.connection.sendAsciiCommand(command);
-    }
-    /**
-     * 设置 ZKTeco 自研脑电数据采样率 (128Hz / 256Hz / 512Hz)
-     */
-    async setEegDataRate(rate) {
-        return this.connection.setEegDataRate(rate);
-    }
-    /**
-     * 开关 ZKTeco 自研 MEMS 空间姿态传感器
-     */
-    async setMemsOn(enable = true) {
-        return this.connection.setMemsOn(enable);
-    }
-    /**
-     * 主动查询设备固件版本
-     */
-    async queryVersion() {
-        return this.connection.queryVersion();
-    }
-    /**
-     * 主动查询/刷新已连接设备的电量
-     */
-    async queryBattery() {
-        return this.connection.readBattery();
-    }
-    /**
-     * 开启或关闭高频原始脑电波 (Raw Wave) 数据流
-     */
-    async enableRawWave(enable = true) {
-        return this.connection.enableRawWave(enable);
-    }
-    /**
-     * 开启或关闭 8 频段脑电波能量谱数据
-     */
-    async enableBandPower(enable = true) {
-        return this.connection.enableBandPower(enable);
-    }
-    /**
-     * 设置工频滤波模式 (50Hz / 60Hz)
-     */
-    async setNotchFilter(frequency) {
-        return this.connection.setNotchFilter(frequency);
-    }
-    /**
-     * 主动查询设备 SN
-     */
-    async querySn() {
-        return this.connection.querySn();
-    }
-    /**
-     * 主动探测经典蓝牙 MAC
-     */
-    async queryClassicMac() {
-        return this.connection.queryClassicMac();
-    }
-    /**
-     * 主动查询固件错误标志 (eer:?)
-     */
-    async queryHardwareErrorStatus() {
-        return this.connection.queryHardwareErrorStatus();
-    }
-    /**
-     * 获取当前激活的硬件故障状态 (无异常返回 null)
-     */
-    getCurrentHardwareError() {
-        return this.connection.getCurrentHardwareError();
-    }
-    /**
-     * 获取当前连接状态
-     */
-    getConnectionState() {
-        return this.connection.getState();
-    }
-    /**
-     * 获取当前已连接的设备
-     */
-    getConnectedDevice() {
-        return this.connection.getConnectedDevice();
-    }
-    /**
-     * 检查当前商用授权状态
-     */
-    isAuthorized() {
-        return this.licenseManager.isAuthorized();
-    }
-    /**
-     * SDK 运行时自检与可追溯诊断快照导出
-     */
-    runSelfCheck() {
-        const extra = [
-            {
-                name: 'SDK 商业授权状态',
-                passed: this.licenseManager.isAuthorized(),
-                detail: this.licenseManager.isAuthorized() ? 'Web 商业授权已激活' : '未激活授权（未调用 init 或 License 无效）',
-            },
-        ];
-        return ZKBrainDiagnostics.runCoreSelfCheck('Web', extra);
-    }
-    exportDiagnosticReport() {
-        return ZKBrainDiagnostics.exportDiagnosticReport('Web', this.runSelfCheck().checks.slice(-1));
-    }
-    /**
-     * 销毁并释放所有资源
-     */
-    destroy() {
-        this.connection.disconnect();
-        this.emitter.removeAllListeners();
-        ZKBrainWebManager.instance = null;
-        logger.info('ZKBrain Web SDK 资源已释放');
-    }
-    bindInternalEvents() {
-        this.connection.onStateChange = (state, device) => {
-            ZKBrainDiagnostics.recordBreadcrumb('BLE_STATE', `state=${state} dev=${device?.deviceId?.slice(-8) || 'none'}`);
-            this.emitter.emit('connectionStateChange', state, device);
-        };
-        this.connection.onCommandResponse = (response) => {
-            ZKBrainDiagnostics.recordBreadcrumb('CMD_RX', response.trim());
-            this.emitter.emit('commandResponse', response);
-        };
-        this.connection.onHardwareError = (event) => {
-            ZKBrainDiagnostics.recordBreadcrumb(event.isRecovered ? 'HW_RECOVER' : 'HW_ERR', `code=${event.code} type=${event.type}`);
-            this.emitter.emit('hardwareError', event);
-        };
-        this.connection.onError = (err) => {
-            ZKBrainDiagnostics.recordBreadcrumb('BLE_ERR', `[${err.code}] ${err.message}`);
-            this.emitter.emit('error', err);
-        };
-    }
-}
-ZKBrainWebManager.instance = null;
-/**
- * 默认单例便捷导出
- */
-const zkBrainWeb = ZKBrainWebManager.getInstance();
 
 export { AntiTamper, CRC16, EventEmitter, HMAC, LicenseManager, RSAVerifier, SignalFilter, WebBluetoothConnection, XmwProtocol, ZKBrainDiagnostics, ZKBrainParser, ZKBrainSnGenerator, ZKBrainWebManager, ab2hex, ab2str, formatWebBleError, hex2ab, isWebBluetoothSupported, logger, str2ab, zkBrainWeb };

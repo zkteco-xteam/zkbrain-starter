@@ -338,7 +338,6 @@ for (final char in service.characteristics) {
   }
 }
 ```
-
 ---
 
 ### 3.5 模板 05：`harmonyos` (华为鸿蒙 HarmonyOS Next ArkTS 模板)

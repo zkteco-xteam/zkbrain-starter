@@ -12,8 +12,8 @@ export interface LicenseData {
     signature?: string;
 }
 /**
- * ZKBrain 统一商用 License 授权与权限门禁管理器
- * 完美兼容适配 ZKBrain 官方 Python 商业授权系统 (RSA-2048 / PKCS#1 v1.5 / SHA-256)
+ * ZKBrain 微信小程序授权状态兼容管理器
+ * 已全面启用免授权直通模式：所有端侧算法、扫描、建连与特征解调默认永久全功能开放。
  */
 export declare class LicenseManager {
     private static instance;
@@ -27,18 +27,11 @@ export declare class LicenseManager {
     private constructor();
     static getInstance(): LicenseManager;
     /**
-     * 初始化并验证 License 授权 (取消强制门禁：保留解析验证代码，免 License 亦全功能可用)
-     * @param licenseInput 授权内容 (支持 .lic 原始 JSON 字符串、JSON 对象或 Base64 密文)
+     * 兼容初始化入口（免授权直通模式：无论是否传入 licenseInput，均默认永久全功能开放）
      */
     init(licenseInput?: string | object): boolean;
     isAuthorized(): boolean;
-    /**
-     * 检查指定功能是否已被授权开启 (默认全功能全开)
-     */
     isFeatureSupported(featureName?: string): boolean;
-    /**
-     * 获取允许连接的设备白名单 (取消授权限制：默认通配全部设备)
-     */
     getAuthorizedDeviceIds(): string[];
     getLicenseInfo(): PythonLicensePayload | null;
     private base64Decode;
