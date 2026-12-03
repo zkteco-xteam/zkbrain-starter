@@ -238,9 +238,28 @@ static napi_value NativeParseBytes(napi_env env, napi_callback_info info) {
     HarmonyContext* ctx = UnwrapCtx(env, args[0]);
     if (!ctx || !ctx->core) return nullptr;
 
+    bool isAb = false;
+    bool isTa = false;
+    napi_is_arraybuffer(env, args[1], &isAb);
+    napi_is_typedarray(env, args[1], &isTa);
+
     void* bufferData = nullptr;
     size_t bufferLength = 0;
-    napi_get_arraybuffer_info(env, args[1], &bufferData, &bufferLength);
+    if (isAb) {
+        if (napi_get_arraybuffer_info(env, args[1], &bufferData, &bufferLength) != napi_ok) {
+            return nullptr;
+        }
+    } else if (isTa) {
+        napi_typedarray_type taType;
+        napi_value ab;
+        size_t byteOffset = 0;
+        if (napi_get_typedarray_info(env, args[1], &taType, &bufferLength, &bufferData, &ab, &byteOffset) != napi_ok) {
+            return nullptr;
+        }
+        if (taType != napi_uint8_array && taType != napi_uint8_clamped_array && taType != napi_int8_array) {
+            return nullptr;
+        }
+    }
 
     if (bufferData && bufferLength > 0) {
         ctx->core->parseBytes(static_cast<const uint8_t*>(bufferData), static_cast<int>(bufferLength));
