@@ -280,6 +280,7 @@ async def run_emulation_loop(duration_seconds: Optional[int] = None):
             "last_log": f"Emulation tick {step}: Attention={attn}, Fatigue={fatigue}"
         }
         write_edge_state(state)
+        write_edge_three_table_snapshot(state, alarm)
         await asyncio.sleep(1.0)
 
 # -----------------------------------------------------------------------------
@@ -420,6 +421,7 @@ async def run_daemon(force_emulation: bool = False, max_loops: Optional[int] = N
                         "last_log": f"Live stream: Attn={attn}, Fatigue={fatigue}, Packets={parser.packet_count}"
                     }
                     write_edge_state(state)
+                    write_edge_three_table_snapshot(state, alarm)
                     await asyncio.sleep(1.0)
 
         except Exception as e:
@@ -442,6 +444,37 @@ async def run_daemon(force_emulation: bool = False, max_loops: Optional[int] = N
                 "last_log": f"Connection dropped: {e}"
             })
             await asyncio.sleep(5)
+
+def write_edge_three_table_snapshot(state: Dict[str, Any], alarm: bool) -> None:
+    """Append real-time EEG band row & fatigue alarm marker into ./edge_sessions/ (offline archival)."""
+    sess_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "edge_sessions")
+    os.makedirs(sess_dir, exist_ok=True)
+    bands_csv = os.path.join(sess_dir, "eeg_bands.csv")
+    events_csv = os.path.join(sess_dir, "events.csv")
+    meta_json = os.path.join(sess_dir, "meta.json")
+    now_ms = int(time.time() * 1000)
+    b = state.get("bands", {})
+
+    if not os.path.exists(bands_csv):
+        with open(bands_csv, "w", encoding="utf-8") as f:
+            f.write("timestamp_ms,signal,attention,meditation,fatigue,delta,theta,low_alpha,high_alpha,low_beta,high_beta,low_gamma,mid_gamma\n")
+    with open(bands_csv, "a", encoding="utf-8") as f:
+        f.write(
+            f"{now_ms},{state.get('signal',200)},{state.get('attention',0)},{state.get('meditation',0)},{state.get('fatigue',0)},"
+            f"{b.get('delta',0)},{b.get('theta',0)},{b.get('low_alpha',0)},{b.get('high_alpha',0)},"
+            f"{b.get('low_beta',0)},{b.get('high_beta',0)},{b.get('low_gamma',0)},{b.get('mid_gamma',0)}\n"
+        )
+
+    if not os.path.exists(events_csv):
+        with open(events_csv, "w", encoding="utf-8") as f:
+            f.write("timestamp_ms,event_type,event_name,event_code,extra\n0,lifecycle,recording_start,1,{}\n")
+    if alarm:
+        with open(events_csv, "a", encoding="utf-8") as f:
+            f.write(f"{now_ms},alert,fatigue_alarm,701,{{\"fatigue\":{state.get('fatigue',0)}}}\n")
+
+    with open(meta_json, "w", encoding="utf-8") as fm:
+        json.dump({"session_id": "rpi_edge_daemon", "updated_at": now_ms, "eeg_unit": "uV"}, fm)
+
 
 if __name__ == "__main__":
     emulation = "--mock" in sys.argv or "--emulation" in sys.argv

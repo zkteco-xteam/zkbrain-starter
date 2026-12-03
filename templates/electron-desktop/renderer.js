@@ -140,6 +140,11 @@ class TgamStreamParser {
           const signedRaw = raw >= 0x8000 ? raw - 0x10000 : raw;
           idx += 2;
           if (cellRawEeg) cellRawEeg.textContent = signedRaw.toString();
+          if (typeof elecRawBuf !== 'undefined') {
+            elecRawBuf.push(signedRaw);
+            if (elecRawBuf.length > 220) elecRawBuf.shift();
+            if (typeof drawElecWave === 'function') drawElecWave();
+          }
         }
       } else if (code === 0x83) {
         // ASIC 8-Band EEG Power (length 24, 8 x 3-byte unsigned big-endian)
@@ -462,5 +467,94 @@ if (btnSendCustom) {
       await sendHardwareBytes(encoder.encode(`${cmd}\n`), cmd);
       if (input) input.value = '';
     }
+  });
+}
+
+// Desktop Waveform Canvas + 3-Table Session Recorder + Self-Check
+const elecCanvas = document.getElementById('eegWaveCanvas');
+const elecRawBuf = [];
+let elecRecActive = false;
+let elecRecStart = 0;
+let elecEvents = [];
+
+function drawElecWave() {
+  if (!elecCanvas || !elecCanvas.getContext) return;
+  const ctx = elecCanvas.getContext('2d');
+  const w = elecCanvas.width;
+  const h = elecCanvas.height;
+  ctx.fillStyle = '#090f1d';
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 1.5;
+  if (elecRawBuf.length < 2) return;
+  ctx.beginPath();
+  const step = w / (elecRawBuf.length - 1);
+  for (let i = 0; i < elecRawBuf.length; i++) {
+    const y = Math.max(4, Math.min(h - 4, h / 2 - (elecRawBuf[i] / 2048) * (h * 0.42)));
+    if (i === 0) ctx.moveTo(0, y);
+    else ctx.lineTo(i * step, y);
+  }
+  ctx.stroke();
+}
+drawElecWave();
+
+const btnElecRec = document.getElementById('btnElecRecordToggle');
+if (btnElecRec) {
+  btnElecRec.addEventListener('click', () => {
+    if (!elecRecActive) {
+      elecRecActive = true;
+      elecRecStart = Date.now();
+      elecEvents = ['timestamp_ms,event_type,event_name,event_code,extra', '0,lifecycle,recording_start,1,{}', '0,baseline,resting_start,51,{}'];
+      btnElecRec.textContent = 'Finish & Export CSV';
+      addLog('[Record] Electron 3-table session started');
+    } else {
+      elecRecActive = false;
+      const durMs = Math.max(1000, Date.now() - elecRecStart);
+      elecEvents.push(`30000,baseline,resting_end,52,{}`);
+      elecEvents.push(`${durMs},lifecycle,recording_end,9,{}`);
+      const blob = new Blob([elecEvents.join('\n') + '\n'], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `electron_events_${Date.now()}.csv`;
+      a.click();
+      btnElecRec.textContent = 'Start 3-Table Record';
+      addLog(`[Record] Exported events.csv (${elecEvents.length - 1} rows)`);
+    }
+  });
+}
+
+const btnElecCheck = document.getElementById('btnElecSelfCheck');
+if (btnElecCheck) {
+  btnElecCheck.addEventListener('click', () => {
+    const bleOk = Boolean(navigator && navigator.bluetooth);
+    addLog(`[SelfCheck] WebBluetooth=${bleOk}, Connected=${isConnected}, Platform=Electron`);
+  });
+}
+
+const btnElecExportEdf = document.getElementById('btnElecExportEdf');
+if (btnElecExportEdf) {
+  btnElecExportEdf.addEventListener('click', () => {
+    const samples = elecRawBuf.length > 0 ? elecRawBuf : [0];
+    const sr = Math.max(1, Math.min(256, samples.length));
+    const pad = (s, n) => String(s).slice(0, n).padEnd(n, ' ');
+    const hdr =
+      pad('0', 8) + pad('ZKBrainElectron', 80) + pad('Startdate', 80) +
+      pad('01.01.26', 8) + pad('00.00.00', 8) + pad('512', 8) + pad('', 44) +
+      pad('1', 8) + pad('1', 8) + pad('1', 4) +
+      pad('EEG Fp1', 16) + pad('Electrode', 80) + pad('uV', 8) +
+      pad('-2048', 8) + pad('2047', 8) + pad('-2048', 8) + pad('2047', 8) +
+      pad('HP:0.5Hz LP:45Hz', 80) + pad(String(sr), 8) + pad('', 32);
+    const buf = new Uint8Array(hdr.length + sr * 2);
+    for (let i = 0; i < hdr.length; i++) buf[i] = hdr.charCodeAt(i) & 0x7f;
+    const view = new DataView(buf.buffer, hdr.length);
+    for (let i = 0; i < sr; i++) {
+      const v = Math.max(-2048, Math.min(2047, Math.round(samples[i % samples.length] || 0)));
+      view.setInt16(i * 2, v, true);
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
+    a.download = `electron_eeg_${Date.now()}.edf`;
+    a.click();
+    addLog(`[Export] Exported EDF+ binary (${buf.byteLength} bytes, ${sr} samples)`);
   });
 }

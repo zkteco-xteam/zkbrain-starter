@@ -466,6 +466,24 @@
       </div>
     </div>
 
+    <!-- Section 6.5: Live Waveform Oscilloscope & 3-Table / EDF Recording -->
+    <div class="card">
+      <div class="card-title">Live EEG Waveform &amp; 3-Table / EDF Session Recorder</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn-act act-gray" id="btnWaveZoomOut">Zoom -</button>
+          <span id="waveZoomVal" style="font-size:12px; color:#475569;">1.0x</span>
+          <button class="btn-act act-gray" id="btnWaveZoomIn">Zoom +</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-act act-green" id="btnWebRecordToggle">Start Record</button>
+          <button class="btn-act act-blue" id="btnWebExportEdf">Export EDF+</button>
+          <button class="btn-act act-purple" id="btnWebSelfCheck">Self-Check</button>
+        </div>
+      </div>
+      <canvas id="eegWaveCanvas" width="820" height="150" style="width:100%; height:150px; background:#090f1d; border-radius:8px; display:block;"></canvas>
+    </div>
+
     <!-- Section 7: Spectrum Data Table (DeviceShowTable 4x3) -->
     <div class="card">
       <div class="table-mac-header" id="tableMacHeader">Device MAC: DC:23:4F:9A:88:01</div>

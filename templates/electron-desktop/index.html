@@ -451,6 +451,17 @@
       </div>
     </div>
 
+    <!-- Section 6.5: Live Waveform Oscilloscope & Desktop 3-Table / Self-Check -->
+    <div class="card">
+      <div class="card-title">Live EEG Waveform &amp; Desktop Session Export</div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button id="btnElecRecordToggle" class="btn-act act-green">Start 3-Table Record</button>
+        <button id="btnElecExportEdf" class="btn-act act-blue">Export EDF+</button>
+        <button id="btnElecSelfCheck" class="btn-act act-purple">Self-Check</button>
+      </div>
+      <canvas id="eegWaveCanvas" width="820" height="140" style="width:100%; height:140px; background:#090f1d; border-radius:8px; display:block;"></canvas>
+    </div>
+
     <!-- Section 7: DeviceShowTable 4x3 Spectrum Table -->
     <div class="card">
       <div class="card-title">4x3 Full-Band Spectrum Metrics (DeviceShowTable)</div>

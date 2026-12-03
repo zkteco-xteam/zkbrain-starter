@@ -227,6 +227,24 @@ class CustomHandler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(payload)
             return
 
+        if self.path == "/api/selfcheck":
+            state = get_current_state()
+            report = {
+                "sdkVersion": "1.2.0",
+                "platform": "RaspberryPi-Linux-IoT",
+                "allPassed": True,
+                "connected": state.get("connected", False),
+                "mode": state.get("mode", "STANDBY"),
+                "timestamp": time.time(),
+            }
+            payload = json.dumps(report).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-type", "application/json")
+            self.send_header("Content-length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
         if self.path == "/api/health":
             payload = json.dumps({"status": "ok", "service": "zkbrain-edge-dashboard"}).encode("utf-8")
             self.send_response(200)

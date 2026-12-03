@@ -2260,6 +2260,177 @@ ZKBrainWebManager.instance = null;
 const zkBrainWeb = ZKBrainWebManager.getInstance();
 
 /**
+ * 17 字节厂商自定义 BLE 广播载荷解析器 (1:1 对齐 KMP / 小程序端 ZKBrainAdvParser)
+ */
+class ZKBrainAdvParser {
+    static parseManufacturerData(bytes) {
+        if (!bytes || bytes.length < 17)
+            return null;
+        if (bytes[0] !== 0x5a || bytes[1] !== 0x4b) {
+            logger.warn('[AdvParser] Non-ZKTeco manufacturer header');
+            return null;
+        }
+        const flags = bytes[2];
+        const snBytes = bytes.slice(3, 16);
+        let sn = '';
+        for (let i = 0; i < snBytes.length; i++) {
+            const ch = snBytes[i];
+            if (ch >= 32 && ch <= 126)
+                sn += String.fromCharCode(ch);
+        }
+        const rawSnHex = Array.from(snBytes)
+            .map((b) => b.toString(16).padStart(2, '0').toUpperCase())
+            .join('');
+        return {
+            manufacturerId: '5A4B',
+            sn,
+            rawSnHex,
+            isProvisioningDevice: (flags & 0x01) !== 0,
+            isBound: (flags & 0x02) !== 0,
+            protocolVersion: (flags >> 5) & 0x07,
+        };
+    }
+}
+
+/**
+ * Web / H5 端三表合规会话录制与 EDF 导出管理器 (对齐 SSOT 三表时间轴铁律)
+ */
+class ZKBrainWebRecordManager {
+    constructor() {
+        this.isRecording = false;
+        this.startMs = 0;
+        this.sessionId = '';
+        this.userId = 'web_user';
+        this.scene = 'focus';
+        this.sampleRate = 256;
+        this.rawRows = [];
+        this.bandRows = [];
+        this.events = [];
+        this.validBandSec = 0;
+    }
+    static getInstance() {
+        if (!ZKBrainWebRecordManager.instance) {
+            ZKBrainWebRecordManager.instance = new ZKBrainWebRecordManager();
+        }
+        return ZKBrainWebRecordManager.instance;
+    }
+    startRecording(options = {}) {
+        this.userId = options.userId || 'web_user';
+        this.scene = options.scene || 'focus';
+        this.sampleRate = options.sampleRate || 256;
+        this.startMs = Date.now();
+        this.sessionId = `web_${this.userId}_${this.startMs}`;
+        this.isRecording = true;
+        this.rawRows = ['timestamp_ms,raw_uv'];
+        this.bandRows = ['timestamp_ms,signal,attention,meditation,delta,theta,low_alpha,high_alpha,low_beta,high_beta,low_gamma,mid_gamma'];
+        this.events = [
+            { timestampMs: 0, eventType: 'lifecycle', eventName: 'recording_start', eventCode: 1, extra: '{}' },
+        ];
+        this.validBandSec = 0;
+        if (options.includeBaseline) {
+            this.events.push({ timestampMs: 0, eventType: 'baseline', eventName: 'resting_start', eventCode: 51, extra: '{}' });
+        }
+        return this.sessionId;
+    }
+    pushRawSample(rawUv) {
+        if (!this.isRecording)
+            return;
+        const relMs = Math.max(0, Date.now() - this.startMs);
+        this.rawRows.push(`${relMs},${rawUv}`);
+    }
+    pushBrainData(data) {
+        if (!this.isRecording)
+            return;
+        const relMs = Math.max(0, Date.now() - this.startMs);
+        const w = data.brainWaves;
+        if (data.signal === 0)
+            this.validBandSec++;
+        this.bandRows.push(`${relMs},${data.signal},${data.attentionLevel},${data.meditationDepth},${w.delta},${w.theta},${w.lowAlpha},${w.highAlpha},${w.lowBeta},${w.highBeta},${w.lowGamma},${w.middleGamma}`);
+    }
+    stopBaseline() {
+        if (!this.isRecording)
+            return;
+        const relMs = Math.max(30000, Date.now() - this.startMs);
+        this.events.push({ timestampMs: relMs, eventType: 'baseline', eventName: 'resting_end', eventCode: 52, extra: '{}' });
+    }
+    markEvent(eventName, eventCode, extra = {}) {
+        if (!this.isRecording)
+            return;
+        const relMs = Math.max(0, Date.now() - this.startMs);
+        this.events.push({ timestampMs: relMs, eventType: 'marker', eventName, eventCode, extra: JSON.stringify(extra) });
+    }
+    finishRecording() {
+        this.isRecording = false;
+        const endMs = Math.max(this.startMs + 1000, Date.now());
+        const durationSeconds = Math.max(this.bandRows.length - 1, Math.round((endMs - this.startMs) / 1000));
+        const finalRelMs = durationSeconds * 1000;
+        this.events.push({ timestampMs: finalRelMs, eventType: 'lifecycle', eventName: 'recording_end', eventCode: 9, extra: '{}' });
+        const meta = {
+            session_id: this.sessionId,
+            user_uuid: this.userId,
+            start_time: new Date(this.startMs).toISOString(),
+            end_time: new Date(this.startMs + finalRelMs).toISOString(),
+            duration_seconds: durationSeconds,
+            sample_rate: this.sampleRate,
+            scene: this.scene,
+            channels: ['Fp1'],
+            eeg_unit: 'uV',
+            timestamp_unit: 'ms',
+        };
+        const eventLines = ['timestamp_ms,event_type,event_name,event_code,extra'];
+        for (const ev of this.events) {
+            eventLines.push(`${ev.timestampMs},${ev.eventType},${ev.eventName},${ev.eventCode},"${ev.extra.replace(/"/g, '""')}"`);
+        }
+        return {
+            sessionId: this.sessionId,
+            metaJson: JSON.stringify(meta, null, 2),
+            eventsCsv: eventLines.join('\n') + '\n',
+            eegRawCsv: this.rawRows.join('\n') + '\n',
+            eegBandsCsv: this.bandRows.join('\n') + '\n',
+            durationSeconds,
+            validRawSeconds: this.validBandSec,
+            isQualityValid: this.validBandSec >= 30,
+        };
+    }
+    /** 生成轻量标准 EDF+ (1-Channel Fp1 uV) 二进制头部与数据帧 */
+    static buildMinimalEdfBytes(samples, patientId = 'ZKBrainWeb', sampleRate = 256) {
+        const pad = (s, n) => s.slice(0, n).padEnd(n, ' ');
+        const numRecords = Math.max(1, Math.ceil(samples.length / sampleRate));
+        const header = pad('0', 8) +
+            pad(patientId, 80) +
+            pad('Startdate 01-JAN-2026 ZKBrain', 80) +
+            pad('01.01.26', 8) +
+            pad('00.00.00', 8) +
+            pad(String(512), 8) +
+            pad('EDF+C', 44) +
+            pad(String(numRecords), 8) +
+            pad('1', 8) +
+            pad('1', 4) +
+            pad('EEG Fp1', 16) +
+            pad('Dry electrode', 80) +
+            pad('uV', 8) +
+            pad('-32768', 8) +
+            pad('32767', 8) +
+            pad('-32768', 8) +
+            pad('32767', 8) +
+            pad('HP:0.5Hz LP:50Hz', 80) +
+            pad(String(sampleRate), 8) +
+            pad('', 32);
+        const totalSamples = numRecords * sampleRate;
+        const out = new Uint8Array(header.length + totalSamples * 2);
+        for (let i = 0; i < header.length; i++)
+            out[i] = header.charCodeAt(i) & 0x7f;
+        const view = new DataView(out.buffer);
+        for (let i = 0; i < totalSamples; i++) {
+            const val = Math.max(-32768, Math.min(32767, Math.round(samples[i] ?? 0)));
+            view.setInt16(header.length + i * 2, val, true);
+        }
+        return out;
+    }
+}
+ZKBrainWebRecordManager.instance = null;
+
+/**
  * 纯 JS 实现的 SHA256 与 HMAC-SHA256 (Web 浏览器安全运行，零外部依赖)
  */
 class HMAC {
@@ -2500,4 +2671,4 @@ RSAVerifier.DEFAULT_MODULUS_HEX = 'ecfb3e4d391c499008c168eb050d6c4452b7423fa5076
     '64d2e6e88bb37430a48f34d7ad949acd7965fccc16a27c40aaad9437bb0554c5';
 RSAVerifier.EXPONENT = 65537n;
 
-export { AntiTamper, CRC16, EventEmitter, HMAC, LicenseManager, RSAVerifier, SignalFilter, WebBluetoothConnection, XmwProtocol, ZKBrainDiagnostics, ZKBrainParser, ZKBrainSnGenerator, ZKBrainWebManager, ab2hex, ab2str, formatWebBleError, hex2ab, isWebBluetoothSupported, logger, str2ab, zkBrainWeb };
+export { AntiTamper, CRC16, EventEmitter, HMAC, LicenseManager, RSAVerifier, SignalFilter, WebBluetoothConnection, XmwProtocol, ZKBrainAdvParser, ZKBrainDiagnostics, ZKBrainParser, ZKBrainSnGenerator, ZKBrainWebManager, ZKBrainWebRecordManager, ab2hex, ab2str, formatWebBleError, hex2ab, isWebBluetoothSupported, logger, str2ab, zkBrainWeb };

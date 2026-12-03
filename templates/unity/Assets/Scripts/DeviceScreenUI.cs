@@ -8,6 +8,7 @@ namespace ZKBrain.Unity
     public class DeviceScreenUI : MonoBehaviour
     {
         private ZKBrainBleBridge bridge;
+        private ZKBrainUnityRecorder recorder;
         private Vector2 scrollPos;
         private Vector2 scanScrollPos;
         private string terminalLogs = "[SYSTEM] ZKBrain Unity BCI Console Ready\n";
@@ -17,6 +18,7 @@ namespace ZKBrain.Unity
         private void Start()
         {
             bridge = ZKBrainBleBridge.Instance ?? FindObjectOfType<ZKBrainBleBridge>();
+            recorder = GetComponent<ZKBrainUnityRecorder>() ?? gameObject.AddComponent<ZKBrainUnityRecorder>();
             if (bridge != null)
             {
                 bridge.OnCommandLogEmitted += log => terminalLogs += $"{log}\n";
@@ -133,7 +135,29 @@ namespace ZKBrain.Unity
             customCmd = GUILayout.TextField(customCmd);
             if (GUILayout.Button("Send", GUILayout.Width(50)))
             {
-                bridge?.Log($"[TX >>] {customCmd}");
+                bridge?.SendAsciiCommand(customCmd);
+            }
+            GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("SelfCheck"))
+            {
+                bridge?.RunSelfCheck();
+            }
+            string recLabel = (recorder != null && recorder.IsRecording) ? "Finish 3-Table" : "Start 3-Table";
+            if (GUILayout.Button(recLabel))
+            {
+                if (recorder != null && !recorder.IsRecording)
+                {
+                    recorder.StartRecording(true);
+                    bridge?.Log("[Record] Unity 3-table recording started");
+                }
+                else if (recorder != null)
+                {
+                    recorder.RecordSample(bridge?.attention ?? 0, bridge?.meditation ?? 0, bridge?.signalQuality ?? 200, bridge?.rawEeg ?? 0, bridge != null ? bridge.waves : new ZKBrainBleBridge.BrainWaveBands());
+                    string savedDir = recorder.FinishAndSave();
+                    bridge?.Log($"[Record] 3-table session saved: {savedDir}");
+                }
             }
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();

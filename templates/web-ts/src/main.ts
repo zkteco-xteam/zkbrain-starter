@@ -1,11 +1,13 @@
-import { ZKBrainWebManager } from '@zkteco/zkbrain-web-sdk';
+import { ZKBrainWebManager, ZKBrainWebRecordManager } from '@zkteco/zkbrain-web-sdk';
 
 /**
- * 1:1 Device Management Console (DeviceScreen + DeviceShowTable) - Web TypeScript
+ * 1:1 Device Management Console (DeviceScreen + Waveform + 3-Table/EDF Recorder) - Web TypeScript
  * Technical Support: ZKTeco BCI Division
  */
 
-const sdk = new ZKBrainWebManager();
+const sdk = ZKBrainWebManager.getInstance();
+sdk.init({ enableDebugLog: true });
+const recorder = ZKBrainWebRecordManager.getInstance();
 
 // State & data models
 let isConnected = false;
@@ -89,7 +91,7 @@ async function triggerConnect() {
     return;
   }
 
-  if (!navigator.bluetooth) {
+  if (!(navigator as any).bluetooth) {
     addLog('[ENV ERROR] Web Bluetooth API is not supported in this browser. Please use Chrome/Edge over HTTPS or localhost.');
     alert('Web Bluetooth API is not supported in this browser. Please use Chrome or Edge.');
     return;
@@ -100,9 +102,9 @@ async function triggerConnect() {
     const dev = await sdk.requestDeviceAndConnect();
     isConnected = true;
     deviceName = dev?.name || 'ZKBrain Device';
-    deviceModel = dev?.model || 'NRF52832';
+    deviceModel = dev?.deviceType || 'headband';
     document.getElementById('deviceName')!.textContent = deviceName;
-    document.getElementById('deviceMac')!.textContent = `MAC: ${dev?.mac || 'DC:23:4F:9A:88:01'}  |  Model: ${deviceModel}  |  SN: ZK-2026-DEV001`;
+    document.getElementById('deviceMac')!.textContent = `ID: ${dev?.deviceId || 'DC:23:4F:9A:88:01'}  |  Type: ${deviceModel}  |  SN: ${dev?.sn || 'ZK-2026-DEV001'}`;
     statusDot.classList.add('connected');
     statusText.classList.add('connected');
     statusText.textContent = 'CONNECTED';
@@ -171,12 +173,94 @@ document.getElementById('btnSendCustomCmd')!.addEventListener('click', () => {
   const cmd = inputCustomCmd.value.trim();
   if (cmd) {
     addLog(`[TX >>] ${cmd}`);
+    sdk.sendAsciiCommand(cmd).catch(() => {});
     inputCustomCmd.value = '';
   }
 });
 
+// Live Waveform Canvas + Zoom + 3-Table/EDF Recording + Self-Check
+const waveCanvas = document.getElementById('eegWaveCanvas') as HTMLCanvasElement;
+const waveCtx = waveCanvas.getContext('2d')!;
+const rawRing: number[] = [];
+let waveGain = 1.0;
+let isWebRecording = false;
+
+function drawWaveform() {
+  const w = waveCanvas.width;
+  const h = waveCanvas.height;
+  waveCtx.fillStyle = '#090f1d';
+  waveCtx.fillRect(0, 0, w, h);
+  waveCtx.strokeStyle = 'rgba(255,255,255,0.1)';
+  waveCtx.beginPath();
+  waveCtx.moveTo(0, h / 2);
+  waveCtx.lineTo(w, h / 2);
+  waveCtx.stroke();
+  if (rawRing.length < 2) return;
+  waveCtx.strokeStyle = '#22d3ee';
+  waveCtx.lineWidth = 1.6;
+  waveCtx.beginPath();
+  const step = w / (rawRing.length - 1);
+  for (let i = 0; i < rawRing.length; i++) {
+    const y = Math.max(4, Math.min(h - 4, h / 2 - (rawRing[i] / 2048) * (h * 0.42) * waveGain));
+    if (i === 0) waveCtx.moveTo(0, y);
+    else waveCtx.lineTo(i * step, y);
+  }
+  waveCtx.stroke();
+}
+drawWaveform();
+
+document.getElementById('btnWaveZoomOut')!.addEventListener('click', () => {
+  waveGain = Math.max(0.25, waveGain * 0.7);
+  document.getElementById('waveZoomVal')!.textContent = `${waveGain.toFixed(1)}x`;
+  drawWaveform();
+});
+document.getElementById('btnWaveZoomIn')!.addEventListener('click', () => {
+  waveGain = Math.min(4.0, waveGain * 1.4);
+  document.getElementById('waveZoomVal')!.textContent = `${waveGain.toFixed(1)}x`;
+  drawWaveform();
+});
+
+function triggerDownload(filename: string, content: BlobPart, mime: string) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+const btnRecToggle = document.getElementById('btnWebRecordToggle')!;
+btnRecToggle.addEventListener('click', () => {
+  if (!isWebRecording) {
+    const sid = recorder.startRecording({ includeBaseline: true });
+    isWebRecording = true;
+    btnRecToggle.textContent = 'Finish & Download';
+    addLog(`[Record] Started Web 3-table session: ${sid}`);
+  } else {
+    recorder.stopBaseline();
+    const pkg = recorder.finishRecording();
+    isWebRecording = false;
+    btnRecToggle.textContent = 'Start Record';
+    triggerDownload(`${pkg.sessionId}_events.csv`, pkg.eventsCsv, 'text/csv');
+    triggerDownload(`${pkg.sessionId}_meta.json`, pkg.metaJson, 'application/json');
+    addLog(`[Record] Finished (${pkg.durationSeconds}s), downloaded events.csv & meta.json`);
+  }
+});
+
+document.getElementById('btnWebExportEdf')!.addEventListener('click', () => {
+  const edf = ZKBrainWebRecordManager.buildMinimalEdfBytes(rawRing.length ? rawRing : [0], 'ZKBrainWeb', 256);
+  triggerDownload(`zkbrain_web_${Date.now()}.edf`, new Uint8Array(edf).buffer, 'application/octet-stream');
+  addLog(`[EDF+] Exported EDF+ binary (${edf.length} bytes)`);
+});
+
+document.getElementById('btnWebSelfCheck')!.addEventListener('click', () => {
+  const report = sdk.runSelfCheck();
+  addLog(`[SelfCheck] allPassed=${report.allPassed} checks=${report.checks.length}`);
+});
+
 // SDK Real-time EEG Data Listener
 sdk.on('brainData', (eeg: any) => {
+  recorder.pushBrainData(eeg);
   const attn = eeg.attentionLevel ?? eeg.attention;
   const medi = eeg.meditationDepth ?? eeg.meditation;
   const sig = eeg.signal ?? eeg.poorSignal;
@@ -196,4 +280,8 @@ sdk.on('brainData', (eeg: any) => {
 
 sdk.on('rawWave', (raw: number) => {
   cellRawEeg.textContent = raw.toString();
+  rawRing.push(raw);
+  if (rawRing.length > 256) rawRing.shift();
+  recorder.pushRawSample(raw);
+  drawWaveform();
 });

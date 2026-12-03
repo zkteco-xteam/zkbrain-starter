@@ -437,6 +437,26 @@ namespace ZKBrain.Unity
             #endif
         }
 
+        public void SendAsciiCommand(string cmd)
+        {
+            if (string.IsNullOrEmpty(cmd)) return;
+            OnCommandLogEmitted?.Invoke($"[TX >> ASCII] {cmd}");
+            byte[] payload = System.Text.Encoding.UTF8.GetBytes(cmd.EndsWith("\n") ? cmd : cmd + "\n");
+            NativeWriteBytes(payload);
+        }
+
+        public void SetEegRate(int hz) => SendAsciiCommand($"eeg_data_rate:{(hz == 512 ? 1 : (hz == 128 ? 3 : 2))};");
+        public void SetMemsOn(bool enable) => SendAsciiCommand(enable ? "mems_on:1;" : "mems_on:0;");
+        public void QueryBattery() => SendAsciiCommand("battery:?;");
+        public void QueryVersion() => SendAsciiCommand("version:?;");
+
+        public string RunSelfCheck()
+        {
+            string summary = $"[SelfCheck] Platform={Application.platform}, Sim={useSimulationMode}, Connected={isConnected}, Attention={attention}, Signal={signalQuality}";
+            OnCommandLogEmitted?.Invoke(summary);
+            return summary;
+        }
+
         private void NativeDisconnect()
         {
             #if UNITY_STANDALONE_WIN && !UNITY_EDITOR

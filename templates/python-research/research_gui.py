@@ -528,18 +528,17 @@ class ResearchGuiApp(tk.Tk):
             self.lbl_status.config(text="DISCONNECTED", fg="#dc2626")
 
     def _export_edf(self):
-        self._append_log(f"[Export] Exporting European Data Format dataset: session_eeg_record.edf ({len(self.recorded_events)} events)")
-        messagebox.showinfo("EDF Export", f"Successfully exported session_eeg_record.edf ({len(self.recorded_events)} live events captured, 512Hz raw EEG + 8-band power spectrum)")
+        from session_recorder import write_edf_file
+        out_edf = write_edf_file("session_eeg_record.edf", getattr(self, "recorded_raw", []), sample_rate=256)
+        self._append_log(f"[Export] Exported real EDF+ binary dataset: {out_edf}")
+        messagebox.showinfo("EDF Export", f"Successfully exported real binary EDF+ file: {out_edf}")
 
     def _export_csv(self):
-        csv_filename = "events.csv"
+        from session_recorder import ResearchThreeTableRecorder
         try:
-            with open(csv_filename, "w", encoding="utf-8") as f:
-                f.write("timestamp,attention,meditation,signal_quality,delta,theta,low_alpha,high_alpha,low_beta,high_beta,low_gamma,mid_gamma\n")
-                for ev in self.recorded_events:
-                    f.write(f"{ev['timestamp']:.3f},{ev['attention']},{ev['meditation']},{ev['signal_quality']},{ev['delta']},{ev['theta']},{ev['low_alpha']},{ev['high_alpha']},{ev['low_beta']},{ev['high_beta']},{ev['low_gamma']},{ev['mid_gamma']}\n")
-            self._append_log(f"[Export] Exported {len(self.recorded_events)} live events to {csv_filename}")
-            messagebox.showinfo("CSV Export", f"Successfully generated {csv_filename} ({len(self.recorded_events)} real data rows exported)")
+            paths = ResearchThreeTableRecorder(".").export_session(self.recorded_events, getattr(self, "recorded_raw", []), sample_rate=256)
+            self._append_log(f"[Export] Exported 3-table bundle ({len(self.recorded_events)} events) -> {paths['events']}, {paths['meta']}")
+            messagebox.showinfo("3-Table Export", f"Exported standard 3-table bundle + EDF+:\n- {paths['bands']}\n- {paths['events']}\n- {paths['meta']}")
         except Exception as e:
             self._append_log(f"[Export Error] {e}")
             messagebox.showerror("Export Error", str(e))

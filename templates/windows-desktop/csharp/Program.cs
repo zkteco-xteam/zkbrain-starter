@@ -72,6 +72,7 @@ namespace ZKBrain.Windows.Demo
                 return;
             }
             Console.WriteLine("ZKBrain runtime initialized (Code: 1024). Core algorithm engine unlocked.");
+            RunSelfCheck(authCode);
 
             // 2. Create parser instance
             IntPtr parser = ZKBrainNative.zkbrain_parser_create();
@@ -167,6 +168,17 @@ namespace ZKBrain.Windows.Demo
                 Console.WriteLine("Application exited cleanly. Resources released.");
             }
         }
+        /// <summary>
+        /// Runs diagnostic self-check for native DLL initialization, AppID binding, and full-feature unlock status.
+        /// </summary>
+        public static void RunSelfCheck(int authCode)
+        {
+            IntPtr appIdPtr = ZKBrainNative.zkbrain_get_app_id();
+            string appId = appIdPtr != IntPtr.Zero ? Marshal.PtrToStringUTF8(appIdPtr) : "unknown";
+            bool allUnlocked = ZKBrainNative.zkbrain_sec_has_feature("all");
+            Console.WriteLine($"[SelfCheck] DLL=zkbrain_sec.dll | InitCode={authCode} | AppID={appId} | AllFeatures={allUnlocked}");
+        }
+
         /// <summary>
         /// Constructs standard 20-byte NeuroSky XMW binary command packet (0x77 header + 0x01 length + opCode + 16 zero padding + XOR checksum)
         /// </summary>
