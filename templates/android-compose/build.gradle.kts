@@ -16,6 +16,15 @@ android {
         versionName = "1.0.0"
     }
 
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt")
+            )
+        }
+    }
+
     buildFeatures {
         compose = true
     }
@@ -56,6 +65,7 @@ dependencies {
     implementation("no.nordicsemi.android.kotlin.ble:scanner:1.0.1")
     implementation("no.nordicsemi.android.kotlin.ble:client:1.0.1")
     implementation("no.nordicsemi.android.kotlin.ble:core:1.0.1")
+    implementation("no.nordicsemi.android:dfu:2.4.2")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("co.touchlab:kermit:2.0.4")
     implementation("com.squareup.okio:okio:3.17.0")

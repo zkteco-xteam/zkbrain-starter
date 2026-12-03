@@ -46,48 +46,174 @@ def test_node_syntax(rel_path):
     except Exception as e:
         return False, str(e)
 
+def test_android_semantics(code_rel_path):
+    """严禁出现凭记忆发明的非法 API 或未解析符号"""
+    full_path = os.path.join(TEMPLATES_DIR, code_rel_path)
+    if not os.path.isfile(full_path):
+        return False, f"File not found: {code_rel_path}"
+    with open(full_path, 'r', encoding='utf-8', errors='ignore') as f:
+        content = f.read()
+    if "ZKBrainManager.rawWave" in content:
+        return False, "Illegal API: 'ZKBrainManager.rawWave' detected! (Must use official 'ZKBrainManager.rawdata')"
+    if "ZKBrainManager.battery" in content:
+        return False, "Illegal API: 'ZKBrainManager.battery' detected! (Must use 'data.batteryCapacity')"
+    if "if (scanState)" in content:
+        return False, "Type mismatch: 'if (scanState)' detected! (Must check 'scanState == ZKBrainScanState.SCANNING')"
+    return True, "Semantics OK"
+
+def test_gradle_compile(template_rel_dir, tasks=("compileDebugKotlin",), timeout_sec=180):
+    """真正调用 Gradle 执行编译/Release R8 门禁检查"""
+    template_dir = os.path.join(TEMPLATES_DIR, template_rel_dir)
+    gradlew_cmd = "gradlew.bat" if os.name == 'nt' else "./gradlew"
+    gradlew_path = os.path.join(template_dir, gradlew_cmd)
+
+    if not os.path.isfile(gradlew_path):
+        return False, "Missing gradlew wrapper"
+
+    try:
+        cmd = [gradlew_path] + list(tasks) + ["--no-daemon"]
+        res = subprocess.run(
+            cmd,
+            cwd=template_dir,
+            capture_output=True,
+            text=True,
+            timeout=timeout_sec
+        )
+        if res.returncode == 0:
+            return True, f"Gradle {' '.join(tasks)} verified (BUILD SUCCESSFUL)"
+        else:
+            err_lines = [l.strip() for l in (res.stdout + res.stderr).splitlines() if "e: " in l or "ERROR: R8:" in l or "Unresolved reference" in l or "FAILED" in l]
+            summary = "; ".join(err_lines[:2]) if err_lines else f"Gradle {' '.join(tasks)} failed"
+            return False, summary
+    except subprocess.TimeoutExpired:
+        return False, f"Gradle {' '.join(tasks)} timed out after {timeout_sec}s"
+    except Exception as e:
+        return False, f"Gradle execution error: {e}"
+
+
+def test_obf_js_blackbox(bundle_rel_path, expected_exports):
+    """直接加载模板内交付的 AST 混淆 Bundle，校验零 .map 泄露及 ThinkGear 黄金帧解调"""
+    bundle_path = os.path.join(TEMPLATES_DIR, bundle_rel_path)
+    if not os.path.isfile(bundle_path):
+        return False, f"Missing bundle: {bundle_rel_path}"
+    map_files = [f for f in os.listdir(os.path.dirname(bundle_path)) if f.endswith(".map")]
+    if map_files:
+        return False, f"SourceMap leak detected: {map_files}"
+    js_script = (
+        f"const m = require({json_quote(bundle_path)});"
+        f"for (const k of {json_quote(expected_exports)}) {{ if (!m[k]) process.exit(2); }}"
+        "const p = new m.ZKBrainParser('TPL_CHECK');"
+        "let raw = null; p.onRawWave = (r) => { raw = r; };"
+        "p.parseBytes(new Uint8Array([0xAA,0xAA,0x04,0x80,0x02,0x01,0x23,0x59]));"
+        "if (raw !== 291) process.exit(3);"
+    )
+    try:
+        res = subprocess.run(["node", "-e", js_script], capture_output=True, text=True, timeout=20)
+        if res.returncode == 0:
+            return True, "Obfuscated blackbox export + golden replay (raw=291) PASS"
+        return False, f"Obfuscated blackbox failed (code={res.returncode}): {res.stderr.strip()}"
+    except Exception as e:
+        return False, str(e)
+
+
+def json_quote(obj):
+    import json
+    return json.dumps(obj)
+
 def verify_all():
     print("=" * 70)
     print("🧠 Starting ZKBrain 15-Platform Starter Kit Verification Suite...")
     print("=" * 70)
 
-    # 1. android-compose
-    ok1, _ = check_file_exists("android-compose/src/main/java/com/zkteco/zkbrain/composeapp/MainActivity.kt")
-    ok2, _ = check_file_exists("android-compose/local.properties")
-    if ok1:
-        record("android-compose", "Mobile Native", "PASS", "Jetpack Compose M3 UI, Gradle configs & local.properties verified")
+    # 1. android-compose (Real R8 Release Build against bundled zkbrain AAR)
+    ok_file, _ = check_file_exists("android-compose/src/main/java/com/zkteco/zkbrain/composeapp/ui/DashboardScreen.kt")
+    ok_sem, sem_err = test_android_semantics("android-compose/src/main/java/com/zkteco/zkbrain/composeapp/ui/DashboardScreen.kt")
+    if not ok_file:
+        record("android-compose", "Mobile Native", "FAIL", "Missing DashboardScreen.kt")
+    elif not ok_sem:
+        record("android-compose", "Mobile Native", "FAIL", f"Semantic check failed: {sem_err}")
     else:
-        record("android-compose", "Mobile Native", "FAIL", "Missing entry files")
+        ok_compile, comp_msg = test_gradle_compile(
+            "android-compose",
+            tasks=("assembleRelease", "-x", "lintVitalAnalyzeRelease"),
+            timeout_sec=180,
+        )
+        if ok_compile:
+            record("android-compose", "Mobile Native", "PASS", f"Jetpack Compose M3 UI, {comp_msg}")
+        else:
+            record("android-compose", "Mobile Native", "FAIL", f"Release/R8 error: {comp_msg}")
 
     # 2. android-native
-    ok1, _ = check_file_exists("android-native/src/main/java/com/zkteco/zkbrain/nativeapp/MainActivity.kt")
-    if ok1:
-        record("android-native", "Mobile Native", "PASS", "ViewBinding Activity, BCI filter & Auto-Ignition verified")
+    ok_file, _ = check_file_exists("android-native/src/main/java/com/zkteco/zkbrain/nativeapp/MainActivity.kt")
+    ok_sem, sem_err = test_android_semantics("android-native/src/main/java/com/zkteco/zkbrain/nativeapp/MainActivity.kt")
+    if not ok_file:
+        record("android-native", "Mobile Native", "FAIL", "Missing MainActivity.kt")
+    elif not ok_sem:
+        record("android-native", "Mobile Native", "FAIL", f"Semantic check failed: {sem_err}")
     else:
-        record("android-native", "Mobile Native", "FAIL", "Missing entry files")
+        ok_compile, comp_msg = test_gradle_compile("android-native")
+        if ok_compile:
+            record("android-native", "Mobile Native", "PASS", f"ViewBinding Activity, Gradle compile verified: {comp_msg}")
+        else:
+            record("android-native", "Mobile Native", "FAIL", f"Compile error: {comp_msg}")
 
-    # 3. windows-desktop (Python & DLL P/Invoke)
+    # 3. windows-desktop (Python & DLL P/Invoke + Golden Packet Replay & Fuzz Check + Cloud Record)
     dll_path = os.path.join(TEMPLATES_DIR, "windows-desktop", "bin", "x64", "zkbrain_sec.dll")
     lic_path = os.path.join(TEMPLATES_DIR, "windows-desktop", "python", "license.lic")
     py_ok, _ = test_python_syntax("windows-desktop/python/demo.py")
-    if os.path.isfile(dll_path) and os.path.isfile(lic_path) and py_ok:
+    py_cloud_ok, _ = test_python_syntax("windows-desktop/python/zkbrain_cloud_record.py")
+    cs_cloud_ok, _ = check_file_exists("windows-desktop/csharp/ZKBrainCloudRecordManager.cs")
+    if os.path.isfile(dll_path) and os.path.isfile(lic_path) and py_ok and py_cloud_ok and cs_cloud_ok:
         try:
             dll = ctypes.CDLL(dll_path)
             dll.zkbrain_get_app_id.restype = ctypes.c_char_p
             dll.zkbrain_sec_init.argtypes = [ctypes.c_char_p]
             dll.zkbrain_sec_init.restype = ctypes.c_int
+            dll.zkbrain_parser_create.restype = ctypes.c_void_p
+            dll.zkbrain_parser_destroy.argtypes = [ctypes.c_void_p]
+            dll.zkbrain_parser_parse.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint8), ctypes.c_int]
+            BRAIN_DATA_CB = ctypes.CFUNCTYPE(None, ctypes.POINTER(ctypes.c_int), ctypes.c_double, ctypes.c_float, ctypes.c_void_p)
+            dll.zkbrain_parser_set_callbacks.argtypes = [
+                ctypes.c_void_p, BRAIN_DATA_CB, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p
+            ]
+
             app_id = dll.zkbrain_get_app_id().decode('utf-8')
             with open(lic_path, 'r', encoding='utf-8') as f:
                 lic = f.read()
             code = dll.zkbrain_sec_init(lic.encode('utf-8'))
             if code == 1024:
-                record("windows-desktop", "Desktop Workstation", "PASS", f"DLL P/Invoke loaded successfully, AppID={app_id}, Auth=1024 [AUTHORIZED]")
+                parser = dll.zkbrain_parser_create()
+                captured = []
+                def _on_brain(ptr, hw, temp, ud):
+                    captured.append((ptr[1], ptr[2]))
+                cb_ref = BRAIN_DATA_CB(_on_brain)
+                dll.zkbrain_parser_set_callbacks(parser, cb_ref, None, None, None, None, None)
+
+                golden_payload = [
+                    0x02, 0x00, 0x83, 0x18,
+                    0x00, 0x00, 0x20, 0x00, 0x00, 0x30, 0x00, 0x00, 0x40, 0x00, 0x00, 0x50,
+                    0x00, 0x00, 0x60, 0x00, 0x00, 0x70, 0x00, 0x00, 0x80, 0x00, 0x00, 0x90,
+                    0x04, 0x55, 0x05, 0x40
+                ]
+                golden_bytes = bytes([0xAA, 0xAA, len(golden_payload)] + golden_payload + [(~sum(golden_payload)) & 0xFF])
+                gbuf = (ctypes.c_uint8 * len(golden_bytes))(*golden_bytes)
+                dll.zkbrain_parser_parse(parser, gbuf, len(golden_bytes))
+
+                fuzz_bytes = bytes((i * 131 + 17) & 0xFF for i in range(2048))
+                fbuf = (ctypes.c_uint8 * len(fuzz_bytes))(*fuzz_bytes)
+                dll.zkbrain_parser_parse(parser, fbuf, len(fuzz_bytes))
+                dll.zkbrain_parser_destroy(parser)
+
+                if captured and captured[0] == (0x55, 0x40):
+                    record("windows-desktop", "Desktop Workstation", "PASS", f"DLL Auth=1024 ({app_id}), Golden Replay (att=85,med=64) + 2KB Fuzz PASS")
+                else:
+                    record("windows-desktop", "Desktop Workstation", "FAIL", f"DLL golden replay mismatch: {captured}")
             else:
                 record("windows-desktop", "Desktop Workstation", "WARN", f"DLL loaded, auth status={code}")
         except Exception as e:
             record("windows-desktop", "Desktop Workstation", "WARN", f"DLL load warning: {e}")
     else:
-        record("windows-desktop", "Desktop Workstation", "FAIL", "Missing DLL or license")
+        record("windows-desktop", "Desktop Workstation", "FAIL", "Missing DLL, license or CloudRecord modules")
 
     # 4. ios-swiftui
     ok1, _ = check_file_exists("ios-swiftui/Sources/BrainMonitorApp.swift")
@@ -98,14 +224,15 @@ def verify_all():
     else:
         record("ios-swiftui", "Mobile Native", "FAIL", "Missing Swift entry files")
 
-    # 5. web-ts
+    # 5. web-ts (Vite/TS + Obfuscated Blackbox Replay)
     ok1, _ = check_file_exists("web-ts/package.json")
     ok2, _ = check_file_exists("web-ts/tsconfig.json")
     ok3, _ = check_file_exists("web-ts/src/main.ts")
-    if ok1 and ok2 and ok3:
-        record("web-ts", "Cross-Platform Web", "PASS", "Vite + TS config, Web Bluetooth types & ZKBrainWebManager aligned")
+    ok_obf, obf_msg = test_obf_js_blackbox("web-ts/libs/zkbrain-web-sdk.obf.js", ["ZKBrainWebManager", "zkBrainWeb", "ZKBrainParser", "XmwProtocol"])
+    if ok1 and ok2 and ok3 and ok_obf:
+        record("web-ts", "Cross-Platform Web", "PASS", f"Vite + TS aligned; {obf_msg}")
     else:
-        record("web-ts", "Cross-Platform Web", "FAIL", "Missing Web-TS configs")
+        record("web-ts", "Cross-Platform Web", "FAIL", obf_msg if ok1 and ok2 and ok3 else "Missing Web-TS configs")
 
     # 6. flutter
     ok1, _ = check_file_exists("flutter/pubspec.yaml")
@@ -116,14 +243,15 @@ def verify_all():
     else:
         record("flutter", "Cross-Platform App", "FAIL", "Missing Flutter files")
 
-    # 7. miniprogram
+    # 7. miniprogram (Config + Obfuscated Blackbox Replay)
     ok1, _ = check_file_exists("miniprogram/project.config.json")
     ok2, _ = check_file_exists("miniprogram/tsconfig.json")
     ok3, _ = check_file_exists("miniprogram/pages/index/index.ts")
-    if ok1 and ok2 and ok3:
-        record("miniprogram", "MiniProgram", "PASS", "WeChat DevTools project & tsconfig verified, official SDK facade bound")
+    ok_mp_obf, mp_obf_msg = test_obf_js_blackbox("miniprogram/libs/zkbrain-sdk.js", ["ZKBrainManager", "zkBrain", "ZKBrainParser", "XmwProtocol", "ZKBrainRecordManager"])
+    if ok1 and ok2 and ok3 and ok_mp_obf:
+        record("miniprogram", "MiniProgram", "PASS", f"WeChat project aligned; {mp_obf_msg}")
     else:
-        record("miniprogram", "MiniProgram", "FAIL", "Missing MiniProgram configs")
+        record("miniprogram", "MiniProgram", "FAIL", mp_obf_msg if ok1 and ok2 and ok3 else "Missing MiniProgram configs")
 
     # 8. electron-desktop
     node_ok1, _ = test_node_syntax("electron-desktop/main.js")
