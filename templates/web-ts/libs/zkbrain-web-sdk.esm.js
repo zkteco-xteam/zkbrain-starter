@@ -211,6 +211,7 @@ class HardwareErrorTracker {
         this.lastEerQueryTimeMs = 0;
         this.lastNoDataEmitTimeMs = 0;
         this.hasReignitedInCurrentStall = false;
+        this.isDispatchingReignite = false;
         this.pendingManualQuery = false;
         this.isEegStreamExpected = true;
     }
@@ -241,6 +242,7 @@ class HardwareErrorTracker {
         this.lastEerQueryTimeMs = 0;
         this.lastNoDataEmitTimeMs = 0;
         this.hasReignitedInCurrentStall = false;
+        this.isDispatchingReignite = false;
         this.pendingManualQuery = false;
         this.isEegStreamExpected = true;
         this.currentError = null;
@@ -251,6 +253,7 @@ class HardwareErrorTracker {
         this.lastEerQueryTimeMs = 0;
         this.lastNoDataEmitTimeMs = 0;
         this.hasReignitedInCurrentStall = false;
+        this.isDispatchingReignite = false;
         this.pendingManualQuery = false;
         this.isEegStreamExpected = true;
         this.currentError = null;
@@ -279,8 +282,11 @@ class HardwareErrorTracker {
             this.currentError = null;
         }
         else if (lower.includes('eeg_data_on:1') || lower.includes('eeg_data_on=1')) {
+            const wasExpected = this.isEegStreamExpected;
             this.isEegStreamExpected = true;
-            this.hasReignitedInCurrentStall = false;
+            if (!wasExpected && !this.isDispatchingReignite) {
+                this.hasReignitedInCurrentStall = false;
+            }
         }
     }
     onOutgoingBinaryOpCode(opCode) {
@@ -289,8 +295,11 @@ class HardwareErrorTracker {
             this.currentError = null;
         }
         else if (opCode === 0x15 || opCode === 0x17) {
+            const wasExpected = this.isEegStreamExpected;
             this.isEegStreamExpected = true;
-            this.hasReignitedInCurrentStall = false;
+            if (!wasExpected && !this.isDispatchingReignite) {
+                this.hasReignitedInCurrentStall = false;
+            }
         }
     }
     onAsciiResponse(asciiResponse, deviceAddress, nowMs = Date.now()) {
@@ -381,7 +390,13 @@ class HardwareErrorTracker {
             this.currentError?.type !== 'EEG_MODULE_DISCONNECTED' &&
             readyToReignite) {
             this.hasReignitedInCurrentStall = true;
-            onReignite();
+            this.isDispatchingReignite = true;
+            try {
+                onReignite();
+            }
+            finally {
+                this.isDispatchingReignite = false;
+            }
         }
         const hasQueriedAfterWarmup = this.lastEerQueryTimeMs >= this.sessionReadyTimeMs + HardwareErrorTracker.MIN_CONNECTED_FOR_EER_QUERY_MS;
         if (canQueryEerNow &&
@@ -414,7 +429,7 @@ HardwareErrorTracker.NO_DATA_TIMEOUT_MS = 6500;
 HardwareErrorTracker.NO_DATA_GRACE_AFTER_EER_QUERY_MS = 2000;
 HardwareErrorTracker.NO_DATA_REPEAT_THROTTLE_MS = 10000;
 HardwareErrorTracker.UNSTABLE_CLEAR_HOLD_MS = 5000;
-HardwareErrorTracker.EER_REGEX = /(?:^|[;,\s])eer\s*:\s*(\d+)/i;
+HardwareErrorTracker.EER_REGEX = /(?:^|[;,\s])(?:eer|err)\s*:\s*(\d+)/i;
 
 /**
  * 检查当前浏览器环境是否支持 Web Bluetooth API
@@ -1000,7 +1015,7 @@ class WebBluetoothConnection {
         let handledAsAscii = false;
         try {
             const text = ab2str(bytes).trim();
-            if (/^(battery:\d+|version:[^\s,;]+|sn:[^\s,;]+|mems_on:[01]|eeg_data_on:[01]|eeg_data_rate:\d+|eer:\d+|zk_[^\s,;]+)/i.test(text) || /(?:^|[;,\s])eer\s*:\s*\d+/i.test(text)) {
+            if (/^(battery:\d+|version:[^\s,;]+|sn:[^\s,;]+|mems_on:[01]|eeg_data_on:[01]|eeg_data_rate:\d+|(?:eer|err):\d+|zk_[^\s,;]+)/i.test(text) || /(?:^|[;,\s])(?:eer|err)\s*:\s*\d+/i.test(text)) {
                 handledAsAscii = true;
                 logger.info(`[硬件 ASCII 回包] <- "${text}"`);
                 this.onCommandResponse?.(text);
