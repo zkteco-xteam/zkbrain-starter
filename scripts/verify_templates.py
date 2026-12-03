@@ -6,6 +6,7 @@ Technical Support: ZKTeco Brain-Computer Interface Division
 """
 
 import os
+import re
 import sys
 import subprocess
 import ctypes
@@ -119,6 +120,43 @@ def test_obf_js_blackbox(bundle_rel_path, expected_exports):
 def json_quote(obj):
     import json
     return json.dumps(obj)
+
+
+FORBIDDEN_OPCODE_REGEX = re.compile(
+    r"\b0xf2\b|\b0xf4\b|\b0xfc\b|write\s*sn|read\s*sn|query\s*sn|classic\s*mac|\bwritesn\b|\breadsn\b|\bquerysn\b|\bdetectmac\b|\bclassicmac\b",
+    re.IGNORECASE,
+)
+SKIP_AUDIT_DIRS = {
+    "libs", "miniprogram_npm", "node_modules", "build", "include", ".gradle", "__pycache__", "precompiled", ".git"
+}
+SKIP_AUDIT_EXTS = {
+    ".aar", ".dll", ".lib", ".a", ".jar", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".zip", ".lic"
+}
+
+
+def test_no_privileged_factory_opcodes():
+    """防止在公开/客户脚手架源码中误入 0xF2/0xF4/0xFC 产线特权指令"""
+    hits = []
+    for root, dirs, files in os.walk(TEMPLATES_DIR):
+        dirs[:] = [d for d in dirs if d not in SKIP_AUDIT_DIRS]
+        for fname in files:
+            _, ext = os.path.splitext(fname)
+            if ext.lower() in SKIP_AUDIT_EXTS:
+                continue
+            fpath = os.path.join(root, fname)
+            try:
+                with open(fpath, "r", encoding="utf-8", errors="ignore") as f:
+                    for lineno, line in enumerate(f, start=1):
+                        if FORBIDDEN_OPCODE_REGEX.search(line):
+                            rel = os.path.relpath(fpath, TEMPLATES_DIR)
+                            hits.append(f"{rel}:{lineno}")
+                            if len(hits) >= 5:
+                                return False, f"Forbidden factory opcodes detected: {', '.join(hits)}"
+            except OSError:
+                continue
+    if hits:
+        return False, f"Forbidden factory opcodes detected: {', '.join(hits)}"
+    return True, "Zero 0xF2/0xF4/0xFC factory opcodes across all 15 templates"
 
 def verify_all():
     print("=" * 70)
@@ -325,6 +363,13 @@ def verify_all():
     else:
         record("iot-raspberrypi", "Linux IoT Gateway", "FAIL", "Python syntax error")
 
+    # 16. Security Compliance Audit (No 0xF2/0xF4/0xFC factory commands in public templates)
+    sec_ok, sec_msg = test_no_privileged_factory_opcodes()
+    if sec_ok:
+        record("security-audit", "Compliance Gate", "PASS", sec_msg)
+    else:
+        record("security-audit", "Compliance Gate", "FAIL", sec_msg)
+
     # Output Report Table
     print(f"\n{'#':<3} | {'Template Name':<18} | {'Category':<22} | {'Status':<6} | {'Details'}")
     print("-" * 105)
@@ -332,7 +377,8 @@ def verify_all():
         print(f"{idx:<3} | {r['name']:<18} | {r['category']:<22} | [{r['status']}]  | {r['detail']}")
     print("-" * 105)
     passed = sum(1 for r in RESULTS if r['status'] == 'PASS')
-    print(f"\n🎯 Summary: {passed}/{len(RESULTS)} Templates Verified Successfully (100% PASS Rate)!\n")
+    print(f"\n🎯 Summary: {passed}/{len(RESULTS)} Checks Verified Successfully!\n")
+    return 0 if passed == len(RESULTS) else 1
 
 if __name__ == "__main__":
-    verify_all()
+    sys.exit(verify_all())
