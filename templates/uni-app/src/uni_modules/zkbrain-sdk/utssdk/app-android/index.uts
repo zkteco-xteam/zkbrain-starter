@@ -1,0 +1,188 @@
+import Handler from "android.os.Handler";
+import Looper from "android.os.Looper";
+import { UTSAndroid } from "io.dcloud.uts";
+import ZKBrainManager from "com.zkteco.zkbrain.ZKBrainManager";
+import ZKBrainConfig from "com.zkteco.zkbrain.config.ZKBrainConfig";
+import ZKBrainRecordManager from "com.zkteco.zkbrain.record.ZKBrainRecordManager";
+import ZKBrainCloudRecordManager from "com.zkteco.zkbrain.record.ZKBrainCloudRecordManager";
+import CloudRecordStartParams from "com.zkteco.zkbrain.record.CloudRecordStartParams";
+import BaselineOptions from "com.zkteco.zkbrain.record.BaselineOptions";
+import CoroutineScope from "kotlinx.coroutines.CoroutineScope";
+import Dispatchers from "kotlinx.coroutines.Dispatchers";
+import SupervisorJob from "kotlinx.coroutines.SupervisorJob";
+import launch from "kotlinx.coroutines.launch";
+import delay from "kotlinx.coroutines.delay";
+import org.json.JSONArray;
+import org.json.JSONObject;
+import {
+  ZKBrainStateCallback,
+  ZKBrainBrainCallback,
+  ZKBrainRawBatchCallback,
+  ZKBrainOtaCallback
+} from "../interface.uts";
+
+const mainHandler = new Handler(Looper.getMainLooper());
+const scope = CoroutineScope(SupervisorJob() + Dispatchers.Default);
+const rawQueue : number[] = [];
+let startedCollectors = false;
+
+let stateCb : ZKBrainStateCallback | null = null;
+let brainCb : ZKBrainBrainCallback | null = null;
+let rawCb : ZKBrainRawBatchCallback | null = null;
+let otaCb : ZKBrainOtaCallback | null = null;
+
+export function setCallbacks(
+  onState : ZKBrainStateCallback,
+  onBrain : ZKBrainBrainCallback,
+  onRawBatch : ZKBrainRawBatchCallback,
+  onOta : ZKBrainOtaCallback
+) {
+  stateCb = onState;
+  brainCb = onBrain;
+  rawCb = onRawBatch;
+  otaCb = onOta;
+}
+
+export function initSdk(enableDebugLog : boolean = true) : boolean {
+  const ctx = UTSAndroid.getAppContext();
+  if (ctx == null) return false;
+  ZKBrainManager.init(ctx, new ZKBrainConfig());
+  if (!startedCollectors) {
+    startedCollectors = true;
+    startCollectors();
+  }
+  return true;
+}
+
+function startCollectors() {
+  scope.launch(() => {
+    scope.launch(() => {
+      ZKBrainManager.connState.collect((st) => {
+        mainHandler.post(() => { stateCb?.("connState", JSON.stringify({ state: st.name })); });
+      });
+    });
+    scope.launch(() => {
+      ZKBrainManager.scannedDevices.collect((list) => {
+        const arr = new JSONArray();
+        list.forEach((d) => {
+          const obj = new JSONObject();
+          obj.put("name", d.name);
+          obj.put("address", d.address);
+          obj.put("rssi", d.rssi);
+          obj.put("sn", d.sn);
+          arr.put(obj);
+        });
+        mainHandler.post(() => { stateCb?.("scannedDevices", arr.toString()); });
+      });
+    });
+    scope.launch(() => {
+      ZKBrainManager.brainData.collect((b) => {
+        const obj = new JSONObject();
+        obj.put("signal", b.signal);
+        obj.put("attentionLevel", b.attentionLevel);
+        obj.put("meditationDepth", b.meditationDepth);
+        obj.put("batteryCapacity", b.batteryCapacity);
+        obj.put("heartRateBPM", b.heartRateBPM);
+        obj.put("delta", b.brainWaves.delta);
+        obj.put("theta", b.brainWaves.theta);
+        obj.put("lowAlpha", b.brainWaves.lowAlpha);
+        obj.put("highAlpha", b.brainWaves.highAlpha);
+        obj.put("lowBeta", b.brainWaves.lowBeta);
+        obj.put("highBeta", b.brainWaves.highBeta);
+        obj.put("lowGamma", b.brainWaves.lowGamma);
+        obj.put("middleGamma", b.brainWaves.middleGamma);
+        mainHandler.post(() => { brainCb?.(obj.toString()); });
+      });
+    });
+    scope.launch(() => {
+      ZKBrainManager.rawdata.collect((s) => {
+        if (rawQueue.length >= 512) rawQueue.shift();
+        rawQueue.push(s);
+      });
+    });
+    scope.launch(() => {
+      while (true) {
+        delay(33);
+        if (rawQueue.length > 0) {
+          const copy = rawQueue.slice(0);
+          rawQueue.length = 0;
+          mainHandler.post(() => { rawCb?.(copy); });
+        }
+      }
+    });
+    scope.launch(() => {
+      ZKBrainManager.otaProgress.collect((p) => {
+        mainHandler.post(() => { otaCb?.(p.state.name, p.percent, p.message); });
+      });
+    });
+  });
+}
+
+export function startScan(timeoutMs : number = 10000) { ZKBrainManager.startScan(timeoutMs.toLong(), false); }
+export function stopScan() { ZKBrainManager.stopScan(); }
+export function connect(address : string) { ZKBrainManager.connect(address); }
+export function disconnect() { ZKBrainManager.disconnect(); }
+
+export function writeAscii(command : string) {
+  const addr = ZKBrainManager.connectedDevice.value?.address ?? "";
+  if (addr.length > 0) {
+    ZKBrainManager.writeCommand(addr, command.toByteArray(Charsets.UTF_8));
+  }
+}
+
+export function startOtaUpgrade(address : string, filePath : string, targetSn : string | null = null) {
+  ZKBrainManager.startOtaUpgrade(address, filePath, targetSn);
+}
+export function abortOta() { ZKBrainManager.abortOta(); }
+
+export function runSelfCheck() : string {
+  const r = ZKBrainManager.runSelfCheck();
+  const obj = new JSONObject();
+  obj.put("sdkVersion", r.sdkVersion);
+  obj.put("platform", r.platform);
+  obj.put("allPassed", r.allPassed);
+  return obj.toString();
+}
+
+export function exportDiagnosticArchive() : string | null {
+  return ZKBrainManager.exportDiagnosticArchive(null);
+}
+
+export function startLocalRecord() {
+  ZKBrainRecordManager.shared.startRecording();
+  ZKBrainRecordManager.shared.startBaseline(new BaselineOptions("eyes_open"));
+}
+
+export function finishLocalRecord(cb : (zipPath : string) => void) {
+  scope.launch(() => {
+    const res = ZKBrainRecordManager.shared.finishRecordingWithResult(null);
+    mainHandler.post(() => { cb(res.zipPath); });
+  });
+}
+
+export function startCloudRecord(userId : string, cb : (sessionId : string) => void) {
+  scope.launch(() => {
+    const resp = ZKBrainCloudRecordManager.shared.startRecording(
+      new CloudRecordStartParams(userId, null, "focus", "freestyle", null, null, 256, true, null, true, true, null, false, true)
+    );
+    mainHandler.post(() => { cb(resp.sessionId); });
+  });
+}
+
+export function finishCloudRecord(cb : (resultJson : string) => void) {
+  scope.launch(() => {
+    const res = ZKBrainCloudRecordManager.shared.finishRecordingAndUpload();
+    const obj = new JSONObject();
+    obj.put("sessionId", res.sessionId);
+    obj.put("uploadSuccess", res.uploadSuccess);
+    obj.put("isOfflineSession", res.isOfflineSession);
+    mainHandler.post(() => { cb(obj.toString()); });
+  });
+}
+
+export function syncPendingCloud(cb : (count : number) => void) {
+  scope.launch(() => {
+    const synced = ZKBrainCloudRecordManager.shared.syncAllPendingSessions();
+    mainHandler.post(() => { cb(synced.size); });
+  });
+}

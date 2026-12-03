@@ -1,0 +1,15 @@
+{
+  "abis": ["armeabi-v7a", "arm64-v8a"],
+  "minSdkVersion": 26,
+  "dependencies": [
+    "no.nordicsemi.android.kotlin.ble:scanner:1.0.1",
+    "no.nordicsemi.android.kotlin.ble:client:1.0.1",
+    "no.nordicsemi.android.kotlin.ble:core:1.0.1",
+    "no.nordicsemi.android:dfu:2.4.2",
+    "co.touchlab:kermit:2.0.4",
+    "com.squareup.okio:okio:3.17.0",
+    "org.korge:korlibs-crypto:6.1.0",
+    "org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3",
+    "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"
+  ]
+}

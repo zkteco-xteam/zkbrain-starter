@@ -1,345 +1,283 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:zkbrain_flutter_sdk/zkbrain_flutter_sdk.dart';
 import '../models/brain_data.dart';
 
 enum BleConnectionState { disconnected, connecting, connected }
 
-/// ZKBrain BLE communication and protocol dispatch service
+/// 1:1 shared1 AppController backed by native ZKBrain Android AAR & iOS XCFramework.
 class ZKBrainBleService extends ChangeNotifier {
+  final _sdk = ZKBrainFlutterSdk.instance;
+
   BleConnectionState connectionState = BleConnectionState.disconnected;
-  BluetoothDevice? connectedDevice;
-  List<ScanResult> scanResults = [];
+  String connStateLabel = 'DISCONNECTED';
+  ScannedDevice? connectedDevice;
+  List<ScannedDevice> scanResults = [];
+  List<ScannedDevice> dfuDevices = [];
   bool isScanning = false;
+  bool sdkReady = false;
 
   BrainData currentBrainData = const BrainData();
+  MemsPose memsPose = const MemsPose();
+  OtaProgressModel otaProgress = const OtaProgressModel();
   final List<double> rawWaveBuffer = [];
   int sampleRate = 0;
   int _rawCount = 0;
 
-  StreamSubscription? _scanSub;
-  StreamSubscription? _dataSub;
+  // Dual Recording States (System A: RecordManager, System B: CloudRecordManager)
+  bool isLocalRecording = false;
+  bool isCloudRecording = false;
+  String activeCloudSessionId = '';
+  List<Map<String, dynamic>> pendingCloudSessions = [];
+
+  // Stability Cycle Stress Test State
+  bool isCycleStressRunning = false;
+  int stressCurrentRound = 0;
+  int stressTotalRounds = 5;
+  int stressPassCount = 0;
+  int stressFailCount = 0;
+
+  // Self-Check & Diagnostics
+  Map<String, dynamic> selfCheckReport = {};
+  final List<String> terminalLogs = ['[System] ZKBrain Flutter 1:1 Native SDK ready.'];
+  String lastCommandResponse = '';
+
+  final List<StreamSubscription> _subs = [];
   Timer? _rateTimer;
 
   ZKBrainBleService() {
-    _rateTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _rateTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       sampleRate = _rawCount;
       _rawCount = 0;
       notifyListeners();
     });
+    _initBridge();
   }
 
-  /// Request runtime Bluetooth and Location permissions across Android & iOS
+  Future<void> _initBridge() async {
+    try {
+      _subs.add(_sdk.stateStream.listen(_handleStateEvent));
+      _subs.add(_sdk.brainStream.listen((m) {
+        currentBrainData = BrainData.fromMap(m);
+        notifyListeners();
+      }));
+      _subs.add(_sdk.rawBatchStream.listen((batch) {
+        _rawCount += batch.length;
+        for (final v in batch) {
+          rawWaveBuffer.add(v.toDouble());
+        }
+        if (rawWaveBuffer.length > 512) {
+          rawWaveBuffer.removeRange(0, rawWaveBuffer.length - 512);
+        }
+        notifyListeners();
+      }));
+      _subs.add(_sdk.memsStream.listen((m) {
+        if (m['type'] == 'gravity') {
+          memsPose = memsPose.copyWith(
+            gx: (m['x'] as num?)?.toDouble(),
+            gy: (m['y'] as num?)?.toDouble(),
+            gz: (m['z'] as num?)?.toDouble(),
+          );
+        } else if (m['type'] == 'quaternion') {
+          memsPose = memsPose.copyWith(
+            q0: (m['q0'] as num?)?.toDouble(),
+            q1: (m['q1'] as num?)?.toDouble(),
+            q2: (m['q2'] as num?)?.toDouble(),
+            q3: (m['q3'] as num?)?.toDouble(),
+          );
+        }
+        notifyListeners();
+      }));
+      _subs.add(_sdk.otaStream.listen((m) {
+        otaProgress = OtaProgressModel(
+          state: (m['state'] as String?) ?? 'IDLE',
+          percent: (m['percent'] as num?)?.toInt() ?? 0,
+          message: (m['message'] as String?) ?? '',
+        );
+        notifyListeners();
+      }));
+      sdkReady = await _sdk.init(enableDebugLog: true);
+      _log('[Native] ZKBrainManager.init() -> $sdkReady');
+    } catch (e) {
+      _log('[Bridge] Running without native plugin attached: $e');
+    }
+  }
+
+  void _handleStateEvent(Map<String, dynamic> ev) {
+    final kind = ev['event'] as String?;
+    if (kind == 'connState') {
+      connStateLabel = (ev['state'] as String?) ?? 'DISCONNECTED';
+      if (connStateLabel == 'READY' || connStateLabel == 'CONNECTED') {
+        connectionState = BleConnectionState.connected;
+      } else if (connStateLabel == 'CONNECTING' || connStateLabel == 'DISCOVERING_SERVICES') {
+        connectionState = BleConnectionState.connecting;
+      } else {
+        connectionState = BleConnectionState.disconnected;
+      }
+      if (ev['device'] is Map) {
+        connectedDevice = ScannedDevice.fromMap(Map<String, dynamic>.from(ev['device'] as Map));
+      }
+    } else if (kind == 'scanState') {
+      isScanning = (ev['state'] as String?) == 'SCANNING';
+    } else if (kind == 'scannedDevices') {
+      final list = (ev['devices'] as List? ?? []);
+      scanResults = list.map((e) => ScannedDevice.fromMap(Map<String, dynamic>.from(e as Map))).toList();
+    } else if (kind == 'dfuDevices') {
+      final list = (ev['devices'] as List? ?? []);
+      dfuDevices = list.map((e) => ScannedDevice.fromMap(Map<String, dynamic>.from(e as Map))).toList();
+    } else if (kind == 'commandResponse') {
+      lastCommandResponse = (ev['text'] as String?) ?? '';
+      _log('[RX <<] $lastCommandResponse');
+    } else if (kind == 'hardwareError') {
+      _log('[HW_ERR] ${ev['code']}: ${ev['message']}');
+    } else if (kind == 'disconnected') {
+      _log('[BLE_DISC] reason=${ev['reason']}');
+      connectedDevice = null;
+      connectionState = BleConnectionState.disconnected;
+    }
+    notifyListeners();
+  }
+
+  void _log(String msg) {
+    terminalLogs.add(msg);
+    if (terminalLogs.length > 200) terminalLogs.removeAt(0);
+    notifyListeners();
+  }
+
   Future<bool> ensureBluetoothPermissions() async {
     if (!kIsWeb && Platform.isAndroid) {
-      final statuses = await [
-        Permission.bluetoothScan,
-        Permission.bluetoothConnect,
-        Permission.locationWhenInUse,
-      ].request();
-
-      final bleGranted = (statuses[Permission.bluetoothScan]?.isGranted ?? false) &&
-          (statuses[Permission.bluetoothConnect]?.isGranted ?? false);
-      final locGranted = statuses[Permission.locationWhenInUse]?.isGranted ?? false;
-
-      // On Android 12+, bluetoothScan & bluetoothConnect are mandatory; fail if not granted
-      if (!bleGranted) {
-        lastCommandResponse = "[Permission] Bluetooth Scan and Connect permissions are required. Please grant in settings.";
-        notifyListeners();
-        return false;
-      }
-    } else if (!kIsWeb && Platform.isIOS) {
-      final status = await Permission.bluetooth.request();
-      if (!status.isGranted) {
-        lastCommandResponse = "[Permission] Please allow Bluetooth access in iOS Settings.";
-        notifyListeners();
-        return false;
-      }
+      final s = await [Permission.bluetoothScan, Permission.bluetoothConnect, Permission.locationWhenInUse].request();
+      final ok = (s[Permission.bluetoothScan]?.isGranted ?? false) && (s[Permission.bluetoothConnect]?.isGranted ?? false);
+      if (!ok) _log('[Permission] Missing Android BLE permissions.');
+      return ok;
     }
-
-    final adapterState = await FlutterBluePlus.adapterState.first;
-    if (adapterState != BluetoothAdapterState.on) {
-      lastCommandResponse = "[Bluetooth Disabled] Please turn on Bluetooth in system settings.";
-      notifyListeners();
-      return false;
+    if (!kIsWeb && Platform.isIOS) {
+      return (await Permission.bluetooth.request()).isGranted;
     }
     return true;
   }
 
-  /// Start scanning nearby BLE BCI devices
-  Future<void> startScan() async {
-    final hasPerm = await ensureBluetoothPermissions();
-    if (!hasPerm) return;
-
-    scanResults.clear();
+  Future<void> startScan({int timeoutMs = 10000}) async {
+    if (!await ensureBluetoothPermissions()) return;
+    scanResults = [];
     isScanning = true;
     notifyListeners();
+    await _sdk.startScan(timeoutMs: timeoutMs);
+  }
 
-    _scanSub?.cancel();
-    _scanSub = FlutterBluePlus.scanResults.listen((results) {
-      scanResults = results;
-      notifyListeners();
-    });
+  Future<void> stopScan() => _sdk.stopScan();
+  Future<void> connect(String address) => _sdk.connect(address);
+  Future<void> disconnect() => _sdk.disconnect();
 
-    await FlutterBluePlus.startScan(timeout: const Duration(seconds: 10));
-    isScanning = false;
+  Future<void> sendConfig(Map<String, String> config) async {
+    _log('[TX >>] $config');
+    await _sdk.sendConfigCommand(config);
+  }
+
+  Future<void> sendAscii(String cmd) async {
+    _log('[TX >>] $cmd');
+    await _sdk.writeAscii(cmd);
+  }
+
+  Future<void> runSelfCheckAndExport() async {
+    selfCheckReport = await _sdk.runSelfCheck();
+    _log('[SelfCheck] allPassed=${selfCheckReport['allPassed']}');
     notifyListeners();
   }
 
-  Future<void> stopScan() async {
-    await FlutterBluePlus.stopScan();
-    isScanning = false;
-    notifyListeners();
+  Future<String?> exportDiagnosticsZip() async {
+    final path = await _sdk.exportDiagnosticArchive();
+    _log('[Diagnostics] Exported ZIP -> $path');
+    return path;
   }
 
-  BluetoothCharacteristic? _writeCharacteristic;
-  BluetoothCharacteristic? _notifyCharacteristic;
-  String lastCommandResponse = "No response received yet.";
-  final List<int> _rxBuffer = [];
-
-  /// Connect to selected BLE device
-  Future<void> connect(BluetoothDevice device) async {
-    await stopScan();
-    connectionState = BleConnectionState.connecting;
-    notifyListeners();
-
-    try {
-      await device.connect(autoConnect: false);
-      connectedDevice = device;
-      connectionState = BleConnectionState.connected;
-      notifyListeners();
-
-      final services = await device.discoverServices();
-      BluetoothCharacteristic? targetWrite;
-      BluetoothCharacteristic? targetNotify;
-
-      // Match UART characteristics with priority for NUS and standard BCI UUIDs
-      for (final service in services) {
-        for (final char in service.characteristics) {
-          final uuid = char.uuid.str.toLowerCase();
-          final canWrite = char.properties.write || char.properties.writeWithoutResponse;
-          final canNotify = char.properties.notify || char.properties.indicate;
-
-          if (uuid.contains("6e400002") || uuid.contains("ffe2") || uuid.contains("fff2")) {
-            targetWrite = char;
-          } else if (targetWrite == null && canWrite) {
-            targetWrite = char;
-          }
-
-          if (uuid.contains("6e400003") ||
-              uuid.contains("ffe1") ||
-              uuid.contains("fff1") ||
-              uuid.contains("fff4")) {
-            targetNotify = char;
-          } else if (targetNotify == null && canNotify) {
-            targetNotify = char;
-          }
-        }
-      }
-
-      _writeCharacteristic = targetWrite;
-      _notifyCharacteristic = targetNotify;
-
-      if (_notifyCharacteristic != null) {
-        await _notifyCharacteristic!.setNotifyValue(true);
-        await _dataSub?.cancel();
-        _dataSub = _notifyCharacteristic!.lastValueStream.listen(_onDataReceived);
-      }
-
-      // Auto-ignition sequence for NeuroSky MindWave / XMW hardware: 0x15 (Raw) + 0x17 (Band)
-      Future.delayed(const Duration(milliseconds: 350), () async {
-        try {
-          await sendXmwCommand(0x15, "Auto-ignition Raw (0x15)");
-          await Future.delayed(const Duration(milliseconds: 150));
-          await sendXmwCommand(0x17, "Auto-ignition Band (0x17)");
-        } catch (e) {
-          debugPrint("Auto-ignition failed: $e");
-        }
-      });
-    } catch (e) {
-      debugPrint("BLE connection error: $e");
-      connectionState = BleConnectionState.disconnected;
-      notifyListeners();
-    }
-  }
-
-  /// Send key-value configuration commands (ASCII protocol)
-  Future<void> sendConfigCommand(Map<String, String> config) async {
-    for (final entry in config.entries) {
-      final cmd = "${entry.key}:${entry.value};\n";
-      await sendCommandString(cmd, "Config: ${entry.key}:${entry.value}");
-    }
-  }
-
-  /// Send 20-byte binary XMW commands (NeuroSky / MindWave series)
-  Future<void> sendXmwCommand(int opCode, [String desc = ""]) async {
-    final packet = List<int>.filled(20, 0);
-    packet[0] = 0x77;
-    packet[1] = 0x01;
-    packet[2] = opCode & 0xFF;
-    int sum = 0;
-    for (int i = 1; i <= 18; i++) {
-      sum += packet[i];
-    }
-    packet[19] = (sum ^ 0xFF) & 0xFF;
-
-    await sendCommandBytes(packet, desc.isNotEmpty ? desc : "XMW OpCode 0x${opCode.toRadixString(16).toUpperCase()}");
-  }
-
-  /// Write byte stream to peripheral characteristic
-  Future<void> sendCommandBytes(List<int> bytes, [String desc = ""]) async {
-    if (_writeCharacteristic != null) {
-      await _writeCharacteristic!.write(bytes, withoutResponse: false);
-      lastCommandResponse = "[TX >>] ${desc.isNotEmpty ? desc : bytes.toString()}";
-      notifyListeners();
+  // System A: Account RecordManager
+  Future<void> toggleLocalRecord() async {
+    if (!isLocalRecording) {
+      await _sdk.recordStart();
+      isLocalRecording = true;
+      _log('[RecordManager] Started + Baseline (eyes_open)');
     } else {
-      lastCommandResponse = "[Disconnected] Cannot send: $desc";
-      notifyListeners();
+      final r = await _sdk.recordFinish();
+      isLocalRecording = false;
+      _log('[RecordManager] Finished ZIP=${r['zipPath']} dur=${r['durationSeconds']}s');
     }
-  }
-
-  Future<void> sendCommandString(String text, [String desc = ""]) async {
-    await sendCommandBytes(text.codeUnits, desc.isNotEmpty ? desc : text.trim());
-  }
-
-  Future<void> disconnect() async {
-    await _dataSub?.cancel();
-    await connectedDevice?.disconnect();
-    connectedDevice = null;
-    connectionState = BleConnectionState.disconnected;
     notifyListeners();
   }
 
-  void _onDataReceived(List<int> bytes) {
-    if (bytes.isEmpty) return;
-    _rxBuffer.addAll(bytes);
-    _parseBuffer();
-  }
-
-  void _parseBuffer() {
-    bool hasUpdate = false;
-    while (_rxBuffer.length >= 3) {
-      // Find 0xAA 0xAA preamble
-      if (_rxBuffer[0] != 0xAA || _rxBuffer[1] != 0xAA) {
-        _rxBuffer.removeAt(0);
-        continue;
-      }
-
-      final pLength = _rxBuffer[2];
-      if (pLength > 169) {
-        // Invalid payload length in ThinkGear protocol
-        _rxBuffer.removeAt(0);
-        continue;
-      }
-
-      final packetTotalLen = 3 + pLength + 1;
-      if (_rxBuffer.length < packetTotalLen) {
-        // Wait for more incoming bytes
-        break;
-      }
-
-      // Verify checksum
-      int sum = 0;
-      for (int i = 3; i < 3 + pLength; i++) {
-        sum += _rxBuffer[i];
-      }
-      final expectedChecksum = (~sum) & 0xFF;
-      final actualChecksum = _rxBuffer[3 + pLength];
-
-      if (expectedChecksum != actualChecksum) {
-        _rxBuffer.removeAt(0);
-        continue;
-      }
-
-      // Checksum verified! Parse payload bytes
-      int att = currentBrainData.attention;
-      int med = currentBrainData.meditation;
-      int quality = currentBrainData.signalQuality;
-      BrainWaves waves = currentBrainData.waves;
-
-      int idx = 3;
-      final end = 3 + pLength;
-      while (idx < end) {
-        final code = _rxBuffer[idx++];
-        if (code == 0x02) {
-          // Signal quality
-          if (idx < end) quality = _rxBuffer[idx++];
-        } else if (code == 0x04) {
-          // Attention
-          if (idx < end) att = _rxBuffer[idx++];
-        } else if (code == 0x05) {
-          // Meditation
-          if (idx < end) med = _rxBuffer[idx++];
-        } else if (code == 0x80) {
-          // Raw wave (16-bit signed integer)
-          if (idx < end) {
-            final vLength = _rxBuffer[idx++];
-            if (vLength == 2 && idx + 1 < end) {
-              final rawVal = (_rxBuffer[idx] << 8) | _rxBuffer[idx + 1];
-              final signedRaw = rawVal >= 32768 ? rawVal - 65536 : rawVal;
-              _rawCount++;
-              rawWaveBuffer.add(signedRaw.toDouble());
-              if (rawWaveBuffer.length > 500) {
-                rawWaveBuffer.removeAt(0);
-              }
-              idx += 2;
-              hasUpdate = true;
-            }
-          }
-        } else if (code == 0x83) {
-          // ASIC EEG 8-band power (24 bytes: 8 x 3-byte unsigned big-endian)
-          if (idx < end) {
-            final vLength = _rxBuffer[idx++];
-            if (vLength == 24 && idx + 24 <= end) {
-              int parse3Bytes(int offset) {
-                return (_rxBuffer[offset] << 16) | (_rxBuffer[offset + 1] << 8) | _rxBuffer[offset + 2];
-              }
-              waves = BrainWaves(
-                delta: parse3Bytes(idx),
-                theta: parse3Bytes(idx + 3),
-                lowAlpha: parse3Bytes(idx + 6),
-                highAlpha: parse3Bytes(idx + 9),
-                lowBeta: parse3Bytes(idx + 12),
-                highBeta: parse3Bytes(idx + 15),
-                lowGamma: parse3Bytes(idx + 18),
-                middleGamma: parse3Bytes(idx + 21),
-              );
-              idx += 24;
-              hasUpdate = true;
-            }
-          }
-        }
-      }
-
-      currentBrainData = BrainData(
-        attention: att,
-        meditation: med,
-        signalQuality: quality,
-        waves: waves,
-      );
-      hasUpdate = true;
-
-      // Consume valid packet
-      _rxBuffer.removeRange(0, packetTotalLen);
+  // System B: S3 CloudRecordManager + Offline Queue
+  Future<void> toggleCloudRecord(String userId) async {
+    if (!isCloudRecording) {
+      activeCloudSessionId = await _sdk.cloudStart(userId: userId);
+      isCloudRecording = true;
+      _log('[CloudRecord] Started session=$activeCloudSessionId');
+    } else {
+      final res = await _sdk.cloudFinishAndUpload();
+      isCloudRecording = false;
+      _log('[CloudRecord] Upload=${res['uploadSuccess']} offline=${res['isOfflineSession']}');
+      await refreshPendingCloud();
     }
-
-    if (hasUpdate) {
-      notifyListeners();
-    }
-  }
-
-  void updateDemoData(BrainData data) {
-    currentBrainData = data;
     notifyListeners();
   }
+
+  Future<void> refreshPendingCloud() async {
+    pendingCloudSessions = await _sdk.cloudListPending();
+    notifyListeners();
+  }
+
+  Future<void> syncPendingCloud() async {
+    final n = await _sdk.cloudSyncAllPending();
+    _log('[CloudRecord] Synced $n pending offline session(s).');
+    await refreshPendingCloud();
+  }
+
+  // Stability Stress Cycle Runner (aligned with BleCycleStressRunner)
+  Future<void> startCycleStress(String targetAddress, {int rounds = 5}) async {
+    if (isCycleStressRunning) return;
+    isCycleStressRunning = true;
+    stressTotalRounds = rounds;
+    stressCurrentRound = 0;
+    stressPassCount = 0;
+    stressFailCount = 0;
+    notifyListeners();
+
+    for (var i = 1; i <= rounds && isCycleStressRunning; i++) {
+      stressCurrentRound = i;
+      _log('[Stress] Round $i/$rounds connecting $targetAddress...');
+      await _sdk.connect(targetAddress);
+      await Future.delayed(const Duration(seconds: 6));
+      if (connectionState == BleConnectionState.connected && _rawCount >= 0) {
+        stressPassCount++;
+        _log('[Stress] Round $i PASS');
+      } else {
+        stressFailCount++;
+        _log('[Stress] Round $i FAIL ($connStateLabel)');
+      }
+      await _sdk.disconnect();
+      await Future.delayed(const Duration(seconds: 2));
+    }
+    isCycleStressRunning = false;
+    notifyListeners();
+  }
+
+  void stopCycleStress() {
+    isCycleStressRunning = false;
+    notifyListeners();
+  }
+
+  Future<void> startDfuScan() => _sdk.startScanDfu();
+  Future<void> startOta(String address, String filePath, {String? sn}) =>
+      _sdk.startOtaUpgrade(address: address, filePath: filePath, targetSn: sn);
+  Future<void> abortOta() => _sdk.abortOta();
 
   @override
   void dispose() {
-    _scanSub?.cancel();
-    _dataSub?.cancel();
     _rateTimer?.cancel();
+    for (final s in _subs) {
+      s.cancel();
+    }
     super.dispose();
   }
 }

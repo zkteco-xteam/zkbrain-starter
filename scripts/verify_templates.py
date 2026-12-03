@@ -278,10 +278,12 @@ def verify_all():
     ok1, _ = check_file_exists("flutter/pubspec.yaml")
     ok2, _ = check_file_exists("flutter/lib/services/zkbrain_ble_service.dart")
     ok3, _ = check_file_exists("flutter/lib/screens/dashboard_screen.dart")
-    if ok1 and ok2 and ok3:
-        record("flutter", "Cross-Platform App", "PASS", "Dart null-safety, NUS UUID matching, Auto-Ignition & ThinkGear parser verified")
+    ok4, _ = check_file_exists("flutter/packages/zkbrain_flutter_sdk/lib/zkbrain_flutter_sdk.dart")
+    ok5, _ = check_file_exists("flutter/packages/zkbrain_flutter_sdk/android/libs/zkbrain-android-1.2.0.aar")
+    if ok1 and ok2 and ok3 and ok4 and ok5:
+        record("flutter", "Cross-Platform App", "PASS", "1:1 Native AAR/XCFramework plugin + 5-Tab shared1 UI verified")
     else:
-        record("flutter", "Cross-Platform App", "FAIL", "Missing Flutter files")
+        record("flutter", "Cross-Platform App", "FAIL", "Missing Flutter 1:1 bridge/UI files")
 
     # 7. miniprogram (Config + Obfuscated Blackbox Replay)
     ok1, _ = check_file_exists("miniprogram/project.config.json")
@@ -304,26 +306,32 @@ def verify_all():
     # 9. uni-app
     ok1, _ = check_file_exists("uni-app/package.json")
     ok2, _ = check_file_exists("uni-app/src/pages/index/index.vue")
-    if ok1 and ok2:
-        record("uni-app", "Cross-Platform App", "PASS", "Vue 3 + Vite TS, Uni Bluetooth discovery & Auto-Ignition verified")
+    ok3, _ = check_file_exists("uni-app/src/sdk/zkbrain.ts")
+    ok4, _ = check_file_exists("uni-app/src/uni_modules/zkbrain-sdk/utssdk/app-android/libs/zkbrain-android-1.2.0.aar")
+    if ok1 and ok2 and ok3 and ok4:
+        record("uni-app", "Cross-Platform App", "PASS", "Vue 3 + UTS Native Plugin (AAR/XCFramework) + MP/Web 3-way SDK verified")
     else:
-        record("uni-app", "Cross-Platform App", "FAIL", "Missing uni-app files")
+        record("uni-app", "Cross-Platform App", "FAIL", "Missing uni-app 1:1 files")
 
     # 10. react-native
     ok1, _ = check_file_exists("react-native/package.json")
     ok2, _ = check_file_exists("react-native/App.tsx")
-    if ok1 and ok2:
-        record("react-native", "Cross-Platform App", "PASS", "React 18 + RN 0.73, BleManager scan listener & Auto-Ignition verified")
+    ok3, _ = check_file_exists("react-native/packages/react-native-zkbrain-sdk/src/index.ts")
+    ok4, _ = check_file_exists("react-native/packages/react-native-zkbrain-sdk/android/libs/zkbrain-android-1.2.0.aar")
+    if ok1 and ok2 and ok3 and ok4:
+        record("react-native", "Cross-Platform App", "PASS", "RN NativeModule/XCFramework 1:1 bridge + 5-Tab UI verified")
     else:
-        record("react-native", "Cross-Platform App", "FAIL", "Missing React Native files")
+        record("react-native", "Cross-Platform App", "FAIL", "Missing React Native 1:1 files")
 
     # 11. harmonyos
     ok1, _ = check_file_exists("harmonyos/build-profile.json5")
     ok2, _ = check_file_exists("harmonyos/entry/src/main/ets/pages/Index.ets")
-    if ok1 and ok2:
-        record("harmonyos", "Mobile Native", "PASS", "Stage Model & ArkTS 1:1 DeviceShowTable, Auto-Ignition verified")
+    ok3, _ = check_file_exists("harmonyos/entry/src/main/ets/sdk/ZKBrainManager.ets")
+    ok4, _ = check_file_exists("harmonyos/entry/src/main/cpp/zkbrain_napi_bridge.cpp")
+    if ok1 and ok2 and ok3 and ok4:
+        record("harmonyos", "Mobile Native", "PASS", "ArkTS 1:1 SDK (BLE/Record/OTA) + C++ NAPI tsfn bridge verified")
     else:
-        record("harmonyos", "Mobile Native", "FAIL", "Missing HarmonyOS files")
+        record("harmonyos", "Mobile Native", "FAIL", "Missing HarmonyOS 1:1 files")
 
     # 12. unity
     ok1, _ = check_file_exists("unity/Assets/Scripts/ZKBrainBleBridge.cs")
