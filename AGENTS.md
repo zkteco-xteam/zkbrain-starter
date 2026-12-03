@@ -45,3 +45,21 @@
 4. **SDK 核心修改联动模板同步铁律**：
    - 当对主工程任何端侧 SDK 核心（如 `zkbrain/`、`zkbrain-miniprogram-sdk/`、C++ 底层解析器、Windows DLL 等）进行任何修改或升级后，**必须主动判断并同步更新 15 款模板中对应的商业版 SDK 产物与依赖**；
    - 每次同步后执行 `python scripts/verify_templates.py` 确保 15/15 模板全绿，并自动同步至发布目录 `D:/Android/sdk_demo/zkbrain-starter`。严禁改了 SDK 却遗漏同步更新模板。
+
+---
+
+## 4. 真实工具链编译质检与 API 语义防呆门禁（杜绝伪全绿与低级 API 拼写错误）
+
+1. **绝对禁止“仅看文件存在”的伪全绿校验**：
+   - 严禁仅凭 `os.path.isfile()` 等文件存在性测试宣称脚手架模板“全绿可用”；
+   - 对 Android 模板（`android-compose` 与 `android-native`），必须真实执行 `./gradlew compileDebugKotlin --no-daemon` 并要求 `BUILD SUCCESSFUL`；
+   - 对前端工程，必须真实执行 AST 语法或 `tsc` 类型审查；对 Python 执行 `py_compile`。
+
+2. **严守 API 签名 SSOT 查表制度（杜绝凭记忆脑补）**：
+   - 编写或重构任何模板时，**必须以 `zkbrain/src/commonMain/kotlin/com/zkteco/zkbrain/ZKBrainManager.kt` 源码为唯一法定契约**；
+   - 严禁凭多端惯性或记忆拼写字段（例如：原始脑电波 flow 是 `ZKBrainManager.rawdata`，严禁写成 `rawWave`；电池电量从 `brainData.batteryCapacity` 获取，严禁臆造不存在的 `ZKBrainManager.battery` 流；`scanState` 是 `ZKBrainScanState` 枚举，严禁写成 `if (scanState)`）。
+
+3. **质检脚本双重防御执行机制**：
+   - `starter-templates/scripts/verify_templates.py` 已集成 **第一层毫秒级违禁 API 语义拦截 + 第二层 Gradle 真实编译执行** 双重门禁；
+   - 任何破坏 API 签名、缺少视图绑定或引入编译错误的模板改动，脚本将立即抛出具体的编译器报错行并标记 `[FAIL]` 阻断交付。
+
