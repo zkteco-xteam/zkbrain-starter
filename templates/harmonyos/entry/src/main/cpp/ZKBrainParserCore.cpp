@@ -43,13 +43,26 @@ ZK_FORCE_INLINE bool check_feature_internal(const char *feature_name) {
   return true;
 }
 
-ZKBrainParserCore::ZKBrainParserCore() {
+struct ZKBrainParserCore::CallbackStorage {
+  ZKBrainParserCore::OnBrainDataCallback onBrainData;
+  ZKBrainParserCore::OnRawWaveCallback onRawWave;
+  ZKBrainParserCore::OnGravityCallback onGravity;
+  ZKBrainParserCore::OnRRIntervalCallback onRRInterval;
+  ZKBrainParserCore::OnQuaternionCallback onQuaternion;
+};
+
+ZKBrainParserCore::ZKBrainParserCore() : m_callbacks(new CallbackStorage()) {
   m_auth_check_tick = 0;
   m_can_raw_eeg = true;
   m_can_attention = true;
   m_can_meditation = true;
   m_can_eeg_power = true;
   reset();
+}
+
+ZKBrainParserCore::~ZKBrainParserCore() {
+  delete m_callbacks;
+  m_callbacks = nullptr;
 }
 
 void ZKBrainParserCore::reset() {
@@ -84,11 +97,12 @@ void ZKBrainParserCore::setCallbacks(OnBrainDataCallback onBrainData,
                                      OnGravityCallback onGravity,
                                      OnRRIntervalCallback onRRInterval,
                                      OnQuaternionCallback onQuaternion) {
-  m_onBrainData = onBrainData;
-  m_onRawWave = onRawWave;
-  m_onGravity = onGravity;
-  m_onRRInterval = onRRInterval;
-  m_onQuaternion = onQuaternion;
+  if (!m_callbacks) return;
+  m_callbacks->onBrainData = onBrainData;
+  m_callbacks->onRawWave = onRawWave;
+  m_callbacks->onGravity = onGravity;
+  m_callbacks->onRRInterval = onRRInterval;
+  m_callbacks->onQuaternion = onQuaternion;
 }
 
 void ZKBrainParserCore::parseBytes(const uint8_t *buffer, int length) {
@@ -329,11 +343,13 @@ void ZKBrainParserCore::parseByte(uint8_t byteValue) {
         parserStatus = 2;
       else
         parserStatus = 1;
-    } else {
+    } else if (payloadBytesReceived < 1024) {
       payloadLength++;
       payload[payloadBytesReceived++] = byteValue;
       if (payloadBytesReceived >= 36)
         parserStatus = 8;
+    } else {
+      parserStatus = 1;
     }
     break;
   case 8:
@@ -343,13 +359,15 @@ void ZKBrainParserCore::parseByte(uint8_t byteValue) {
         parserStatus = 2;
       else
         parserStatus = 1;
-    } else {
+    } else if (payloadBytesReceived < 1024) {
       payloadLength++;
       payload[payloadBytesReceived++] = byteValue;
       if (payloadBytesReceived >= 46) {
         parserStatus = 1;
         parsePacketPayload();
       }
+    } else {
+      parserStatus = 1;
     }
     break;
   case 9:
@@ -382,8 +400,8 @@ void ZKBrainParserCore::parsePacketPayload() {
     float q1 = raw_q1 / 10000.0f;
     float q2 = raw_q2 / 10000.0f;
     float q3 = raw_q3 / 10000.0f;
-    if (m_onQuaternion) {
-      m_onQuaternion(q0, q1, q2, q3);
+    if (m_callbacks && m_callbacks->onQuaternion) {
+      m_callbacks->onQuaternion(q0, q1, q2, q3);
     }
     parserStatus = 1;
     return;
@@ -393,8 +411,8 @@ void ZKBrainParserCore::parsePacketPayload() {
     int16_t pitch = (int16_t)((payload[1] << 8) | payload[2]);
     int16_t roll = (int16_t)((payload[3] << 8) | payload[4]);
     int16_t yaw = (int16_t)((payload[5] << 8) | payload[6]);
-    if (m_onGravity) {
-      m_onGravity(pitch, roll, yaw);
+    if (m_callbacks && m_callbacks->onGravity) {
+      m_callbacks->onGravity(pitch, roll, yaw);
     }
     parserStatus = 1;
     return;
@@ -462,6 +480,10 @@ void ZKBrainParserCore::parsePacketPayload() {
       i += valueBytesLength;
       break;
     case 0x08: {
+      if (i + 9 > payloadLength) {
+        i = payloadLength;
+        break;
+      }
       uint8_t hightVersion = payload[i++];
       hardwareversion = (hightVersion / 16) + (hightVersion % 16) / 10.0;
       intData[5] = payload[i++];
@@ -498,8 +520,8 @@ void ZKBrainParserCore::parsePacketPayload() {
             m_streamMode = 1; // 连续从 ThinkGear 协议中解出 Raw 原始波，自动锁定为自研协议流
           }
         }
-        if (m_can_raw_eeg && m_onRawWave) {
-          m_onRawWave(rawWaveData);
+        if (m_can_raw_eeg && m_callbacks && m_callbacks->onRawWave) {
+          m_callbacks->onRawWave(rawWaveData);
         }
       }
       i += valueBytesLength;
@@ -536,13 +558,7 @@ void ZKBrainParserCore::parsePacketPayload() {
       break;
     }
     case 0x84:
-      if (valueBytesLength == 5)
-        i += valueBytesLength;
-      break;
     case 0x85:
-      if (valueBytesLength == 3)
-        i += valueBytesLength;
-      break;
     default:
       i += valueBytesLength;
       break;
@@ -557,8 +573,8 @@ void ZKBrainParserCore::parsePacketPayload() {
       for (int j = 7; j <= 14; j++)
         intData[j] = 0;
     }
-    if (m_onBrainData) {
-      m_onBrainData(intData, hardwareversion, temperature);
+    if (m_callbacks && m_callbacks->onBrainData) {
+      m_callbacks->onBrainData(intData, hardwareversion, temperature);
     }
   }
   parserStatus = 1;
@@ -578,8 +594,8 @@ void ZKBrainParserCore::parseMindRawPacket(const uint8_t *buffer, int length) {
     if (rawVal > 32768)
       rawVal -= 65536;
     rawVal ^= poison;
-    if (m_can_raw_eeg && m_onRawWave) {
-      m_onRawWave(rawVal);
+    if (m_can_raw_eeg && m_callbacks && m_callbacks->onRawWave) {
+      m_callbacks->onRawWave(rawVal);
     }
   }
 }
@@ -603,7 +619,14 @@ void ZKBrainParserCore::parseCustomFff8Packet(const uint8_t *buffer,
       uint8_t code = buffer[i++];
       if (code == 0)
         break;
-      int len = (code > 127) ? buffer[i++] : 1;
+      int len = 1;
+      if (code > 127) {
+        if (i >= 20)
+          break;
+        len = buffer[i++];
+      }
+      if (len <= 0 || i + len > 20)
+        break;
       switch (code) {
       case 0x02:
         customSignal = buffer[i];
@@ -682,8 +705,8 @@ void ZKBrainParserCore::parseCustomFff8Packet(const uint8_t *buffer,
       intData[13] = customLowGamma;
       intData[14] = customMidGamma;
     }
-    if (m_onBrainData) {
-      m_onBrainData(intData, 0.0, 0.0f);
+    if (m_callbacks && m_callbacks->onBrainData) {
+      m_callbacks->onBrainData(intData, 0.0, 0.0f);
     }
     break;
   }
@@ -712,8 +735,8 @@ void ZKBrainParserCore::parseHRVPacketPayload() {
   checkSum &= 0xFF;
   if (payloadLength >= 3) {
     int crc = payload[payloadLength - 3] & 0xFF;
-    if (!hrv.empty() && checkSum == crc && m_onRRInterval) {
-      m_onRRInterval(hrv.data(), static_cast<int>(hrv.size()));
+    if (!hrv.empty() && checkSum == crc && m_callbacks && m_callbacks->onRRInterval) {
+      m_callbacks->onRRInterval(hrv.data(), static_cast<int>(hrv.size()));
     }
   }
 }

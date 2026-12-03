@@ -67,7 +67,7 @@ static void CallJsRawBatch(napi_env env, napi_value jsCb, void* /*ctx*/, void* d
         for (size_t i = 0; i < batch->size(); ++i) {
             napi_value v;
             napi_create_int32(env, (*batch)[i], &v);
-            napi_set_element(env, arr, i, v);
+            napi_set_element(env, arr, static_cast<uint32_t>(i), v);
         }
         napi_value undef, ret;
         napi_get_undefined(env, &undef);
@@ -116,7 +116,7 @@ static void CallJsRR(napi_env env, napi_value jsCb, void* /*ctx*/, void* data) {
         for (size_t i = 0; i < rr->size(); ++i) {
             napi_value v;
             napi_create_int32(env, (*rr)[i], &v);
-            napi_set_element(env, arr, i, v);
+            napi_set_element(env, arr, static_cast<uint32_t>(i), v);
         }
         napi_value undef, ret;
         napi_get_undefined(env, &undef);
@@ -321,15 +321,21 @@ napi_value ZKBrainParserNapiInit(napi_env env, napi_value exports) {
 }
 
 static napi_module zkbrainModule = {
-    .nm_version = 1,
-    .nm_flags = 0,
-    .nm_filename = nullptr,
-    .nm_register_func = ZKBrainParserNapiInit,
-    .nm_modname = "zkbrain_sec",
-    .nm_priv = nullptr,
-    .reserved = { 0 },
+    1,
+    0,
+    nullptr,
+    ZKBrainParserNapiInit,
+    "zkbrain_sec",
+    nullptr,
+    { nullptr, nullptr, nullptr, nullptr },
 };
 
-extern "C" __attribute__((constructor)) void RegisterZkbrainNapiModule(void) {
+#if defined(_MSC_VER)
+#define ZKBRAIN_CONSTRUCTOR_ATTR
+#else
+#define ZKBRAIN_CONSTRUCTOR_ATTR __attribute__((constructor))
+#endif
+
+extern "C" ZKBRAIN_CONSTRUCTOR_ATTR void RegisterZkbrainNapiModule(void) {
     napi_module_register(&zkbrainModule);
 }

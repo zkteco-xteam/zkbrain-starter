@@ -5,15 +5,21 @@
 #include <functional>
 
 #if defined(_WIN32)
-#define ZKBRAIN_EXPORT __declspec(dllexport)
+#  if defined(ZKBRAIN_BUILD_SHARED)
+#    define ZKBRAIN_EXPORT __declspec(dllexport)
+#  else
+#    define ZKBRAIN_EXPORT __declspec(dllimport)
+#  endif
 #else
-#define ZKBRAIN_EXPORT
+#  define ZKBRAIN_EXPORT
 #endif
 
 class ZKBRAIN_EXPORT ZKBrainParserCore {
 public:
     ZKBrainParserCore();
-    inline ~ZKBrainParserCore() {}
+    ~ZKBrainParserCore();
+    ZKBrainParserCore(const ZKBrainParserCore&) = delete;
+    ZKBrainParserCore& operator=(const ZKBrainParserCore&) = delete;
 
     void parseBytes(const uint8_t* buffer, int length);
     void parseCustomFff8Packet(const uint8_t* buffer, int length);
@@ -34,6 +40,8 @@ public:
                       OnQuaternionCallback onQuaternion = nullptr);
 
 private:
+    struct CallbackStorage;
+
     int parserStatus;
     int payloadLength;
     int payloadBytesReceived;
@@ -69,11 +77,8 @@ private:
     bool m_can_meditation;
     bool m_can_eeg_power;
 
-    OnBrainDataCallback m_onBrainData;
-    OnRawWaveCallback m_onRawWave;
-    OnGravityCallback m_onGravity;
-    OnRRIntervalCallback m_onRRInterval;
-    OnQuaternionCallback m_onQuaternion;
+    // 使用不透明 PIMPL 指针隔离 std::function，消除 MSVC C4251 及跨 DLL CRT ABI 风险
+    CallbackStorage* m_callbacks;
 
     void parseByte(uint8_t byteValue);
     void parsePacketPayload();
