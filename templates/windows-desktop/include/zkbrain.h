@@ -32,19 +32,21 @@ extern "C" {
 /* ========================================================================= */
 
 /**
- * @brief License authorization return status codes (zkbrain_sec_init return values)
+ * @brief Authorization status codes returned by zkbrain_sec_init
+ * @note License-free mode is active in v1.2.0+: passing NULL returns 1024 with all features unlocked.
+ *       Negative codes are retained solely for legacy ABI enum compatibility and do not block execution.
  */
 typedef enum {
-    ZKBRAIN_AUTH_SUCCESS               = 1024,  /**< Authorized successfully, all algorithm features unlocked */
-    ZKBRAIN_AUTH_ERR_NULL_PARAM        = -1,    /**< Null pointer for License string */
-    ZKBRAIN_AUTH_ERR_INVALID_JSON      = -2,    /**< Outer JSON syntax error */
-    ZKBRAIN_AUTH_ERR_MISSING_FIELDS    = -3,    /**< Missing payload or signature fields */
-    ZKBRAIN_AUTH_ERR_SIGNATURE_INVALID = -4,    /**< Digital signature verification failed */
-    ZKBRAIN_AUTH_ERR_PAYLOAD_INVALID   = -5,    /**< Inner payload JSON parsing error */
-    ZKBRAIN_AUTH_ERR_APP_ID_MISMATCH   = -6,    /**< Host application AppID mismatch */
-    ZKBRAIN_AUTH_ERR_DEVICE_MISMATCH   = -7,    /**< Hardware DeviceID not in authorized whitelist */
-    ZKBRAIN_AUTH_ERR_EXPIRED           = -8,    /**< License expired (current time exceeds validUntil) */
-    ZKBRAIN_AUTH_ERR_TIME_TAMPERED     = -9     /**< System clock rollback or anomaly detected */
+    ZKBRAIN_AUTH_SUCCESS               = 1024,  /**< Initialized successfully, all algorithm features unlocked */
+    ZKBRAIN_AUTH_ERR_NULL_PARAM        = -1,    /**< [Legacy compatibility] Null pointer status code */
+    ZKBRAIN_AUTH_ERR_INVALID_JSON      = -2,    /**< [Legacy compatibility] Outer JSON syntax code */
+    ZKBRAIN_AUTH_ERR_MISSING_FIELDS    = -3,    /**< [Legacy compatibility] Missing payload or signature fields */
+    ZKBRAIN_AUTH_ERR_SIGNATURE_INVALID = -4,    /**< [Legacy compatibility] Digital signature code */
+    ZKBRAIN_AUTH_ERR_PAYLOAD_INVALID   = -5,    /**< [Legacy compatibility] Inner payload JSON code */
+    ZKBRAIN_AUTH_ERR_APP_ID_MISMATCH   = -6,    /**< [Legacy compatibility] Host AppID mismatch code */
+    ZKBRAIN_AUTH_ERR_DEVICE_MISMATCH   = -7,    /**< [Legacy compatibility] Hardware DeviceID mismatch code */
+    ZKBRAIN_AUTH_ERR_EXPIRED           = -8,    /**< [Legacy compatibility] Expiration code */
+    ZKBRAIN_AUTH_ERR_TIME_TAMPERED     = -9     /**< [Legacy compatibility] System clock check code */
 } ZKBrainAuthStatus;
 
 /**
@@ -151,10 +153,11 @@ typedef void (*QuaternionCallback)(float q0, float q1, float q2, float q3, void*
 /* ========================================================================= */
 
 /**
- * @brief Initialize SDK security license verification (must be called first)
+ * @brief Initialize SDK runtime and Windows crash protection (recommended once at startup)
+ * @note License-free mode: license.lic is optional and license_json_str may safely be NULL.
  * 
- * @param license_json_str License JSON string (containing payload & signature)
- * @return int Status code: 1024 for success, negative values for errors
+ * @param license_json_str Optional legacy License JSON string (pass NULL when no license file is used)
+ * @return int Always returns 1024 (ZKBRAIN_AUTH_SUCCESS)
  */
 ZK_API int zkbrain_sec_init(const char* license_json_str);
 
@@ -165,16 +168,16 @@ ZK_API int zkbrain_sec_init(const char* license_json_str);
 ZK_API const char* zkbrain_get_app_id();
 
 /**
- * @brief Check if a specific feature is authorized
+ * @brief Check if a specific feature is available (always true in license-free mode)
  * 
  * @param feature_name Feature name: "raw_eeg", "attention", "meditation", "eeg_power", etc.
- * @return true if authorized, false otherwise
+ * @return true
  */
 ZK_API bool zkbrain_sec_has_feature(const char* feature_name);
 
 /**
  * @brief Get authorized device ID whitelist string
- * @return const char* Device string or "*" (all allowed)
+ * @return const char* Returns "*" (all devices allowed)
  */
 ZK_API const char* zkbrain_sec_get_authorized_devices();
 
@@ -183,8 +186,9 @@ ZK_API const char* zkbrain_sec_get_authorized_devices();
 /* ========================================================================= */
 
 /**
- * @brief Create BCI parser instance (requires successful zkbrain_sec_init)
- * @return void* Parser handle or NULL on failure
+ * @brief Create BCI parser instance
+ * @note Works out of the box without a license key; calling zkbrain_sec_init(NULL) once at startup is still recommended to install Windows crash guards.
+ * @return void* Parser handle or NULL on allocation failure
  */
 ZK_API void* zkbrain_parser_create();
 

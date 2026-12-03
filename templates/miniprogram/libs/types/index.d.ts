@@ -12,6 +12,7 @@ export { CRC16 } from './parser/CRC16';
 export { XmwProtocol } from './protocol/XmwProtocol';
 export { ZKBrainSnGenerator } from './protocol/ZKBrainSnGenerator';
 export { ZKBrainAdvParser, ZKBrainAdvPayload, ZKBrainAdvFlag } from './protocol/ZKBrainAdvParser';
+export { ZKBrainDiagnostics } from './protocol/ZKBrainDiagnostics';
 export { BleAdapter, ab2hex, hex2ab, str2ab, ab2str } from './utils/ble';
 export { HMAC } from './security/HMAC';
 export { AESGCMCipher } from './security/AESGCMCipher';

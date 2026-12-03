@@ -158,21 +158,13 @@ async def run_ble_workflow():
     print("       ZKBrain Windows x64 Native BLE BCI Client               ")
     print("================================================================")
 
-    # 1. License check
-    lic_path = os.path.join(os.path.dirname(__file__), "license.lic")
-    if not os.path.exists(lic_path):
-        lic_path = os.path.join(os.path.dirname(__file__), "../../license.lic")
-
-    with open(lic_path, "r", encoding="utf-8") as f:
-        lic_content = f.read()
-
-    auth_code = zkbrain.zkbrain_sec_init(lic_content.encode("utf-8"))
+    # 1. Runtime & crash guard initialization (license-free mode)
+    auth_code = zkbrain.zkbrain_sec_init(None)
     if auth_code != 1024:
-        print(f"[Fatal Error] License verification failed, code: {auth_code}")
-        print("Please check license file or refer to README.md.")
+        print(f"[Fatal Error] SDK initialization failed, code: {auth_code}")
         return
 
-    print("License authorized successfully (Code: 1024)! Core algorithm engine unlocked.")
+    print("ZKBrain SDK initialized (Code: 1024)! Core algorithm engine unlocked.")
 
     # 2. Create parser
     parser_handle = zkbrain.zkbrain_parser_create()

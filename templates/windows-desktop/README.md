@@ -1,6 +1,8 @@
 # ZKBrain Windows Desktop Starter Template
 
 > Supported Technologies: **Python 3.x**, **C# (.NET / WPF / WinUI)**, **C/C++**
+>
+> **License-Free Out of the Box**: `zkbrain_sec.dll` (v1.2.0+) requires **no license key or certificate file**. Pass `NULL` / `None` / `null` to `zkbrain_sec_init(...)` (returns `1024` and activates Windows SEH crash protection) or instantiate `zkbrain_parser_create()` directly.
 
 This project provides rapid integration examples based on the native Windows x64 dynamic link library (`bin/x64/zkbrain_sec.dll`), supporting direct connectivity with NeuroSky and ZKTeco BCI hardware via **Bluetooth Low Energy (BLE)** or **USB Serial (COM)**.
 

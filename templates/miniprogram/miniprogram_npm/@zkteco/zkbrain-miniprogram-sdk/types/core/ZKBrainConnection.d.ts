@@ -45,7 +45,7 @@ export declare class ZKBrainConnection {
      */
     private performMindWaveIgnitionSequence;
     /**
-     * 主动下发 eer:? 查询固件错误状态标志
+     * 主动下发 eer:? 查询固件错误状态标志（若连接未满 10s 则自动顺延至满 10s 时补发）
      */
     queryHardwareErrorStatus(): Promise<void>;
     getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;

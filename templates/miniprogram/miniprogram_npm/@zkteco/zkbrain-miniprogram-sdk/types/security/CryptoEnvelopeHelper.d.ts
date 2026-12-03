@@ -11,8 +11,14 @@ export declare const DEFAULT_SERVER_RSA_PUBLIC_KEY_PEM = "-----BEGIN PUBLIC KEY-
  * - 零依赖、纯原生运行，100% 兼容微信小程序与 Node.js 测试环境
  */
 export declare class CryptoEnvelopeHelper {
+    private static wxRandomSeed;
+    private static wxRandomCounter;
     /**
-     * 生成指定字节长度的高强度随机数
+     * 异步预热安全随机数池（兼容仅提供异步 wx.getRandomValues 的旧版微信小程序基础库）
+     */
+    static warmupRandomPool(): Promise<void>;
+    /**
+     * 生成指定字节长度的密码学安全随机数 (CSPRNG，严禁静默降级为 Math.random)
      */
     static getRandomBytes(length: number): Uint8Array;
     /**

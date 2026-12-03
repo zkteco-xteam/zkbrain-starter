@@ -59,7 +59,7 @@ export declare class AESGCMCipher {
      */
     private static ghash;
     /**
-     * 获取安全随机字节 (适配微信小程序、浏览器与 Node.js 环境)
+     * 获取密码学安全随机字节 (统一委托给 CryptoEnvelopeHelper CSPRNG)
      */
     private static getRandomBytes;
     private static hexToBytes;

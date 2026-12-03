@@ -55,12 +55,7 @@ if os.path.exists(DLL_PATH):
             ctypes.c_void_p
         ]
 
-        lic_path = os.path.join(os.path.dirname(__file__), "../windows-desktop/python/license.lic")
-        if not os.path.exists(lic_path):
-            lic_path = os.path.join(os.path.dirname(__file__), "../../windows-desktop/python/license.lic")
-        if os.path.exists(lic_path):
-            with open(lic_path, "r", encoding="utf-8") as f:
-                zkbrain_dll.zkbrain_sec_init(f.read().encode("utf-8"))
+        zkbrain_dll.zkbrain_sec_init(None)
     except Exception as e:
         print(f"[Warning] Failed to initialize zkbrain_sec.dll: {e}")
 

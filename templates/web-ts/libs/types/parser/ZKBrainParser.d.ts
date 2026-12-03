@@ -39,6 +39,8 @@ export declare class ZKBrainParser {
     constructor(deviceId?: string);
     updateBattery(battery: number): void;
     parseBytes(buffer: ArrayBuffer | Uint8Array | number[]): void;
+    /** 若包边界停留在等待扩展字节的状态 7/8，立即释放当前 32B/扩展载荷以避免 1s 延迟 */
+    private flushBoundaryIfWaiting;
     parseMindRawPacket(buffer: Uint8Array): void;
     parseCustomFff8Packet(buffer: Uint8Array): void;
     private parseByte;

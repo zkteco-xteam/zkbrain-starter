@@ -12,6 +12,10 @@ import subprocess
 import ctypes
 import py_compile
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 TEMPLATES_DIR = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "templates"))
 
@@ -197,11 +201,10 @@ def verify_all():
 
     # 3. windows-desktop (Python & DLL P/Invoke + Golden Packet Replay & Fuzz Check + Cloud Record)
     dll_path = os.path.join(TEMPLATES_DIR, "windows-desktop", "bin", "x64", "zkbrain_sec.dll")
-    lic_path = os.path.join(TEMPLATES_DIR, "windows-desktop", "python", "license.lic")
     py_ok, _ = test_python_syntax("windows-desktop/python/demo.py")
     py_cloud_ok, _ = test_python_syntax("windows-desktop/python/zkbrain_cloud_record.py")
     cs_cloud_ok, _ = check_file_exists("windows-desktop/csharp/ZKBrainCloudRecordManager.cs")
-    if os.path.isfile(dll_path) and os.path.isfile(lic_path) and py_ok and py_cloud_ok and cs_cloud_ok:
+    if os.path.isfile(dll_path) and py_ok and py_cloud_ok and cs_cloud_ok:
         try:
             dll = ctypes.CDLL(dll_path)
             dll.zkbrain_get_app_id.restype = ctypes.c_char_p
@@ -216,9 +219,7 @@ def verify_all():
             ]
 
             app_id = dll.zkbrain_get_app_id().decode('utf-8')
-            with open(lic_path, 'r', encoding='utf-8') as f:
-                lic = f.read()
-            code = dll.zkbrain_sec_init(lic.encode('utf-8'))
+            code = dll.zkbrain_sec_init(None)
             if code == 1024:
                 parser = dll.zkbrain_parser_create()
                 captured = []

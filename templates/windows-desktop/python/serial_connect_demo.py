@@ -92,20 +92,13 @@ def main():
     print("      ZKBrain Windows Serial / Classic SPP BCI Client          ")
     print("================================================================")
 
-    # 1. License check
-    lic_path = os.path.join(os.path.dirname(__file__), "license.lic")
-    if not os.path.exists(lic_path):
-        lic_path = os.path.join(os.path.dirname(__file__), "../../license.lic")
-
-    with open(lic_path, "r", encoding="utf-8") as f:
-        lic_content = f.read()
-
-    auth_code = zkbrain.zkbrain_sec_init(lic_content.encode("utf-8"))
+    # 1. Runtime & crash guard initialization (license-free mode)
+    auth_code = zkbrain.zkbrain_sec_init(None)
     if auth_code != 1024:
-        print(f"[Error] License verification failed, code: {auth_code}")
+        print(f"[Error] SDK initialization failed, code: {auth_code}")
         return
 
-    print("License authorized successfully (Code: 1024)!")
+    print("ZKBrain SDK initialized (Code: 1024)!")
 
     # 2. List available COM ports
     ports = list(serial.tools.list_ports.comports())

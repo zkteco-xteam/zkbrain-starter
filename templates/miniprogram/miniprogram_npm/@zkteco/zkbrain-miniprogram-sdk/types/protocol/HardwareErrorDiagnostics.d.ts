@@ -15,10 +15,13 @@ export type EerParseResult = {
  */
 export declare class HardwareErrorTracker {
     static readonly CMD_QUERY_ERROR_STATUS = "eer:?";
+    /** 硬件协议要求：至少连接 10s 后发送 eer:? 才会返回真实错误码 */
+    private static readonly MIN_CONNECTED_FOR_EER_QUERY_MS;
     private static readonly STALL_DETECT_MS;
     private static readonly QUERY_COOLDOWN_MS;
     private static readonly REIGNITE_DELAY_AFTER_QUERY_MS;
     private static readonly NO_DATA_TIMEOUT_MS;
+    private static readonly NO_DATA_GRACE_AFTER_EER_QUERY_MS;
     private static readonly NO_DATA_REPEAT_THROTTLE_MS;
     private static readonly UNSTABLE_CLEAR_HOLD_MS;
     private static readonly EER_REGEX;
@@ -28,12 +31,15 @@ export declare class HardwareErrorTracker {
     private lastEerQueryTimeMs;
     private lastNoDataEmitTimeMs;
     private hasReignitedInCurrentStall;
+    private pendingManualQuery;
     private isEegStreamExpected;
     onHardwareError?: (event: ZKBrainHardwareErrorEvent) => void;
     static parseEerResponse(asciiResponse: string): EerParseResult;
     getCurrentError(): ZKBrainHardwareErrorEvent | null;
     onSessionReady(nowMs?: number): void;
     reset(): void;
+    remainingWarmupForEerQueryMs(nowMs?: number): number;
+    requestManualQuery(nowMs?: number): boolean;
     onOutgoingCommand(commandText: string): void;
     onOutgoingBinaryOpCode(opCode: number): void;
     onAsciiResponse(asciiResponse: string, deviceAddress: string, nowMs?: number): ZKBrainHardwareErrorEvent | null;

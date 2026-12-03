@@ -201,9 +201,3 @@ await zkBrainCloudRecord.startRecording({
     sampleRate: 512
 });
 ```
-
----
-
-## 7. 总结
-
-ZKBrain SDK 现已全面放开商业授权限制，**不再强求 `license.lic` 证书文件即可全功能运行**。同时通过自动点火、20 秒高优先级防降级看门狗与 2 秒滑动去重护盾，为 Sky 与 ZKTeco 两大设备族提供了极高稳定度的蓝牙底层管道。

@@ -10,6 +10,8 @@ dist/
 *.pyc
 __pycache__/
 bin/
+!templates/windows-desktop/bin/
+!templates/windows-desktop/bin/**
 obj/
 
 # Local properties & Secrets

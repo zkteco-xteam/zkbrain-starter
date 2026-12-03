@@ -80,23 +80,14 @@ def main():
     app_id = zkbrain.zkbrain_get_app_id()
     print(f"Current AppID: {app_id.decode('utf-8', errors='ignore') if app_id else 'unknown'}")
     
-    # Load and initialize License authorization
-    lic_file = os.path.join(script_dir, "license.lic")
-    if not os.path.exists(lic_file):
-        lic_file = os.path.join(script_dir, "..", "..", "license.lic")
-    
-    if os.path.exists(lic_file):
-        with open(lic_file, "r", encoding="utf-8") as f:
-            lic_json = f.read()
-        ret = zkbrain.zkbrain_sec_init(lic_json.encode("utf-8"))
-        print(f"License verification status: {ret} {'[AUTHORIZED]' if ret == 1024 else '[FAILED]'}")
-    else:
-        print("[!] license.lic not found, attempting parser creation directly...")
+    # Initialize runtime & crash protection (license-free mode, no license file required)
+    ret = zkbrain.zkbrain_sec_init(None)
+    print(f"Runtime initialization status: {ret} {'[READY]' if ret == 1024 else '[FAILED]'}")
     
     # Create parser
     parser = zkbrain.zkbrain_parser_create()
     if not parser:
-        print("Note: Parser uninitialized (please invoke zkbrain_sec_init first for commercial use)")
+        print("Error: Parser creation failed.")
         return
     
     # Bind callbacks

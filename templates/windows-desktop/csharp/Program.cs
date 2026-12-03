@@ -64,27 +64,14 @@ namespace ZKBrain.Windows.Demo
             Console.WriteLine("   ZKBrain Windows C# (.NET) Native BLE Scan & Parser Demo   ");
             Console.WriteLine("================================================================");
 
-            // 1. Read license.lic and initialize authorization
-            string licPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "license.lic");
-            if (!File.Exists(licPath))
-            {
-                licPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../license.lic");
-            }
-
-            if (!File.Exists(licPath))
-            {
-                Console.WriteLine($"[Error] License file not found: {licPath}");
-                return;
-            }
-
-            string licJson = File.ReadAllText(licPath);
-            int authCode = ZKBrainNative.zkbrain_sec_init(licJson);
+            // 1. Initialize runtime & Windows crash protection (license-free mode, no license file required)
+            int authCode = ZKBrainNative.zkbrain_sec_init(null);
             if (authCode != 1024)
             {
-                Console.WriteLine($"[Fatal Error] License verification failed, code: {authCode}");
+                Console.WriteLine($"[Fatal Error] SDK initialization failed, code: {authCode}");
                 return;
             }
-            Console.WriteLine("License authorized successfully (Code: 1024). Core algorithm engine unlocked.");
+            Console.WriteLine("ZKBrain runtime initialized (Code: 1024). Core algorithm engine unlocked.");
 
             // 2. Create parser instance
             IntPtr parser = ZKBrainNative.zkbrain_parser_create();

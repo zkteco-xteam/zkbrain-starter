@@ -1,5 +1,5 @@
 import { ZKBrainParser } from '../parser/ZKBrainParser';
-import { ZKBrainDevice, ZKBrainConfig, ZKBrainConnectionState } from '../types';
+import { ZKBrainDevice, ZKBrainConfig, ZKBrainConnectionState, ZKBrainHardwareErrorEvent } from '../types';
 /**
  * 微信小程序 BLE 脑机设备全链路连接通道
  */
@@ -22,7 +22,11 @@ export declare class ZKBrainConnection {
     private connectTimer;
     private snFallbackTimer;
     private batteryPollTimer;
+    private dataHealthTimer;
+    private hardwareErrorTracker;
     onStateChange?: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
+    onCommandResponse?: (response: string) => void;
+    onHardwareError?: (event: ZKBrainHardwareErrorEvent) => void;
     onError?: (error: {
         code: number;
         message: string;
@@ -40,7 +44,12 @@ export declare class ZKBrainConnection {
      * 执行 MindWave / NeuroSky 专属点火与 SN 读取时序
      */
     private performMindWaveIgnitionSequence;
-    onCommandResponse?: (response: string) => void;
+    /**
+     * 主动下发 eer:? 查询固件错误状态标志（若连接未满 10s 则自动顺延至满 10s 时补发）
+     */
+    queryHardwareErrorStatus(): Promise<void>;
+    getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
+    private startDataHealthWatchdog;
     /**
      * 下发 Key-Value 字典配置指令给 ZKTeco 自研设备 (如 { eeg_data_on: 1, eeg_data_rate: 2 })
      */

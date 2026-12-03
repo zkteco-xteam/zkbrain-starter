@@ -11,12 +11,9 @@
     <RootNamespace>ZKBrain.Windows.Demo</RootNamespace>
   </PropertyGroup>
 
-  <!-- Auto-copy 64-bit Core DLL and universal license to output directory -->
+  <!-- Auto-copy 64-bit Core DLL to output directory -->
   <ItemGroup>
     <None Include="..\bin\x64\zkbrain_sec.dll" Link="zkbrain_sec.dll">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Include="license.lic" Link="license.lic">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>

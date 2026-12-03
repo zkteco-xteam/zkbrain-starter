@@ -66,7 +66,6 @@ dependencies {
     implementation("no.nordicsemi.android.kotlin.ble:client:1.0.1")
     implementation("no.nordicsemi.android.kotlin.ble:core:1.0.1")
     implementation("no.nordicsemi.android:dfu:2.4.2")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("co.touchlab:kermit:2.0.4")
     implementation("com.squareup.okio:okio:3.17.0")
     implementation("org.korge:korlibs-crypto:6.1.0")

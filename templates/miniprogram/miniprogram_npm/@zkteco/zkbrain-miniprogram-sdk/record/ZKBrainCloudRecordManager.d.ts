@@ -98,7 +98,7 @@ export declare class ZKBrainCloudRecordManager {
     /** 动态采样率 (默认 256Hz，支持 512Hz) */
     currentSampleRate: number;
     /** 内置 REST API 客户端 */
-    private apiClient;
+    apiClient: BrainscapeApiClient | null;
     /** 当前录制关联或沿用的基线 ID */
     private associatedBaselineId?;
     /** 是否为沿用历史基线模式 */
@@ -114,8 +114,8 @@ export declare class ZKBrainCloudRecordManager {
     private readonly PENDING_RECORDS_FILE;
     /** 并发补传执行互斥集合 (防止同一会话重复并发补传) */
     private activePendingRetries;
-    private currentUserId;
-    private currentSn;
+    currentUserId: string;
+    currentSn: string;
     private currentScene;
     private currentTaskType;
     private startTimestamp;

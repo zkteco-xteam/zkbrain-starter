@@ -21,6 +21,21 @@ export declare class ZKBrainRecordManager {
     serverPublicKeyPem: string;
     /** SDK 签名私钥 PEM (默认内置官方 ECDSA 私钥，用于 signature.json 数字防伪签名，可动态配置) */
     sdkPrivateKeyPem: string;
+    /** API 基础 URL / 服务器域名（默认 https://20.243.10.144/api/v1，支持配置与定制私有云/测试环境） */
+    baseUrl: string;
+    /** 开发者 ClientKey / ClientId */
+    clientKey: string;
+    /** 开发者 ClientSecret */
+    clientSecret: string;
+    /** 是否启用数字信封加密 (企业版默认为 true；个人版自动置为 false，或显式关闭) */
+    enableEncryption: boolean;
+    isPersonalMode: boolean;
+    setPersonalMode(enabled?: boolean): void;
+    setEncryptionEnabled(enabled: boolean): void;
+    /**
+     * 动态设置 API 基础 URL (支持带或不带斜杠，内部自动清洗规范化)
+     */
+    setBaseUrl(url: string): void;
     /**
      * 动态设置服务端 RSA 公钥 (用于数字信封加密)
      */
@@ -29,6 +44,54 @@ export declare class ZKBrainRecordManager {
      * 动态设置 SDK ECDSA 私钥 PEM (用于 signature.json 数字防伪签名)
      */
     setSdkPrivateKey(pem: string): void;
+    /**
+     * 配置 API 客户端凭证与服务器地址，并同步打通云端录制客户端配置
+     */
+    configClient(config: {
+        baseUrl?: string;
+        clientKey?: string;
+        clientSecret?: string;
+        clientId?: string;
+        timeoutMs?: number;
+    }): void;
+    /**
+     * 使用 (clientId, clientSecret) 配置客户端凭据与 baseUrl
+     */
+    configClientWithId(clientId: string, clientSecret: string, baseUrl?: string, timeoutMs?: number): void;
+    /**
+     * 代理令牌模式配置入口
+     */
+    configClientWithToken(token: string, signatureSecret: string, baseUrl?: string, timeoutMs?: number, tokenProvider?: any): void;
+    /**
+     * 🌟 个人版便捷登录 (符合 API_APK_INTEGRATION.zh-CN-李娜.md 规范)
+     * 登录成功后自动将返回的 access_token 挂载至会话管理器
+     */
+    loginMobile(email: string, password: string): Promise<any>;
+    /**
+     * 🌟 个人版便捷注册 (POST /api/v1/mobile/register)
+     * 注册成功直接换回 access_token 并自动绑定
+     */
+    registerMobile(email: string, password: string, name?: string): Promise<any>;
+    /**
+     * 🌟 获取当前个人资料 (GET /api/v1/account/me)
+     */
+    getAccountMe(): Promise<any>;
+    /**
+     * 🌟 个人账号注销退出 (POST /api/v1/account/logout)
+     */
+    logoutMobile(): Promise<boolean>;
+    /**
+     * 🌟 获取云端历史录制会话与报告列表 (GET /api/v1/session/list)
+     */
+    fetchCloudReportList(params?: {
+        page?: number;
+        pageSize?: number;
+        status?: number;
+    }): Promise<any>;
+    /**
+     * 🌟 单独查询单个会话的最新分析结果与报告状态 (GET /api/v1/session/{sessionId})
+     */
+    fetchSessionDetail(sessionId: string): Promise<any>;
     private sessionContext;
     private startTimestamp;
     private eventsBuffer;

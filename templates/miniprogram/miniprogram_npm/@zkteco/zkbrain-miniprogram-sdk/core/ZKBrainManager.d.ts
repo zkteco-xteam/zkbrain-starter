@@ -1,5 +1,4 @@
-import { DfuOptions, FirmwarePackage, OtaProgress } from '../dfu/types';
-import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, MultiBrainEeg } from '../types';
+import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent, ZKBrainSelfCheckReport, MultiBrainEeg } from '../types';
 /**
  * ZKBrain 微信小程序脑机 SDK 统一门面单例管理器 (Blackbox Facade)
  */
@@ -8,7 +7,6 @@ export declare class ZKBrainManager {
     private emitter;
     private scanner;
     private connection;
-    private dfuManager;
     private licenseManager;
     private config;
     private activeParser;
@@ -119,6 +117,14 @@ export declare class ZKBrainManager {
      */
     activateBrainLinkGravity(): Promise<void>;
     /**
+     * 主动查询固件错误标志 (eer:?)
+     */
+    queryHardwareErrorStatus(): Promise<void>;
+    /**
+     * 获取当前激活的硬件故障状态 (无异常返回 null)
+     */
+    getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
+    /**
      * 获取当前连接状态
      */
     getConnectionState(): ZKBrainConnectionState;
@@ -135,34 +141,10 @@ export declare class ZKBrainManager {
      */
     isAuthorized(): boolean;
     /**
-     * 🌟 开始搜索处于 DFU / Bootloader 模式的待升级设备
-     * @param timeoutMillis 搜索超时毫秒数 (默认 15000ms)
-     * @param targetSn 目标 SN 匹配过滤
+     * SDK 运行时自检与可追溯诊断快照导出
      */
-    startScanDfu(timeoutMillis?: number, targetSn?: string): Promise<void>;
-    /**
-     * 🌟 停止 DFU 设备搜索
-     */
-    stopScanDfu(): void;
-    /**
-     * 🌟 启动 DFU 固件升级
-     * @param target 设备对象、deviceId 或升级配置实体
-     * @param firmware 固件来源 (ArrayBuffer, Uint8Array 或小程序文件路径)
-     * @param targetSn 目标 SN (用于前世记忆继承与匹配)
-     */
-    startDfuUpdate(target: string | ZKBrainDevice | DfuOptions, firmware?: ArrayBuffer | Uint8Array | string | FirmwarePackage, targetSn?: string): Promise<void>;
-    /**
-     * 🌟 中止当前 DFU 固件升级
-     */
-    abortDfu(): void;
-    /**
-     * 🌟 获取当前 DFU 升级进度
-     */
-    getDfuProgress(): OtaProgress;
-    /**
-     * 🌟 获取当前扫描到的 DFU 模式设备列表
-     */
-    getDfuDevices(): ZKBrainDevice[];
+    runSelfCheck(): ZKBrainSelfCheckReport;
+    exportDiagnosticReport(): string;
     /**
      * 销毁并释放所有资源
      */
