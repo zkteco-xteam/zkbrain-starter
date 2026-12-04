@@ -35,6 +35,13 @@ export class ZKBrainManager {
       this.connectedDevice = dev;
       this.onStateChanged?.(st, this.scannedDevices, dev);
     };
+    this.ble.onBattery = (bat) => {
+      this.parser.updateBattery(bat);
+    };
+    this.ble.onDeviceUpdated = (dev) => {
+      this.connectedDevice = dev;
+      this.onStateChanged?.(this.connState, this.scannedDevices, dev);
+    };
     this.ble.onPacket = (bytes) => this.parser.parseBytes(bytes);
     this.ble.onLog = (m) => this.onLog?.(m);
     this.parser.onBrainData = (d) => this.onBrainData?.(d);

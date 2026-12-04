@@ -3,7 +3,7 @@
     <view class="topbar">
       <view>
         <text class="brand">ZKBrain Uni-App 1:1</text>
-        <text class="sub">{{ connState }} • {{ sampleRate }} Hz</text>
+        <text class="sub">{{ connState }} • {{ sampleRate }} Hz • ⚡{{ brain.batteryCapacity }}% • SN:{{ connectedDevice?.sn || '--' }}</text>
       </view>
       <view class="top-actions">
         <button class="btn-mini" @tap="handleScan">{{ isScanning ? 'Scanning...' : 'Scan' }}</button>
@@ -62,6 +62,7 @@ const activeTab = ref<(typeof tabList)[number]>('Device');
 const connState = ref('DISCONNECTED');
 const isScanning = ref(false);
 const devices = ref<ScannedDev[]>([]);
+const connectedDevice = ref<ScannedDev | null>(null);
 const rawSamples = ref<number[]>([]);
 const sampleRate = ref(0);
 const brain = ref<BrainMetrics>({ signal: 200, attentionLevel: 0, meditationDepth: 0, batteryCapacity: 0, heartRateBPM: 0, delta: 0, theta: 0, lowAlpha: 0, highAlpha: 0, lowBeta: 0, highBeta: 0, lowGamma: 0, middleGamma: 0 });
@@ -78,6 +79,7 @@ onMounted(() => {
     onState: (ev, data) => {
       if (ev === 'connState') connState.value = data.state ?? 'DISCONNECTED';
       if (ev === 'scannedDevices') devices.value = Array.isArray(data) ? data : [];
+      if (ev === 'connectedDevice') connectedDevice.value = data && typeof data === 'object' ? data : null;
     },
     onBrain: (b) => { brain.value = b; },
     onRawBatch: (batch) => {

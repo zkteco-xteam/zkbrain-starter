@@ -146,9 +146,16 @@ class ZKBrainRnCore(private val appContext: Context) {
         "rssi" to d.rssi,
         "address" to d.address,
         "sn" to d.sn,
+        "rawSn" to d.rawSn,
+        "otaSn" to d.otaSn,
+        "targetOtaSn" to d.targetOtaSn,
+        "deviceVersion" to d.deviceVersion,
         "model" to d.model,
         "category" to d.category.name,
-        "manufacturer" to d.manufacturer.name
+        "transportType" to d.transportType.name,
+        "manufacturer" to d.manufacturer.name,
+        "isNeuroSky" to d.isNeuroSky,
+        "hasAudio" to d.hasAudio
     )
 
     private fun brainMap(b: MultiBrainEeg): Map<String, Any?> = mapOf(

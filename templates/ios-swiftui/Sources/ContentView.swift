@@ -32,7 +32,8 @@ class BrainMonitorViewModel: ObservableObject {
     @Published var connectedName: String = "Disconnected Device"
     @Published var connectedMac: String = "00:00:00:00:00:00"
     @Published var connectedModel: String = "NRF52832"
-    @Published var batteryLevel: Int = 85
+    @Published var connectedSn: String = "--"
+    @Published var batteryLevel: Int = 0
     @Published var showBluetoothPermissionAlert: Bool = false
     @Published var showScanSheet: Bool = false
     @Published var isScanning: Bool = false
@@ -168,6 +169,7 @@ class BrainMonitorViewModel: ObservableObject {
         connectedName = device.name ?? "ZKBrain Device"
         connectedMac = device.address
         connectedModel = device.model.isEmpty ? "NRF52832" : device.model
+        connectedSn = device.sn.isEmpty ? "--" : device.sn
         connectionStatus = "CONNECTED"
         addLog("[BLE] Connected successfully to device: \(connectedName) (\(connectedMac), Model: \(connectedModel))")
     }
@@ -185,6 +187,9 @@ class BrainMonitorViewModel: ObservableObject {
                 self.attention = Int32(eeg.attentionLevel)
                 self.meditation = Int32(eeg.meditationDepth)
                 self.signalQuality = Int32(eeg.signal)
+                if eeg.batteryCapacity > 0 {
+                    self.batteryLevel = Int(eeg.batteryCapacity)
+                }
                 self.delta = Int32(eeg.brainWaves.delta)
                 self.theta = Int32(eeg.brainWaves.theta)
                 self.lowAlpha = Int32(eeg.brainWaves.lowAlpha)
@@ -223,6 +228,12 @@ class BrainMonitorViewModel: ObservableObject {
                     if !dev.model.isEmpty {
                         self.connectedModel = dev.model
                     }
+                    if !dev.sn.isEmpty {
+                        self.connectedSn = dev.sn
+                    }
+                } else {
+                    self.connectedSn = "--"
+                    self.batteryLevel = 0
                 }
             }
         }
@@ -343,7 +354,7 @@ struct DeviceStatusCard: View {
                 .font(.title3).bold()
                 .foregroundColor(.primary)
 
-            Text("MAC: \(vm.connectedMac)  |  Model: \(vm.connectedModel)  |  SN: ZK-2026-DEV001")
+            Text("MAC: \(vm.connectedMac)  |  Model: \(vm.connectedModel)  |  SN: \(vm.connectedSn)")
                 .font(.caption)
                 .foregroundColor(.secondary)
 

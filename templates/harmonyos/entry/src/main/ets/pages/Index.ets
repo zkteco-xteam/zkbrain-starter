@@ -19,6 +19,7 @@ class MetricTile {
 @Component
 struct Index {
   @State connState: string = 'DISCONNECTED';
+  @State connectedDev: ZKBrainDeviceModel | null = null;
   @State devices: ZKBrainDeviceModel[] = [];
   @State brain: MultiBrainEegModel = new MultiBrainEegModel();
   @State rawSamples: number[] = [];
@@ -39,8 +40,9 @@ struct Index {
 
   aboutToAppear(): void {
     const mgr = ZKBrainManager.shared;
-    mgr.onStateChanged = (st, list, _dev) => {
+    mgr.onStateChanged = (st, list, dev) => {
       this.connState = st;
+      this.connectedDev = dev;
       this.devices = list.slice();
     };
     mgr.onBrainData = (d) => { this.brain = d; };
@@ -110,7 +112,7 @@ struct Index {
       Row() {
         Column() {
           Text('ZKBrain HarmonyOS 1:1').fontSize(16).fontWeight(FontWeight.Bold).fontColor('#F8FAFC')
-          Text(`${this.connState} • ${this.sampleRate} Hz`).fontSize(11).fontColor('#38BDF8')
+          Text(`${this.connState} • ${this.sampleRate} Hz • SN:${this.connectedDev && this.connectedDev.sn.length > 0 ? this.connectedDev.sn : '--'}`).fontSize(11).fontColor('#38BDF8')
         }.alignItems(HorizontalAlign.Start)
         Blank()
         Button('Scan').height(32).onClick(() => ZKBrainManager.shared.startScan(10000))
@@ -126,7 +128,7 @@ struct Index {
                 Row() {
                   Column() {
                     Text(`${d.name} (${d.rssi} dBm)`).fontColor('#F8FAFC').fontSize(13)
-                    Text(d.address).fontColor('#94A3B8').fontSize(11)
+                    Text(`${d.address}${d.sn.length > 0 ? ' • SN:' + d.sn : ''}`).fontColor('#94A3B8').fontSize(11)
                   }.alignItems(HorizontalAlign.Start)
                   Blank()
                   Button('Connect').height(28).onClick(() => ZKBrainManager.shared.connect(d))

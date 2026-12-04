@@ -36,16 +36,18 @@ namespace ZKBrain.Unity
             public string mac;
             public string model;
             public int rssi;
+            public string sn;
 
-            public DiscoveredDevice(string n, string m, string mdl, int r)
+            public DiscoveredDevice(string n, string m, string mdl, int r, string s = "")
             {
                 name = n;
                 mac = m;
                 model = mdl;
                 rssi = r;
+                sn = s;
             }
 
-            public DiscoveredDevice(string n, string m, int r) : this(n, m, "NRF52832", r) { }
+            public DiscoveredDevice(string n, string m, int r) : this(n, m, "NRF52832", r, "") { }
         }
 
         public List<DiscoveredDevice> discoveredDevices = new List<DiscoveredDevice>();
@@ -55,7 +57,8 @@ namespace ZKBrain.Unity
         public string deviceName = "ZKBrain Headband PRO";
         public string deviceMac = "DC:23:4F:9A:88:01";
         public string deviceModel = "NRF52832";
-        public int batteryLevel = 85;
+        public string deviceSn = "--";
+        public int batteryLevel = 0;
 
         [Header("12 Physiological Metrics")]
         [Range(0, 100)] public int attention = 75;
@@ -229,19 +232,19 @@ namespace ZKBrain.Unity
         {
             // Simulate realistic progressive BLE device discovery
             yield return new WaitForSeconds(0.4f);
-            discoveredDevices.Add(new DiscoveredDevice("ZKBrain-PRO-8801", "DC:23:4F:9A:88:01", "NRF52832", -54));
+            discoveredDevices.Add(new DiscoveredDevice("ZKBrain-PRO-8801", "DC:23:4F:9A:88:01", "NRF52832", -54, "ZK264400001"));
             OnDeviceDiscovered?.Invoke(discoveredDevices);
-            Log("[BLE] Found device: ZKBrain-PRO-8801 (-54 dBm, Model: NRF52832)");
+            Log("[BLE] Found device: ZKBrain-PRO-8801 (-54 dBm, Model: NRF52832, SN: ZK264400001)");
 
             yield return new WaitForSeconds(0.6f);
-            discoveredDevices.Add(new DiscoveredDevice("MindWave Mobile", "E2:64:9E:31:12:98", "MW-02", -68));
+            discoveredDevices.Add(new DiscoveredDevice("MindWave Mobile", "E2:64:9E:31:12:98", "MW-02", -68, "MW02001298"));
             OnDeviceDiscovered?.Invoke(discoveredDevices);
-            Log("[BLE] Found device: MindWave Mobile (-68 dBm, Model: MW-02)");
+            Log("[BLE] Found device: MindWave Mobile (-68 dBm, Model: MW-02, SN: MW02001298)");
 
             yield return new WaitForSeconds(0.8f);
-            discoveredDevices.Add(new DiscoveredDevice("XMind-BrainLink", "F1:22:33:44:55:66", "NRF52832", -72));
+            discoveredDevices.Add(new DiscoveredDevice("XMind-BrainLink", "F1:22:33:44:55:66", "NRF52832", -72, "XM20005566"));
             OnDeviceDiscovered?.Invoke(discoveredDevices);
-            Log("[BLE] Found device: XMind-BrainLink (-72 dBm, Model: NRF52832)");
+            Log("[BLE] Found device: XMind-BrainLink (-72 dBm, Model: NRF52832, SN: XM20005566)");
 
             yield return new WaitForSeconds(1.2f);
             isScanning = false;
@@ -252,14 +255,16 @@ namespace ZKBrain.Unity
         // --------------------------------------------------------------------
         // Connection & Hardware Ignition
         // --------------------------------------------------------------------
-        public void ConnectDevice(string name, string mac, string model = "NRF52832")
+        public void ConnectDevice(string name, string mac, string model = "NRF52832", string sn = "--")
         {
             StopScan();
             deviceName = name;
             deviceMac = mac;
             deviceModel = model;
+            deviceSn = string.IsNullOrEmpty(sn) ? "--" : sn;
+            batteryLevel = useSimulationMode ? 85 : 0;
             isConnected = true;
-            Log($"[BLE] Connected to device: {name} ({mac}, Model: {model})");
+            Log($"[BLE] Connected to device: {name} ({mac}, Model: {model}, SN: {deviceSn})");
 
             if (!useSimulationMode)
             {
@@ -276,11 +281,45 @@ namespace ZKBrain.Unity
         public void DisconnectDevice()
         {
             isConnected = false;
+            batteryLevel = 0;
+            deviceSn = "--";
             if (!useSimulationMode)
             {
                 NativeDisconnect();
             }
             Log("[BLE] Device disconnected by user");
+        }
+
+        // Native plugin SendMessage callbacks for BAS Battery (0x2A19), DIS Serial (0x2A25), and ASCII telemetry
+        public void OnNativeBatteryUpdated(string levelStr)
+        {
+            if (int.TryParse(levelStr, out int val))
+            {
+                batteryLevel = Mathf.Clamp(val, 0, 100);
+            }
+        }
+
+        public void OnNativeDeviceSnUpdated(string sn)
+        {
+            if (!string.IsNullOrWhiteSpace(sn))
+            {
+                deviceSn = sn.Trim();
+            }
+        }
+
+        public void OnNativeAsciiResponse(string line)
+        {
+            if (string.IsNullOrEmpty(line)) return;
+            if (line.StartsWith("battery:", StringComparison.OrdinalIgnoreCase) &&
+                int.TryParse(line.Substring("battery:".Length).Trim().TrimEnd(';'), out int bat))
+            {
+                batteryLevel = Mathf.Clamp(bat, 0, 100);
+            }
+            else if (line.StartsWith("sn:", StringComparison.OrdinalIgnoreCase))
+            {
+                string parsedSn = line.Substring("sn:".Length).Trim().TrimEnd(';');
+                if (!string.IsNullOrEmpty(parsedSn)) deviceSn = parsedSn;
+            }
         }
 
         /// <summary>

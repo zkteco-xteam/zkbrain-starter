@@ -24,7 +24,7 @@
     </view>
 
     <view class="device-name">{{deviceName}}</view>
-    <view class="device-meta">MAC: {{deviceMac}}  |  Model: {{deviceModel || 'NRF52832'}}  |  SN: ZK-2026-DEV001</view>
+    <view class="device-meta">MAC: {{deviceMac}}  |  Model: {{deviceModel || 'NRF52832'}}  |  SN: {{deviceSn}}</view>
 
     <view class="badge-group">
       <view class="chip-badge chip-blue">ZKBrain Core</view>

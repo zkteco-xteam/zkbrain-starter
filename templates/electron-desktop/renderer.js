@@ -4,6 +4,10 @@ let activeBleDevice = null;
 let activeGattServer = null;
 let activeRxChar = null;
 let exactWriteBound = false;
+let currentBattery = 0;
+let currentDeviceSn = '--';
+let currentDeviceModel = 'NRF52832';
+let asciiRxBuf = '';
 
 const statusDot = document.getElementById('statusDot');
 const statusText = document.getElementById('statusText');
@@ -192,14 +196,15 @@ async function triggerBleConnect() {
       addLog('[BLE] Requesting Web Bluetooth device selection...');
       const device = await navigator.bluetooth.requestDevice({
         acceptAllDevices: true,
-        optionalServices: [
-          'generic_access',
-          'battery_service',
-          0xffe0,
-          0xfff0,
-          '039afff0-2c94-11e3-9e06-0002a5d5c51b', // NeuroSky MindWave primary service
-          '6e400001-b5a3-f393-e0a9-e50e24dcca9e'  // Nordic UART Service
-        ]
+      optionalServices: [
+        'generic_access',
+        'battery_service',
+        'device_information',
+        0xffe0,
+        0xfff0,
+        '039afff0-2c94-11e3-9e06-0002a5d5c51b', // NeuroSky MindWave primary service
+        '6e400001-b5a3-f393-e0a9-e50e24dcca9e'  // Nordic UART Service
+      ]
       });
 
       if (!device) {
@@ -224,13 +229,62 @@ async function triggerBleConnect() {
       const NEUROSKY_WRITE_UUID = '039affa0-2c94-11e3-9e06-0002a5d5c51b';
       const NEUROSKY_NOTIFY_UUID = '039afff4-2c94-11e3-9e06-0002a5d5c51b';
 
-      // Discover UART services and enable notifications
+      currentBattery = 0;
+      currentDeviceSn = '--';
+      currentDeviceModel = 'NRF52832';
+      asciiRxBuf = '';
+      updateBatteryUI(0);
+
+      // Discover UART, BAS, and DIS services
       try {
         const services = await server.getPrimaryServices();
         for (const service of services) {
           const chars = await service.getCharacteristics();
           for (const char of chars) {
             const uuidLower = char.uuid.toLowerCase();
+
+            // Standard BAS Battery Level (0x2A19) read + notify
+            if (uuidLower.includes('2a19')) {
+              try {
+                if (char.properties.read) {
+                  const batVal = await char.readValue();
+                  if (batVal.byteLength > 0) updateBatteryUI(batVal.getUint8(0));
+                }
+                if (char.properties.notify) {
+                  await char.startNotifications();
+                  char.addEventListener('characteristicvaluechanged', (e) => {
+                    const v = e.target.value;
+                    if (v && v.byteLength > 0) updateBatteryUI(v.getUint8(0));
+                  });
+                }
+              } catch (_) {}
+              continue;
+            }
+
+            // Standard DIS Model Number (0x2A24) & Serial Number (0x2A25)
+            if (uuidLower.includes('2a24') && char.properties.read) {
+              try {
+                const v = await char.readValue();
+                const mdl = new TextDecoder().decode(v.buffer, { stream: false }).replace(/\0/g, '').trim();
+                if (mdl) {
+                  currentDeviceModel = mdl;
+                  refreshDeviceInfoBanner(device.name || 'MindWave Mobile', device.id);
+                }
+              } catch (_) {}
+              continue;
+            }
+            if (uuidLower.includes('2a25') && char.properties.read) {
+              try {
+                const v = await char.readValue();
+                const snVal = new TextDecoder().decode(v.buffer, { stream: false }).replace(/\0/g, '').trim();
+                if (snVal) {
+                  currentDeviceSn = snVal;
+                  refreshDeviceInfoBanner(device.name || 'MindWave Mobile', device.id);
+                  addLog(`[DIS] Resolved Serial Number: ${snVal}`);
+                }
+              } catch (_) {}
+              continue;
+            }
 
             // Notify binding
             if (char.properties.notify || char.properties.indicate) {
@@ -240,6 +294,7 @@ async function triggerBleConnect() {
                   const val = e.target.value;
                   const bytes = new Uint8Array(val.buffer, val.byteOffset, val.byteLength);
                   tgamParser.pushBytes(bytes);
+                  handleAsciiTelemetry(bytes);
                 });
                 addLog(`[BLE] Subscribed to Notify characteristic: ${char.uuid}`);
               }
@@ -311,20 +366,50 @@ topDfuBtn.addEventListener('click', () => {
   alert('Firmware check: currently on latest stable version v2.4.0');
 });
 
-function setConnectedUI(name, mac, model = 'NRF52832') {
+function updateBatteryUI(level) {
+  currentBattery = Math.max(0, Math.min(100, Number(level) || 0));
+  const capEl = document.getElementById('batteryCapsule') || document.querySelector('.battery-capsule');
+  if (capEl) capEl.textContent = `${currentBattery}%`;
+}
+
+function refreshDeviceInfoBanner(name, mac) {
+  const macEl = document.getElementById('deviceMac');
+  const chipEl = document.getElementById('deviceModelChip');
+  if (macEl) macEl.textContent = `MAC: ${mac}  |  Model: ${currentDeviceModel}  |  SN: ${currentDeviceSn}`;
+  if (chipEl) chipEl.textContent = `Model: ${currentDeviceModel}`;
+}
+
+function handleAsciiTelemetry(bytes) {
+  const chunk = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  asciiRxBuf += chunk.replace(/[^\x20-\x7e\r\n]/g, '');
+  if (asciiRxBuf.length > 512) asciiRxBuf = asciiRxBuf.slice(-256);
+  const lines = asciiRxBuf.split(/[\r\n;]+/);
+  asciiRxBuf = lines.pop() || '';
+  for (const line of lines) {
+    const clean = line.trim();
+    const batMatch = clean.match(/battery\s*[:=]\s*(\d+)/i);
+    if (batMatch) updateBatteryUI(parseInt(batMatch[1], 10));
+    const snMatch = clean.match(/^(?:sn|serial)\s*[:=]\s*([A-Za-z0-9_-]{4,})$/i);
+    if (snMatch && activeBleDevice) {
+      currentDeviceSn = snMatch[1];
+      refreshDeviceInfoBanner(activeBleDevice.name || 'ZKBrain Device', activeBleDevice.id);
+    }
+  }
+}
+
+function setConnectedUI(name, mac, model = currentDeviceModel, sn = currentDeviceSn) {
   isConnected = true;
+  currentDeviceModel = model || 'NRF52832';
+  currentDeviceSn = sn || '--';
   statusDot.classList.add('connected');
   statusText.classList.add('connected');
   statusText.textContent = 'CONNECTED';
   mainConnectBtn.classList.add('connected');
   mainConnectBtn.textContent = 'Disconnect';
   const nameEl = document.getElementById('deviceName');
-  const macEl = document.getElementById('deviceMac');
-  const chipEl = document.getElementById('deviceModelChip');
   if (nameEl) nameEl.textContent = name;
-  if (macEl) macEl.textContent = `MAC: ${mac}  |  Model: ${model}  |  SN: ZK-2026-DEV001`;
-  if (chipEl) chipEl.textContent = `Model: ${model}`;
-  addLog(`[BLE] Connected successfully to device: ${name} (${mac}, Model: ${model})`);
+  refreshDeviceInfoBanner(name, mac);
+  addLog(`[BLE] Connected successfully to device: ${name} (${mac}, Model: ${currentDeviceModel}, SN: ${currentDeviceSn})`);
 }
 
 function setDisconnectedUI() {
@@ -338,6 +423,10 @@ function setDisconnectedUI() {
   activeGattServer = null;
   activeRxChar = null;
   exactWriteBound = false;
+  currentBattery = 0;
+  currentDeviceSn = '--';
+  updateBatteryUI(0);
+  refreshDeviceInfoBanner('ZKBrain Headband PRO', '--');
 
   statusDot.classList.remove('connected');
   statusText.classList.remove('connected');

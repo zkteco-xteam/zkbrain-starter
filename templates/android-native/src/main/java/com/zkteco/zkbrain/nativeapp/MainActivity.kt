@@ -165,7 +165,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         val tvDeviceMac = TextView(this).apply {
-            text = "Device MAC: --:--:--:--:--:--"
+            text = "Device MAC: --:--:--:--:--:--  |  SN: --"
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.BLACK)
@@ -298,8 +298,9 @@ class MainActivity : AppCompatActivity() {
                 discoveredDevices.addAll(devices)
                 deviceAdapter.clear()
                 for (dev in devices) {
-                    val modelStr = if (dev.model.isNotEmpty()) " (Model: ${dev.model})" else ""
-                    deviceAdapter.add("${dev.name.ifEmpty { "Unknown" }} [${dev.address}]$modelStr\nRSSI: ${dev.rssi} dBm")
+                    val modelStr = if (dev.displayModel.isNotEmpty()) " (Model: ${dev.displayModel})" else ""
+                    val snStr = if (dev.sn.isNotEmpty()) "  SN:${dev.sn}" else ""
+                    deviceAdapter.add("${dev.name.ifEmpty { "Unknown" }} [${dev.address}]$modelStr\nRSSI: ${dev.rssi} dBm$snStr")
                 }
                 deviceAdapter.notifyDataSetChanged()
             }
@@ -309,7 +310,7 @@ class MainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             ZKBrainManager.connState.collectLatest { state ->
                 val dev = ZKBrainManager.connectedDevice.value
-                val modelStr = if (dev != null && dev.model.isNotEmpty()) " | Model: ${dev.model}" else ""
+                val modelStr = if (dev != null && dev.displayModel.isNotEmpty()) " | Model: ${dev.displayModel}" else ""
                 tvStatus.text = "链路状态: ${state.name} ${dev?.name ?: ""}$modelStr"
 
                 if (state == ZKBrainConnectionState.READY) {
@@ -318,10 +319,12 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // 3. 监听已连接设备更新 MAC 地址
+        // 3. 监听已连接设备更新 MAC 与 SN 地址
         lifecycleScope.launch {
             ZKBrainManager.connectedDevice.collectLatest { dev ->
-                tvDeviceMac.text = "Device MAC: ${dev?.address ?: "--:--:--:--:--:--"}"
+                val addr = dev?.address ?: "--:--:--:--:--:--"
+                val sn = dev?.sn?.ifEmpty { "--" } ?: "--"
+                tvDeviceMac.text = "MAC: $addr  |  SN: $sn"
             }
         }
 
@@ -421,7 +424,7 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
-// 🌟 便捷兼容扩展：支持开发者使用简写 .attention / .meditation 及安全访问 .model
+// 🌟 便捷兼容扩展：支持开发者使用简写 .attention / .meditation 及安全访问展示型号
 val MultiBrainEeg.attention: Int get() = attentionLevel
 val MultiBrainEeg.meditation: Int get() = meditationDepth
-val ZKBrainDevice.model: String get() = deviceVersion.ifEmpty { "NRF52832" }
+val ZKBrainDevice.displayModel: String get() = deviceVersion.ifEmpty { "NRF52832" }

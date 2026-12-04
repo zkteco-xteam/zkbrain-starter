@@ -32,6 +32,7 @@ Page({
     deviceName: '--',
     deviceMac: '--',
     deviceModel: '--',
+    deviceSn: '--',
     batteryLevel: 0,
 
     // 12 cognitive metrics
@@ -85,7 +86,7 @@ Page({
     // Modal & Scan state
     showScanModal: false,
     isScanning: false,
-    scannedDevices: [] as Array<{ name: string; mac: string; model?: string; rssi: number }>
+    scannedDevices: [] as Array<{ name: string; mac: string; sn?: string; model?: string; rssi: number }>
   },
 
   onLoad() {
@@ -96,7 +97,11 @@ Page({
     // Listen to real-time EEG data (Official SDK event: brainData)
     const handleBrainData = (eeg: any) => {
       const bw = eeg.brainWaves || {};
+      const nextBattery = typeof eeg.batteryCapacity === 'number' && eeg.batteryCapacity > 0
+        ? eeg.batteryCapacity
+        : this.data.batteryLevel;
       this.setData({
+        batteryLevel: nextBattery,
         attention: eeg.attentionLevel ?? eeg.attention ?? this.data.attention,
         meditation: eeg.meditationDepth ?? eeg.meditation ?? this.data.meditation,
         signalQuality: eeg.signal ?? eeg.poorSignal ?? 0,
@@ -127,21 +132,47 @@ Page({
         const mac = dev.deviceId || dev.mac;
         const currentList = [...this.data.scannedDevices];
         if (!currentList.some(d => d.mac === mac)) {
-          currentList.push({ name, mac, rssi: dev.rssi || dev.RSSI || -60 });
+          currentList.push({
+            name,
+            mac,
+            sn: dev.sn || '',
+            model: dev.model || dev.deviceType || '',
+            rssi: dev.rssi || dev.RSSI || -60
+          });
           this.setData({ scannedDevices: currentList });
         }
       });
 
-      // Listen to connection state change
-      sdk.on('connectionStateChange', (state: any) => {
-        const connected = state === 'CONNECTED' || (state && state.status === 'CONNECTED');
-        this.setData({
+      // Listen to connection state & device metadata (SN / Model / Firmware) updates
+      sdk.on('connectionStateChange', (state: any, dev?: any) => {
+        const status = typeof state === 'string' ? state : state?.status;
+        const connected = status === 'CONNECTED' || status === 'READY';
+        const patch: any = {
           isConnected: connected,
           connectionStatusText: connected ? 'READY' : 'DISCONNECTED'
-        });
+        };
+        if (dev) {
+          if (dev.name) patch.deviceName = dev.name;
+          if (dev.deviceId) patch.deviceMac = dev.deviceId;
+          if (dev.sn) patch.deviceSn = dev.sn;
+          if (dev.model || dev.deviceType) patch.deviceModel = dev.model || dev.deviceType;
+        }
+        this.setData(patch);
         if (connected) {
           this.appendLog('[System] Device connected successfully.');
         }
+      });
+
+      sdk.on('commandResponse', (resp: string) => {
+        const txt = (resp || '').trim();
+        if (/^sn:/i.test(txt)) {
+          const snVal = txt.substring(txt.indexOf(':') + 1).trim();
+          if (snVal) this.setData({ deviceSn: snVal });
+        } else if (/^battery:/i.test(txt)) {
+          const batVal = parseInt(txt.substring(txt.indexOf(':') + 1).trim(), 10);
+          if (!isNaN(batVal)) this.setData({ batteryLevel: batVal });
+        }
+        this.appendLog(`[RX <<] ${txt}`);
       });
     }
   },
@@ -186,6 +217,7 @@ Page({
         deviceName: '--',
         deviceMac: '--',
         deviceModel: '--',
+        deviceSn: '--',
         batteryLevel: 0,
         attention: 0,
         meditation: 0,
@@ -254,35 +286,51 @@ Page({
 
   handleBatterySky() {
     this.appendLog('[TX >> XMW] Read battery level (0x06)');
+    sdk?.sendAsciiCommand?.('cmd_xmw_battery')?.catch?.(() => {});
   },
 
   // ZKBrain proprietary device console actions
   handleLicenseQuery() {
     this.appendLog('[TX >>] license:?');
+    sdk?.sendAsciiCommand?.('license:?')?.catch?.(() => {});
   },
 
   handleBatteryQuery() {
     this.appendLog('[TX >>] battery:?');
+    if (sdk && typeof sdk.queryBattery === 'function') {
+      sdk.queryBattery().catch(() => {});
+    } else {
+      sdk?.sendAsciiCommand?.('battery:?')?.catch?.(() => {});
+    }
   },
 
   handleVersionQuery() {
     this.appendLog('[TX >>] version:?');
+    if (sdk && typeof sdk.queryVersion === 'function') {
+      sdk.queryVersion().catch(() => {});
+    } else {
+      sdk?.sendAsciiCommand?.('version:?')?.catch?.(() => {});
+    }
   },
 
   handleEegOn() {
     this.appendLog('[TX >>] eeg_data_on:1');
+    sdk?.sendConfigCommand?.({ eeg_data_on: 1 })?.catch?.(() => {});
   },
 
   handleEegOff() {
     this.appendLog('[TX >>] eeg_data_on:0');
+    sdk?.sendConfigCommand?.({ eeg_data_on: 0 })?.catch?.(() => {});
   },
 
   handleRate256() {
     this.appendLog('[TX >>] eeg_data_rate:2 (256Hz)');
+    sdk?.setEegDataRate?.(256)?.catch?.(() => {});
   },
 
   handleRate512() {
     this.appendLog('[TX >>] eeg_data_rate:1 (512Hz)');
+    sdk?.setEegDataRate?.(512)?.catch?.(() => {});
   },
 
   handleMemsOn() {
@@ -409,6 +457,7 @@ Page({
         deviceName: item.name,
         deviceMac: item.mac,
         deviceModel: item.model || 'BCI-Device',
+        deviceSn: item.sn || this.data.deviceSn || '--',
         isConnected: true,
         connectionStatusText: 'CONNECTED',
         showScanModal: false,

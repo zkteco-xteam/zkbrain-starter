@@ -70,9 +70,33 @@ function startCollectors() {
           obj.put("address", d.address);
           obj.put("rssi", d.rssi);
           obj.put("sn", d.sn);
+          obj.put("rawSn", d.rawSn);
+          obj.put("otaSn", d.otaSn);
+          obj.put("model", d.model);
+          obj.put("deviceVersion", d.deviceVersion);
+          obj.put("isNeuroSky", d.isNeuroSky);
           arr.put(obj);
         });
         mainHandler.post(() => { stateCb?.("scannedDevices", arr.toString()); });
+      });
+    });
+    scope.launch(() => {
+      ZKBrainManager.connectedDevice.collect((d) => {
+        if (d == null) {
+          mainHandler.post(() => { stateCb?.("connectedDevice", "null"); });
+        } else {
+          const obj = new JSONObject();
+          obj.put("name", d.name);
+          obj.put("address", d.address);
+          obj.put("rssi", d.rssi);
+          obj.put("sn", d.sn);
+          obj.put("rawSn", d.rawSn);
+          obj.put("otaSn", d.otaSn);
+          obj.put("model", d.model);
+          obj.put("deviceVersion", d.deviceVersion);
+          obj.put("isNeuroSky", d.isNeuroSky);
+          mainHandler.post(() => { stateCb?.("connectedDevice", obj.toString()); });
+        }
       });
     });
     scope.launch(() => {

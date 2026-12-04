@@ -18,6 +18,10 @@ namespace ZKBrain.Windows.Demo
         private static readonly Guid NeuroSkyNotifyUuid = new Guid("039afff4-2c94-11e3-9e06-0002a5d5c51b");
         private static readonly Guid NeuroSkyNotifyUuid2 = new Guid("039afff8-2c94-11e3-9e06-0002a5d5c51b");
 
+        private static readonly Guid BatteryCharUuid = new Guid("00002a19-0000-1000-8000-00805f9b34fb");
+        private static readonly Guid DisModelUuid = new Guid("00002a24-0000-1000-8000-00805f9b34fb");
+        private static readonly Guid DisSerialUuid = new Guid("00002a25-0000-1000-8000-00805f9b34fb");
+
         private BluetoothLEAdvertisementWatcher _watcher;
         private BluetoothLEDevice _currentDevice;
         private List<GattCharacteristic> _subscribedCharacteristics = new List<GattCharacteristic>();
@@ -28,6 +32,8 @@ namespace ZKBrain.Windows.Demo
         public bool IsConnected => _currentDevice != null && _currentDevice.ConnectionStatus == BluetoothConnectionStatus.Connected;
         public bool CanWrite => _writeCharacteristic != null;
         public string ModelNumber { get; private set; } = "";
+        public string DeviceSn { get; private set; } = "";
+        public int BatteryLevel { get; private set; } = 0;
 
         public BleManager(Action<byte[]> onDataReceived)
         {
@@ -58,7 +64,18 @@ namespace ZKBrain.Windows.Demo
                 string localName = args.Advertisement.LocalName;
                 if (!string.IsNullOrEmpty(localName))
                 {
-                    Console.WriteLine($"  Discovered device: {localName} (MAC: {args.BluetoothAddress:X}, RSSI: {args.RawSignalStrengthInDBm} dBm)");
+                    foreach (var mData in args.Advertisement.ManufacturerData)
+                    {
+                        if (mData.CompanyId == 0x5A4B || mData.CompanyId == 0x4B5A)
+                        {
+                            var mReader = DataReader.FromBuffer(mData.Data);
+                            byte[] mBytes = new byte[mData.Data.Length];
+                            mReader.ReadBytes(mBytes);
+                            string advSn = System.Text.Encoding.UTF8.GetString(mBytes).Trim('\0', ' ', '\r', '\n');
+                            if (!string.IsNullOrEmpty(advSn)) DeviceSn = advSn;
+                        }
+                    }
+                    Console.WriteLine($"  Discovered device: {localName} (MAC: {args.BluetoothAddress:X}, SN: {(string.IsNullOrEmpty(DeviceSn) ? "--" : DeviceSn)}, RSSI: {args.RawSignalStrengthInDBm} dBm)");
 
                     foreach (var filter in nameFilters)
                     {
@@ -137,7 +154,12 @@ namespace ZKBrain.Windows.Demo
                                 await SubscribeCharacteristicAsync(ch);
                                 Console.WriteLine($"  [Exact Match] Subscribed secondary NeuroSky EEG notify channel: {ch.Uuid}");
                             }
-                            else if (ch.Uuid != new Guid("00002a19-0000-1000-8000-00805f9b34fb"))
+                            else if (ch.Uuid == BatteryCharUuid)
+                            {
+                                await SubscribeCharacteristicAsync(ch);
+                                Console.WriteLine("  [BAS] Subscribed standard battery notify channel (0x2A19)");
+                            }
+                            else
                             {
                                 // Fallback subscription for non-battery notify channels
                                 await SubscribeCharacteristicAsync(ch);
@@ -161,7 +183,7 @@ namespace ZKBrain.Windows.Demo
                             }
                         }
 
-                        if (ch.Uuid.ToString().IndexOf("2a24", StringComparison.OrdinalIgnoreCase) >= 0)
+                        if (ch.Uuid == DisModelUuid || ch.Uuid == DisSerialUuid || ch.Uuid == BatteryCharUuid)
                         {
                             try
                             {
@@ -171,8 +193,25 @@ namespace ZKBrain.Windows.Demo
                                     var reader = DataReader.FromBuffer(readRes.Value);
                                     byte[] bytes = new byte[readRes.Value.Length];
                                     reader.ReadBytes(bytes);
-                                    ModelNumber = System.Text.Encoding.UTF8.GetString(bytes).Trim('\0', ' ', '\r', '\n');
-                                    Console.WriteLine($"  Discovered hardware model (DIS 0x2A24): {ModelNumber}");
+                                    if (ch.Uuid == BatteryCharUuid && bytes.Length > 0)
+                                    {
+                                        BatteryLevel = bytes[0];
+                                        Console.WriteLine($"  Discovered standard Battery (BAS 0x2A19): {BatteryLevel}%");
+                                    }
+                                    else if (ch.Uuid == DisModelUuid)
+                                    {
+                                        ModelNumber = System.Text.Encoding.UTF8.GetString(bytes).Trim('\0', ' ', '\r', '\n');
+                                        Console.WriteLine($"  Discovered hardware model (DIS 0x2A24): {ModelNumber}");
+                                    }
+                                    else if (ch.Uuid == DisSerialUuid)
+                                    {
+                                        string snVal = System.Text.Encoding.UTF8.GetString(bytes).Trim('\0', ' ', '\r', '\n');
+                                        if (!string.IsNullOrEmpty(snVal))
+                                        {
+                                            DeviceSn = snVal;
+                                            Console.WriteLine($"  Discovered hardware serial (DIS 0x2A25): {DeviceSn}");
+                                        }
+                                    }
                                 }
                             }
                             catch { }
@@ -218,6 +257,31 @@ namespace ZKBrain.Windows.Demo
             byte[] bytes = new byte[args.CharacteristicValue.Length];
             reader.ReadBytes(bytes);
 
+            if (sender.Uuid == BatteryCharUuid && bytes.Length > 0)
+            {
+                BatteryLevel = bytes[0];
+                Console.WriteLine($"[BAS 0x2A19] Battery updated: {BatteryLevel}%");
+                return;
+            }
+            if (bytes.Length >= 4 && bytes[0] != 0xAA && bytes[0] != 0x55 && bytes[0] != 0x77)
+            {
+                string ascii = System.Text.Encoding.UTF8.GetString(bytes).Trim('\0', ' ', '\r', '\n');
+                if (ascii.StartsWith("battery:", StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(ascii.Substring(8).Trim(), out int batVal))
+                {
+                    BatteryLevel = batVal;
+                    Console.WriteLine($"[ASCII] Battery updated: {BatteryLevel}%");
+                }
+                else if (ascii.StartsWith("sn:", StringComparison.OrdinalIgnoreCase))
+                {
+                    string snVal = ascii.Substring(3).Trim();
+                    if (!string.IsNullOrEmpty(snVal))
+                    {
+                        DeviceSn = snVal;
+                        Console.WriteLine($"[ASCII] Serial updated: {DeviceSn}");
+                    }
+                }
+            }
             _onDataReceived?.Invoke(bytes);
         }
 

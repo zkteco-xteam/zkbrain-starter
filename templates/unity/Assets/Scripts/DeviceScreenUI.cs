@@ -61,7 +61,7 @@ namespace ZKBrain.Unity
             GUILayout.EndHorizontal();
 
             GUILayout.Label($"<b>{bridge?.deviceName}</b>");
-            GUILayout.Label($"MAC: {bridge?.deviceMac}");
+            GUILayout.Label($"MAC: {bridge?.deviceMac}  |  SN: {bridge?.deviceSn ?? "--"}");
 
             if (GUILayout.Button((bridge != null && bridge.isConnected) ? "Disconnect Device" : "Search & Connect BLE", GUILayout.Height(30)))
             {
@@ -217,7 +217,7 @@ namespace ZKBrain.Unity
                     GUILayout.BeginHorizontal();
                     GUILayout.BeginVertical();
                     GUILayout.Label($"<b>{dev.name}</b>");
-                    GUILayout.Label($"<size=10><color=#64748b>{dev.mac}</color></size>");
+                    GUILayout.Label($"<size=10><color=#64748b>{dev.mac}{(string.IsNullOrEmpty(dev.sn) ? "" : " | SN: " + dev.sn)}</color></size>");
                     GUILayout.EndVertical();
 
                     GUILayout.FlexibleSpace();
@@ -225,7 +225,7 @@ namespace ZKBrain.Unity
 
                     if (GUILayout.Button("Connect", GUILayout.Width(65), GUILayout.Height(26)))
                     {
-                        bridge.ConnectDevice(dev.name, dev.mac);
+                        bridge.ConnectDevice(dev.name, dev.mac, dev.model, dev.sn);
                         showScanDialog = false;
                     }
                     GUILayout.EndHorizontal();

@@ -26,6 +26,10 @@ export interface ScannedDev {
   address: string;
   rssi: number;
   sn?: string;
+  rawSn?: string;
+  otaSn?: string;
+  model?: string;
+  deviceVersion?: string;
 }
 
 type Listeners = {
@@ -76,7 +80,10 @@ class UniZKBrainAdapter {
     const mp = MpSdk.zkBrain || MpSdk.ZKBrainManager.getInstance();
     mp.init({});
     mp.on('deviceFound', (_dev: any, list: any[]) => this.listeners.onState?.('scannedDevices', list));
-    mp.on('connectionStateChange', (st: string) => this.listeners.onState?.('connState', { state: st }));
+    mp.on('connectionStateChange', (st: string, dev?: any) => {
+      this.listeners.onState?.('connState', { state: st });
+      if (dev) this.listeners.onState?.('connectedDevice', dev);
+    });
     mp.on('brainData', (b: BrainMetrics) => this.listeners.onBrain?.(b));
     mp.on('rawWave', (r: number) => this.listeners.onRawBatch?.([r]));
     return true;
@@ -85,7 +92,10 @@ class UniZKBrainAdapter {
     // #ifdef H5
     const web = WebSdk.zkBrainWeb || WebSdk.ZKBrainWebManager.getInstance();
     web.init({});
-    web.on('connectionStateChange', (st: string) => this.listeners.onState?.('connState', { state: st }));
+    web.on('connectionStateChange', (st: string, dev?: any) => {
+      this.listeners.onState?.('connState', { state: st });
+      if (dev) this.listeners.onState?.('connectedDevice', dev);
+    });
     web.on('brainData', (b: BrainMetrics) => this.listeners.onBrain?.(b));
     web.on('rawWave', (r: number) => this.listeners.onRawBatch?.([r]));
     return true;

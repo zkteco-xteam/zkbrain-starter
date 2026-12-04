@@ -5,9 +5,16 @@ export interface ZKBrainDeviceDto {
   rssi: number;
   address: string;
   sn: string;
+  rawSn?: string;
+  otaSn?: string;
+  targetOtaSn?: string;
+  deviceVersion?: string;
   model: string;
   category: string;
+  transportType?: string;
   manufacturer: string;
+  isNeuroSky?: boolean;
+  hasAudio?: boolean;
 }
 
 export interface MultiBrainEegDto {

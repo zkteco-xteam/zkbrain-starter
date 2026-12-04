@@ -124,7 +124,8 @@ namespace ZKBrain.Windows.Demo
             );
 
             // 4. Start Windows Native BLE Auto Scan & Connect
-            var bleManager = new BleManager(data =>
+            BleManager bleManager = null;
+            bleManager = new BleManager(data =>
             {
                 // BLE Notify bytes directly piped to SDK parser
                 ZKBrainNative.zkbrain_parser_parse(parser, data, data.Length);
@@ -135,9 +136,9 @@ namespace ZKBrain.Windows.Demo
                 // Auto scan for nearby devices containing brain, mind, eeg, tgam, zkt keywords
                 await bleManager.StartAutoScanAndConnectAsync(timeoutSeconds: 15);
 
-                if (!string.IsNullOrEmpty(bleManager.ModelNumber))
+                if (!string.IsNullOrEmpty(bleManager.ModelNumber) || !string.IsNullOrEmpty(bleManager.DeviceSn))
                 {
-                    Console.WriteLine($"[Device Info] Hardware Model: {bleManager.ModelNumber}");
+                    Console.WriteLine($"[Device Info] Model: {(string.IsNullOrEmpty(bleManager.ModelNumber) ? "--" : bleManager.ModelNumber)} | SN: {(string.IsNullOrEmpty(bleManager.DeviceSn) ? "--" : bleManager.DeviceSn)} | Battery: {bleManager.BatteryLevel}%");
                 }
 
                 if (bleManager.CanWrite)

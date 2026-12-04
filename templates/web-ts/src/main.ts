@@ -14,7 +14,15 @@ let isConnected = false;
 let deviceName = 'ZKBrain Headband';
 let deviceMac = 'DC:23:4F:9A:88:01';
 let deviceModel = 'NRF52832';
-let batteryLevel = 85;
+let deviceSn = '--';
+let batteryLevel = 0;
+
+function renderDeviceSummary() {
+  document.getElementById('deviceName')!.textContent = deviceName;
+  document.getElementById('deviceMac')!.textContent = `ID: ${deviceMac}  |  Model: ${deviceModel}  |  SN: ${deviceSn}`;
+  const batEl = document.getElementById('batteryVal');
+  if (batEl) batEl.textContent = `${batteryLevel}%`;
+}
 
 // DOM element references
 const statusDot = document.getElementById('statusDot')!;
@@ -102,9 +110,10 @@ async function triggerConnect() {
     const dev = await sdk.requestDeviceAndConnect();
     isConnected = true;
     deviceName = dev?.name || 'ZKBrain Device';
+    deviceMac = dev?.deviceId || '--';
     deviceModel = dev?.deviceType || 'headband';
-    document.getElementById('deviceName')!.textContent = deviceName;
-    document.getElementById('deviceMac')!.textContent = `ID: ${dev?.deviceId || 'DC:23:4F:9A:88:01'}  |  Type: ${deviceModel}  |  SN: ${dev?.sn || 'ZK-2026-DEV001'}`;
+    deviceSn = dev?.sn || '--';
+    renderDeviceSummary();
     statusDot.classList.add('connected');
     statusText.classList.add('connected');
     statusText.textContent = 'CONNECTED';
@@ -134,35 +143,45 @@ document.getElementById('btn60Hz')!.addEventListener('click', () => {
 });
 document.getElementById('btnBatterySky')!.addEventListener('click', () => {
   addLog('[TX >> XMW] Read battery level (0x06)');
+  sdk.sendAsciiCommand('0x06').catch(() => {});
 });
 
 // Section 6: ZKBrain Native Device Official Console
 document.getElementById('btnLicense')!.addEventListener('click', () => {
   addLog('[TX >>] license:?');
+  sdk.sendAsciiCommand('license:?').catch(() => {});
 });
 document.getElementById('btnBatteryZk')!.addEventListener('click', () => {
   addLog('[TX >>] battery:?');
+  sdk.queryBattery().catch(() => {});
 });
 document.getElementById('btnVersion')!.addEventListener('click', () => {
   addLog('[TX >>] version:?');
+  sdk.queryVersion().catch(() => {});
 });
 document.getElementById('btnEegOn')!.addEventListener('click', () => {
   addLog('[TX >>] eeg_data_on:1');
+  sdk.sendConfigCommand({ eeg_data_on: 1 }).catch(() => {});
 });
 document.getElementById('btnEegOff')!.addEventListener('click', () => {
   addLog('[TX >>] eeg_data_on:0');
+  sdk.sendConfigCommand({ eeg_data_on: 0 }).catch(() => {});
 });
 document.getElementById('btnRate256')!.addEventListener('click', () => {
   addLog('[TX >>] eeg_data_rate:2 (256Hz)');
+  sdk.setEegDataRate(256).catch(() => {});
 });
 document.getElementById('btnRate512')!.addEventListener('click', () => {
   addLog('[TX >>] eeg_data_rate:1 (512Hz)');
+  sdk.setEegDataRate(512).catch(() => {});
 });
 document.getElementById('btnMemsOn')!.addEventListener('click', () => {
   addLog('[TX >>] mems_on:1 (Enable MEMS Motion Stream)');
+  sdk.setMemsOn(true).catch(() => {});
 });
 document.getElementById('btnMemsOff')!.addEventListener('click', () => {
   addLog('[TX >>] mems_on:0 (Disable MEMS Motion Stream)');
+  sdk.setMemsOn(false).catch(() => {});
 });
 document.getElementById('btnDfuScan')!.addEventListener('click', () => {
   addLog('[TX >>] dfu_scan:1 (Enter DFU OTA Ready Mode)');
@@ -258,9 +277,35 @@ document.getElementById('btnWebSelfCheck')!.addEventListener('click', () => {
   addLog(`[SelfCheck] allPassed=${report.allPassed} checks=${report.checks.length}`);
 });
 
+sdk.on('connectionStateChange', (_state: string, dev?: any) => {
+  if (dev) {
+    if (dev.name) deviceName = dev.name;
+    if (dev.deviceId) deviceMac = dev.deviceId;
+    if (dev.sn) deviceSn = dev.sn;
+    if (dev.firmwareVersion || dev.deviceType) deviceModel = dev.firmwareVersion || dev.deviceType;
+    renderDeviceSummary();
+  }
+});
+
+sdk.on('commandResponse', (txt: string) => {
+  const clean = (txt || '').trim();
+  if (/^sn:/i.test(clean)) {
+    const val = clean.substring(clean.indexOf(':') + 1).trim();
+    if (val) { deviceSn = val; renderDeviceSummary(); }
+  } else if (/^battery:/i.test(clean)) {
+    const bat = parseInt(clean.substring(clean.indexOf(':') + 1).trim(), 10);
+    if (!isNaN(bat)) { batteryLevel = bat; renderDeviceSummary(); }
+  }
+  addLog(`[RX <<] ${clean}`);
+});
+
 // SDK Real-time EEG Data Listener
 sdk.on('brainData', (eeg: any) => {
   recorder.pushBrainData(eeg);
+  if (typeof eeg.batteryCapacity === 'number' && eeg.batteryCapacity > 0) {
+    batteryLevel = eeg.batteryCapacity;
+    renderDeviceSummary();
+  }
   const attn = eeg.attentionLevel ?? eeg.attention;
   const medi = eeg.meditationDepth ?? eeg.meditation;
   const sig = eeg.signal ?? eeg.poorSignal;

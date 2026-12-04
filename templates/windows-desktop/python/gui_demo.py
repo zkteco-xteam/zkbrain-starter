@@ -59,6 +59,19 @@ if os.path.exists(DLL_PATH):
         print(f"[Warning] Failed to initialize zkbrain_sec.dll: {e}")
 
 
+def extract_adv_sn(adv_data) -> str:
+    """Extracts ASCII serial number from ZKTeco Manufacturer Specific Data (0x5A4B)."""
+    mfg = getattr(adv_data, "manufacturer_data", None) or {}
+    raw = mfg.get(0x5A4B) or mfg.get(0x4B5A)
+    if not raw:
+        return ""
+    try:
+        sn_str = bytes(raw).decode("ascii", errors="ignore").strip("\x00 \r\n")
+        return sn_str if len(sn_str) >= 4 else ""
+    except Exception:
+        return ""
+
+
 def make_xmw_packet(op_code: int) -> bytearray:
     """Constructs standard 20-byte NeuroSky XMW binary command packet."""
     pkt = bytearray(20)
@@ -83,7 +96,8 @@ class DeviceScreenApp(tk.Tk):
         self.device_name = "ZKBrain Headband"
         self.device_mac = "DC:23:4F:9A:88:01"
         self.device_model = "NRF52832"
-        self.battery_val = 85
+        self.device_sn = "--"
+        self.battery_val = 0
 
         # 12 metrics data
         self.val_attention = 75
@@ -180,13 +194,13 @@ class DeviceScreenApp(tk.Tk):
         self.status_lbl = tk.Label(row2_1, text="DISCONNECTED", font=("Segoe UI", 10, "bold"), fg="#DC2626", bg="white")
         self.status_lbl.pack(side="left", padx=8)
 
-        bat_capsule = tk.Label(row2_1, text=f"Battery: {self.battery_val}%", font=("Segoe UI", 9, "bold"), bg="#DCFCE7", fg="#16A34A", padx=8, pady=2, relief="solid", bd=1)
-        bat_capsule.pack(side="right")
+        self.bat_capsule = tk.Label(row2_1, text=f"Battery: {self.battery_val}%", font=("Segoe UI", 9, "bold"), bg="#DCFCE7", fg="#16A34A", padx=8, pady=2, relief="solid", bd=1)
+        self.bat_capsule.pack(side="right")
 
         self.dev_name_lbl = tk.Label(card2, text=self.device_name, font=("Segoe UI", 14, "bold"), fg="#0F172A", bg="white")
         self.dev_name_lbl.pack(anchor="w", pady=(8, 2))
 
-        self.dev_mac_lbl = tk.Label(card2, text=f"MAC: {self.device_mac}  |  Model: {self.device_model}  |  SN: ZK-2026-DEV001", font=("Segoe UI", 9), fg="#64748B", bg="white")
+        self.dev_mac_lbl = tk.Label(card2, text=f"MAC: {self.device_mac}  |  Model: {self.device_model}  |  SN: {self.device_sn}", font=("Segoe UI", 9), fg="#64748B", bg="white")
         self.dev_mac_lbl.pack(anchor="w", pady=(0, 8))
 
         badges_frame = tk.Frame(card2, bg="white")
@@ -465,10 +479,10 @@ class DeviceScreenApp(tk.Tk):
                 device_entries = []
                 if isinstance(discovered, dict):
                     for addr, (dev, adv) in discovered.items():
-                        device_entries.append((dev, adv.rssi))
+                        device_entries.append((dev, adv.rssi, extract_adv_sn(adv)))
                 else:
                     for dev in discovered:
-                        device_entries.append((dev, getattr(dev, 'rssi', -100)))
+                        device_entries.append((dev, getattr(dev, 'rssi', -100), ""))
 
                 def populate():
                     lbl_scan_status.config(text=f"Scan complete. Discovered {len(device_entries)} device(s):", fg="#16A34A")
@@ -488,10 +502,10 @@ class DeviceScreenApp(tk.Tk):
                     canvas.pack(side="left", fill="both", expand=True)
                     scrollbar.pack(side="right", fill="y")
 
-                    for dev, rssi in device_entries:
+                    for dev, rssi, adv_sn in device_entries:
                         name = dev.name or "Unknown Device"
                         mac = dev.address
-                        is_matched = any(kw in name.lower() for kw in KEYWORDS)
+                        is_matched = any(kw in name.lower() for kw in KEYWORDS) or bool(adv_sn)
 
                         item_frame = tk.Frame(scroll_inner, bg="#F8FAFC" if not is_matched else "#F0FDF4", relief="solid", bd=1, padx=8, pady=6)
                         item_frame.pack(fill="x", pady=3)
@@ -502,10 +516,11 @@ class DeviceScreenApp(tk.Tk):
                         name_text = f"★ {name} [BCI MATCH]" if is_matched else name
                         name_fg = "#15803D" if is_matched else "#0F172A"
                         tk.Label(info_f, text=name_text, font=("Segoe UI", 9, "bold"), fg=name_fg, bg=item_frame.cget("bg")).pack(anchor="w")
-                        tk.Label(info_f, text=f"{mac} | RSSI: {rssi} dBm", font=("Consolas", 8), fg="#64748B", bg=item_frame.cget("bg")).pack(anchor="w")
+                        sub_text = f"{mac} | RSSI: {rssi} dBm" + (f" | SN: {adv_sn}" if adv_sn else "")
+                        tk.Label(info_f, text=sub_text, font=("Consolas", 8), fg="#64748B", bg=item_frame.cget("bg")).pack(anchor="w")
 
                         conn_btn = tk.Button(item_frame, text="Connect", font=("Segoe UI", 8, "bold"), bg="#16A34A", fg="white", relief="flat", padx=10, pady=2, cursor="hand2")
-                        conn_btn.config(command=lambda n=name, m=mac, d=dialog: self._start_connection(n, m, d))
+                        conn_btn.config(command=lambda n=name, m=mac, s=adv_sn, d=dialog: self._start_connection(n, m, d, s))
                         conn_btn.pack(side="right")
 
                 self.after(0, populate)
@@ -516,13 +531,30 @@ class DeviceScreenApp(tk.Tk):
 
         asyncio.run_coroutine_threadsafe(run_scan(), self.ble_loop)
 
-    def _start_connection(self, name: str, mac: str, dialog: tk.Toplevel):
+    def _refresh_device_banner(self):
+        self.dev_mac_lbl.config(text=f"MAC: {self.device_mac}  |  Model: {self.device_model}  |  SN: {self.device_sn}")
+        self.mac_bar.config(text=f"Device MAC: {self.device_mac}  |  SN: {self.device_sn}")
+        self.bat_capsule.config(text=f"Battery: {self.battery_val}%")
+
+    def _set_battery_ui(self, val: int):
+        self.battery_val = max(0, min(100, int(val)))
+        self.bat_capsule.config(text=f"Battery: {self.battery_val}%")
+
+    def _set_sn_ui(self, sn: str):
+        if sn and sn != self.device_sn:
+            self.device_sn = sn
+            self._refresh_device_banner()
+
+    def _start_connection(self, name: str, mac: str, dialog: tk.Toplevel, sn: str = ""):
         dialog.destroy()
         self.device_name = name
         self.device_mac = mac
+        self.device_sn = sn or "--"
+        self.battery_val = 0
         self.dev_name_lbl.config(text=name)
-        self.dev_mac_lbl.config(text=f"MAC: {mac}  |  Connecting...")
-        self.mac_bar.config(text=f"Device MAC: {mac}")
+        self.dev_mac_lbl.config(text=f"MAC: {mac}  |  SN: {self.device_sn}  |  Connecting...")
+        self.mac_bar.config(text=f"Device MAC: {mac}  |  SN: {self.device_sn}")
+        self.bat_capsule.config(text="Battery: 0%")
         self.dot_canvas.itemconfig(self.dot_item, fill="#EAB308")
         self.status_lbl.config(text="CONNECTING...", fg="#CA8A04")
         self.btn_toggle_connect.config(text="Connecting...", bg="#CA8A04")
@@ -586,12 +618,64 @@ class DeviceScreenApp(tk.Tk):
                         None, None, None, None
                     )
 
+                # 2.5 Read Device Information (0x2A24 Model / 0x2A25 Serial) & Battery Service (0x2A19)
+                for service in self.ble_client.services:
+                    for ch in service.characteristics:
+                        cu = ch.uuid.lower()
+                        if "2a24" in cu and "read" in ch.properties:
+                            try:
+                                raw_mdl = await self.ble_client.read_gatt_char(ch.uuid)
+                                mdl_str = bytes(raw_mdl).decode("utf-8", errors="ignore").strip("\x00 \r\n")
+                                if mdl_str:
+                                    self.device_model = mdl_str
+                            except Exception:
+                                pass
+                        elif "2a25" in cu and "read" in ch.properties:
+                            try:
+                                raw_sn = await self.ble_client.read_gatt_char(ch.uuid)
+                                sn_str = bytes(raw_sn).decode("utf-8", errors="ignore").strip("\x00 \r\n")
+                                if sn_str:
+                                    self.device_sn = sn_str
+                            except Exception:
+                                pass
+                        elif "2a19" in cu:
+                            try:
+                                if "read" in ch.properties:
+                                    raw_bat = await self.ble_client.read_gatt_char(ch.uuid)
+                                    if raw_bat:
+                                        self.battery_val = max(0, min(100, int(raw_bat[0])))
+                                if "notify" in ch.properties:
+                                    def on_bat_rx(_char, bdata: bytearray):
+                                        if len(bdata) > 0:
+                                            val = max(0, min(100, int(bdata[0])))
+                                            self.after(0, lambda v=val: self._set_battery_ui(v))
+                                    await self.ble_client.start_notify(ch.uuid, on_bat_rx)
+                            except Exception:
+                                pass
+
                 # 3. Subscribe notify
                 if notify_char:
+                    ascii_buf = ""
                     def on_rx(characteristic, data: bytearray):
+                        nonlocal ascii_buf
                         if self.parser_handle and zkbrain_dll and len(data) > 0:
                             c_bytes = (ctypes.c_uint8 * len(data)).from_buffer_copy(data)
                             zkbrain_dll.zkbrain_parser_parse(self.parser_handle, c_bytes, len(data))
+                        try:
+                            text_chunk = "".join(chr(b) for b in data if 32 <= b <= 126 or b in (10, 13))
+                            if text_chunk:
+                                ascii_buf = (ascii_buf + text_chunk)[-256:]
+                                for part in ascii_buf.replace("\r", "\n").split("\n"):
+                                    s = part.strip().rstrip(";")
+                                    if s.lower().startswith("battery:"):
+                                        v = int(s.split(":", 1)[1].strip())
+                                        self.after(0, lambda bv=max(0, min(100, v)): self._set_battery_ui(bv))
+                                    elif s.lower().startswith("sn:"):
+                                        snv = s.split(":", 1)[1].strip()
+                                        if snv:
+                                            self.after(0, lambda sv=snv: self._set_sn_ui(sv))
+                        except Exception:
+                            pass
 
                     await self.ble_client.start_notify(notify_char.uuid, on_rx)
                     self.after(0, lambda ch_uuid=notify_char.uuid: self.add_log(f"[BLE] Subscribed to notify channel: {ch_uuid}"))
@@ -610,8 +694,8 @@ class DeviceScreenApp(tk.Tk):
                     self.dot_canvas.itemconfig(self.dot_item, fill="#22C55E")
                     self.status_lbl.config(text="READY", fg="#16A34A")
                     self.btn_toggle_connect.config(text="Disconnect", bg="#DC2626")
-                    self.dev_mac_lbl.config(text=f"MAC: {mac}  |  Model: BCI-HW  |  SN: ZK-2026-DEV001")
-                    self.add_log(f"[BLE] Hardware session fully active. Live data stream driving DeviceShowTable 4x3.")
+                    self._refresh_device_banner()
+                    self.add_log(f"[BLE] Hardware session fully active (SN: {self.device_sn}). Live data stream driving DeviceShowTable 4x3.")
 
                 self.after(0, on_connected_ui)
 
@@ -631,6 +715,7 @@ class DeviceScreenApp(tk.Tk):
         sig = data[0]
         att = data[1]
         med = data[2]
+        bat = data[4]
         delta = data[7]
         theta = data[8]
         low_alpha = data[9]
@@ -640,12 +725,14 @@ class DeviceScreenApp(tk.Tk):
         low_gamma = data[13]
         mid_gamma = data[14]
 
-        self.after(0, lambda: self._update_metrics(att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma))
+        self.after(0, lambda: self._update_metrics(att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma, bat))
 
     def _native_raw_wave_cb(self, raw, user_data):
         self.after(0, lambda: self.cell_raw.config(text=str(raw)))
 
-    def _update_metrics(self, att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma):
+    def _update_metrics(self, att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma, bat=None):
+        if bat is not None and 0 < bat <= 100:
+            self._set_battery_ui(bat)
         self.cell_att.config(text=str(att))
         self.cell_med.config(text=str(med))
         self.cell_qua.config(text=str(sig))
