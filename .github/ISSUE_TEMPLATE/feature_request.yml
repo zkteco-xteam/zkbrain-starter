@@ -1,0 +1,26 @@
+name: Feature Request / 功能建议
+description: Suggest a new template, feature, or hardware integration / 提出新平台模板、功能优化或硬件适配建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: platform
+    attributes:
+      label: Related Platform / 涉及平台
+      placeholder: e.g. All 15 templates / HarmonyOS / Flutter / Python Research
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Use Case & Motivation / 使用场景与痛点
+      placeholder: Describe the scenario you want to solve...
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / 期望方案
+      placeholder: Describe how you envision this feature working...
+    validations:
+      required: true

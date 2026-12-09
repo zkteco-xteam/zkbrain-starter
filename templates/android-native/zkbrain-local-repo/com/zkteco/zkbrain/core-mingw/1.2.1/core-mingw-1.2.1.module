@@ -1,0 +1,91 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../core/1.2.1/core-1.2.1.module",
+    "group": "com.zkteco.zkbrain",
+    "module": "core",
+    "version": "1.2.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "mingwApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "mingw_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "dependencies": [
+        {
+          "group": "co.touchlab",
+          "module": "kermit",
+          "version": {
+            "requires": "2.0.4"
+          }
+        },
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.17.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-io",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-crypto",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "zkbrain-mingwMain-1.2.1.klib",
+          "url": "core-mingw-1.2.1.klib",
+          "size": 1126430,
+          "sha512": "70cdec6dd663d25a5fecf3bb90c2f7cac3dc8e3aa306d56127b02f6f6c383967494234260cea12241be1ac8d376d3d635b988386c25b7e09df9cf416fb6f09fd",
+          "sha256": "ff4187377f3989726ad608a91baa4d16ef1800b0c5b7586bb34fce6e2ff16fbe",
+          "sha1": "2617ac760b63ca6123486e382341c76a9a029875",
+          "md5": "1eab42fddf46aec8a3f74f1a1a0844b1"
+        }
+      ]
+    }
+  ]
+}

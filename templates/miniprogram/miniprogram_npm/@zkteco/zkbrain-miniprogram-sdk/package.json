@@ -1,0 +1,7 @@
+{
+  "name": "@zkteco/zkbrain-miniprogram-sdk",
+  "version": "1.2.1",
+  "main": "index.js",
+  "miniprogram": "index.js",
+  "types": "index.d.ts"
+}

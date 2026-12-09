@@ -1,0 +1,142 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../core/1.2.1/core-1.2.1.module",
+    "group": "com.zkteco.zkbrain",
+    "module": "core",
+    "version": "1.2.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "co.touchlab",
+          "module": "kermit",
+          "version": {
+            "requires": "2.0.4"
+          }
+        },
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.17.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-io",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-crypto",
+          "version": {
+            "requires": "6.1.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "zkbrain-jvm-1.2.1.jar",
+          "url": "core-jvm-1.2.1.jar",
+          "size": 1436081,
+          "sha512": "1c96038fb781276e240421ce02623149a66a4b344bc1a9123d1ce4f46338dcc0922e9a6877acfe500a880665d350e6dde684916995d6e538e905ca462f2d9854",
+          "sha256": "928e2ec789a29be11757eeded2628a94c8d9e11e9025405035dc0c0a7093a539",
+          "sha1": "432d44fda987c7dee3d4f77dc2cba6391f4cb74b",
+          "md5": "0c8ce3ec79f22b96e787f100f32fbac9"
+        }
+      ]
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "dependencies": [
+        {
+          "group": "co.touchlab",
+          "module": "kermit",
+          "version": {
+            "requires": "2.0.4"
+          }
+        },
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.17.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-io",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-crypto",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "zkbrain-jvm-1.2.1.jar",
+          "url": "core-jvm-1.2.1.jar",
+          "size": 1436081,
+          "sha512": "1c96038fb781276e240421ce02623149a66a4b344bc1a9123d1ce4f46338dcc0922e9a6877acfe500a880665d350e6dde684916995d6e538e905ca462f2d9854",
+          "sha256": "928e2ec789a29be11757eeded2628a94c8d9e11e9025405035dc0c0a7093a539",
+          "sha1": "432d44fda987c7dee3d4f77dc2cba6391f4cb74b",
+          "md5": "0c8ce3ec79f22b96e787f100f32fbac9"
+        }
+      ]
+    }
+  ]
+}

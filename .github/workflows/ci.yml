@@ -1,0 +1,98 @@
+name: Starter Kit Integrity & Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  integrity-and-security:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Verify Python templates syntax & cognitive algorithms
+        run: |
+          python -B -m py_compile \
+            templates/python-research/i18n.py \
+            templates/python-research/research_gui.py \
+            templates/python-research/session_recorder.py \
+            templates/python-research/verify_algorithms.py \
+            templates/iot-raspberrypi/daemon_fatigue_alert.py \
+            templates/iot-raspberrypi/edge_web_dashboard.py \
+            templates/windows-desktop/python/i18n.py \
+            templates/windows-desktop/python/gui_demo.py \
+            templates/windows-desktop/python/zkbrain_cloud_record.py \
+            templates/windows-desktop/python/demo.py
+          python -B templates/python-research/verify_algorithms.py
+
+      - name: Verify Electron & Web JS syntax
+        run: |
+          node --check templates/electron-desktop/main.js
+          node --check templates/electron-desktop/preload.js
+          node --check templates/electron-desktop/i18n.js
+          node --check templates/electron-desktop/renderer.js
+
+      - name: Run Security & Blackbox Compliance Audit
+        run: |
+          python - << 'EOF'
+          import re, tarfile, zipfile
+          from pathlib import Path
+
+          root = Path(".")
+          errors = []
+
+          # 1. Zero SourceMaps, private keys, or hardcoded credential leaks
+          rx_priv = re.compile(r"BEGIN\s+(RSA\s+|EC\s+|OPENSSH\s+)?PRIVATE\s+KEY", re.I)
+          rx_cred = re.compile(r"(clientSecret|client_secret)\s*[:=]\s*['\"][0-9a-f]{32,}['\"]", re.I)
+          for p in root.rglob("*"):
+              if ".git" in p.parts or ".github" in p.parts or not p.is_file():
+                  continue
+              if p.suffix.lower() in {".map", ".pem", ".key", ".p12", ".jks", ".keystore"}:
+                  errors.append(f"Forbidden sensitive file: {p}")
+              if p.suffix.lower() in {".kt", ".java", ".swift", ".dart", ".ts", ".tsx", ".js", ".vue", ".ets", ".cs", ".py", ".html", ".xml", ".md"} and p.stat().st_size <= 2_500_000:
+                  txt = p.read_text(encoding="utf-8", errors="ignore")
+                  if rx_priv.search(txt):
+                      errors.append(f"Private key pattern in: {p}")
+                  if rx_cred.search(txt):
+                      errors.append(f"Hardcoded real credential in: {p}")
+
+          # 2. Verify HarmonyOS bytecode HAR contains zero .js/.ets/.cpp source
+          har = Path("templates/harmonyos/entry/libs/zkbrain-harmonyos-sdk-1.2.1.har")
+          if not har.exists():
+              errors.append("Missing HarmonyOS bytecode HAR")
+          else:
+              with tarfile.open(har, "r:gz") as tf:
+                  names = tf.getnames()
+                  leaks = [n for n in names if n.endswith((".js", ".ets", ".cpp", ".c", ".h", ".map")) and not n.endswith((".d.ets", ".d.ts"))]
+                  abc = [n for n in names if n.endswith(".abc")]
+                  if leaks:
+                      errors.append(f"HAR source leak: {leaks}")
+                  if not abc:
+                      errors.append("HAR missing modules.abc bytecode")
+
+          # 3. Verify all 5 Android AARs contain zero source files
+          for aar in root.rglob("zkbrain-android-*.aar"):
+              with zipfile.ZipFile(aar, "r") as zf:
+                  leaks = [n for n in zf.namelist() if n.endswith((".kt", ".java", ".cpp", ".c", ".h", ".map"))]
+                  if leaks:
+                      errors.append(f"AAR source leak in {aar}: {leaks}")
+
+          if errors:
+              for e in errors:
+                  print("ERROR:", e)
+              raise SystemExit(1)
+          print("All security & blackbox compliance checks PASSED.")
+          EOF

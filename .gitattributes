@@ -1,0 +1,13 @@
+# Mark commercial obfuscated bundles, precompiled binaries, and vendored artifacts
+# so GitHub Linguist accurately reflects multi-platform starter template languages.
+
+templates/**/libs/*.js linguist-vendored
+templates/**/src/libs/*.js linguist-vendored
+templates/**/miniprogram_npm/** linguist-vendored
+templates/**/zkbrain-local-repo/** linguist-vendored
+templates/**/Frameworks/** linguist-vendored
+templates/**/lib/ZKBrain/** linguist-vendored
+templates/**/bin/** linguist-vendored
+
+# Recognize HarmonyOS ArkTS (.ets) files cleanly in language stats
+*.ets linguist-language=TypeScript

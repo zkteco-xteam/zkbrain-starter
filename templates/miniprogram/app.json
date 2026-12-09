@@ -1,0 +1,18 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/cloud/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#0f172a",
+    "navigationBarTitleText": "ZKBrain BCI Console",
+    "navigationBarTextStyle": "white"
+  },
+  "permission": {
+    "scope.bluetooth": {
+      "desc": "Used to discover and connect nearby BLE brain-computer interface devices."
+    }
+  },
+  "sitemapLocation": "sitemap.json"
+}

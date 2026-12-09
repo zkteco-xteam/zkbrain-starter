@@ -1,0 +1,16 @@
+{
+  "id": "zkbrain-sdk",
+  "displayName": "ZKBrain 官方跨端脑机 SDK (UTS 原生插件)",
+  "version": "1.2.0",
+  "description": "1:1 桥接 Android AAR 与 iOS XCFramework，支持 BLE 多设备、双体系云录制、DFU/JL OTA、诊断导出与 33ms 批流。",
+  "keywords": ["zkbrain", "bci", "eeg", "uts", "ble", "ota"],
+  "engines": { "HBuilderX": "^4.0.0" },
+  "uni_modules": {
+    "dependencies": [],
+    "encrypt": [],
+    "platforms": {
+      "cloud": { "android": "y", "ios": "y" },
+      "client": { "android": "y", "ios": "y" }
+    }
+  }
+}

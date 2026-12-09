@@ -1,0 +1,2172 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.3.1 effective-5.10 (swiftlang-6.3.1.1.2 clang-2100.0.123.102)
+// swift-module-flags: -target arm64-apple-ios14.0 -enable-objc-interop -enable-library-evolution -swift-version 5 -Onone -module-name zkbrain_parser
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.3.1
+import CoreBluetooth
+import Foundation
+import Swift
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+@_exported import zkbrain_parser
+public enum Skie {
+  public enum RuntimeKotlin {
+    public enum SkieColdFlowIterator {
+      public typealias __Kotlin = zkbrain_parser.SkieColdFlowIterator
+    }
+    public enum SkieKotlinFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinFlow
+    }
+    public enum SkieKotlinMutableSharedFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinMutableSharedFlow
+    }
+    public enum SkieKotlinMutableStateFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinMutableStateFlow
+    }
+    public enum SkieKotlinOptionalFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinOptionalFlow
+    }
+    public enum SkieKotlinOptionalMutableSharedFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinOptionalMutableSharedFlow
+    }
+    public enum SkieKotlinOptionalMutableStateFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinOptionalMutableStateFlow
+    }
+    public enum SkieKotlinOptionalSharedFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinOptionalSharedFlow
+    }
+    public enum SkieKotlinOptionalStateFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinOptionalStateFlow
+    }
+    public enum SkieKotlinSharedFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinSharedFlow
+    }
+    public enum SkieKotlinStateFlow {
+      public typealias __Kotlin = zkbrain_parser.SkieKotlinStateFlow
+    }
+    public enum Skie_CancellationHandler {
+      public typealias __Kotlin = zkbrain_parser.Skie_CancellationHandler
+    }
+    public enum Skie_DispatcherDelegate {
+      public typealias __Kotlin = zkbrain_parser.Skie_DispatcherDelegate
+    }
+    public enum Skie_SuspendHandler {
+      public typealias __Kotlin = zkbrain_parser.Skie_SuspendHandler
+    }
+    public enum Skie_SuspendResult {
+      public typealias __Kotlin = zkbrain_parser.Skie_SuspendResult
+      public enum Success {
+        public typealias __Kotlin = zkbrain_parser.Skie_SuspendResult.Success
+      }
+      public enum Error {
+        public typealias __Kotlin = zkbrain_parser.Skie_SuspendResult.Error
+      }
+      public enum Canceled {
+        public typealias __Kotlin = zkbrain_parser.Skie_SuspendResult.Canceled
+      }
+    }
+  }
+  public typealias co_touchlab_skie__runtime_kotlin = zkbrain_parser.Skie.RuntimeKotlin
+  public enum KotlinxCoroutinesCore {
+    public enum Flow {
+      public typealias __Kotlin = zkbrain_parser.Kotlinx_coroutines_coreFlow
+    }
+    public enum StateFlow {
+      public typealias __Kotlin = zkbrain_parser.Kotlinx_coroutines_coreStateFlow
+    }
+    public enum SharedFlow {
+      public typealias __Kotlin = zkbrain_parser.Kotlinx_coroutines_coreSharedFlow
+    }
+    public enum MutableSharedFlow {
+      public typealias __Kotlin = zkbrain_parser.Kotlinx_coroutines_coreMutableSharedFlow
+    }
+    public enum MutableStateFlow {
+      public typealias __Kotlin = zkbrain_parser.Kotlinx_coroutines_coreMutableStateFlow
+    }
+    public enum Runnable {
+      public typealias __Kotlin = zkbrain_parser.Kotlinx_coroutines_coreRunnable
+    }
+  }
+  public typealias org_jetbrains_kotlinx__kotlinx_coroutines_core = zkbrain_parser.Skie.KotlinxCoroutinesCore
+  public enum Zkbrain {
+    public enum CloudOperationState {
+    }
+    public enum ScentData {
+    }
+    public enum ZKBrainSerialEvent {
+    }
+    public enum WatchData {
+    }
+  }
+  public typealias Kmpdemo__zkbrain = zkbrain_parser.Skie.Zkbrain
+  public enum KotlinxSerializationCore {
+    public enum SerialKind {
+    }
+    public enum SerializersModule {
+    }
+    public enum PolymorphicKind {
+    }
+    public enum PrimitiveKind {
+    }
+    public enum StructureKind {
+    }
+  }
+  public typealias org_jetbrains_kotlinx__kotlinx_serialization_core = zkbrain_parser.Skie.KotlinxSerializationCore
+  public enum KotlinxSerializationJson {
+    public enum JsonElement {
+    }
+    public enum Json {
+    }
+    public enum JsonPrimitive {
+    }
+  }
+  public typealias org_jetbrains_kotlinx__kotlinx_serialization_json = zkbrain_parser.Skie.KotlinxSerializationJson
+  public enum Okio {
+    public enum BufferedSink {
+    }
+    public enum BufferedSource {
+    }
+  }
+  public typealias com_squareup_okio__okio = zkbrain_parser.Skie.Okio
+}
+@_hasMissingDesignatedInitializers public class SkieSwiftFlowIterator<T> : _Concurrency.AsyncIteratorProtocol {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func next() async -> T?
+  @objc deinit
+  public typealias Element = T
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncIteratorProtocol, Failure) public typealias __AsyncIteratorProtocol_Failure = Swift.Never
+}
+public protocol SkieSwiftFlowProtocol<Element> : _Concurrency.AsyncSequence {
+  associatedtype Element
+  associatedtype Delegate : zkbrain_parser.Kotlinx_coroutines_coreFlow
+  @_spi(SKIE) var delegate: Self.Delegate { get }
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinOptionalFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinOptionalFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftSharedFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreSharedFlow
+  final public var replayCache: [T] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalSharedFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreSharedFlow
+  final public var replayCache: [T?] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinOptionalSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinOptionalSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftMutableSharedFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreMutableSharedFlow
+  final public var subscriptionCount: zkbrain_parser.SkieSwiftStateFlow<zkbrain_parser.KotlinInt> {
+    get
+  }
+  final public var replayCache: [T] {
+    get
+  }
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T) async throws
+  final public func tryEmit(value: T) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinMutableSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftMutableSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinMutableSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftMutableSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinMutableSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinMutableSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinMutableSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreMutableSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalMutableSharedFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreMutableSharedFlow
+  final public var subscriptionCount: zkbrain_parser.SkieSwiftStateFlow<zkbrain_parser.KotlinInt> {
+    get
+  }
+  final public var replayCache: [T?] {
+    get
+  }
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T?) async throws
+  final public func tryEmit(value: T?) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreMutableSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftStateFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreStateFlow
+  final public var value: T {
+    get
+  }
+  final public var replayCache: [T] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalStateFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreStateFlow
+  final public var value: T? {
+    get
+  }
+  final public var replayCache: [T?] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinOptionalStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinOptionalStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftMutableStateFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreMutableStateFlow
+  final public var value: T {
+    get
+    set(value)
+  }
+  final public var replayCache: [T] {
+    get
+  }
+  final public var subscriptionCount: zkbrain_parser.SkieSwiftStateFlow<zkbrain_parser.KotlinInt> {
+    get
+  }
+  final public func compareAndSet(expect: T, update: T) -> Swift.Bool
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T) async throws
+  final public func tryEmit(value: T) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinMutableStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftMutableStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinMutableStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftMutableStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinMutableStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinMutableStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinMutableStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreMutableStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalMutableStateFlow<T> : zkbrain_parser.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkbrain_parser.Kotlinx_coroutines_coreMutableStateFlow
+  final public var value: T? {
+    get
+    set(value)
+  }
+  final public var replayCache: [T?] {
+    get
+  }
+  final public var subscriptionCount: zkbrain_parser.SkieSwiftStateFlow<zkbrain_parser.KotlinInt> {
+    get
+  }
+  final public func compareAndSet(expect: T?, update: T?) -> Swift.Bool
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T?) async throws
+  final public func tryEmit(value: T?) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>, result: inout zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkbrain_parser.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkbrain_parser.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkbrain_parser.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkbrain_parser.Kotlinx_coroutines_coreMutableStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+extension zkbrain_parser.Skie.RuntimeKotlin.SkieColdFlowIterator {
+  public struct __Suspend<E> where E : AnyObject {
+    public let __kotlinObject: zkbrain_parser.SkieColdFlowIterator<E>
+    public init(_ __kotlinObject: zkbrain_parser.SkieColdFlowIterator<E>)
+  }
+}
+public func skie<E>(_ kotlinObject: zkbrain_parser.SkieColdFlowIterator<E>) -> zkbrain_parser.Skie.RuntimeKotlin.SkieColdFlowIterator.__Suspend<E> where E : AnyObject
+extension zkbrain_parser.Skie.RuntimeKotlin.SkieColdFlowIterator.__Suspend {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func hasNext() async throws -> zkbrain_parser.KotlinBoolean
+}
+extension zkbrain_parser.Kotlinx_coroutines_coreFlow {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func collect(collector: any zkbrain_parser.Kotlinx_coroutines_coreFlowCollector) async throws
+}
+extension zkbrain_parser.Kotlinx_coroutines_coreFlowCollector {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func emit(value: Any?) async throws
+}
+extension zkbrain_parser.ZKBrainManager {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func scanAndGetValidDevices(timeoutMillis: Swift.Int64) async throws -> [zkbrain_parser.ZKBrainDevice]
+}
+extension zkbrain_parser.ZKBrainRecordManager {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func changePassword(currentPassword: Swift.String, newPassword: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchCloudReportList(page: Swift.Int32, pageSize: Swift.Int32, status: zkbrain_parser.KotlinInt?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchReportHtml(sessionId: Swift.String, lang: Swift.String) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchSessionDetail(sessionId: Swift.String) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishRecording(options: zkbrain_parser.FinishRecordOptions?) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishRecordingAndUpload(autoUpload: Swift.Bool, startProcess: Swift.Bool, pollResult: Swift.Bool, targetZipPath: Swift.String?) async throws -> zkbrain_parser.CloudRecordExecutionResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishRecordingWithResult(options: zkbrain_parser.FinishRecordOptions?) async throws -> zkbrain_parser.RecordResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAccountMe() async throws -> zkbrain_parser.MobileUserAccount
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func loginMobile(email: Swift.String, password: Swift.String) async throws -> zkbrain_parser.MobileLoginResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func logoutMobile() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func registerMobile(email: Swift.String, password: Swift.String, name: Swift.String) async throws -> zkbrain_parser.MobileRegisterResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateProfile(name: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+}
+extension zkbrain_parser.BrainscapeTokenProvider {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchToken() async throws -> zkbrain_parser.TokenResponseData
+}
+extension zkbrain_parser.BrainscapeMobileApiClient {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func changePassword(currentPassword: Swift.String, newPassword: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchReportHtml(sessionId: Swift.String, lang: Swift.String) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAccountMe() async throws -> zkbrain_parser.MobileUserAccount
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSession(sessionId: Swift.String) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSessionsByUserId(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.SessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitSession(req: zkbrain_parser.InitSessionRequest) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSessions(page: Swift.Int32, pageSize: Swift.Int32, status: zkbrain_parser.KotlinInt?, keyword: Swift.String?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login(req: zkbrain_parser.MobileLoginRequest) async throws -> zkbrain_parser.MobileLoginResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func logout() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollSessionUntilComplete(sessionId: Swift.String, maxRetries: Swift.Int32, delayMs: Swift.Int64, onProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func register(req: zkbrain_parser.MobileRegisterRequest) async throws -> zkbrain_parser.MobileRegisterResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startSession(sessionId: Swift.String, language: Swift.String) async throws -> zkbrain_parser.StartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateProfile(name: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadToPresignedUrl(presignedInfo: zkbrain_parser.PresignedInfoData, fileBytes: zkbrain_parser.KotlinByteArray, fileName: Swift.String, onProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong) -> Swift.Void)?) async throws -> zkbrain_parser.KotlinBoolean
+}
+extension zkbrain_parser.BrainscapeEnterpriseApiClient {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func addDevice(device: zkbrain_parser.DeviceRequest) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func createBaseline(req: zkbrain_parser.BaselineRequest) async throws -> zkbrain_parser.BaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func ensureToken() async throws -> zkbrain_parser.KotlinPair<Foundation.NSString, Foundation.NSString>
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getBaseline(baselineId: Swift.Int64) async throws -> zkbrain_parser.BaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDeviceBySn(sn: Swift.String) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getReportPresign(sessionId: Swift.String) async throws -> zkbrain_parser.ReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSession(sessionId: Swift.String) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(baselineId: Swift.Int64) async throws -> zkbrain_parser.UserBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.UserBaselineResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserSessions(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.SessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(req: zkbrain_parser.BaselinePresignRequest) async throws -> zkbrain_parser.BaselinePresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitSession(req: zkbrain_parser.InitSessionRequest) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listDevices(page: Swift.Int32, pageSize: Swift.Int32, userId: Swift.String?, sn: Swift.String?, createTimeStart: Swift.String?, createTimeEnd: Swift.String?) async throws -> zkbrain_parser.PaginatedDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSessions(page: Swift.Int32, pageSize: Swift.Int32, status: zkbrain_parser.KotlinInt?, keyword: Swift.String?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login() async throws -> zkbrain_parser.TokenResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollSessionUntilComplete(sessionId: Swift.String, intervalMs: Swift.Int64, maxWaitMs: Swift.Int64, onProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startSession(sessionId: Swift.String, language: Swift.String) async throws -> zkbrain_parser.StartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func submitBaseline(req: zkbrain_parser.CreateBaselineRequest) async throws -> zkbrain_parser.BaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncDevices() async throws -> zkbrain_parser.DeviceSyncResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkbrain_parser.DeviceRequest) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkbrain_parser.DeviceResponseData) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadToPresignedUrl(presignedInfo: zkbrain_parser.PresignedInfoData, fileBytes: zkbrain_parser.KotlinByteArray, fileName: Swift.String, onProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws
+}
+extension zkbrain_parser.BrainscapeApiClient {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func addDevice(device: zkbrain_parser.DeviceRequest) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func changePassword(currentPassword: Swift.String, newPassword: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func createBaseline(req: zkbrain_parser.BaselineRequest) async throws -> zkbrain_parser.BaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func ensureToken() async throws -> zkbrain_parser.KotlinPair<Foundation.NSString, Foundation.NSString>
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAccountMe() async throws -> zkbrain_parser.MobileUserAccount
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getBaseline(baselineId: Swift.Int64) async throws -> zkbrain_parser.BaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDevice(deviceId: Swift.String) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDeviceBySn(sn: Swift.String) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDevicesByClientKey(clientKey: Swift.String) async throws -> [zkbrain_parser.DeviceResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDevicesByUserId(userId: Swift.String) async throws -> [zkbrain_parser.DeviceResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getReportPresign(sessionId: Swift.String) async throws -> zkbrain_parser.ReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSession(sessionId: Swift.String, isRetry: Swift.Bool) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSessionsByUserId(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.SessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(baselineId: Swift.Int64) async throws -> zkbrain_parser.UserBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.UserBaselineResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(req: zkbrain_parser.BaselinePresignRequest) async throws -> zkbrain_parser.BaselinePresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitSession(req: zkbrain_parser.InitSessionRequest) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listDevices(page: Swift.Int32, pageSize: Swift.Int32, userId: Swift.String?, sn: Swift.String?, createTimeStart: Swift.String?, createTimeEnd: Swift.String?) async throws -> zkbrain_parser.PaginatedDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSessions(page: Swift.Int32, pageSize: Swift.Int32, status: zkbrain_parser.KotlinInt?, keyword: Swift.String?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login() async throws -> zkbrain_parser.TokenResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func loginMobile(req: zkbrain_parser.MobileLoginRequest) async throws -> zkbrain_parser.MobileLoginResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func logoutMobile() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollSessionUntilComplete(sessionId: Swift.String, intervalMs: Swift.Int64, maxWaitMs: Swift.Int64, onProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func registerMobile(req: zkbrain_parser.MobileRegisterRequest) async throws -> zkbrain_parser.MobileRegisterResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startSession(sessionId: Swift.String, language: Swift.String) async throws -> zkbrain_parser.StartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func submitBaseline(req: zkbrain_parser.CreateBaselineRequest) async throws -> zkbrain_parser.BaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncDevices() async throws -> zkbrain_parser.DeviceSyncResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkbrain_parser.DeviceRequest) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkbrain_parser.DeviceResponseData) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateProfile(name: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadToPresignedUrl(presignedInfo: zkbrain_parser.PresignedInfoData, fileBytes: zkbrain_parser.KotlinByteArray, fileName: Swift.String, onProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws
+}
+extension zkbrain_parser.RecordQualityTracker {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func recordSample(timelineMs: Swift.Int64, signal: Swift.Int32) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func reset() async throws
+}
+extension zkbrain_parser.RecordStitchEngine {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func extractBaselineBundle(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, sessionId: Swift.String, userId: Swift.String, sn: Swift.String, sampleRate: Swift.Int32, taskDurationSecs: Swift.Int64, validation: zkbrain_parser.RecordQualityValidationResult, eventsSnapshot: [zkbrain_parser.EventRecord]) async throws -> zkbrain_parser.BaselineBundle
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func prependAttachedBaselineToSession(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, sampleRate: Swift.Int32, taskDurationSecs: Swift.Int64, validation: zkbrain_parser.RecordQualityValidationResult, eventsSnapshot: [zkbrain_parser.EventRecord], bundle: zkbrain_parser.BaselineBundle) async throws -> zkbrain_parser.BaselineStitchOutcome
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func stitchBaselineToThreeTables(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, sessionId: Swift.String, userId: Swift.String, sn: Swift.String, sampleRate: Swift.Int32, currentScene: Swift.String, currentTaskType: Swift.String, taskDurationSecs: Swift.Int64, validation: zkbrain_parser.RecordQualityValidationResult, eventsSnapshot: [zkbrain_parser.EventRecord], reusedBaseline: zkbrain_parser.BaselineBundle?) async throws -> zkbrain_parser.BaselineStitchOutcome
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeStandardEventsCsv(eventsFile: zkbrain_parser.Korlibs_io_vfsVfsFile, events: [zkbrain_parser.EventRecord]) async throws
+}
+extension zkbrain_parser.Korlibs_io_vfsVfsFile {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func chmod(mode: Swift.Int32) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doCopyTo(target: any zkbrain_parser.Korlibs_io_streamAsyncOutputStream) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doCopyTo(target: zkbrain_parser.Korlibs_io_vfsVfsFile, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doCopyToRecursively(target: zkbrain_parser.Korlibs_io_vfsVfsFile, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>, notify: any zkbrain_parser.KotlinSuspendFunction1) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func delete() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func ensureParents() async throws -> zkbrain_parser.Korlibs_io_vfsVfsFile
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func exec(cmdAndArgs: [Swift.String], env: [Swift.String : Swift.String], handler: zkbrain_parser.Korlibs_io_vfsVfsProcessHandler) async throws -> zkbrain_parser.KotlinInt
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func execProcess(cmdAndArgs: [Swift.String], env: [Swift.String : Swift.String], captureError: Swift.Bool, charset: zkbrain_parser.Korlibs_stringCharset) async throws -> zkbrain_parser.Korlibs_io_vfsVfsFile.ProcessResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func execProcess(cmdAndArgs: zkbrain_parser.KotlinArray<Foundation.NSString>, env: [Swift.String : Swift.String], captureError: Swift.Bool, charset: zkbrain_parser.Korlibs_stringCharset) async throws -> zkbrain_parser.Korlibs_io_vfsVfsFile.ProcessResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func execToString(cmdAndArgs: [Swift.String], env: [Swift.String : Swift.String], charset: zkbrain_parser.Korlibs_stringCharset, captureError: Swift.Bool, throwOnError: Swift.Bool) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func execToString(cmdAndArgs: zkbrain_parser.KotlinArray<Foundation.NSString>, charset: zkbrain_parser.Korlibs_stringCharset) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func exists() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAttribute() async throws -> (any zkbrain_parser.Korlibs_io_vfsVfsAttribute)?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAttributes() async throws -> [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func isCaseSensitive() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func isDirectory() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func isFile() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func list() async throws -> any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listNames() async throws -> [Swift.String]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listRecursive(filter: @escaping (zkbrain_parser.Korlibs_io_vfsVfsFile) -> zkbrain_parser.KotlinBoolean) async throws -> any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listRecursiveSimple(filter: @escaping (zkbrain_parser.Korlibs_io_vfsVfsFile) -> zkbrain_parser.KotlinBoolean) async throws -> [zkbrain_parser.Korlibs_io_vfsVfsFile]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSimple() async throws -> [zkbrain_parser.Korlibs_io_vfsVfsFile]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func mkdir(attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func mkdir(attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func mkdirs(attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func mkdirs(attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func open(mode: zkbrain_parser.Korlibs_io_vfsVfsOpenMode) async throws -> zkbrain_parser.Korlibs_io_streamAsyncStream
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func openInputStream() async throws -> any zkbrain_parser.Korlibs_io_streamAsyncInputStream
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func openUse(mode: zkbrain_parser.Korlibs_io_vfsVfsOpenMode, callback: @escaping (zkbrain_parser.Korlibs_io_streamAsyncStream) -> Any?) async throws -> Any?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func openUseIt(mode: zkbrain_parser.Korlibs_io_vfsVfsOpenMode, callback: @escaping (zkbrain_parser.Korlibs_io_streamAsyncStream) -> Any?) async throws -> Any?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func passthru(cmdAndArgs: [Swift.String], env: [Swift.String : Swift.String], charset: zkbrain_parser.Korlibs_stringCharset) async throws -> zkbrain_parser.KotlinInt
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func passthru(cmdAndArgs: zkbrain_parser.KotlinArray<Foundation.NSString>, env: [Swift.String : Swift.String], charset: zkbrain_parser.Korlibs_stringCharset) async throws -> zkbrain_parser.KotlinInt
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func put(content: any zkbrain_parser.Korlibs_io_streamAsyncInputStream, attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func put(content: any zkbrain_parser.Korlibs_io_streamAsyncInputStream, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func read() async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readAll() async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readBytes() async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readChunk(offset: Swift.Int64, size: Swift.Int32) async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readLines(charset: zkbrain_parser.Korlibs_stringCharset) async throws -> any zkbrain_parser.KotlinSequence
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readRangeBytes(range: zkbrain_parser.KotlinLongRange) async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readRangeBytes(range: zkbrain_parser.KotlinIntRange) async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readString(charset: zkbrain_parser.Korlibs_stringCharset) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func redirected(pathRedirector: any zkbrain_parser.KotlinSuspendFunction2) async throws -> zkbrain_parser.Korlibs_io_vfsVfsFile
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func rename(src: Swift.String, dst: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func renameTo(dstPath: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setAttributes(attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setAttributes(attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setSize(size: Swift.Int64) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func size() async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func stat() async throws -> zkbrain_parser.Korlibs_io_vfsVfsStat
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func takeIfExists() async throws -> zkbrain_parser.Korlibs_io_vfsVfsFile?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func touch(time: Swift.Double, atime: Swift.Double) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func watch(handler: any zkbrain_parser.KotlinSuspendFunction1) async throws -> any zkbrain_parser.KotlinAutoCloseable
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func write(data: zkbrain_parser.KotlinByteArray, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeBytes(data: zkbrain_parser.KotlinByteArray, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeChunk(data: zkbrain_parser.KotlinByteArray, offset: Swift.Int64, resize: Swift.Bool) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeFile(file: zkbrain_parser.Korlibs_io_vfsVfsFile, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeLines(lines: Any, charset: zkbrain_parser.Korlibs_stringCharset) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeStream(src: any zkbrain_parser.Korlibs_io_streamAsyncInputStream, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>, autoClose: Swift.Bool) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeString(data: Swift.String, attributes: zkbrain_parser.KotlinArray<any zkbrain_parser.Korlibs_io_vfsVfsAttribute>, charset: zkbrain_parser.Korlibs_stringCharset) async throws
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncInputStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func read(buffer: zkbrain_parser.KotlinByteArray, offset: Swift.Int32, len: Swift.Int32) async throws -> zkbrain_parser.KotlinInt
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func read() async throws -> zkbrain_parser.KotlinInt
+}
+extension zkbrain_parser.Korlibs_platformAsyncCloseable {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func close() async throws
+}
+extension zkbrain_parser.KotlinSuspendFunction1 {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func invoke(p1: Any?) async throws -> Any?
+}
+extension zkbrain_parser.KotlinSuspendFunction2 {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func invoke(p1: Any?, p2: Any?) async throws -> Any?
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func size() async throws -> zkbrain_parser.KotlinLong
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncLengthStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setLength(value: Swift.Int64) async throws
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncGetLengthStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getLength() async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func hasLength() async throws -> zkbrain_parser.KotlinBoolean
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncRAOutputStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func write(position: Swift.Int64, buffer: zkbrain_parser.KotlinByteArray, offset: Swift.Int32, len: Swift.Int32) async throws
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncRAInputStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func read(position: Swift.Int64, buffer: zkbrain_parser.KotlinByteArray, offset: Swift.Int32, len: Swift.Int32) async throws -> zkbrain_parser.KotlinInt
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncPositionLengthStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func eof() async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAvailable() async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func hasAvailable() async throws -> zkbrain_parser.KotlinBoolean
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncPositionStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setPosition(value: Swift.Int64) async throws
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncGetPositionStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getPosition() async throws -> zkbrain_parser.KotlinLong
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncOutputStream {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func write(buffer: zkbrain_parser.KotlinByteArray, offset: Swift.Int32, len: Swift.Int32) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func write(byte: Swift.Int32) async throws
+}
+extension zkbrain_parser.Korlibs_io_vfsVfsProcessHandler {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func onErr(data: zkbrain_parser.KotlinByteArray) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func onOut(data: zkbrain_parser.KotlinByteArray) async throws
+}
+extension zkbrain_parser.Korlibs_io_vfsVfs {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func checkExecFolder(path: Swift.String, cmdAndArgs: [Swift.String]) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func chmod(path: Swift.String, mode: Swift.Int32) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func delete(path: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func exec(path: Swift.String, cmdAndArgs: [Swift.String], env: [Swift.String : Swift.String], handler: zkbrain_parser.Korlibs_io_vfsVfsProcessHandler) async throws -> zkbrain_parser.KotlinInt
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAttributes(path: Swift.String) async throws -> [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUnderlyingUnscapedFile(path: Swift.String) async throws -> zkbrain_parser.Korlibs_io_vfsFinalVfsFile
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func isCaseSensitive(path: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listFlow(path: Swift.String) async throws -> any zkbrain_parser.Kotlinx_coroutines_coreFlow
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSimple(path: Swift.String) async throws -> [zkbrain_parser.Korlibs_io_vfsVfsFile]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func mkdir(path: Swift.String, attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func mkdirs(path: Swift.String, attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func open(path: Swift.String, mode: zkbrain_parser.Korlibs_io_vfsVfsOpenMode) async throws -> zkbrain_parser.Korlibs_io_streamAsyncStream
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func openInputStream(path: Swift.String) async throws -> any zkbrain_parser.Korlibs_io_streamAsyncInputStream
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func put(path: Swift.String, content: any zkbrain_parser.Korlibs_io_streamAsyncInputStream, attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func put(path: Swift.String, content: zkbrain_parser.KotlinByteArray, attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws -> zkbrain_parser.KotlinLong
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readChunk(path: Swift.String, offset: Swift.Int64, size: Swift.Int32) async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readRange(path: Swift.String, range: zkbrain_parser.KotlinLongRange) async throws -> zkbrain_parser.KotlinByteArray
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func rename(src: Swift.String, dst: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func rmdir(path: Swift.String) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setAttributes(path: Swift.String, attributes: [any zkbrain_parser.Korlibs_io_vfsVfsAttribute]) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func setSize(path: Swift.String, size: Swift.Int64) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func stat(path: Swift.String) async throws -> zkbrain_parser.Korlibs_io_vfsVfsStat
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func touch(path: Swift.String, time: Swift.Double, atime: Swift.Double) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func watch(path: Swift.String, handler: @escaping (zkbrain_parser.Korlibs_io_vfsVfs.FileEvent) -> Swift.Void) async throws -> any zkbrain_parser.KotlinAutoCloseable
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func writeChunk(path: Swift.String, data: zkbrain_parser.KotlinByteArray, offset: Swift.Int64, resize: Swift.Bool) async throws
+}
+extension zkbrain_parser.Korlibs_io_streamAsyncInputOpenable {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func openRead() async throws -> any zkbrain_parser.Korlibs_io_streamAsyncInputStream
+}
+extension zkbrain_parser.ZKBrainBaselineStitcher {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func stitch(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, events: [zkbrain_parser.EventRecord], baselinePayload: zkbrain_parser.BaselineBundle?, baselineId: Swift.String?, sessionDurationMs: Swift.Int64, isBaselineSession: Swift.Bool, currentSampleRate: Swift.Int32, userId: Swift.String?, deviceSn: Swift.String?) async throws -> zkbrain_parser.LocalBaselineStitchResult
+}
+extension zkbrain_parser.ZKBrainCloudRecordManager {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func cancelRecording() async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func deletePendingSession(sessionId: Swift.String, deleteLocalFile: Swift.Bool) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchBaselineDetail(baselineId: Swift.Int64) async throws -> zkbrain_parser.UserBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchCurrentDeviceSessionHistory(page: Swift.Int32, pageSize: Swift.Int32, status: zkbrain_parser.KotlinInt?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchDeviceBySn(sn: Swift.String) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchDeviceList(page: Swift.Int32, pageSize: Swift.Int32, userId: Swift.String?, sn: Swift.String?, createTimeStart: Swift.String?, createTimeEnd: Swift.String?) async throws -> zkbrain_parser.PaginatedDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchDevicesByUserId(userId: Swift.String) async throws -> [zkbrain_parser.DeviceResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchReportPresign(sessionId: Swift.String) async throws -> zkbrain_parser.ReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchSessionDetail(sessionId: Swift.String) async throws -> zkbrain_parser.SessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchSessionHistory(page: Swift.Int32, pageSize: Swift.Int32, snFilter: Swift.String?, status: zkbrain_parser.KotlinInt?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.UserBaselineResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchUserSessionHistory(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.SessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishBaselineRecordingAndUpload(minUploadBytes: Swift.Int32, pollUntilEnabled: Swift.Bool, skipQualityCheck: Swift.Bool, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws -> zkbrain_parser.CloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishRecordingAndUpload(autoUpload: Swift.Bool, startProcess: Swift.Bool, pollResult: Swift.Bool, language: Swift.String, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, skipQualityCheck: Swift.Bool, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?, onPollProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.CloudRecordExecutionResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(userId: Swift.String, fileName: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.BaselinePresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitCloudSession(userId: Swift.String, fileName: Swift.String, fileSignature: Swift.String?, sn: Swift.String?) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listPendingSessions() async throws -> [zkbrain_parser.PendingCloudSession]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login() async throws -> zkbrain_parser.TokenResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollReportPresignUntilComplete(sessionId: Swift.String, intervalMs: Swift.Int64, maxWaitMs: Swift.Int64, onProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.ReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func registerDevice(device: zkbrain_parser.DeviceRequest) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func resetRecording() async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func retryUploadPendingSession(sessionId: Swift.String, language: Swift.String, pollResult: Swift.Bool, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?, onPollProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.CloudRecordExecutionResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startBaselineRecording(userId: Swift.String, sn: Swift.String?, deviceModel: Swift.String?, sdkVersion: Swift.String, fileName: Swift.String, qualityConfig: zkbrain_parser.RecordQualityConfig?, requireDeviceConnected: Swift.Bool, forceRestart: Swift.Bool) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startCloudSessionAnalysis(sessionId: Swift.String, language: Swift.String) async throws -> zkbrain_parser.StartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startRecording(params: zkbrain_parser.CloudRecordStartParams) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func submitBaseline(userId: Swift.String, fileKey: Swift.String?, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.BaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncAllPendingSessions(language: Swift.String, pollResult: Swift.Bool, onItemProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt, Swift.String) -> Swift.Void)?) async throws -> [Any]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkbrain_parser.DeviceResponseData) async throws -> zkbrain_parser.DeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadBaselineBundle(userId: Swift.String, bundle: zkbrain_parser.BaselineBundle, deviceModel: Swift.String?, sdkVersion: Swift.String, fileName: Swift.String?, minUploadBytes: Swift.Int32, pollUntilEnabled: Swift.Bool, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws -> zkbrain_parser.CloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadBaselineFile(presignedInfo: zkbrain_parser.PresignedInfoData, fileBytes: zkbrain_parser.KotlinByteArray, fileName: Swift.String, onProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadSessionFile(presignedInfo: zkbrain_parser.PresignedInfoData, fileBytes: zkbrain_parser.KotlinByteArray, fileName: Swift.String, onProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws
+}
+extension zkbrain_parser.ZKBrainDataPipeline {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func closeStorage() async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitStorage(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile) async throws
+}
+extension zkbrain_parser.ZKBrainMiniZip.Companion {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func packSessionFolder(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, filesToPack: [Swift.String], compress: Swift.Bool) async throws -> zkbrain_parser.KotlinByteArray
+}
+extension zkbrain_parser.ZKBrainRecordPacker {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func packSession(context: zkbrain_parser.RecordContextParams, sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, baseDir: zkbrain_parser.Korlibs_io_vfsVfsFile, startTimestamp: Swift.Int64, endTimeMs: Swift.Int64, currentSampleRate: Swift.Int32, measuredSampleRate: Swift.Int32, sampleRatesPerSecond: [zkbrain_parser.KotlinInt], abnormalSampleRates: [zkbrain_parser.AbnormalFpsRecord], stitchResult: zkbrain_parser.LocalBaselineStitchResult, isPersonalMode: Swift.Bool, options: zkbrain_parser.FinishRecordOptions?, serverPublicKeyPem: Swift.String, baselineId: Swift.String?, isBaselineSession: Swift.Bool, jsonFormat: zkbrain_parser.Kotlinx_serialization_jsonJson) async throws -> zkbrain_parser.RecordResult
+}
+extension zkbrain_parser.ZKBrainRecordUploader {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadAndAnalyze(targetZip: zkbrain_parser.Korlibs_io_vfsVfsFile, targetSessionId: Swift.String, isPersonalMode: Swift.Bool, mobileApiClient: zkbrain_parser.BrainscapeMobileApiClient, enterpriseApiClient: zkbrain_parser.BrainscapeEnterpriseApiClient, autoUpload: Swift.Bool, startProcess: Swift.Bool, pollResult: Swift.Bool) async throws -> zkbrain_parser.CloudRecordExecutionResult
+}
+extension zkbrain_parser.WatchDataLogger {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAvailableDates() async throws -> [Swift.String]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAvailableTypesForDate(date: Swift.String) async throws -> [Swift.String]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func readData(date: Swift.String, type: Swift.String) async throws -> Swift.String
+}
+extension zkbrain_parser.WatchPacketParser {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func preProcess(rawBytes: zkbrain_parser.KotlinByteArray) async throws -> [zkbrain_parser.WatchData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func reset() async throws
+}
+extension zkbrain_parser.IosWatchScanner {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getPeripheral(address: Swift.String) async throws -> CoreBluetooth.CBPeripheral?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func onPeripheralDiscovered(peripheral: CoreBluetooth.CBPeripheral, advertisementData: [Swift.AnyHashable : Any], rssi: Foundation.NSNumber) async throws
+}
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftOptionalFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftOptionalFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftOptionalSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftOptionalSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+public func SkieKotlinMutableSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinMutableSharedFlow<T> where T : AnyObject
+public func SkieKotlinMutableSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftMutableSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftMutableSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+}
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftOptionalMutableSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftOptionalMutableSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableSharedFlow<T>)
+}
+public func SkieKotlinStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinStateFlow<T> where T : AnyObject
+public func SkieKotlinStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinStateFlow<T> where T : AnyObject
+public func SkieKotlinStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftOptionalStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftOptionalStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+public func SkieKotlinMutableStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinMutableStateFlow<T> where T : AnyObject
+public func SkieKotlinMutableStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftMutableStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftMutableStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>) -> zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkbrain_parser.SkieSwiftOptionalMutableStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkbrain_parser.SkieSwiftOptionalMutableStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkbrain_parser.SkieSwiftOptionalMutableStateFlow<T>)
+}
+@frozen public enum ZKBrainConnectionState : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case disconnected
+  case connecting
+  case connected
+  case discoveringServices
+  case ready
+  case error
+  case errorTimeout
+  case errorUnauthorized
+  case errorServiceNotFound
+  case errorException
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainConnectionState, result: inout zkbrain_parser.ZKBrainConnectionState?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainConnectionState, result: inout zkbrain_parser.ZKBrainConnectionState?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainConnectionState?) -> zkbrain_parser.ZKBrainConnectionState
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ZKBrainConnectionState
+  public typealias _ObjectiveCType = zkbrain_parser.__ZKBrainConnectionState
+  public static func == (a: zkbrain_parser.ZKBrainConnectionState, b: zkbrain_parser.ZKBrainConnectionState) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ZKBrainConnectionState]
+  nonisolated public static var allCases: [zkbrain_parser.ZKBrainConnectionState] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ZKBrainConnectionState {
+  public func toKotlinEnum() -> zkbrain_parser.__ZKBrainConnectionState
+}
+extension zkbrain_parser.__ZKBrainConnectionState {
+  public func toSwiftEnum() -> zkbrain_parser.ZKBrainConnectionState
+}
+@frozen public enum ZKBrainManufacturer : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case zkTeco
+  case neuroSky
+  case other
+  public var displayName: Swift.String {
+    get
+  }
+  public var idHex: Swift.String {
+    get
+  }
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static var companion: zkbrain_parser.__ZKBrainManufacturer.Companion {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainManufacturer, result: inout zkbrain_parser.ZKBrainManufacturer?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainManufacturer, result: inout zkbrain_parser.ZKBrainManufacturer?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainManufacturer?) -> zkbrain_parser.ZKBrainManufacturer
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ZKBrainManufacturer
+  public typealias _ObjectiveCType = zkbrain_parser.__ZKBrainManufacturer
+  public typealias Companion = zkbrain_parser.__ZKBrainManufacturer.Companion
+  public static func == (a: zkbrain_parser.ZKBrainManufacturer, b: zkbrain_parser.ZKBrainManufacturer) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ZKBrainManufacturer]
+  nonisolated public static var allCases: [zkbrain_parser.ZKBrainManufacturer] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ZKBrainManufacturer {
+  public func toKotlinEnum() -> zkbrain_parser.__ZKBrainManufacturer
+}
+extension zkbrain_parser.__ZKBrainManufacturer {
+  public func toSwiftEnum() -> zkbrain_parser.ZKBrainManufacturer
+}
+@frozen public enum TransportType : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case ble
+  case classic
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__TransportType, result: inout zkbrain_parser.TransportType?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__TransportType, result: inout zkbrain_parser.TransportType?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__TransportType?) -> zkbrain_parser.TransportType
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__TransportType
+  public typealias _ObjectiveCType = zkbrain_parser.__TransportType
+  public static func == (a: zkbrain_parser.TransportType, b: zkbrain_parser.TransportType) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.TransportType]
+  nonisolated public static var allCases: [zkbrain_parser.TransportType] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.TransportType {
+  public func toKotlinEnum() -> zkbrain_parser.__TransportType
+}
+extension zkbrain_parser.__TransportType {
+  public func toSwiftEnum() -> zkbrain_parser.TransportType
+}
+@frozen public enum DeviceCategory : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case zkBrainEeg
+  case smartWatch
+  case headset
+  case scentMachine
+  case other
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__DeviceCategory, result: inout zkbrain_parser.DeviceCategory?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__DeviceCategory, result: inout zkbrain_parser.DeviceCategory?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__DeviceCategory?) -> zkbrain_parser.DeviceCategory
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__DeviceCategory
+  public typealias _ObjectiveCType = zkbrain_parser.__DeviceCategory
+  public static func == (a: zkbrain_parser.DeviceCategory, b: zkbrain_parser.DeviceCategory) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.DeviceCategory]
+  nonisolated public static var allCases: [zkbrain_parser.DeviceCategory] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.DeviceCategory {
+  public func toKotlinEnum() -> zkbrain_parser.__DeviceCategory
+}
+extension zkbrain_parser.__DeviceCategory {
+  public func toSwiftEnum() -> zkbrain_parser.DeviceCategory
+}
+@frozen public enum ZKBrainDisconnectReason : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case normal
+  case linkLoss
+  case peerKicked
+  case systemError
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainDisconnectReason, result: inout zkbrain_parser.ZKBrainDisconnectReason?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainDisconnectReason, result: inout zkbrain_parser.ZKBrainDisconnectReason?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainDisconnectReason?) -> zkbrain_parser.ZKBrainDisconnectReason
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ZKBrainDisconnectReason
+  public typealias _ObjectiveCType = zkbrain_parser.__ZKBrainDisconnectReason
+  public static func == (a: zkbrain_parser.ZKBrainDisconnectReason, b: zkbrain_parser.ZKBrainDisconnectReason) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ZKBrainDisconnectReason]
+  nonisolated public static var allCases: [zkbrain_parser.ZKBrainDisconnectReason] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ZKBrainDisconnectReason {
+  public func toKotlinEnum() -> zkbrain_parser.__ZKBrainDisconnectReason
+}
+extension zkbrain_parser.__ZKBrainDisconnectReason {
+  public func toSwiftEnum() -> zkbrain_parser.ZKBrainDisconnectReason
+}
+@frozen public enum ZKBrainHardwareErrorType : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case eegModuleDisconnected
+  case eegCommUnstable
+  case bleCommUnstable
+  case noDataTimeout
+  case unknownHardwareError
+  public var code: Swift.Int32 {
+    get
+  }
+  public var defaultMessage: Swift.String {
+    get
+  }
+  public var isFatalForEeg: Swift.Bool {
+    get
+  }
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainHardwareErrorType, result: inout zkbrain_parser.ZKBrainHardwareErrorType?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainHardwareErrorType, result: inout zkbrain_parser.ZKBrainHardwareErrorType?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainHardwareErrorType?) -> zkbrain_parser.ZKBrainHardwareErrorType
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ZKBrainHardwareErrorType
+  public typealias _ObjectiveCType = zkbrain_parser.__ZKBrainHardwareErrorType
+  public static func == (a: zkbrain_parser.ZKBrainHardwareErrorType, b: zkbrain_parser.ZKBrainHardwareErrorType) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ZKBrainHardwareErrorType]
+  nonisolated public static var allCases: [zkbrain_parser.ZKBrainHardwareErrorType] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ZKBrainHardwareErrorType {
+  public func toKotlinEnum() -> zkbrain_parser.__ZKBrainHardwareErrorType
+}
+extension zkbrain_parser.__ZKBrainHardwareErrorType {
+  public func toSwiftEnum() -> zkbrain_parser.ZKBrainHardwareErrorType
+}
+@frozen public enum ZKBrainScanState : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case idle
+  case scanning
+  case error
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainScanState, result: inout zkbrain_parser.ZKBrainScanState?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainScanState, result: inout zkbrain_parser.ZKBrainScanState?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKBrainScanState?) -> zkbrain_parser.ZKBrainScanState
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ZKBrainScanState
+  public typealias _ObjectiveCType = zkbrain_parser.__ZKBrainScanState
+  public static func == (a: zkbrain_parser.ZKBrainScanState, b: zkbrain_parser.ZKBrainScanState) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ZKBrainScanState]
+  nonisolated public static var allCases: [zkbrain_parser.ZKBrainScanState] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ZKBrainScanState {
+  public func toKotlinEnum() -> zkbrain_parser.__ZKBrainScanState
+}
+extension zkbrain_parser.__ZKBrainScanState {
+  public func toSwiftEnum() -> zkbrain_parser.ZKBrainScanState
+}
+@frozen public enum ZKDeviceType : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case watch
+  case bci
+  case scent
+  case unknown
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKDeviceType, result: inout zkbrain_parser.ZKDeviceType?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKDeviceType, result: inout zkbrain_parser.ZKDeviceType?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ZKDeviceType?) -> zkbrain_parser.ZKDeviceType
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ZKDeviceType
+  public typealias _ObjectiveCType = zkbrain_parser.__ZKDeviceType
+  public static func == (a: zkbrain_parser.ZKDeviceType, b: zkbrain_parser.ZKDeviceType) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ZKDeviceType]
+  nonisolated public static var allCases: [zkbrain_parser.ZKDeviceType] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ZKDeviceType {
+  public func toKotlinEnum() -> zkbrain_parser.__ZKDeviceType
+}
+extension zkbrain_parser.__ZKDeviceType {
+  public func toSwiftEnum() -> zkbrain_parser.ZKDeviceType
+}
+@frozen public enum OtaState : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case idle
+  case preparing
+  case scanning
+  case connecting
+  case starting
+  case uploading
+  case completed
+  case error
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__OtaState, result: inout zkbrain_parser.OtaState?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__OtaState, result: inout zkbrain_parser.OtaState?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__OtaState?) -> zkbrain_parser.OtaState
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__OtaState
+  public typealias _ObjectiveCType = zkbrain_parser.__OtaState
+  public static func == (a: zkbrain_parser.OtaState, b: zkbrain_parser.OtaState) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.OtaState]
+  nonisolated public static var allCases: [zkbrain_parser.OtaState] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.OtaState {
+  public func toKotlinEnum() -> zkbrain_parser.__OtaState
+}
+extension zkbrain_parser.__OtaState {
+  public func toSwiftEnum() -> zkbrain_parser.OtaState
+}
+@frozen public enum WatchMeasureType : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case heartRate
+  case bloodOxygen
+  case bloodPressure
+  case temperature
+  case respiratoryRate
+  case emotion
+  case continuousEmotion
+  public var code: Swift.Int32 {
+    get
+  }
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchMeasureType, result: inout zkbrain_parser.WatchMeasureType?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchMeasureType, result: inout zkbrain_parser.WatchMeasureType?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchMeasureType?) -> zkbrain_parser.WatchMeasureType
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__WatchMeasureType
+  public typealias _ObjectiveCType = zkbrain_parser.__WatchMeasureType
+  public static func == (a: zkbrain_parser.WatchMeasureType, b: zkbrain_parser.WatchMeasureType) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.WatchMeasureType]
+  nonisolated public static var allCases: [zkbrain_parser.WatchMeasureType] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.WatchMeasureType {
+  public func toKotlinEnum() -> zkbrain_parser.__WatchMeasureType
+}
+extension zkbrain_parser.__WatchMeasureType {
+  public func toSwiftEnum() -> zkbrain_parser.WatchMeasureType
+}
+@frozen public enum ScentConnectionState : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case disconnected
+  case scanning
+  case scannstop
+  case connecting
+  case connected
+  case discoveringServices
+  case ready
+  case error
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ScentConnectionState, result: inout zkbrain_parser.ScentConnectionState?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ScentConnectionState, result: inout zkbrain_parser.ScentConnectionState?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ScentConnectionState?) -> zkbrain_parser.ScentConnectionState
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ScentConnectionState
+  public typealias _ObjectiveCType = zkbrain_parser.__ScentConnectionState
+  public static func == (a: zkbrain_parser.ScentConnectionState, b: zkbrain_parser.ScentConnectionState) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ScentConnectionState]
+  nonisolated public static var allCases: [zkbrain_parser.ScentConnectionState] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ScentConnectionState {
+  public func toKotlinEnum() -> zkbrain_parser.__ScentConnectionState
+}
+extension zkbrain_parser.__ScentConnectionState {
+  public func toSwiftEnum() -> zkbrain_parser.ScentConnectionState
+}
+@frozen public enum ScentDisconnectReason : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case normal
+  case linkLoss
+  case systemError
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__ScentDisconnectReason, result: inout zkbrain_parser.ScentDisconnectReason?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ScentDisconnectReason, result: inout zkbrain_parser.ScentDisconnectReason?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__ScentDisconnectReason?) -> zkbrain_parser.ScentDisconnectReason
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__ScentDisconnectReason
+  public typealias _ObjectiveCType = zkbrain_parser.__ScentDisconnectReason
+  public static func == (a: zkbrain_parser.ScentDisconnectReason, b: zkbrain_parser.ScentDisconnectReason) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.ScentDisconnectReason]
+  nonisolated public static var allCases: [zkbrain_parser.ScentDisconnectReason] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.ScentDisconnectReason {
+  public func toKotlinEnum() -> zkbrain_parser.__ScentDisconnectReason
+}
+extension zkbrain_parser.__ScentDisconnectReason {
+  public func toSwiftEnum() -> zkbrain_parser.ScentDisconnectReason
+}
+@frozen public enum WatchConnectionState : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case disconnected
+  case scanning
+  case scannstop
+  case connecting
+  case connected
+  case discoveringServices
+  case ready
+  case error
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchConnectionState, result: inout zkbrain_parser.WatchConnectionState?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchConnectionState, result: inout zkbrain_parser.WatchConnectionState?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchConnectionState?) -> zkbrain_parser.WatchConnectionState
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__WatchConnectionState
+  public typealias _ObjectiveCType = zkbrain_parser.__WatchConnectionState
+  public static func == (a: zkbrain_parser.WatchConnectionState, b: zkbrain_parser.WatchConnectionState) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.WatchConnectionState]
+  nonisolated public static var allCases: [zkbrain_parser.WatchConnectionState] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.WatchConnectionState {
+  public func toKotlinEnum() -> zkbrain_parser.__WatchConnectionState
+}
+extension zkbrain_parser.__WatchConnectionState {
+  public func toSwiftEnum() -> zkbrain_parser.WatchConnectionState
+}
+@frozen public enum WatchDisconnectReason : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case normal
+  case linkLoss
+  case systemError
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchDisconnectReason, result: inout zkbrain_parser.WatchDisconnectReason?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchDisconnectReason, result: inout zkbrain_parser.WatchDisconnectReason?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__WatchDisconnectReason?) -> zkbrain_parser.WatchDisconnectReason
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__WatchDisconnectReason
+  public typealias _ObjectiveCType = zkbrain_parser.__WatchDisconnectReason
+  public static func == (a: zkbrain_parser.WatchDisconnectReason, b: zkbrain_parser.WatchDisconnectReason) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.WatchDisconnectReason]
+  nonisolated public static var allCases: [zkbrain_parser.WatchDisconnectReason] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.WatchDisconnectReason {
+  public func toKotlinEnum() -> zkbrain_parser.__WatchDisconnectReason
+}
+extension zkbrain_parser.__WatchDisconnectReason {
+  public func toSwiftEnum() -> zkbrain_parser.WatchDisconnectReason
+}
+@frozen public enum Kotlinx_serialization_jsonClassDiscriminatorMode : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case none
+  case allJsonObjects
+  case polymorphic
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode, result: inout zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode, result: inout zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode?) -> zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode
+  public typealias _ObjectiveCType = zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode
+  public static func == (a: zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode, b: zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode]
+  nonisolated public static var allCases: [zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode {
+  public func toKotlinEnum() -> zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode
+}
+extension zkbrain_parser.__Kotlinx_serialization_jsonClassDiscriminatorMode {
+  public func toSwiftEnum() -> zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode
+}
+@frozen public enum Kermit_coreSeverity : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case verbose
+  case debug
+  case info
+  case warn
+  case error
+  case assert
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__Kermit_coreSeverity, result: inout zkbrain_parser.Kermit_coreSeverity?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__Kermit_coreSeverity, result: inout zkbrain_parser.Kermit_coreSeverity?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__Kermit_coreSeverity?) -> zkbrain_parser.Kermit_coreSeverity
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__Kermit_coreSeverity
+  public typealias _ObjectiveCType = zkbrain_parser.__Kermit_coreSeverity
+  public static func == (a: zkbrain_parser.Kermit_coreSeverity, b: zkbrain_parser.Kermit_coreSeverity) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.Kermit_coreSeverity]
+  nonisolated public static var allCases: [zkbrain_parser.Kermit_coreSeverity] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.Kermit_coreSeverity {
+  public func toKotlinEnum() -> zkbrain_parser.__Kermit_coreSeverity
+}
+extension zkbrain_parser.__Kermit_coreSeverity {
+  public func toSwiftEnum() -> zkbrain_parser.Kermit_coreSeverity
+}
+extension zkbrain_parser.Korlibs_io_vfsVfs {
+  public typealias FileEventKind = zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind
+}
+extension zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind {
+  public func toKotlinEnum() -> zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind
+}
+extension zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind {
+  public func toSwiftEnum() -> zkbrain_parser.Korlibs_io_vfsVfs.FileEventKind
+}
+@frozen public enum __Bridge__Korlibs_io_vfsVfs_FileEventKind : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case deleted
+  case modified
+  case created
+  case renamed
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind, result: inout zkbrain_parser.Korlibs_io_vfsVfs.FileEventKind?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind, result: inout zkbrain_parser.Korlibs_io_vfsVfs.FileEventKind?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind?) -> zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind
+  public func _bridgeToObjectiveC() -> zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind
+  public typealias _ObjectiveCType = zkbrain_parser.Korlibs_io_vfsVfs.__FileEventKind
+  public static func == (a: zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind, b: zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind]
+  nonisolated public static var allCases: [zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+@frozen public enum Korlibs_io_vfsVfsOpenMode : Swift.Hashable, Swift.CaseIterable, Swift._ObjectiveCBridgeable {
+  case read
+  case write
+  case append
+  case createOrTruncate
+  case create
+  case createNew
+  public var append: Swift.Bool {
+    get
+  }
+  public var cmode: Swift.String {
+    get
+  }
+  public var createIfNotExists: Swift.Bool {
+    get
+  }
+  public var createNew: Swift.Bool {
+    get
+  }
+  public var name: Swift.String {
+    get
+  }
+  public var ordinal: Swift.Int32 {
+    get
+  }
+  public var read: Swift.Bool {
+    get
+  }
+  public var truncate: Swift.Bool {
+    get
+  }
+  public var write: Swift.Bool {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkbrain_parser.__Korlibs_io_vfsVfsOpenMode, result: inout zkbrain_parser.Korlibs_io_vfsVfsOpenMode?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__Korlibs_io_vfsVfsOpenMode, result: inout zkbrain_parser.Korlibs_io_vfsVfsOpenMode?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkbrain_parser.__Korlibs_io_vfsVfsOpenMode?) -> zkbrain_parser.Korlibs_io_vfsVfsOpenMode
+  public func _bridgeToObjectiveC() -> zkbrain_parser.__Korlibs_io_vfsVfsOpenMode
+  public typealias _ObjectiveCType = zkbrain_parser.__Korlibs_io_vfsVfsOpenMode
+  public static func == (a: zkbrain_parser.Korlibs_io_vfsVfsOpenMode, b: zkbrain_parser.Korlibs_io_vfsVfsOpenMode) -> Swift.Bool
+  public typealias AllCases = [zkbrain_parser.Korlibs_io_vfsVfsOpenMode]
+  nonisolated public static var allCases: [zkbrain_parser.Korlibs_io_vfsVfsOpenMode] {
+    get
+  }
+  public func hash(into hasher: inout Swift.Hasher)
+  public var hashValue: Swift.Int {
+    get
+  }
+}
+extension zkbrain_parser.Korlibs_io_vfsVfsOpenMode {
+  public func toKotlinEnum() -> zkbrain_parser.__Korlibs_io_vfsVfsOpenMode
+}
+extension zkbrain_parser.__Korlibs_io_vfsVfsOpenMode {
+  public func toSwiftEnum() -> zkbrain_parser.Korlibs_io_vfsVfsOpenMode
+}
+extension zkbrain_parser.Skie.RuntimeKotlin.Skie_SuspendResult {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case canceled(zkbrain_parser.Skie_SuspendResult.Canceled)
+    case error(zkbrain_parser.Skie_SuspendResult.Error)
+    case success(zkbrain_parser.Skie_SuspendResult.Success)
+    public static func == (a: zkbrain_parser.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed, b: zkbrain_parser.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed where __Sealed : zkbrain_parser.Skie_SuspendResult
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed? where __Sealed : zkbrain_parser.Skie_SuspendResult
+extension zkbrain_parser.Skie.Zkbrain.CloudOperationState {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case error(zkbrain_parser.CloudOperationState.Error)
+    case idle(zkbrain_parser.CloudOperationState.Idle)
+    case loading(zkbrain_parser.CloudOperationState.Loading)
+    case success(zkbrain_parser.CloudOperationState.Success)
+    public static func == (a: zkbrain_parser.Skie.Zkbrain.CloudOperationState.__Sealed, b: zkbrain_parser.Skie.Zkbrain.CloudOperationState.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.Zkbrain.CloudOperationState.__Sealed where __Sealed : zkbrain_parser.CloudOperationState
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.Zkbrain.CloudOperationState.__Sealed? where __Sealed : zkbrain_parser.CloudOperationState
+extension zkbrain_parser.Skie.Zkbrain.ScentData {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case scentAck(zkbrain_parser.ScentAck)
+    case scentActivePump(zkbrain_parser.ScentActivePump)
+    case scentAllStatus(zkbrain_parser.ScentAllStatus)
+    case scentBluetoothInfo(zkbrain_parser.ScentBluetoothInfo)
+    case scentDeviceError(zkbrain_parser.ScentDeviceError)
+    case scentDeviceInfo(zkbrain_parser.ScentDeviceInfo)
+    case scentEssentialOilVolume(zkbrain_parser.ScentEssentialOilVolume)
+    case scentFanLightStatus(zkbrain_parser.ScentFanLightStatus)
+    case scentHostTime(zkbrain_parser.ScentHostTime)
+    case scentMacAddress(zkbrain_parser.ScentMacAddress)
+    case scentPowerState(zkbrain_parser.ScentPowerState)
+    case scentStatistics(zkbrain_parser.ScentStatistics)
+    case scentUnknownData(zkbrain_parser.ScentUnknownData)
+    case scentWifiState(zkbrain_parser.ScentWifiState)
+    case scentWorkFrequencies(zkbrain_parser.ScentWorkFrequencies)
+    case scentWorkStatus(zkbrain_parser.ScentWorkStatus)
+    case scentWorkTimeSegments(zkbrain_parser.ScentWorkTimeSegments)
+    public static func == (a: zkbrain_parser.Skie.Zkbrain.ScentData.__Sealed, b: zkbrain_parser.Skie.Zkbrain.ScentData.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.Zkbrain.ScentData.__Sealed where __Sealed : zkbrain_parser.ScentData
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.Zkbrain.ScentData.__Sealed? where __Sealed : zkbrain_parser.ScentData
+extension zkbrain_parser.Skie.Zkbrain.ZKBrainSerialEvent {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case deviceConnected(zkbrain_parser.ZKBrainSerialEvent.DeviceConnected)
+    case deviceDisconnected(zkbrain_parser.ZKBrainSerialEvent.DeviceDisconnected)
+    case deviceDiscovered(zkbrain_parser.ZKBrainSerialEvent.DeviceDiscovered)
+    case error(zkbrain_parser.ZKBrainSerialEvent.Error)
+    case rawHexLine(zkbrain_parser.ZKBrainSerialEvent.RawHexLine)
+    case status(zkbrain_parser.ZKBrainSerialEvent.Status)
+    public static func == (a: zkbrain_parser.Skie.Zkbrain.ZKBrainSerialEvent.__Sealed, b: zkbrain_parser.Skie.Zkbrain.ZKBrainSerialEvent.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.Zkbrain.ZKBrainSerialEvent.__Sealed where __Sealed : zkbrain_parser.ZKBrainSerialEvent
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.Zkbrain.ZKBrainSerialEvent.__Sealed? where __Sealed : zkbrain_parser.ZKBrainSerialEvent
+extension zkbrain_parser.Skie.Zkbrain.WatchData {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case watchBloodPressureData(zkbrain_parser.WatchBloodPressureData)
+    case watchDeviceInfo(zkbrain_parser.WatchDeviceInfo)
+    case watchEcgData(zkbrain_parser.WatchEcgData)
+    case watchFatigueData(zkbrain_parser.WatchFatigueData)
+    case watchFirmwareVersion(zkbrain_parser.WatchFirmwareVersion)
+    case watchHeartRateData(zkbrain_parser.WatchHeartRateData)
+    case watchHistorySyncStatus(zkbrain_parser.WatchHistorySyncStatus)
+    case watchHrvData(zkbrain_parser.WatchHrvData)
+    case watchNewSleepData(zkbrain_parser.WatchNewSleepData)
+    case watchRespiratoryRateData(zkbrain_parser.WatchRespiratoryRateData)
+    case watchRriData(zkbrain_parser.WatchRriData)
+    case watchRunningData(zkbrain_parser.WatchRunningData)
+    case watchSleepData(zkbrain_parser.WatchSleepData)
+    case watchSpO2Data(zkbrain_parser.WatchSpO2Data)
+    case watchSportsUnreadStatus(zkbrain_parser.WatchSportsUnreadStatus)
+    case watchStepData(zkbrain_parser.WatchStepData)
+    case watchStepTotalData(zkbrain_parser.WatchStepTotalData)
+    case watchSystemStatus(zkbrain_parser.WatchSystemStatus)
+    case watchTemperatureData(zkbrain_parser.WatchTemperatureData)
+    case watchUnknownData(zkbrain_parser.WatchUnknownData)
+    case watchWearStatus(zkbrain_parser.WatchWearStatus)
+    case watchWorkModeConfirmation(zkbrain_parser.WatchWorkModeConfirmation)
+    public static func == (a: zkbrain_parser.Skie.Zkbrain.WatchData.__Sealed, b: zkbrain_parser.Skie.Zkbrain.WatchData.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.Zkbrain.WatchData.__Sealed where __Sealed : zkbrain_parser.WatchData
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.Zkbrain.WatchData.__Sealed? where __Sealed : zkbrain_parser.WatchData
+extension zkbrain_parser.Skie.KotlinxSerializationCore.SerialKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case polymorphicKind(zkbrain_parser.Kotlinx_serialization_corePolymorphicKind)
+    case primitiveKind(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind)
+    case cONTEXTUAL(zkbrain_parser.Kotlinx_serialization_coreSerialKind.CONTEXTUAL)
+    case eNUM(zkbrain_parser.Kotlinx_serialization_coreSerialKind.ENUM)
+    case structureKind(zkbrain_parser.Kotlinx_serialization_coreStructureKind)
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationCore.SerialKind.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationCore.SerialKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationCore.SerialKind.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_coreSerialKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationCore.SerialKind.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_coreSerialKind
+extension zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case `else`
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_coreSerializersModule
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_coreSerializersModule
+extension zkbrain_parser.Skie.KotlinxSerializationCore.PolymorphicKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case oPEN(zkbrain_parser.Kotlinx_serialization_corePolymorphicKind.OPEN)
+    case sEALED(zkbrain_parser.Kotlinx_serialization_corePolymorphicKind.SEALED)
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_corePolymorphicKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_corePolymorphicKind
+extension zkbrain_parser.Skie.KotlinxSerializationCore.PrimitiveKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case bOOLEAN(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.BOOLEAN)
+    case bYTE(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.BYTE)
+    case cHAR(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.CHAR)
+    case dOUBLE(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.DOUBLE)
+    case fLOAT(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.FLOAT)
+    case iNT(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.INT)
+    case lONG(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.LONG)
+    case sHORT(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.SHORT)
+    case sTRING(zkbrain_parser.Kotlinx_serialization_corePrimitiveKind.STRING)
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_corePrimitiveKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_corePrimitiveKind
+extension zkbrain_parser.Skie.KotlinxSerializationCore.StructureKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case cLASS(zkbrain_parser.Kotlinx_serialization_coreStructureKind.CLASS)
+    case lIST(zkbrain_parser.Kotlinx_serialization_coreStructureKind.LIST)
+    case mAP(zkbrain_parser.Kotlinx_serialization_coreStructureKind.MAP)
+    case oBJECT(zkbrain_parser.Kotlinx_serialization_coreStructureKind.OBJECT)
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationCore.StructureKind.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationCore.StructureKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationCore.StructureKind.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_coreStructureKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationCore.StructureKind.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_coreStructureKind
+extension zkbrain_parser.Skie.KotlinxSerializationJson.JsonElement {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case jsonPrimitive(zkbrain_parser.Kotlinx_serialization_jsonJsonPrimitive)
+    case `else`
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationJson.JsonElement.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationJson.JsonElement.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationJson.JsonElement.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_jsonJsonElement
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationJson.JsonElement.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_jsonJsonElement
+extension zkbrain_parser.Skie.KotlinxSerializationJson.Json {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case `default`(zkbrain_parser.Kotlinx_serialization_jsonJson.Default)
+    case `else`
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationJson.Json.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationJson.Json.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationJson.Json.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_jsonJson
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationJson.Json.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_jsonJson
+extension zkbrain_parser.Skie.KotlinxSerializationJson.JsonPrimitive {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case jsonNull(zkbrain_parser.Kotlinx_serialization_jsonJsonNull)
+    case `else`
+    public static func == (a: zkbrain_parser.Skie.KotlinxSerializationJson.JsonPrimitive.__Sealed, b: zkbrain_parser.Skie.KotlinxSerializationJson.JsonPrimitive.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.KotlinxSerializationJson.JsonPrimitive.__Sealed where __Sealed : zkbrain_parser.Kotlinx_serialization_jsonJsonPrimitive
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.KotlinxSerializationJson.JsonPrimitive.__Sealed? where __Sealed : zkbrain_parser.Kotlinx_serialization_jsonJsonPrimitive
+extension zkbrain_parser.Skie.Okio.BufferedSink {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case buffer(zkbrain_parser.OkioBuffer)
+    case `else`
+    public static func == (a: zkbrain_parser.Skie.Okio.BufferedSink.__Sealed, b: zkbrain_parser.Skie.Okio.BufferedSink.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.Okio.BufferedSink.__Sealed where __Sealed : zkbrain_parser.OkioBufferedSink
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.Okio.BufferedSink.__Sealed? where __Sealed : zkbrain_parser.OkioBufferedSink
+extension zkbrain_parser.Skie.Okio.BufferedSource {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case buffer(zkbrain_parser.OkioBuffer)
+    case `else`
+    public static func == (a: zkbrain_parser.Skie.Okio.BufferedSource.__Sealed, b: zkbrain_parser.Skie.Okio.BufferedSource.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkbrain_parser.Skie.Okio.BufferedSource.__Sealed where __Sealed : zkbrain_parser.OkioBufferedSource
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkbrain_parser.Skie.Okio.BufferedSource.__Sealed? where __Sealed : zkbrain_parser.OkioBufferedSource
+public func platform() -> Swift.String
+@available(*, deprecated, message: "Internal state flow, replaced by ZKBrainManager.connState and deviceStates")
+public var deviceStatesFlow: zkbrain_parser.SkieSwiftMutableStateFlow<[Swift.String : zkbrain_parser.ZKBrainConnectionState]> {
+  get
+}
+extension Foundation.Data {
+  public func toByteArray() -> zkbrain_parser.KotlinByteArray
+}
+extension zkbrain_parser.ZKBrainConnectionState : Swift.Sendable {}
+extension zkbrain_parser.ZKBrainConnectionState : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ZKBrainManufacturer : Swift.Sendable {}
+extension zkbrain_parser.ZKBrainManufacturer : Swift.BitwiseCopyable {}
+extension zkbrain_parser.TransportType : Swift.Sendable {}
+extension zkbrain_parser.TransportType : Swift.BitwiseCopyable {}
+extension zkbrain_parser.DeviceCategory : Swift.Sendable {}
+extension zkbrain_parser.DeviceCategory : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ZKBrainDisconnectReason : Swift.Sendable {}
+extension zkbrain_parser.ZKBrainDisconnectReason : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ZKBrainHardwareErrorType : Swift.Sendable {}
+extension zkbrain_parser.ZKBrainHardwareErrorType : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ZKBrainScanState : Swift.Sendable {}
+extension zkbrain_parser.ZKBrainScanState : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ZKDeviceType : Swift.Sendable {}
+extension zkbrain_parser.ZKDeviceType : Swift.BitwiseCopyable {}
+extension zkbrain_parser.OtaState : Swift.Sendable {}
+extension zkbrain_parser.OtaState : Swift.BitwiseCopyable {}
+extension zkbrain_parser.WatchMeasureType : Swift.Sendable {}
+extension zkbrain_parser.WatchMeasureType : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ScentConnectionState : Swift.Sendable {}
+extension zkbrain_parser.ScentConnectionState : Swift.BitwiseCopyable {}
+extension zkbrain_parser.ScentDisconnectReason : Swift.Sendable {}
+extension zkbrain_parser.ScentDisconnectReason : Swift.BitwiseCopyable {}
+extension zkbrain_parser.WatchConnectionState : Swift.Sendable {}
+extension zkbrain_parser.WatchConnectionState : Swift.BitwiseCopyable {}
+extension zkbrain_parser.WatchDisconnectReason : Swift.Sendable {}
+extension zkbrain_parser.WatchDisconnectReason : Swift.BitwiseCopyable {}
+extension zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode : Swift.Sendable {}
+extension zkbrain_parser.Kotlinx_serialization_jsonClassDiscriminatorMode : Swift.BitwiseCopyable {}
+extension zkbrain_parser.Kermit_coreSeverity : Swift.Sendable {}
+extension zkbrain_parser.Kermit_coreSeverity : Swift.BitwiseCopyable {}
+extension zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind : Swift.Sendable {}
+extension zkbrain_parser.__Bridge__Korlibs_io_vfsVfs_FileEventKind : Swift.BitwiseCopyable {}
+extension zkbrain_parser.Korlibs_io_vfsVfsOpenMode : Swift.Sendable {}
+extension zkbrain_parser.Korlibs_io_vfsVfsOpenMode : Swift.BitwiseCopyable {}
+extension zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule.__Sealed : Swift.Sendable {}
+extension zkbrain_parser.Skie.KotlinxSerializationCore.SerializersModule.__Sealed : Swift.BitwiseCopyable {}

@@ -1,0 +1,8 @@
+{
+  "name": "zkbrain-miniprogram-starter",
+  "version": "1.0.0",
+  "description": "ZKBrain WeChat Mini Program Brain-Computer Interface Starter Template",
+  "dependencies": {
+    "@zkteco/zkbrain-miniprogram-sdk": "^1.2.1"
+  }
+}

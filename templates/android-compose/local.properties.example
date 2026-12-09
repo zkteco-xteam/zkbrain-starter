@@ -1,0 +1,5 @@
+## Local Android SDK Path Template
+## Windows Example: sdk.dir=C\:\\Users\\<YourUsername>\\AppData\\Local\\Android\\Sdk
+## macOS Example: sdk.dir=/Users/<YourUsername>/Library/Android/sdk
+## Linux Example: sdk.dir=/home/<YourUsername>/Android/Sdk
+sdk.dir=D\:\\sdk\\Sdk
