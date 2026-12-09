@@ -50,6 +50,9 @@ class ZKBrainFlutterSdk {
   Future<void> writeAscii(String command, {String? address}) =>
       _methods.invokeMethod('writeAscii', {'address': address, 'command': command});
 
+  Future<void> writeBytes(List<int> bytes, {String? address}) =>
+      _methods.invokeMethod('writeBytes', {'address': address, 'bytes': Uint8List.fromList(bytes)});
+
   Future<void> queryHardwareErrorStatus() => _methods.invokeMethod('queryHardwareErrorStatus');
 
   Future<void> startScanDfu({int timeoutMs = 15000, String? targetSn}) =>

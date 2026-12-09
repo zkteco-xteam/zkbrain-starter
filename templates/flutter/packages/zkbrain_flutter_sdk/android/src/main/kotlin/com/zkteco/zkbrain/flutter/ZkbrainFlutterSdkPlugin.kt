@@ -81,6 +81,12 @@ class ZkbrainFlutterSdkPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, 
                 core.writeAsciiOrBytes(call.argument<String>("address"), call.argument<String>("command") ?: "")
                 result.success(null)
             }
+            "writeBytes" -> {
+                val raw = call.argument<ByteArray>("bytes")
+                    ?: (call.argument<List<Int>>("bytes")?.map { it.toByte() }?.toByteArray() ?: ByteArray(0))
+                core.writeRawBytes(call.argument<String>("address"), raw)
+                result.success(null)
+            }
             "queryHardwareErrorStatus" -> { core.queryHardwareErrorStatus(); result.success(null) }
             "startScanDfu" -> {
                 core.startScanDfu((call.argument<Number>("timeoutMs") ?: 15000).toLong(), call.argument("targetSn"))

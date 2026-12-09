@@ -24,12 +24,32 @@ class ZKBrainFlutterApp extends StatelessWidget {
       valueListenable: AppI18n.isZh,
       builder: (_, __, ___) {
         return MaterialApp(
-          title: AppI18n.t('ZKBrain Flutter 启动模板', 'ZKBrain Flutter Starter'),
+          title: AppI18n.t('ZKBrain 脑电控制台', 'ZKBrain BCI Console'),
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
-            brightness: Brightness.dark,
-            scaffoldBackgroundColor: const Color(0xFF0F172A),
             useMaterial3: true,
+            brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF007AFF),
+              brightness: Brightness.light,
+            ),
+            scaffoldBackgroundColor: const Color(0xFFF4F6F9),
+            cardTheme: CardThemeData(
+              color: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+                side: const BorderSide(color: Color(0xFFE5E7EB)),
+              ),
+              margin: EdgeInsets.zero,
+            ),
+            appBarTheme: const AppBarTheme(
+              backgroundColor: Colors.white,
+              foregroundColor: Color(0xFF111827),
+              elevation: 0,
+              scrolledUnderElevation: 0.5,
+              surfaceTintColor: Colors.white,
+            ),
           ),
           home: const DashboardScreen(),
         );

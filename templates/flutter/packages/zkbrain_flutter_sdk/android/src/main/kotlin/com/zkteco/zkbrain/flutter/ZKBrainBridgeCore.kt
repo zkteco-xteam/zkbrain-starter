@@ -197,6 +197,11 @@ class ZKBrainBridgeCore(private val appContext: Context) {
         ZKBrainManager.writeCommand(targetAddr, command.toByteArray(Charsets.UTF_8))
     }
 
+    fun writeRawBytes(address: String?, bytes: ByteArray) {
+        val targetAddr = address?.takeIf { it.isNotBlank() } ?: ZKBrainManager.connectedDevice.value?.address ?: return
+        ZKBrainManager.writeCommand(targetAddr, bytes)
+    }
+
     fun queryHardwareErrorStatus() = ZKBrainManager.queryHardwareErrorStatus()
     fun startScanDfu(timeoutMs: Long, targetSn: String?) = ZKBrainManager.startScanDfu(timeoutMs, targetSn)
     fun stopScanDfu() = ZKBrainManager.stopScanDfu()

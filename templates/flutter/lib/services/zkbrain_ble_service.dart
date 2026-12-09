@@ -23,8 +23,13 @@ class ZKBrainBleService extends ChangeNotifier {
   MemsPose memsPose = const MemsPose();
   OtaProgressModel otaProgress = const OtaProgressModel();
   final List<double> rawWaveBuffer = [];
+  int latestRawValue = 0;
   int sampleRate = 0;
   int _rawCount = 0;
+
+  // Channel & Chart Display filter states (aligned with MiniProgram / HarmonyOS)
+  String activeChannel = 'FP1';
+  final Set<String> enabledChartMetrics = {'Attention', 'Meditation', 'Raw EEG'};
 
   // Dual Recording States (System A: RecordManager, System B: CloudRecordManager)
   bool isLocalRecording = false;
@@ -65,6 +70,9 @@ class ZKBrainBleService extends ChangeNotifier {
       }));
       _subs.add(_sdk.rawBatchStream.listen((batch) {
         _rawCount += batch.length;
+        if (batch.isNotEmpty) {
+          latestRawValue = batch.last;
+        }
         for (final v in batch) {
           rawWaveBuffer.add(v.toDouble());
         }
@@ -179,6 +187,42 @@ class ZKBrainBleService extends ChangeNotifier {
   Future<void> sendAscii(String cmd) async {
     _log('[TX >>] $cmd');
     await _sdk.writeAscii(cmd);
+  }
+
+  Future<void> sendRawBytes(List<int> bytes, {String? label}) async {
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0').toUpperCase()).join(' ');
+    _log('[TX 20B >>] ${label ?? ''} [$hex]');
+    await _sdk.writeBytes(bytes);
+  }
+
+  /// NeuroSky 20-byte XMW standard ignition (0x15 Raw + 0x17 Band)
+  Future<void> igniteXmw20b() async {
+    await sendRawBytes([0x15, 0x01], label: 'Raw ON');
+    await Future.delayed(const Duration(milliseconds: 120));
+    await sendRawBytes([0x17, 0x01], label: 'Band ON');
+  }
+
+  Future<void> stopXmw20b() async {
+    await sendRawBytes([0x16, 0x00], label: 'Raw OFF');
+    await Future.delayed(const Duration(milliseconds: 120));
+    await sendRawBytes([0x18, 0x00], label: 'Band OFF');
+  }
+
+  Future<void> setChannel(String channel) async {
+    activeChannel = channel;
+    notifyListeners();
+    if (connectionState == BleConnectionState.connected) {
+      await sendConfig({'eeg_channel': channel});
+    }
+  }
+
+  void toggleChartMetric(String metric) {
+    if (enabledChartMetrics.contains(metric)) {
+      if (enabledChartMetrics.length > 1) enabledChartMetrics.remove(metric);
+    } else {
+      enabledChartMetrics.add(metric);
+    }
+    notifyListeners();
   }
 
   Future<void> runSelfCheckAndExport() async {
