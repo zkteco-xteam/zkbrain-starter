@@ -56,7 +56,18 @@ class ZKBrainBridgeCore(private val appContext: Context) {
     }
 
     fun initSdk(enableDebugLog: Boolean = true) {
-        ZKBrainManager.init(appContext, ZKBrainConfig(enableDebugLog = enableDebugLog))
+        ZKBrainManager.init(
+            appContext,
+            ZKBrainConfig(
+                whiteListPrefixes = listOf(
+                    "ZKBrain", "XMind", "XFocus", "XSleep", "BrainLink",
+                    "MindWave", "xpain", "MW", "TGAM", "XM", "XF"
+                ),
+                watchPrefixes = listOf("QT", "XJ", "XL"),
+                enableDebugLog = enableDebugLog,
+                enableClassicScan = true
+            )
+        )
         if (listener != null && collectorJob == null) {
             startCollectors()
         }
