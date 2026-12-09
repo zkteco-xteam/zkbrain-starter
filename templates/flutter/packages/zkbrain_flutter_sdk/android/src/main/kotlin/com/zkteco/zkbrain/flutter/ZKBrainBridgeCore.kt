@@ -44,9 +44,6 @@ class ZKBrainBridgeCore(private val appContext: Context) {
 
     fun setListener(target: BridgeListener?) {
         listener = target
-        if (target != null && collectorJob == null) {
-            startCollectors()
-        }
     }
 
     fun dispose() {
@@ -68,7 +65,10 @@ class ZKBrainBridgeCore(private val appContext: Context) {
                 enableClassicScan = true
             )
         )
-        if (listener != null && collectorJob == null) {
+        // 必须在 ZKBrainManager.init() 之后重新挂载收集器，确保订阅到真实的 _scanner/_connection/_otaManager Flow（而非 init 前的 _dummy Flow）
+        collectorJob?.cancel()
+        collectorJob = null
+        if (listener != null) {
             startCollectors()
         }
         emitState(mapOf(
