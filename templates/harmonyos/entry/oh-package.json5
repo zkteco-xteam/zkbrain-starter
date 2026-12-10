@@ -1,0 +1,11 @@
+{
+  "name": "entry",
+  "version": "1.0.0",
+  "description": "ZKBrain HarmonyOS / OpenHarmony Entry HAP Module",
+  "main": "",
+  "author": "ZKTeco",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@zkteco/zkbrain-sdk": "file:./libs/zkbrain-harmonyos-sdk-1.2.1.har"
+  }
+}

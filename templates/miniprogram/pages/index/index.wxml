@@ -1,0 +1,292 @@
+<!-- 1:1 DeviceScreen & DeviceShowTable Clone - WeChat Mini Program Edition -->
+<view class="container">
+  <!-- Section 1: Header Actions -->
+  <view class="header-bar">
+    <text class="page-title">{{i18n.pageTitle}}</text>
+    <view class="header-actions">
+      <button class="top-btn btn-search" bindtap="openScanModal">{{i18n.btnSearch}}</button>
+      <button class="top-btn btn-dfu" bindtap="handleDfuUpgrade">{{i18n.btnDfuUpgrade}}</button>
+      <button class="top-btn btn-search" bindtap="openCloudPage">{{i18n.btnCloud}}</button>
+      <view class="badge-authorized">{{i18n.badgeAuthorized}}</view>
+      <view class="btn-lang" bindtap="toggleLanguage">{{i18n.langSwitchBtn}}</view>
+    </view>
+  </view>
+
+  <!-- Section 2: Unified Device Status Card -->
+  <view class="card">
+    <view class="status-header">
+      <view class="status-left">
+        <view class="status-dot {{isConnected ? 'dot-green' : 'dot-red'}}"></view>
+        <text class="status-text {{isConnected ? 'text-green' : 'text-red'}}">{{connectionStatusText}}</text>
+      </view>
+      <view class="battery-capsule">
+        <text class="battery-icon">🔋</text>
+        <text class="battery-val">{{batteryLevel}}%</text>
+      </view>
+    </view>
+
+    <view class="device-name">{{deviceName}}</view>
+    <view class="device-meta">MAC: {{deviceMac}}  |  {{i18n.labelModel}}: {{deviceModel || 'NRF52832'}}  |  SN: {{deviceSn}}</view>
+
+    <view class="badge-group">
+      <view class="chip-badge chip-blue">{{i18n.badgeCore}}</view>
+      <view class="chip-badge chip-teal">{{i18n.badgeSingleCh}}</view>
+      <view class="chip-badge chip-purple">ASCII + MEMS</view>
+      <view class="chip-badge chip-blue">{{i18n.labelModel}}: {{deviceModel || 'NRF52832'}}</view>
+    </view>
+
+    <button class="btn-primary {{isConnected ? 'btn-danger' : 'btn-connect'}}" bindtap="toggleConnect">
+      {{isConnected ? i18n.btnDisconnect : i18n.btnScanConnect}}
+    </button>
+  </view>
+
+  <!-- Section 3: Channel Settings Card -->
+  <view class="card">
+    <view class="card-title">
+      <text class="card-title-icon">⚙️</text>
+      <text>{{i18n.channelSettings}}</text>
+    </view>
+    <view class="channel-row">
+      <checkbox-group bindchange="onChannelChange">
+        <label class="checkbox-label">
+          <checkbox value="fp1" checked="{{isFp1Checked}}" color="#2563eb" />
+          <text>{{i18n.channelLeftFp1}}</text>
+        </label>
+        <label class="checkbox-label disabled">
+          <checkbox value="fp2" disabled color="#94a3b8" />
+          <text>{{i18n.channelRightFp2}}</text>
+        </label>
+      </checkbox-group>
+    </view>
+  </view>
+
+  <!-- Section 4: Chart Display Settings Card -->
+  <view class="card">
+    <view class="card-title">
+      <text class="card-title-icon">📈</text>
+      <text>{{i18n.chartSettings}}</text>
+    </view>
+    <view class="chart-chips-grid">
+      <view 
+        wx:for="{{chartToggles}}" 
+        wx:key="key" 
+        class="chart-chip {{item.checked ? 'chip-active' : ''}}"
+        bindtap="toggleChartItem"
+        data-key="{{item.key}}"
+      >
+        {{item.label}}
+      </view>
+    </view>
+  </view>
+
+  <!-- Section 5: NeuroSky / MindWave Protocol Console -->
+  <view class="card">
+    <view class="card-title">
+      <text class="card-title-icon">⚙️</text>
+      <text>{{i18n.neuroSkyTitle}}</text>
+    </view>
+    <view class="card-subtitle">{{i18n.neuroSkySubtitle}}</view>
+    
+    <view class="btn-grid">
+      <button class="action-btn btn-green" bindtap="handleIgnition">{{i18n.btnIgnition}}</button>
+      <button class="action-btn btn-red" bindtap="handleStopXmw">{{i18n.btnStopXmw}}</button>
+      <button class="action-btn btn-gray" bindtap="handleFilter50">{{i18n.btnNotch50}}</button>
+      <button class="action-btn btn-gray" bindtap="handleFilter60">{{i18n.btnNotch60}}</button>
+      <button class="action-btn btn-orange" bindtap="handleBatterySky">{{i18n.btnBatterySky}}</button>
+    </view>
+  </view>
+
+  <!-- Section 6: ZKBrain Proprietary Device Console -->
+  <view class="card">
+    <view class="card-title">
+      <text class="card-title-icon">🧠</text>
+      <text>{{i18n.zkConsoleTitle}}</text>
+    </view>
+    <view class="card-subtitle">{{i18n.zkConsoleSubtitle}}</view>
+
+    <view class="btn-grid">
+      <button class="action-btn btn-blue" bindtap="handleLicenseQuery">{{i18n.btnLicense}}</button>
+      <button class="action-btn btn-blue" bindtap="handleBatteryQuery">{{i18n.btnBattery}}</button>
+      <button class="action-btn btn-blue" bindtap="handleVersionQuery">{{i18n.btnVersion}}</button>
+      <button class="action-btn btn-green" bindtap="handleEegOn">{{i18n.btnStartEeg}}</button>
+      <button class="action-btn btn-red" bindtap="handleEegOff">{{i18n.btnStopEeg}}</button>
+      <button class="action-btn btn-green" bindtap="handleBandOn">{{i18n.btnStartBand}}</button>
+      <button class="action-btn btn-red" bindtap="handleBandOff">{{i18n.btnStopBand}}</button>
+      <button class="action-btn btn-gray" bindtap="handleRate256">{{i18n.btnRate256}}</button>
+      <button class="action-btn btn-gray" bindtap="handleRate512">{{i18n.btnRate512}}</button>
+      <button class="action-btn btn-teal" bindtap="handleMemsOn">{{i18n.btnStartMems}}</button>
+      <button class="action-btn btn-gray" bindtap="handleMemsOff">{{i18n.btnStopMems}}</button>
+      <button class="action-btn btn-purple" bindtap="handleDfuScan">{{i18n.btnDfuScan}}</button>
+    </view>
+
+    <view class="mems-box">
+      <view class="mems-header">{{i18n.memsHeader}}</view>
+      <view class="mems-text">{{i18n.memsEuler}}:  Roll: {{memsRoll}}°   Pitch: {{memsPitch}}°   Yaw: {{memsYaw}}°</view>
+      <view class="mems-text text-dim">{{i18n.memsQuat}}:   Q0: {{memsQ0}}  Q1: {{memsQ1}}  Q2: {{memsQ2}}  Q3: {{memsQ3}}</view>
+    </view>
+
+    <view class="cmd-input-row">
+      <input class="mini-input" value="{{customCmdInput}}" bindinput="onCustomCmdInput" placeholder="{{i18n.customCmdPlaceholder}}" />
+      <button class="btn-send-cmd" bindtap="handleSendCustomCmd">{{i18n.btnSend}}</button>
+    </view>
+
+    <view class="terminal-box">
+      <view class="terminal-header">
+        <text>{{i18n.terminalMonitor}}</text>
+        <text class="btn-clear" bindtap="clearLogs">{{i18n.btnClear}}</text>
+      </view>
+      <scroll-view scroll-y class="terminal-logs">
+        <text>{{commandLogs}}</text>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- Section 7: Spectrum Data Table (DeviceShowTable 4x3) -->
+  <view class="card">
+    <view class="table-mac-header">{{i18n.deviceMacPrefix}}: {{deviceMac}}</view>
+
+    <view class="table-container">
+      <view class="table-row">
+        <view class="table-cell bg-pink">
+          <view class="cell-label">{{i18n.metricAttention}}</view>
+          <view class="cell-val">{{attention}}</view>
+        </view>
+        <view class="table-cell bg-pink">
+          <view class="cell-label">{{i18n.metricMeditation}}</view>
+          <view class="cell-val">{{meditation}}</view>
+        </view>
+        <view class="table-cell bg-pink">
+          <view class="cell-label">{{i18n.metricQuality}}</view>
+          <view class="cell-val">{{signalQuality}}</view>
+        </view>
+      </view>
+
+      <view class="table-row">
+        <view class="table-cell bg-pink">
+          <view class="cell-label">{{i18n.metricRawEeg}}</view>
+          <view class="cell-val">{{rawEeg}}</view>
+        </view>
+        <view class="table-cell bg-cyan">
+          <view class="cell-label">{{i18n.metricDelta}}</view>
+          <view class="cell-val">{{waves.delta}}</view>
+        </view>
+        <view class="table-cell bg-cyan">
+          <view class="cell-label">{{i18n.metricTheta}}</view>
+          <view class="cell-val">{{waves.theta}}</view>
+        </view>
+      </view>
+
+      <view class="table-row">
+        <view class="table-cell bg-cyan">
+          <view class="cell-label">{{i18n.metricLowAlpha}}</view>
+          <view class="cell-val">{{waves.lowAlpha}}</view>
+        </view>
+        <view class="table-cell bg-cyan">
+          <view class="cell-label">{{i18n.metricHighAlpha}}</view>
+          <view class="cell-val">{{waves.highAlpha}}</view>
+        </view>
+        <view class="table-cell bg-yellow">
+          <view class="cell-label">{{i18n.metricLowBeta}}</view>
+          <view class="cell-val">{{waves.lowBeta}}</view>
+        </view>
+      </view>
+
+      <view class="table-row">
+        <view class="table-cell bg-yellow">
+          <view class="cell-label">{{i18n.metricHighBeta}}</view>
+          <view class="cell-val">{{waves.highBeta}}</view>
+        </view>
+        <view class="table-cell bg-yellow">
+          <view class="cell-label">{{i18n.metricLowGamma}}</view>
+          <view class="cell-val">{{waves.lowGamma}}</view>
+        </view>
+        <view class="table-cell bg-yellow">
+          <view class="cell-label">{{i18n.metricMidGamma}}</view>
+          <view class="cell-val">{{waves.middleGamma}}</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view style="height: 48rpx;"></view>
+
+  <!-- Section 8: Bluetooth Scan Modal (BleScanModal) -->
+  <view class="modal-mask" wx:if="{{showScanModal}}" bindtap="closeScanModal">
+    <view class="modal-content" catchtap="stopBubble">
+      <view class="modal-header">
+        <text class="modal-title">{{i18n.scanModalTitle}}</text>
+        <view class="modal-close" bindtap="closeScanModal">✕</view>
+      </view>
+      <view class="modal-status">{{isScanning ? i18n.scanStatusScanning : i18n.scanStatusDone}}</view>
+
+      <scroll-view scroll-y class="device-list">
+        <view class="device-item" wx:for="{{scannedDevices}}" wx:key="mac">
+          <view class="device-info">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-mac">{{item.mac}} | {{i18n.labelModel}}: {{item.model || 'NRF52832'}} | RSSI: {{item.rssi}} dBm</text>
+          </view>
+          <button class="btn-item-connect" bindtap="connectScannedDevice" data-item="{{item}}">{{i18n.btnConnect}}</button>
+        </view>
+        <view class="empty-tip" wx:if="{{scannedDevices.length === 0}}">
+          {{i18n.scanEmptyTip}}
+        </view>
+      </scroll-view>
+
+      <button class="btn-rescan" bindtap="startScan">{{isScanning ? i18n.btnScanning : i18n.btnRescan}}</button>
+    </view>
+  </view>
+
+  <!-- Section 9: DFU Firmware Upgrade Modal -->
+  <view class="modal-mask" wx:if="{{showDfuModal}}" bindtap="closeDfuModal">
+    <view class="modal-content" catchtap="stopBubble">
+      <view class="modal-header">
+        <text class="modal-title">{{i18n.dfuModalTitle}}</text>
+        <view class="modal-close" bindtap="closeDfuModal">✕</view>
+      </view>
+
+      <view class="dfu-box">
+        <text class="dfu-file-name">{{selectedFirmwareName}}</text>
+        <button class="btn-item-connect" bindtap="chooseDfuFirmware" disabled="{{isOtaBusy}}">{{i18n.dfuSelectFile}}</button>
+      </view>
+
+      <view class="modal-status">{{i18n.dfuTarget}}: {{selectedDfuName || (isConnected ? deviceName : i18n.dfuNone)}} ({{selectedDfuMac || (isConnected ? deviceMac : '--')}})</view>
+
+      <scroll-view scroll-y class="device-list">
+        <view class="device-item" wx:if="{{isConnected}}" bindtap="selectConnectedForDfu">
+          <view class="device-info">
+            <text class="item-name">{{deviceName}} ({{i18n.dfuConnectedTag}})</text>
+            <text class="item-mac">{{deviceMac}} | SN: {{deviceSn}}</text>
+          </view>
+          <text class="dfu-select-tag">{{selectedDfuMac === deviceMac ? i18n.dfuSelected : i18n.dfuUse}}</text>
+        </view>
+        <view class="device-item" wx:for="{{dfuDevices}}" wx:key="deviceId" bindtap="selectDfuDevice" data-item="{{item}}">
+          <view class="device-info">
+            <text class="item-name">{{item.name}}</text>
+            <text class="item-mac">{{item.deviceId}} | SN: {{item.otaSn || item.sn || '--'}} | RSSI: {{item.rssi}} dBm</text>
+          </view>
+          <text class="dfu-select-tag">{{selectedDfuMac === item.deviceId ? i18n.dfuSelected : i18n.dfuSelect}}</text>
+        </view>
+        <view class="empty-tip" wx:if="{{dfuDevices.length === 0 && !isConnected}}">
+          {{i18n.dfuEmptyTip}}
+        </view>
+      </scroll-view>
+
+      <view class="dfu-progress-box">
+        <view class="dfu-progress-head">
+          <text>[{{otaStateName}}] {{otaPercent}}%</text>
+          <text wx:if="{{otaSpeed > 0}}">{{otaSpeed}} KB/s</text>
+        </view>
+        <progress percent="{{otaPercent}}" stroke-width="6" activeColor="#E65100" backgroundColor="#E2E8F0" />
+        <text class="dfu-progress-msg">{{otaMessage}}</text>
+      </view>
+
+      <view class="dfu-actions">
+        <button wx:if="{{isOtaBusy}}" class="btn-ota-abort" bindtap="abortOta">{{i18n.btnAbortOta}}</button>
+        <block wx:else>
+          <button class="btn-rescan dfu-action-btn" bindtap="startDfuScan">{{i18n.btnScanDfu}}</button>
+          <button class="btn-ota-start dfu-action-btn" bindtap="startOtaUpgrade">{{i18n.btnStartOta}}</button>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

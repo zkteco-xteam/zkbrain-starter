@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Policy / 安全漏洞反馈
+    url: https://github.com/zkteco-xteam/zkbrain-starter/blob/main/SECURITY.md
+    about: Please do not report security vulnerabilities via public issues.
+  - name: Documentation & Quick Start / 快速上手文档
+    url: https://github.com/zkteco-xteam/zkbrain-starter/blob/main/README.md
+    about: Browse 15-platform starter guides and protocol docs.

@@ -1,0 +1,25 @@
+# Build & Dependencies
+.gradle/
+.hvigor/
+.preview/
+.sign/
+oh_modules/
+.cxx/
+build/
+node_modules/
+dist/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.pyc
+__pycache__/
+bin/
+!templates/windows-desktop/bin/
+!templates/windows-desktop/bin/**
+obj/
+
+# Local properties & Secrets
+local.properties
+.env
+.env.local

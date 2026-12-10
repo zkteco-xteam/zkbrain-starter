@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Device Management (DeviceScreen) - ZKBrain Electron Workstation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding: 16px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    /* Top Action Bar */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-top {
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      color: white;
+    }
+    .btn-search { background-color: #2563eb; }
+    .btn-search:hover { background-color: #1d4ed8; }
+    .btn-dfu { background-color: #475569; }
+    .btn-dfu:hover { background-color: #334155; }
+    .btn-lang { background-color: #0f172a; min-width: 52px; }
+    .btn-lang:hover { background-color: #334155; }
+    .badge-auth {
+      font-size: 11px;
+      font-weight: bold;
+      color: #16a34a;
+      background-color: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    /* Base Card */
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+    .card-subtitle {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    /* Status Card */
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .status-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #ef4444;
+    }
+    .status-dot.connected { background-color: #22c55e; }
+    .status-text {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ef4444;
+    }
+    .status-text.connected { color: #16a34a; }
+    .battery-capsule {
+      font-size: 12px;
+      font-weight: bold;
+      background-color: #f1f5f9;
+      color: #334155;
+      padding: 4px 8px;
+      border-radius: 12px;
+    }
+    .device-name {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .device-mac {
+      font-size: 12px;
+      color: #64748b;
+      font-family: monospace;
+      margin-top: 2px;
+    }
+    .badges-row {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 12px 0;
+    }
+    .chip {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    .chip-blue { background: #dbeafe; color: #1d4ed8; }
+    .chip-teal { background: #ccfbf1; color: #0f766e; }
+    .chip-purple { background: #f3e8ff; color: #7e22ce; }
+    .btn-connect {
+      width: 100%;
+      padding: 8px;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .btn-connect.connected { background-color: #dc2626; }
+
+    /* Channel Settings */
+    .channel-options { display: flex; gap: 16px; font-size: 13px; }
+
+    /* Chart Display Matrix */
+    .chart-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chart-chip-btn {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+    }
+    .chart-chip-btn.active {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border-color: #93c5fd;
+      font-weight: 500;
+    }
+
+    /* Action Grid */
+    .btn-console-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .btn-act {
+      padding: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: center;
+    }
+    .act-green { background: #dcfce7; color: #15803d; border-color: #86efac; }
+    .act-red { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+    .act-blue { background: #dbeafe; color: #1d4ed8; border-color: #93c5fd; }
+    .act-teal { background: #ccfbf1; color: #0f766e; border-color: #5eead4; }
+    .act-orange { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .act-purple { background: #f3e8ff; color: #7e22ce; border-color: #d8b4fe; }
+    .act-gray { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .input-field {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+    .btn-input-send {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .btn-sn-send {
+      padding: 6px 12px;
+      font-size: 12px;
+      background: #7c3aed;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* MEMS Card */
+    .mems-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+    .mems-header { font-size: 11px; font-weight: bold; color: #334155; }
+    .mems-text { font-family: monospace; font-size: 12px; color: #0f172a; margin-top: 2px; }
+    .text-dim { color: #64748b; }
+
+    /* Terminal Monitor */
+    .terminal-box {
+      background: #0f172a;
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 8px;
+    }
+    .terminal-header {
+      display: flex;
+      justify-content: space-between;
+      color: #94a3b8;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    .btn-clear { color: #60a5fa; cursor: pointer; }
+    .terminal-logs {
+      font-family: monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      height: 80px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* DeviceShowTable 4x3 Matrix */
+    .table-container {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .table-mac-header {
+      background: #f8fafc;
+      padding: 6px 10px;
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: bold;
+      color: #334155;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .table-row {
+      display: flex;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .table-row:last-child { border-bottom: none; }
+    .table-cell {
+      flex: 1;
+      padding: 8px 6px;
+      text-align: center;
+      border-right: 1px solid #e2e8f0;
+    }
+    .table-cell:last-child { border-right: none; }
+    .cell-label { font-size: 11px; font-weight: 500; color: #334155; margin-bottom: 2px; }
+    .cell-val { font-size: 14px; font-weight: bold; font-family: monospace; color: #0f172a; }
+    .bg-pink { background-color: #ffe4e1; }
+    .bg-cyan { background-color: #e0ffff; }
+    .bg-yellow { background-color: #f0e68c; }
+
+    /* Modal */
+    .modal-mask {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-mask.open { display: flex; }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      width: 400px;
+      max-width: 90%;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-title { font-size: 15px; font-weight: bold; color: #0f172a; }
+    .modal-close { cursor: pointer; font-size: 16px; color: #64748b; }
+    .device-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .btn-item-connect {
+      padding: 4px 10px;
+      font-size: 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .btn-rescan {
+      width: 100%;
+      padding: 8px;
+      background-color: #f1f5f9;
+      color: #334155;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Section 1: Top Bar -->
+    <div class="header-bar">
+      <div class="header-title" data-i18n="headerTitle">Device Management (DeviceScreen)</div>
+      <div class="header-actions">
+        <button id="btn-lang-toggle" class="btn-top btn-lang" data-i18n="langToggle">EN</button>
+        <button id="topSearchBtn" class="btn-top btn-search" data-i18n="btnSearchBle">Search BLE</button>
+        <button id="topDfuBtn" class="btn-top btn-dfu" data-i18n="btnDfuOta">DFU OTA</button>
+        <div class="badge-auth" data-i18n="badgeAuth">Authorized</div>
+      </div>
+    </div>
+
+    <!-- Section 2: Device Link Status Card -->
+    <div class="card">
+      <div class="status-row">
+        <div class="status-badge-wrap">
+          <div id="statusDot" class="status-dot"></div>
+          <span id="statusText" class="status-text">DISCONNECTED</span>
+        </div>
+        <div class="battery-capsule" id="batteryCapsule">0%</div>
+      </div>
+
+      <div class="device-name" id="deviceName">ZKBrain Headband PRO</div>
+      <div class="device-mac" id="deviceMac">MAC: DC:23:4F:9A:88:01  |  Model: NRF52832  |  SN: --</div>
+
+      <div class="badges-row">
+        <div class="chip chip-blue">Nordic BLE 5.0</div>
+        <div class="chip chip-teal">ASCII 512Hz</div>
+        <div class="chip chip-purple">NeuroSky XMW</div>
+        <div class="chip chip-blue" id="deviceModelChip">Model: NRF52832</div>
+      </div>
+
+      <button id="mainConnectBtn" class="btn-connect">Connect Device</button>
+    </div>
+
+    <!-- Section 3: Channel Settings -->
+    <div class="card">
+      <div class="card-title" data-i18n="cardChannelTitle">EEG Measurement Channels</div>
+      <div class="card-subtitle" data-i18n="cardChannelSub">Single-channel forehead placement fixed at front-left (FP1)</div>
+      <div class="channel-options">
+        <label><input type="checkbox" checked disabled> <span data-i18n="chLeftFp1">Left (FP1) [Active]</span></label>
+        <label style="color: #94a3b8;"><input type="checkbox" disabled> <span data-i18n="chRightFp2">Right (FP2) [Unsupported]</span></label>
+      </div>
+    </div>
+
+    <!-- Section 4: Chart Display Filter Matrix -->
+    <div class="card">
+      <div class="card-title" data-i18n="cardChartTitle">12 Physiological Metrics Filter Matrix</div>
+      <div class="card-subtitle" data-i18n="cardChartSub">Controls the 4x3 spectrum matrix visibility in real time</div>
+      <div class="chart-chips" id="chartChipsContainer"></div>
+    </div>
+
+    <!-- Section 5: NeuroSky XMW Binary Protocol Console -->
+    <div class="card">
+      <div class="card-title" data-i18n="cardNeuroskyTitle">NeuroSky XMW Binary Hardware Console</div>
+      <div class="card-subtitle" data-i18n="cardNeuroskySub">Directly control TGAM / MindWave registers and streaming switches</div>
+      <div class="btn-console-grid">
+        <button id="btnIgnition" class="btn-act act-green" data-i18n="btnIgnition">Ignition (0x15+0x17)</button>
+        <button id="btnStopXmw" class="btn-act act-red" data-i18n="btnStopXmw">Stop (0x16+0x18)</button>
+        <button id="btn50Hz" class="btn-act act-blue" data-i18n="btn50Hz">50Hz Notch (0x1B)</button>
+        <button id="btn60Hz" class="btn-act act-blue" data-i18n="btn60Hz">60Hz Notch (0x1C)</button>
+        <button id="btnBatterySky" class="btn-act act-orange" data-i18n="btnBatterySky">Battery (0x06)</button>
+      </div>
+    </div>
+
+    <!-- Section 6: ZKBrain Native Device Official Console -->
+    <div class="card">
+      <div class="card-title" data-i18n="cardNativeTitle">ZKBrain Native Device Official Console</div>
+      <div class="card-subtitle" data-i18n="cardNativeSub">Supports ASCII control commands and MEMS 6-axis motion stream</div>
+      <div class="mems-box">
+        <div class="mems-header" data-i18n="memsHeader">MEMS 6-Axis Spatial Attitude (Euler Angles &amp; Quaternions):</div>
+        <div class="mems-text">Roll: 1.2 | Pitch: -0.5 | Yaw: 14.8</div>
+        <div class="mems-text text-dim">Q0: 0.992 | Q1: 0.010 | Q2: -0.004 | Q3: 0.129</div>
+      </div>
+      <div class="btn-console-grid">
+        <button id="btnLicense" class="btn-act act-gray">license:?</button>
+        <button id="btnBatteryZk" class="btn-act act-orange">battery:?</button>
+        <button id="btnVersion" class="btn-act act-gray">version:?</button>
+        <button id="btnEegOn" class="btn-act act-green">eeg_data_on:1</button>
+        <button id="btnEegOff" class="btn-act act-red">eeg_data_on:0</button>
+        <button id="btnBandOn" class="btn-act act-green">eeg_band_on:1</button>
+        <button id="btnBandOff" class="btn-act act-red">eeg_band_on:0</button>
+        <button id="btnRate256" class="btn-act act-blue" data-i18n="btnRate256">256Hz (rate:2)</button>
+        <button id="btnRate512" class="btn-act act-blue" data-i18n="btnRate512">512Hz (rate:1)</button>
+        <button id="btnMemsOn" class="btn-act act-purple" data-i18n="btnMemsOn">MEMS ON (mems_on:1)</button>
+        <button id="btnMemsOff" class="btn-act act-gray" data-i18n="btnMemsOff">MEMS OFF (mems_on:0)</button>
+        <button id="btnDfuScan" class="btn-act act-orange" data-i18n="btnDfuScan">DFU Scan (dfu_scan:1)</button>
+      </div>
+      <div class="input-row">
+        <input id="inputCustomCmd" class="input-field" data-i18n-placeholder="customCmdPlaceholder" placeholder="Custom command (e.g. mems_on:1)">
+        <button id="btnSendCustomCmd" class="btn-input-send" data-i18n="btnSendCmd">Send Command</button>
+      </div>
+      <div class="terminal-box">
+        <div class="terminal-header">
+          <span data-i18n="terminalTitle">Command Transmission &amp; Feedback Terminal:</span>
+          <span id="terminalClearBtn" class="btn-clear" data-i18n="terminalClear">Clear</span>
+        </div>
+        <div id="terminalLogs" class="terminal-logs"></div>
+      </div>
+    </div>
+
+    <!-- Section 6.5: Live Waveform Oscilloscope & Desktop 3-Table / Self-Check -->
+    <div class="card">
+      <div class="card-title" data-i18n="cardWaveTitle">Live EEG Waveform &amp; Desktop Session Export</div>
+      <div style="display:flex; gap:8px; margin-bottom:8px;">
+        <button id="btnElecRecordToggle" class="btn-act act-green">Start 3-Table Record</button>
+        <button id="btnElecExportEdf" class="btn-act act-blue" data-i18n="btnExportEdf">Export EDF+</button>
+        <button id="btnElecSelfCheck" class="btn-act act-purple" data-i18n="btnSelfCheck">Self-Check</button>
+      </div>
+      <canvas id="eegWaveCanvas" width="820" height="140" style="width:100%; height:140px; background:#090f1d; border-radius:8px; display:block;"></canvas>
+    </div>
+
+    <!-- Section 7: DeviceShowTable 4x3 Spectrum Table -->
+    <div class="card">
+      <div class="card-title" data-i18n="cardTableTitle">4x3 Full-Band Spectrum Metrics (DeviceShowTable)</div>
+      <div class="card-subtitle" data-i18n="cardTableSub">1:1 realization of shared1 console; Pink: Cognitive &amp; Quality, Cyan: Slow &amp; Alpha, Yellow: High Frequency</div>
+      <div class="table-mac-header" id="tableMacHeader">MAC: DC:23:4F:9A:88:01</div>
+      <div class="table-container">
+        <div class="table-row">
+          <div class="table-cell bg-pink"><div class="cell-label" data-i18n="metricAttention">Attention</div><div id="cellAttention" class="cell-val">78</div></div>
+          <div class="table-cell bg-pink"><div class="cell-label" data-i18n="metricMeditation">Meditation</div><div id="cellMeditation" class="cell-val">65</div></div>
+          <div class="table-cell bg-pink"><div class="cell-label" data-i18n="metricQuality">Quality</div><div id="cellQuality" class="cell-val">0</div></div>
+        </div>
+        <div class="table-row">
+          <div class="table-cell bg-pink"><div class="cell-label" data-i18n="metricRawEeg">Raw EEG</div><div id="cellRawEeg" class="cell-val">142</div></div>
+          <div class="table-cell bg-cyan"><div class="cell-label" data-i18n="metricDelta">Delta</div><div id="cellDelta" class="cell-val">12450</div></div>
+          <div class="table-cell bg-cyan"><div class="cell-label" data-i18n="metricTheta">Theta</div><div id="cellTheta" class="cell-val">8320</div></div>
+        </div>
+        <div class="table-row">
+          <div class="table-cell bg-cyan"><div class="cell-label" data-i18n="metricLowAlpha">Low Alpha</div><div id="cellLowAlpha" class="cell-val">15300</div></div>
+          <div class="table-cell bg-cyan"><div class="cell-label" data-i18n="metricHighAlpha">High Alpha</div><div id="cellHighAlpha" class="cell-val">21040</div></div>
+          <div class="table-cell bg-yellow"><div class="cell-label" data-i18n="metricLowBeta">Low Beta</div><div id="cellLowBeta" class="cell-val">18900</div></div>
+        </div>
+        <div class="table-row">
+          <div class="table-cell bg-yellow"><div class="cell-label" data-i18n="metricHighBeta">High Beta</div><div id="cellHighBeta" class="cell-val">11200</div></div>
+          <div class="table-cell bg-yellow"><div class="cell-label" data-i18n="metricLowGamma">Low Gamma</div><div id="cellLowGamma" class="cell-val">4600</div></div>
+          <div class="table-cell bg-yellow"><div class="cell-label" data-i18n="metricMidGamma">Mid Gamma</div><div id="cellMidGamma" class="cell-val">2100</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 8: Bluetooth Scan Dialog -->
+    <div id="scanModal" class="modal-mask">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title" data-i18n="modalTitle">Search Nearby BLE BCI Devices</div>
+          <div id="modalCloseBtn" class="modal-close">✕</div>
+        </div>
+        <p style="font-size: 12px; color: #64748b; margin-bottom: 12px;" data-i18n="modalHint">Scan complete. Choose a device to connect:</p>
+        <div class="device-item">
+          <div><strong>ZKBrain-PRO-8801</strong><br><span style="font-size: 11px; color: #64748b;">DC:23:4F:9A:88:01 | Model: NRF52832 | -58 dBm</span></div>
+          <button class="btn-item-connect" data-i18n="modalBtnConnect" onclick="connectMock('ZKBrain-PRO-8801', 'DC:23:4F:9A:88:01', 'NRF52832')">Connect</button>
+        </div>
+        <div class="device-item">
+          <div><strong>MindWave Mobile 2</strong><br><span style="font-size: 11px; color: #64748b;">AA:BB:CC:11:22:33 | Model: MW-02 | -72 dBm</span></div>
+          <button class="btn-item-connect" data-i18n="modalBtnConnect" onclick="connectMock('MindWave Mobile 2', 'AA:BB:CC:11:22:33', 'MW-02')">Connect</button>
+        </div>
+        <button id="btnRescan" class="btn-rescan" data-i18n="modalBtnRescan">Rescan Nearby Devices</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="i18n.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

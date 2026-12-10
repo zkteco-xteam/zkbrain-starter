@@ -1,0 +1,53 @@
+name: Bug Report / 问题反馈
+description: Report a bug in any ZKBrain Starter template or SDK integration / 反馈模板运行或 SDK 集成异常
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Target Platform / 目标平台
+      options:
+        - android-compose
+        - android-native
+        - ios-swiftui
+        - harmonyos
+        - flutter
+        - react-native
+        - uni-app
+        - miniprogram
+        - web-ts
+        - electron-desktop
+        - windows-desktop
+        - unity
+        - python-research
+        - iot-raspberrypi
+        - mcu-esp32
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware Device Model & Firmware / 脑电或手表硬件型号与固件版本
+      placeholder: e.g. XM20 (v1.0.0) / MindWave Mobile / XL-0107B (V0.1.6)
+    validations:
+      required: true
+  - type: input
+    id: sdk_version
+    attributes:
+      label: SDK & OS Version / SDK 版本与系统环境
+      placeholder: e.g. SDK 1.2.1, Android 14 / OpenHarmony 6.1 / iOS 18 / Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Problem Description & Steps to Reproduce / 问题描述与复现步骤
+      placeholder: Describe what happened and how to reproduce it...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or Screenshots / 日志或截图（请先脱敏移除真实 clientSecret）
+      render: text

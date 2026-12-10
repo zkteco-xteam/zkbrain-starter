@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <!-- This module was also published with a richer model, Gradle metadata,  -->
+  <!-- which should be used instead. Do not delete the following line which  -->
+  <!-- is to indicate to Gradle or any Gradle module metadata file consumer  -->
+  <!-- that they should prefer consuming it instead. -->
+  <!-- do_not_remove: published-with-gradle-metadata -->
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.zkteco.zkbrain</groupId>
+  <artifactId>core-mingw</artifactId>
+  <version>1.2.1</version>
+  <packaging>klib</packaging>
+  <name>ZKBrain SDK</name>
+  <description>Professional Brain-Computer Interface (BCI) SDK for ZKBrain series.</description>
+  <url>https://www.zkteco.com</url>
+  <licenses>
+    <license>
+      <name>Commercial License</name>
+      <url>https://www.zkteco.com/terms</url>
+    </license>
+  </licenses>
+  <developers>
+    <developer>
+      <id>zkteco_dev</id>
+      <name>ZKTeco BCI Team</name>
+      <email>support@zkteco.com</email>
+    </developer>
+  </developers>
+  <dependencies>
+    <dependency>
+      <groupId>co.touchlab</groupId>
+      <artifactId>kermit-mingwx64</artifactId>
+      <version>2.0.4</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.squareup.okio</groupId>
+      <artifactId>okio-mingwx64</artifactId>
+      <version>3.17.0</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.korge</groupId>
+      <artifactId>korlibs-io-mingwx64</artifactId>
+      <version>6.1.0</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.korge</groupId>
+      <artifactId>korlibs-crypto-mingwx64</artifactId>
+      <version>6.1.0</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jetbrains.kotlin</groupId>
+      <artifactId>kotlin-stdlib</artifactId>
+      <version>2.3.20</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jetbrains.kotlinx</groupId>
+      <artifactId>kotlinx-coroutines-core-mingwx64</artifactId>
+      <version>1.10.2</version>
+      <scope>compile</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.jetbrains.kotlinx</groupId>
+      <artifactId>kotlinx-serialization-json-mingwx64</artifactId>
+      <version>1.11.0</version>
+      <scope>compile</scope>
+    </dependency>
+  </dependencies>
+</project>

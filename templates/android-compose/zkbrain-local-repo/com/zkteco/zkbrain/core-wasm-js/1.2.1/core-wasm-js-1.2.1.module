@@ -1,0 +1,142 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "url": "../../core/1.2.1/core-1.2.1.module",
+    "group": "com.zkteco.zkbrain",
+    "module": "core",
+    "version": "1.2.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "co.touchlab",
+          "module": "kermit",
+          "version": {
+            "requires": "2.0.4"
+          }
+        },
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.17.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-io",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-crypto",
+          "version": {
+            "requires": "6.1.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "zkbrain-wasm-js-1.2.1.klib",
+          "url": "core-wasm-js-1.2.1.klib",
+          "size": 1084856,
+          "sha512": "8d9d921a944c94da807ec21df18957fac41a5619ee109e19fac10b9e3bb21f02f6941a9167647b01da97939b1a95d850fa86d0facb8b8a57bebff9ea3bd3352f",
+          "sha256": "63846bfb902636edefc01743f363b41647f80c2b9dbd79fc6a38daaca5bfa5d6",
+          "sha1": "d1de17fa37828383116d4720c17281b29f40c452",
+          "md5": "6324149bb0d969223c946752bf3853a2"
+        }
+      ]
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "dependencies": [
+        {
+          "group": "co.touchlab",
+          "module": "kermit",
+          "version": {
+            "requires": "2.0.4"
+          }
+        },
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.17.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-io",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-crypto",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "zkbrain-wasm-js-1.2.1.klib",
+          "url": "core-wasm-js-1.2.1.klib",
+          "size": 1084856,
+          "sha512": "8d9d921a944c94da807ec21df18957fac41a5619ee109e19fac10b9e3bb21f02f6941a9167647b01da97939b1a95d850fa86d0facb8b8a57bebff9ea3bd3352f",
+          "sha256": "63846bfb902636edefc01743f363b41647f80c2b9dbd79fc6a38daaca5bfa5d6",
+          "sha1": "d1de17fa37828383116d4720c17281b29f40c452",
+          "md5": "6324149bb0d969223c946752bf3853a2"
+        }
+      ]
+    }
+  ]
+}

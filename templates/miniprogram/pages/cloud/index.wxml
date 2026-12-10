@@ -1,0 +1,191 @@
+<view class="cloud-container">
+  <!-- 顶部标题 + 语言切换 -->
+  <view class="cloud-header">
+    <text class="cloud-title">{{i18n.cloudPageTitle}}</text>
+    <view class="btn-lang" bindtap="toggleLanguage">{{i18n.langSwitchBtn}}</view>
+  </view>
+
+  <!-- 1. 顶部 4 步进度向导横幅 -->
+  <view class="wizard-banner">
+    <view class="wizard-top">
+      <text class="wizard-title">{{i18n.cloudWizardTitle}}</text>
+      <view class="device-badge {{isDeviceConnected ? 'device-badge-on' : 'device-badge-off'}}">
+        <text>{{isDeviceConnected ? (i18n.cloudDeviceConnectedPrefix + connectedDeviceName) : i18n.cloudDeviceDisconnected}}</text>
+      </view>
+    </view>
+    <view class="wizard-pills">
+      <view class="wizard-pill {{step1Done ? 'wizard-pill-done' : ''}}">{{step1Done ? '✓ ' : ''}}{{i18n.cloudPillStep1}}</view>
+      <view class="wizard-pill {{step2Done ? 'wizard-pill-done' : ''}}">{{step2Done ? '✓ ' : ''}}{{i18n.cloudPillStep2}}</view>
+      <view class="wizard-pill {{step3Done ? 'wizard-pill-done' : ''}}">{{step3Done ? '✓ ' : ''}}{{i18n.cloudPillStep3}}</view>
+      <view class="wizard-pill {{step4Done ? 'wizard-pill-done' : ''}}">{{step4Done ? '✓ ' : ''}}{{i18n.cloudPillStep4}}</view>
+    </view>
+  </view>
+
+  <!-- Step 1: 登录鉴权 -->
+  <view class="card {{step1Done ? 'card-done' : ''}}">
+    <view class="step-header">
+      <view class="step-circle {{step1Done ? 'step-circle-done' : ''}}">{{step1Done ? '✓' : '1'}}</view>
+      <view class="step-meta">
+        <text class="step-title">{{i18n.cloudStep1Title}}</text>
+        <text class="step-api">POST /api/v1/auth/token</text>
+      </view>
+      <view class="step-tag {{step1Done ? 'step-tag-done' : ''}}">{{step1Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
+    </view>
+    <input class="input-box" placeholder="{{i18n.cloudBaseUrlPlaceholder}}" value="{{baseUrl}}" data-field="baseUrl" bindinput="onInput" />
+    <view class="input-row">
+      <input class="input-box flex1" placeholder="X-Client-Id" value="{{clientId}}" data-field="clientId" bindinput="onInput" />
+      <input class="input-box flex1" password placeholder="X-Client-Secret" value="{{clientSecret}}" data-field="clientSecret" bindinput="onInput" />
+    </view>
+    <input class="input-box" placeholder="{{i18n.cloudUserIdPlaceholder}}" value="{{userId}}" data-field="userId" bindinput="onInput" />
+    <button class="btn-primary" bindtap="handleLogin" disabled="{{isBusy}}">{{i18n.cloudBtnLogin}}</button>
+    <view class="success-banner" wx:if="{{tokenPreview}}">
+      <text class="mono-sm">Token: {{tokenPreview}} ({{tokenExpiresIn}}s)</text>
+    </view>
+  </view>
+
+  <!-- Step 2: 用户基线（含 30s 倒计时 + 基线列表） -->
+  <view class="card {{step2Done ? 'card-done' : ''}}">
+    <view class="step-header">
+      <view class="step-circle {{step2Done ? 'step-circle-done' : ''}}">{{step2Done ? '✓' : '2'}}</view>
+      <view class="step-meta">
+        <text class="step-title">{{i18n.cloudStep2Title}}</text>
+        <text class="step-api">POST /baseline/init -> Upload -> POST /baseline</text>
+      </view>
+      <view class="step-tag {{step2Done ? 'step-tag-done' : ''}}">{{step2Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
+    </view>
+
+    <view class="rec-banner {{baselineReached ? 'rec-banner-ok' : 'rec-banner-warn'}}" wx:if="{{isBaselineRec}}">
+      <text>{{baselineStatusText}}</text>
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-teal flex1" bindtap="handleStartBaseline" disabled="{{isBusy || isBaselineRec || isSessionRec}}">{{i18n.cloudBtnStartBaseline}}</button>
+      <button class="btn-success flex1" bindtap="handleStopBaseline" disabled="{{isBusy || !isBaselineRec}}">{{i18n.cloudBtnStopUploadBaseline}}</button>
+    </view>
+    <button class="btn-force" wx:if="{{isBaselineRec}}" bindtap="handleForceStopBaseline" disabled="{{isBusy}}">{{i18n.cloudBtnForceStop}}</button>
+    <button class="btn-outline" bindtap="handleQueryBaselines" disabled="{{isBusy}}">{{i18n.cloudBtnQueryBaselines}}</button>
+
+    <view class="list-wrap" wx:if="{{baselineList.length > 0}}">
+      <view class="list-item" wx:for="{{baselineList}}" wx:key="id">
+        <view class="list-item-top">
+          <text class="list-item-title">ID: {{item.id}} · {{item.deviceModel}} ({{item.sdkVersion}})</text>
+          <text class="status-pill {{item.statusClass}}">{{item.statusLabel}}</text>
+        </view>
+        <text class="list-item-sub mono-xs" wx:if="{{item.fileKey}}">fileKey: {{item.fileKey}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Step 3: 采集任务与上传（含 60s/90s 倒计时 + 上传进度条） -->
+  <view class="card {{step3Done ? 'card-done' : ''}}">
+    <view class="step-header">
+      <view class="step-circle {{step3Done ? 'step-circle-done' : ''}}">{{step3Done ? '✓' : '3'}}</view>
+      <view class="step-meta">
+        <text class="step-title">{{i18n.cloudStep3Title}}</text>
+        <text class="step-api">fileSignature -> POST /session/init -> Upload</text>
+      </view>
+      <view class="step-tag {{step3Done ? 'step-tag-done' : ''}}">{{step3Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
+    </view>
+
+    <view class="tip-banner {{hasCloudBaseline ? 'tip-banner-ok' : 'tip-banner-muted'}}">
+      <text>{{hasCloudBaseline ? i18n.cloudBaselineReadyTip : i18n.cloudBaselineMissingTip}}</text>
+    </view>
+
+    <view class="rec-banner {{sessionReached ? 'rec-banner-ok' : 'rec-banner-warn'}}" wx:if="{{isSessionRec}}">
+      <text>{{sessionStatusText}}</text>
+    </view>
+
+    <view class="btn-row">
+      <button class="btn-danger flex1" bindtap="handleStartCapture" disabled="{{isBusy || isSessionRec || isBaselineRec}}">{{i18n.cloudBtnStartCapture}}</button>
+      <button class="btn-success flex1" bindtap="handleStopCapture" disabled="{{isBusy || !isSessionRec}}">{{i18n.cloudBtnStopUpload}}</button>
+    </view>
+    <button class="btn-force" wx:if="{{isSessionRec}}" bindtap="handleForceStopCapture" disabled="{{isBusy}}">{{i18n.cloudBtnForceStop}}</button>
+
+    <view class="progress-wrap" wx:if="{{isUploading}}">
+      <text class="progress-label">{{i18n.cloudUploadProgressLabel}}: {{uploadProgress}}%</text>
+      <progress percent="{{uploadProgress}}" activeColor="#2563eb" backgroundColor="#e2e8f0" stroke-width="6" border-radius="4" />
+    </view>
+
+    <view class="success-banner" wx:if="{{sessionId}}">
+      <view class="sig-row">
+        <view class="sig-info">
+          <text class="sig-title">Session ID: {{sessionId}}</text>
+          <text class="mono-xs" wx:if="{{fileSignature}}">fileSignature: {{fileSignature}}</text>
+        </view>
+        <view class="mini-btn" wx:if="{{fileSignature}}" bindtap="handleCopySignature">{{i18n.cloudBtnCopySig}}</view>
+      </view>
+    </view>
+
+    <button class="btn-outline" bindtap="handleSyncPending" disabled="{{isBusy}}">{{i18n.cloudBtnSyncPending}}</button>
+  </view>
+
+  <!-- Step 4: 算法分析与历史列表 -->
+  <view class="card {{step4Done ? 'card-done' : ''}}">
+    <view class="step-header">
+      <view class="step-circle {{step4Done ? 'step-circle-done' : ''}}">{{step4Done ? '✓' : '4'}}</view>
+      <view class="step-meta">
+        <text class="step-title">{{i18n.cloudStep4Title}}</text>
+        <text class="step-api">POST /session/{id} -> GET /report-presign</text>
+      </view>
+      <view class="step-tag {{step4Done ? 'step-tag-done' : ''}}">{{step4Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
+    </view>
+
+    <view class="input-row align-center">
+      <input class="input-box flex1 no-mb" placeholder="{{i18n.cloudSessionIdPlaceholder}}" value="{{sessionId}}" data-field="sessionId" bindinput="onInput" />
+      <view class="lang-chip {{reportLang === 'cn' ? 'lang-chip-active' : ''}}" data-lang="cn" bindtap="onSelectReportLang">cn</view>
+      <view class="lang-chip {{reportLang === 'en' ? 'lang-chip-active' : ''}}" data-lang="en" bindtap="onSelectReportLang">en</view>
+    </view>
+
+    <button class="btn-purple mt-12" bindtap="handleRunAnalysis" disabled="{{isBusy || !sessionId}}">
+      {{pollHint ? ('⏳ ' + pollHint) : i18n.cloudBtnRunAnalysis}}
+    </button>
+
+    <view class="btn-row mt-12">
+      <button class="btn-outline flex1" bindtap="handleFetchDetail" disabled="{{isBusy || !sessionId}}">{{i18n.cloudBtnFetchDetail}}</button>
+      <button class="btn-outline flex1" bindtap="handleFetchReportPresign" disabled="{{isBusy || !sessionId}}">{{i18n.cloudBtnReportPresign}}</button>
+    </view>
+
+    <view class="report-box" wx:if="{{detailSummary || metricsUrl || reportPdfUrl}}">
+      <text class="report-summary" wx:if="{{detailSummary}}">{{detailSummary}}</text>
+      <view class="btn-row no-mb" wx:if="{{metricsUrl || reportPdfUrl}}">
+        <button class="btn-soft-blue flex1" wx:if="{{metricsUrl}}" bindtap="handleCopyMetrics">{{i18n.cloudBtnCopyMetrics}}</button>
+        <button class="btn-emerald flex1" wx:if="{{reportPdfUrl}}" bindtap="handleCopyPdf">{{i18n.cloudBtnCopyPdf}}</button>
+      </view>
+    </view>
+
+    <view class="divider"></view>
+    <view class="section-subtitle">{{i18n.cloudHistorySectionTitle}}</view>
+    <input class="input-box" placeholder="{{i18n.cloudHistoryKeywordPlaceholder}}" value="{{historyKeyword}}" data-field="historyKeyword" bindinput="onInput" />
+    <view class="btn-row">
+      <button class="btn-outline flex1" bindtap="handleUserHistory" disabled="{{isBusy}}">{{i18n.cloudBtnUserHistory}}</button>
+      <button class="btn-outline flex1" bindtap="handlePagedHistory" disabled="{{isBusy}}">{{i18n.cloudBtnPagedHistory}}</button>
+    </view>
+
+    <view class="list-wrap" wx:if="{{historyList.length > 0}}">
+      <view class="list-item" wx:for="{{historyList}}" wx:key="id">
+        <view class="history-row">
+          <view class="history-info">
+            <text class="list-item-title mono-xs">{{item.id}}</text>
+            <view class="history-meta">
+              <text class="status-pill {{item.statusClass}}">{{item.statusLabel}}</text>
+              <text class="list-item-sub"> · {{item.effectiveLen}}s</text>
+            </view>
+          </view>
+          <view class="history-actions">
+            <view class="mini-btn" data-id="{{item.id}}" bindtap="handleFillSessionId">{{i18n.cloudBtnFillStep4}}</view>
+            <view class="mini-btn mini-btn-green" wx:if="{{item.hasPdf}}" data-id="{{item.id}}" data-url="{{item.reportDownloadUrl}}" bindtap="handleHistoryViewPdf">{{i18n.cloudBtnViewPdf}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 5. 底部实时 API 日志终端 -->
+  <view class="terminal-box">
+    <view class="terminal-header">
+      <text class="terminal-title">{{i18n.cloudLogTitle}} ({{logs.length}})</text>
+      <text class="terminal-clear" bindtap="handleClearLogs">{{i18n.btnClear}}</text>
+    </view>
+    <text class="terminal-text">{{logText || i18n.cloudLogWaiting}}</text>
+  </view>
+</view>

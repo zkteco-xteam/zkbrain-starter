@@ -1,0 +1,28 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "ZKBrain HarmonyOS BCI Application"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "ZKBrain BCI Main Application"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "ZKBrain BCI"
+    },
+    {
+      "name": "bluetooth_reason",
+      "value": "Bluetooth is required to connect to ZKBrain BCI hardware for real-time waveform acquisition"
+    },
+    {
+      "name": "location_reason",
+      "value": "Location permission is required for BLE device discovery"
+    },
+    {
+      "name": "biometric_reason",
+      "value": "Biometric permission is required to analyze EEG cognitive metrics"
+    }
+  ]
+}
