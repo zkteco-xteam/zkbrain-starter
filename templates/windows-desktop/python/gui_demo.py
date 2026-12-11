@@ -736,7 +736,8 @@ class DeviceScreenApp(tk.Tk):
         if self.ble_loop and self.ble_client and self.ble_client.is_connected and self.write_char:
             async def do_write():
                 try:
-                    await self.ble_client.write_gatt_char(self.write_char.uuid, data)
+                    use_resp = "write" in self.write_char.properties
+                    await self.ble_client.write_gatt_char(self.write_char.uuid, data, response=use_resp)
                 except Exception as ex:
                     self.after(0, lambda e=ex: self.add_log(self.i18n.t("log_write_err", desc=desc, err=e)))
             asyncio.run_coroutine_threadsafe(do_write(), self.ble_loop)
@@ -865,8 +866,18 @@ class DeviceScreenApp(tk.Tk):
         self.add_log(self.i18n.t("log_ble_connecting", name=name, mac=mac))
 
         async def connect_task():
+            def on_ble_disconnected(_client):
+                def _ui_disc():
+                    if self.is_connected or self.is_connecting:
+                        self.is_connecting = False
+                        self.is_connected = False
+                        self.dot_canvas.itemconfig(self.dot_item, fill="#EF4444")
+                        self.apply_language()
+                        self.add_log(self.i18n.t("log_ble_disconnected"))
+                self.after(0, _ui_disc)
+
             try:
-                self.ble_client = BleakClient(mac)
+                self.ble_client = BleakClient(mac, disconnected_callback=on_ble_disconnected)
                 await self.ble_client.connect()
                 if not self.ble_client.is_connected:
                     raise RuntimeError("GATT connection failed")
@@ -876,20 +887,41 @@ class DeviceScreenApp(tk.Tk):
                 # 1. Precise binding for NeuroSky write (039affa0) and notify (039afff4)
                 NEUROSKY_NOTIFY_UUID = "039afff4-2c94-11e3-9e06-0002a5d5c51b"
                 NEUROSKY_WRITE_UUID = "039affa0-2c94-11e3-9e06-0002a5d5c51b"
+                ZKTECO_WRITE_HINTS = ("6e400002", "0000fff2", "0000fff1", "0000ffe9", "0000ff01")
+                ZKTECO_NOTIFY_HINTS = ("6e400003", "0000fff4", "0000fff1", "0000ffe4", "0000ff02")
+                SKIP_SVC_HINTS = ("00001800", "00001801", "0000180a", "0000180f")
 
                 notify_char = None
                 self.write_char = None
+                is_neurosky = False
 
                 for service in self.ble_client.services:
                     for ch in service.characteristics:
                         if ch.uuid.lower() == NEUROSKY_WRITE_UUID.lower():
                             self.write_char = ch
+                            is_neurosky = True
                         elif ch.uuid.lower() == NEUROSKY_NOTIFY_UUID.lower():
                             notify_char = ch
+                            is_neurosky = True
 
-                # Fallbacks if non-NeuroSky
+                # Prefer ZKTeco / Nordic UART / FFF0 characteristics before generic fallback
+                if not self.write_char or not notify_char:
+                    for service in self.ble_client.services:
+                        su = service.uuid.lower()
+                        if any(h in su for h in SKIP_SVC_HINTS):
+                            continue
+                        for ch in service.characteristics:
+                            cu = ch.uuid.lower()
+                            if not self.write_char and any(h in cu for h in ZKTECO_WRITE_HINTS) and ("write" in ch.properties or "write-without-response" in ch.properties):
+                                self.write_char = ch
+                            if not notify_char and any(h in cu for h in ZKTECO_NOTIFY_HINTS) and "notify" in ch.properties:
+                                notify_char = ch
+
+                # Generic fallback skipping standard GAP/GATT/DeviceInfo/Battery services
                 if not self.write_char:
                     for service in self.ble_client.services:
+                        if any(h in service.uuid.lower() for h in SKIP_SVC_HINTS):
+                            continue
                         for ch in service.characteristics:
                             if "write" in ch.properties or "write-without-response" in ch.properties:
                                 self.write_char = ch
@@ -899,6 +931,8 @@ class DeviceScreenApp(tk.Tk):
 
                 if not notify_char:
                     for service in self.ble_client.services:
+                        if any(h in service.uuid.lower() for h in SKIP_SVC_HINTS):
+                            continue
                         for ch in service.characteristics:
                             if "notify" in ch.properties and "2a19" not in ch.uuid.lower():
                                 notify_char = ch
@@ -984,14 +1018,21 @@ class DeviceScreenApp(tk.Tk):
                     await self.ble_client.start_notify(notify_char.uuid, on_rx)
                     self.after(0, lambda ch_uuid=notify_char.uuid: self.add_log(self.i18n.t("log_ble_subscribed", uuid=ch_uuid)))
 
-                # 4. Auto-ignition: Dispatch 20-byte standard XMW frames
+                # 4. Auto-ignition: Dispatch protocol-matched start command (non-fatal)
                 if self.write_char:
-                    raw_pkt = make_xmw_packet(0x15)
-                    await self.ble_client.write_gatt_char(self.write_char.uuid, raw_pkt)
-                    await asyncio.sleep(0.15)
-                    band_pkt = make_xmw_packet(0x17)
-                    await self.ble_client.write_gatt_char(self.write_char.uuid, band_pkt)
-                    self.after(0, lambda: self.add_log(self.i18n.t("log_auto_ignite_ok")))
+                    try:
+                        use_resp = "write" in self.write_char.properties
+                        if is_neurosky or name.lower().startswith(("mindwave", "mw", "tgam", "brainlink", "xpain")):
+                            raw_pkt = make_xmw_packet(0x15)
+                            await self.ble_client.write_gatt_char(self.write_char.uuid, raw_pkt, response=use_resp)
+                            await asyncio.sleep(0.15)
+                            band_pkt = make_xmw_packet(0x17)
+                            await self.ble_client.write_gatt_char(self.write_char.uuid, band_pkt, response=use_resp)
+                        else:
+                            await self.ble_client.write_gatt_char(self.write_char.uuid, b"eeg_data_on:1;\n", response=use_resp)
+                        self.after(0, lambda: self.add_log(self.i18n.t("log_auto_ignite_ok")))
+                    except Exception as ign_err:
+                        self.after(0, lambda e=ign_err: self.add_log(self.i18n.t("log_write_err", desc="Auto-ignite", err=e)))
 
                 def on_connected_ui():
                     self.is_connecting = False
