@@ -13,6 +13,13 @@ import zkbrain_parser
 struct CloudRecordView: View {
     @ObservedObject var vm: BrainMonitorViewModel
     @ObservedObject private var i18n = AppI18n.shared
+
+    private var cloudMgr: ZKBrainCloudRecordManager {
+        guard let mgr = ZKBrainCloudRecordManager.companion.value(forKey: "shared") as? ZKBrainCloudRecordManager else {
+            fatalError("Failed to resolve ZKBrainCloudRecordManager.shared")
+        }
+        return mgr
+    }
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -84,12 +91,14 @@ struct CloudRecordView: View {
     }
 
     private func ensureConfigured() {
-        let mgr = ZKBrainCloudRecordManager.companion.shared
+        let mgr = cloudMgr
         if mgr.getApiClient() == nil {
             mgr.configClient(
                 baseUrl: baseUrl.trimmingCharacters(in: .whitespaces),
                 clientKey: clientId.trimmingCharacters(in: .whitespaces),
-                clientSecret: clientSecret.trimmingCharacters(in: .whitespaces)
+                clientSecret: clientSecret.trimmingCharacters(in: .whitespaces),
+                presignedUploadProxyBaseUrl: nil,
+                presignedUrlRewriter: nil
             )
         }
     }
@@ -146,8 +155,8 @@ struct CloudRecordView: View {
                     LangToggleButton()
                     Button(i18n.t("返回", "Back")) {
                         stopRawCounter()
-                        if ZKBrainCloudRecordManager.companion.shared.isRecording {
-                            Task { try? await ZKBrainCloudRecordManager.companion.shared.cancelRecording() }
+                        if cloudMgr.isRecording {
+                            Task { try? await cloudMgr.cancelRecording() }
                         }
                         dismiss()
                     }
@@ -164,8 +173,8 @@ struct CloudRecordView: View {
             }
             .onDisappear {
                 stopRawCounter()
-                if ZKBrainCloudRecordManager.companion.shared.isRecording {
-                    Task { try? await ZKBrainCloudRecordManager.companion.shared.cancelRecording() }
+                if cloudMgr.isRecording {
+                    Task { try? await cloudMgr.cancelRecording() }
                 }
             }
         }
@@ -301,11 +310,13 @@ struct CloudRecordView: View {
                     isBusy = true
                     defer { isBusy = false }
                     do {
-                        let mgr = ZKBrainCloudRecordManager.companion.shared
+                        let mgr = cloudMgr
                         mgr.configClient(
                             baseUrl: baseUrl.trimmingCharacters(in: .whitespaces),
                             clientKey: clientId.trimmingCharacters(in: .whitespaces),
-                            clientSecret: clientSecret.trimmingCharacters(in: .whitespaces)
+                            clientSecret: clientSecret.trimmingCharacters(in: .whitespaces),
+                            presignedUploadProxyBaseUrl: nil,
+                            presignedUrlRewriter: nil
                         )
                         let token = try await mgr.login()
                         tokenInfo = token
@@ -395,7 +406,7 @@ struct CloudRecordView: View {
                             baselineElapsedSec = 0
                             baselineRawCount = 0
                             baselineUploadPct = 0.0
-                            _ = try await ZKBrainCloudRecordManager.companion.shared.startBaselineRecording(
+                            _ = try await cloudMgr.startBaselineRecording(
                                 userId: userId.trimmingCharacters(in: .whitespaces),
                                 sn: effectiveSn,
                                 deviceModel: effectiveModel,
@@ -428,7 +439,7 @@ struct CloudRecordView: View {
                         baselineUploadPct = 0.0
                         defer { isBusy = false }
                         do {
-                            let res = try await ZKBrainCloudRecordManager.companion.shared.finishBaselineRecordingAndUpload(
+                            let res = try await cloudMgr.finishBaselineRecordingAndUpload(
                                 minUploadBytes: 0,
                                 pollUntilEnabled: false,
                                 skipQualityCheck: false,
@@ -445,11 +456,11 @@ struct CloudRecordView: View {
                             baselineStartDate = nil
                             step2Done = true
                             appendLog("✅ [Step 2] \(i18n.t("基线上传成功", "Baseline uploaded")): fileKey=\(res.fileKey)")
-                            baselineList = try await ZKBrainCloudRecordManager.companion.shared.fetchUserBaselines(
+                            baselineList = try await cloudMgr.fetchUserBaselines(
                                 userId: userId.trimmingCharacters(in: .whitespaces), limit: 20, offset: 0
                             )
                         } catch {
-                            if !ZKBrainCloudRecordManager.companion.shared.isRecording {
+                            if !cloudMgr.isRecording {
                                 stopRawCounter()
                                 isBaselineRec = false
                                 baselineStartDate = nil
@@ -470,7 +481,7 @@ struct CloudRecordView: View {
                     Button(action: {
                         Task {
                             do {
-                                try await ZKBrainCloudRecordManager.companion.shared.cancelRecording()
+                                try await cloudMgr.cancelRecording()
                                 stopRawCounter()
                                 isBaselineRec = false
                                 baselineStartDate = nil
@@ -499,7 +510,7 @@ struct CloudRecordView: View {
                     defer { isBusy = false }
                     do {
                         ensureConfigured()
-                        let list = try await ZKBrainCloudRecordManager.companion.shared.fetchUserBaselines(
+                        let list = try await cloudMgr.fetchUserBaselines(
                             userId: userId.trimmingCharacters(in: .whitespaces), limit: 20, offset: 0
                         )
                         baselineList = list
@@ -651,7 +662,7 @@ struct CloudRecordView: View {
                                 deviceModel: effectiveModel,
                                 sdkVersion: "1.2.1"
                             )
-                            _ = try await ZKBrainCloudRecordManager.companion.shared.startRecording(params: params)
+                            _ = try await cloudMgr.startRecording(params: params)
                             sessionStartDate = Date()
                             isSessionRec = true
                             startRawCounter(forBaseline: false)
@@ -675,7 +686,7 @@ struct CloudRecordView: View {
                         uploadPct = 0.0
                         defer { isBusy = false }
                         do {
-                            let res = try await ZKBrainCloudRecordManager.companion.shared.finishRecordingAndUpload(
+                            let res = try await cloudMgr.finishRecordingAndUpload(
                                 autoUpload: true,
                                 startProcess: false,
                                 pollResult: false,
@@ -698,7 +709,7 @@ struct CloudRecordView: View {
                             step3Done = true
                             appendLog("✅ [Step 3] \(i18n.t("封包并上传完成", "Uploaded"))! sessionId=\(res.sessionId), \(res.fileSizeBytes / 1024)KB")
                         } catch {
-                            if !ZKBrainCloudRecordManager.companion.shared.isRecording {
+                            if !cloudMgr.isRecording {
                                 stopRawCounter()
                                 isSessionRec = false
                                 sessionStartDate = nil
@@ -719,7 +730,7 @@ struct CloudRecordView: View {
                     Button(action: {
                         Task {
                             do {
-                                try await ZKBrainCloudRecordManager.companion.shared.cancelRecording()
+                                try await cloudMgr.cancelRecording()
                                 stopRawCounter()
                                 isSessionRec = false
                                 sessionStartDate = nil
@@ -819,9 +830,9 @@ struct CloudRecordView: View {
                     do {
                         ensureConfigured()
                         let sid = sessionId.trimmingCharacters(in: .whitespaces)
-                        _ = try await ZKBrainCloudRecordManager.companion.shared.startCloudSessionAnalysis(sessionId: sid, language: reportLang)
+                        _ = try await cloudMgr.startCloudSessionAnalysis(sessionId: sid, language: reportLang)
                         appendLog("🚀 [Step 4] POST /session/\(sid) (lang=\(reportLang))")
-                        let presign = try await ZKBrainCloudRecordManager.companion.shared.pollReportPresignUntilComplete(
+                        let presign = try await cloudMgr.pollReportPresignUntilComplete(
                             sessionId: sid,
                             intervalMs: 3000,
                             maxWaitMs: 120000,
@@ -832,7 +843,7 @@ struct CloudRecordView: View {
                             }
                         )
                         reportPresign = presign
-                        detailResult = try? await ZKBrainCloudRecordManager.companion.shared.fetchSessionDetail(sessionId: sid)
+                        detailResult = try? await cloudMgr.fetchSessionDetail(sessionId: sid)
                         step4Done = true
                         pollHint = ""
                         appendLog("🎉 [Step 4] \(i18n.t("分析完成", "Analysis Done"))! report=\(presign.reportDownloadUrl ?? "--")")
@@ -862,7 +873,7 @@ struct CloudRecordView: View {
                         do {
                             ensureConfigured()
                             let sid = sessionId.trimmingCharacters(in: .whitespaces)
-                            let detail = try await ZKBrainCloudRecordManager.companion.shared.fetchSessionDetail(sessionId: sid)
+                            let detail = try await cloudMgr.fetchSessionDetail(sessionId: sid)
                             detailResult = detail
                             if detail.status == 2 { step4Done = true }
                             appendLog("🔎 [Step 4] \(i18n.t("查详情", "Detail")): status=\(detail.status), eff=\(detail.effectiveLen?.intValue ?? 0)s")
@@ -885,7 +896,7 @@ struct CloudRecordView: View {
                         do {
                             ensureConfigured()
                             let sid = sessionId.trimmingCharacters(in: .whitespaces)
-                            let presign = try await ZKBrainCloudRecordManager.companion.shared.fetchReportPresign(sessionId: sid)
+                            let presign = try await cloudMgr.fetchReportPresign(sessionId: sid)
                             reportPresign = presign
                             if presign.status == 2 { step4Done = true }
                             appendLog("🔗 [Step 4] \(i18n.t("获取报告预签名", "Report Presign")): status=\(presign.status)")
@@ -937,7 +948,7 @@ struct CloudRecordView: View {
                         defer { isBusy = false }
                         do {
                             ensureConfigured()
-                            let list = try await ZKBrainCloudRecordManager.companion.shared.fetchUserSessionHistory(
+                            let list = try await cloudMgr.fetchUserSessionHistory(
                                 userId: userId.trimmingCharacters(in: .whitespaces), limit: 10, offset: 0
                             )
                             historyList = list
@@ -960,8 +971,8 @@ struct CloudRecordView: View {
                         defer { isBusy = false }
                         do {
                             ensureConfigured()
-                            let pageRes = try await ZKBrainCloudRecordManager.companion.shared.fetchSessionHistory(
-                                page: 1, pageSize: 10, snFilter: nil, status: nil, startTime: nil, endTime: nil
+                            let pageRes = try await cloudMgr.fetchSessionHistory(
+                                page: 1, pageSize: 10, snFilter: nil, status: nil, startTime: nil, endTime: nil, keyword: nil
                             )
                             historyList = pageRes.data
                             appendLog("📜 [Step 4] \(i18n.t("分页列表", "Paged List")): total=\(pageRes.total), page=\(pageRes.data.count)")
@@ -1040,7 +1051,7 @@ struct CloudRecordView: View {
                             defer { isBusy = false }
                             do {
                                 ensureConfigured()
-                                let presign = try await ZKBrainCloudRecordManager.companion.shared.fetchReportPresign(sessionId: item.displaySessionId)
+                                let presign = try await cloudMgr.fetchReportPresign(sessionId: item.displaySessionId)
                                 if let url = presign.reportDownloadUrl, !url.isEmpty {
                                     openOrCopy(url, tag: "PDF (\(item.displaySessionId))")
                                 } else {
