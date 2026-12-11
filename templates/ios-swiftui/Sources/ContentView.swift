@@ -713,25 +713,40 @@ struct NeuroSkyConsoleCard: View {
                 Text(i18n.t("NeuroSky / MindWave 协议控制台", "NeuroSky / MindWave Protocol Console"))
                     .font(.subheadline).bold()
             }
-            Text(i18n.t("支持 20 字节二进制点火包、工频陷波滤波及电量查询", "Supports 20-byte binary ignition frame, notch filter, and battery query"))
-                .font(.caption2).foregroundColor(.secondary)
+            Text(i18n.t("1. 数据流控制 (Raw 与 8 频段能量)", "1. Stream Control (Raw & 8-Band Power)"))
+                .font(.caption.bold()).foregroundColor(.secondary)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 120))], spacing: 6) {
+                ActionBtn(label: i18n.t("开启Raw(0x15)", "Start Raw(0x15)"), color: .green) {
+                    vm.sendXmwCommand(opCode: 0x15, desc: "Start Raw stream")
+                }
+                ActionBtn(label: i18n.t("关闭Raw(0x16)", "Stop Raw(0x16)"), color: .red) {
+                    vm.sendXmwCommand(opCode: 0x16, desc: "Stop Raw stream")
+                }
+                ActionBtn(label: i18n.t("开启频段(0x17)", "Start 8-Band(0x17)"), color: .blue) {
+                    vm.sendXmwCommand(opCode: 0x17, desc: "Start 8-band stream")
+                }
+                ActionBtn(label: i18n.t("关闭频段(0x18)", "Stop 8-Band(0x18)"), color: .purple) {
+                    vm.sendXmwCommand(opCode: 0x18, desc: "Stop 8-band stream")
+                }
+            }
 
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 105))], spacing: 6) {
-                ActionBtn(label: i18n.t("🚀 点火 (0x15/17)", "🚀 Ignition (0x15/17)"), color: .green) {
-                    vm.sendIgnitionBytes()
+            Text(i18n.t("2. 50Hz/60Hz 工频陷波滤波", "2. 50Hz/60Hz Notch Filter"))
+                .font(.caption.bold()).foregroundColor(.secondary)
+                .padding(.top, 4)
+            HStack(spacing: 8) {
+                ActionBtn(label: i18n.t("50Hz 陷波 (0x1B)", "50Hz Notch (0x1B)"), color: .teal) {
+                    vm.sendXmwCommand(opCode: 0x1B, desc: "Set 50Hz notch filter")
                 }
-                ActionBtn(label: i18n.t("🛑 停止 (0x16/18)", "🛑 Stop (0x16/18)"), color: .red) {
-                    vm.sendStopBytes()
+                ActionBtn(label: i18n.t("60Hz 陷波 (0x1C)", "60Hz Notch (0x1C)"), color: .blue) {
+                    vm.sendXmwCommand(opCode: 0x1C, desc: "Set 60Hz notch filter")
                 }
-                ActionBtn(label: i18n.t("50Hz 陷波 (0x1B)", "50Hz Notch (0x1B)"), color: .gray) {
-                    vm.sendXmwCommand(opCode: 0x1B, desc: "Notch Filter 50Hz")
-                }
-                ActionBtn(label: i18n.t("60Hz 陷波 (0x1C)", "60Hz Notch (0x1C)"), color: .gray) {
-                    vm.sendXmwCommand(opCode: 0x1C, desc: "Notch Filter 60Hz")
-                }
-                ActionBtn(label: i18n.t("电量 (0x06)", "Battery (0x06)"), color: .orange) {
-                    vm.sendXmwCommand(opCode: 0x06, desc: "Read Battery")
-                }
+            }
+
+            Text(i18n.t("3. 硬件信息查询", "3. Hardware Information Query"))
+                .font(.caption.bold()).foregroundColor(.secondary)
+                .padding(.top, 4)
+            ActionBtn(label: i18n.t("读取电量 (0x06)", "Battery (0x06)"), color: .indigo) {
+                vm.sendXmwCommand(opCode: 0x06, desc: "Read battery level")
             }
         }
         .padding(14)
