@@ -15,7 +15,7 @@ function loadInitialLang(): Lang {
   } catch (_) {
     // Fallback to default language when storage is unavailable
   }
-  return 'zh';
+  return 'en';
 }
 
 export const lang = ref<Lang>(loadInitialLang());

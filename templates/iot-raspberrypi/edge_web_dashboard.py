@@ -206,8 +206,8 @@ HTML_CONTENT = """<!DOCTYPE html>
       }
     };
 
-    let currentLang = localStorage.getItem('zkbrain_lang') || 'zh';
-    if (currentLang !== 'zh' && currentLang !== 'en') currentLang = 'zh';
+    let currentLang = localStorage.getItem('zkbrain_lang') || 'en';
+    if (currentLang !== 'zh' && currentLang !== 'en') currentLang = 'en';
     let lastState = null;
 
     function applyStaticI18n() {

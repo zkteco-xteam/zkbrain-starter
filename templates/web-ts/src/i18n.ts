@@ -222,7 +222,7 @@ function loadInitialLang(): Lang {
   } catch {
     // Ignore storage errors in restricted environments
   }
-  return 'zh';
+  return 'en';
 }
 
 let currentLang: Lang = loadInitialLang();

@@ -21,21 +21,21 @@ from typing import Optional, Dict, Any, List
 from bleak import BleakScanner, BleakClient
 
 # -----------------------------------------------------------------------------
-# Bilingual Localization (ZKBRAIN_LANG=zh|en or --lang zh|en, default: zh)
+# Bilingual Localization (ZKBRAIN_LANG=zh|en or --lang zh|en, default: en)
 # -----------------------------------------------------------------------------
-_CURRENT_LANG = "zh"
+_CURRENT_LANG = "en"
 
 
 def _normalize_lang(val: Optional[str]) -> str:
     if not val:
-        return "zh"
-    return "en" if val.strip().lower().startswith("en") else "zh"
+        return "en"
+    return "zh" if val.strip().lower().startswith("zh") else "en"
 
 
 def init_lang(argv: Optional[List[str]] = None) -> str:
     """Resolve runtime log language from --lang CLI arg or ZKBRAIN_LANG env."""
     global _CURRENT_LANG
-    lang = os.environ.get("ZKBRAIN_LANG", "zh")
+    lang = os.environ.get("ZKBRAIN_LANG", "en")
     args = argv if argv is not None else sys.argv[1:]
     for idx, arg in enumerate(args):
         if arg.startswith("--lang="):

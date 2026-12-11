@@ -16,7 +16,7 @@ namespace ZKBrain.Unity
     /// </summary>
     public static class ZKBrainI18n
     {
-        private static ZKBrainLanguage _current = ZKBrainLanguage.Zh;
+        private static ZKBrainLanguage _current = ZKBrainLanguage.En;
 
         public static ZKBrainLanguage Current
         {

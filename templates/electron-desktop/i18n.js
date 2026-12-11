@@ -263,7 +263,7 @@
       const saved = global.localStorage && global.localStorage.getItem(STORAGE_KEY);
       if (saved === 'en' || saved === 'zh') return saved;
     } catch (_) {}
-    return 'zh';
+    return 'en';
   }
 
   let currentLang = loadInitialLang();

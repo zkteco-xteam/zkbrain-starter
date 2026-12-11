@@ -142,7 +142,7 @@ export function RecordTab(p: Props) {
   const sessTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Step 4: Analysis & History
-  const [reportLang, setReportLang] = useState<'cn' | 'en'>('cn');
+  const [reportLang, setReportLang] = useState<'cn' | 'en'>('en');
   const [step4Done, setStep4Done] = useState(false);
   const [anaBusy, setAnaBusy] = useState(false);
   const [pollHint, setPollHint] = useState('');

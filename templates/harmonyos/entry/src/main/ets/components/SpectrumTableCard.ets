@@ -31,7 +31,7 @@ struct SpectrumCell {
 
 @Component
 export struct SpectrumTableCard {
-  @StorageLink('appLang') lang: string = 'zh';
+  @StorageLink('appLang') lang: string = 'en';
   @Prop deviceMac: string = '--:--:--:--:--:--';
   @Prop attention: number = 0;
   @Prop meditation: number = 0;

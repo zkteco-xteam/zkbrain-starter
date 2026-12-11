@@ -60,7 +60,7 @@ namespace ZKBrain.Windows.Demo
     /// </summary>
     internal static class ConsoleI18n
     {
-        public static string CurrentLang { get; private set; } = "zh";
+        public static string CurrentLang { get; private set; } = "en";
 
         private static readonly Dictionary<string, (string Zh, string En)> Dict = new Dictionary<string, (string, string)>
         {

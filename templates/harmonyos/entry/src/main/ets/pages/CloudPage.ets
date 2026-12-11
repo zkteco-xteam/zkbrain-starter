@@ -11,7 +11,7 @@ import { t, toggleAppLang } from '../utils/I18n';
 @Entry
 @Component
 struct CloudPage {
-  @StorageLink('appLang') lang: string = 'zh';
+  @StorageLink('appLang') lang: string = 'en';
 
   // Step 1: Auth
   @State baseUrl: string = 'https://brainscape.zktecoiot.com';

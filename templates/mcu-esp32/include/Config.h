@@ -28,7 +28,7 @@
 // Runtime switch via serial input: "lang zh" or "lang en"
 // ----------------------------------------------------------------------------
 #ifndef ZKBRAIN_LANG_EN
-#define ZKBRAIN_LANG_EN     0
+#define ZKBRAIN_LANG_EN     1
 #endif
 
 // ----------------------------------------------------------------------------

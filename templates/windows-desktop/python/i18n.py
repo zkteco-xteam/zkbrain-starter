@@ -238,7 +238,7 @@ DICT = {
 
 
 class I18n:
-    def __init__(self, default_lang: str = "zh"):
+    def __init__(self, default_lang: str = "en"):
         self._lang = self._load_saved_lang(default_lang)
 
     @staticmethod

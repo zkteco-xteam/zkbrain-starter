@@ -4,7 +4,7 @@ package com.zkteco.zkbrain.nativeapp
  * 轻量级中英文实时切换状态管理 (Native Android Singleton)
  */
 object NativeI18n {
-    var isZh: Boolean = true
+    var isZh: Boolean = false
 
     fun toggle() {
         isZh = !isZh

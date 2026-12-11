@@ -11,13 +11,13 @@ export interface I18nContextValue {
 
 const I18nContext = createContext<I18nContextValue>({
   lang: 'zh',
-  isZh: true,
+  isZh: false,
   toggleLang: () => {},
   t: (zh: string) => zh,
 });
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [lang, setLang] = useState<Lang>('zh');
+  const [lang, setLang] = useState<Lang>('en');
 
   const toggleLang = useCallback(() => {
     setLang((prev) => (prev === 'zh' ? 'en' : 'zh'));

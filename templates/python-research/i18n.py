@@ -3,7 +3,7 @@
 Lightweight runtime bilingual (ZH / EN) localization helper for ZKBrain Python Research Workstation.
 """
 
-_current_lang = "zh"
+_current_lang = "en"
 
 
 def get_lang() -> str:

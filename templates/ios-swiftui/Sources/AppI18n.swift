@@ -4,7 +4,7 @@ import SwiftUI
 final class AppI18n: ObservableObject {
     static let shared = AppI18n()
 
-    @Published var isZh: Bool = true
+    @Published var isZh: Bool = false
 
     private init() {}
 

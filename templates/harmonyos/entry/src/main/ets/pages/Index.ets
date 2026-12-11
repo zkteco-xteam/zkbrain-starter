@@ -30,7 +30,7 @@ class ChartToggleItem {
 @Entry
 @Component
 struct Index {
-  @StorageLink('appLang') lang: string = 'zh';
+  @StorageLink('appLang') lang: string = 'en';
   @State connState: string = 'DISCONNECTED';
   @State connectedDev: ZKBrainDeviceModel | null = null;
   @State scannedDevices: ZKBrainDeviceModel[] = [];

@@ -469,7 +469,7 @@ export function getLang(): AppLang {
   } catch (_e) {
     // ignore storage read error
   }
-  return 'zh';
+  return 'en';
 }
 
 export function setLang(lang: AppLang): void {

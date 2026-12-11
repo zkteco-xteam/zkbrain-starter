@@ -3,7 +3,7 @@ import { t } from '../utils/I18n';
 
 @Component
 export struct BleScanModal {
-  @StorageLink('appLang') lang: string = 'zh';
+  @StorageLink('appLang') lang: string = 'en';
   @Prop isScanning: boolean = false;
   @Prop devices: ZKBrainDeviceModel[] = [];
   onClose: () => void = () => {};
@@ -107,7 +107,7 @@ export struct BleScanModal {
 
 @Component
 export struct DfuUpgradeModal {
-  @StorageLink('appLang') lang: string = 'zh';
+  @StorageLink('appLang') lang: string = 'en';
   @Prop isConnected: boolean = false;
   @Prop deviceName: string = 'Not Connected';
   @Prop deviceMac: string = '--:--:--:--:--:--';

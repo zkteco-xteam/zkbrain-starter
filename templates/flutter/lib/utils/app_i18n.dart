@@ -5,7 +5,7 @@ class AppI18n {
   AppI18n._();
 
   /// `true` = 简体中文 (default), `false` = English.
-  static final ValueNotifier<bool> isZh = ValueNotifier<bool>(true);
+  static final ValueNotifier<bool> isZh = ValueNotifier<bool>(false);
 
   static String t(String zh, String en) => isZh.value ? zh : en;
 

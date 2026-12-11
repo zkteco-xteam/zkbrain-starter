@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
  * 修改 isZh 会自动触发所有读取 t(...) 的 Composable 重组刷新。
  */
 object AppI18n {
-    var isZh by mutableStateOf(true)
+    var isZh by mutableStateOf(false)
 
     fun toggle() {
         isZh = !isZh
