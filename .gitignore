@@ -6,6 +6,9 @@
 oh_modules/
 .cxx/
 build/
+.dart_tool/
+ephemeral/
+.flutter-plugins-dependencies
 node_modules/
 dist/
 .idea/

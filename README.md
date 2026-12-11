@@ -1,130 +1,130 @@
-# ZKBrain Starter Kit (跨平台脑机接口开源开发套件)
+# ZKBrain Starter Kit (Cross-Platform Brain-Computer Interface Kit)
 
 [![SDK Version](https://img.shields.io/badge/ZKBrain_SDK-v1.2.1-2563EB?style=flat-square)](CHANGELOG.md)
-[![Platforms](https://img.shields.io/badge/Platforms-15_Ecosystems-16A34A?style=flat-square)](#-三15-大官方脚手架工程全景矩阵)
-[![i18n](https://img.shields.io/badge/i18n-中文_%2F_EN-7C3AED?style=flat-square)](#2-11-标准-ui-与-4x3-三色数据表规范)
+[![Platforms](https://img.shields.io/badge/Platforms-15_Ecosystems-16A34A?style=flat-square)](#-3-15-official-platform-templates-matrix)
+[![i18n](https://img.shields.io/badge/i18n-中文_%2F_EN-7C3AED?style=flat-square)](#42-11-standard-ui--4x3-tri-color-data-table-specifications)
 [![CI](https://github.com/zkteco-xteam/zkbrain-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/zkteco-xteam/zkbrain-starter/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-0EA5E9?style=flat-square)](LICENSE)
 
-[English](README_EN.md) | [中文](README.md) | [更新日志](CHANGELOG.md) | [安全策略](SECURITY.md) | [贡献指南](CONTRIBUTING.md)
+[English](README.md) | [简体中文](README_ZH.md) | [Changelog](CHANGELOG.md) | [Security](SECURITY.md) | [Contributing](CONTRIBUTING.md)
 
-> 🧠 **开箱即用的多端脑机接口 (BCI) 工程脚手架** | 覆盖 15 大主流生态、1:1 官方工业级控制台、零配置极速体验与前沿商业级产品蓝图。
+> 🧠 **Production-Grade Cross-Platform BCI Application Starter Kit** | Covering 15 major software ecosystems, 1:1 industrial device management console, zero-configuration beginner walkthrough, and commercial product blueprints.
 
-**ZKBrain Starter Kit** 是基于 **ZKBrain 脑机接口跨平台核心 SDK** 构建的官方全栈模板库。无论您是**零编程基础的脑机探索者**，还是正在进行商业化落地的**资深软硬件工程师**，本套件均提供现成可运行的代码工程、完备的硬件通信状态机、标准的 4x3 三色全波段数据看板（`DeviceShowTable`），以及对标国际前沿脑机项目的成熟落地范式。
-
----
-
-## 目录索引
-
-- [🌟 一、零基础快速上手：从拆箱到看见第一条脑电波](#-一零基础快速上手从拆箱到看见第一条脑电波)
-  - [1. 脑机接口 (BCI) 核心原理与生理指标大白话](#1-脑机接口-bci-核心原理与生理指标大白话)
-  - [2. 零代码基础极速运行体验（免配置开发环境）](#2-零代码基础极速运行体验免配置开发环境)
-  - [3. 初学者正确佩戴与硬件避坑清单](#3-初学者正确佩戴与硬件避坑清单)
-- [🚀 二、市面上流行 GitHub 脑机项目对照与商业化蓝图](#-二市面上流行-github-脑机项目对照与商业化蓝图)
-  - [1. BrainFlow & OpenBCI GUI 模式 ➔ 跨平台专业脑电分析工作站](#1-brainflow--openbci-gui-模式--跨平台专业脑电分析工作站)
-  - [2. EEG-Notebooks & MNE-Python 模式 ➔ 认知心理学科研与实验平台](#2-eeg-notebooks--mne-python-模式--认知心理学科研与实验平台)
-  - [3. Brain-Invaders & NeuroGaming 模式 ➔ 脑控念力游戏与 XR 空间交互](#3-brain-invaders--neurogaming-模式--脑控念力游戏与-xr-空间交互)
-  - [4. 睡眠周期分期与脑波声疗助眠系统](#4-睡眠周期分期与脑波声疗助眠系统)
-  - [5. ADHD 儿童感统训练 & 考研考公高效专注番茄钟](#5-adhd-儿童感统训练--考研考公高效专注番茄钟)
-  - [6. 工业智能安全帽 & 车载特种作业疲劳驾驶边缘预警网关](#6-工业智能安全帽--车载特种作业疲劳驾驶边缘预警网关)
-  - [7. Web-Bluetooth 网页免驱直连与科技馆交互云展厅](#7-web-bluetooth-网页免驱直连与科技馆交互云展厅)
-- [📂 三、15 大官方脚手架工程全景矩阵](#-三15-大官方脚手架工程全景矩阵)
-  - [1. 移动端原生开发 (Mobile Native)](#1-移动端原生开发-mobile-native)
-  - [2. 跨平台与轻应用 (Cross-Platform & MiniProgram)](#2-跨平台与轻应用-cross-platform--miniprogram)
-  - [3. 专业桌面端开发 (Desktop Workstation)](#3-专业桌面端开发-desktop-workstation)
-  - [4. 游戏、XR、科研算法与 AIoT 边缘计算](#4-游戏xr科研算法与-aiot-边缘计算)
-- [🛠️ 四、系统架构与工业级核心规范](#️-四系统架构与工业级核心规范)
-  - [1. 硬件协议自动分流 (ZKTeco ASCII vs NeuroSky 20B XMW)](#1-硬件协议自动分流-zkteco-ascii-vs-neurosky-20b-xmw)
-  - [2. 1:1 标准 UI 与 4x3 三色数据表规范](#2-11-标准-ui-与-4x3-三色数据表规范)
-  - [3. 全平台 100% 纯英文运行时日志规范](#3-全平台-100-纯英文运行时日志规范)
-- [📚 五、开发者资源与开源授权](#-五开发者资源与开源授权)
+**ZKBrain Starter Kit** is the official open-source starter suite built upon the **ZKBrain Cross-Platform BCI Core SDK**. Whether you are an **absolute beginner with zero programming experience** or a **senior engineer building commercial neurotechnology products**, this suite provides ready-to-run codebases, comprehensive hardware state machines, standardized 4x3 tri-color brainwave dashboards (`DeviceShowTable`), and established blueprints modeled after leading international open-source BCI projects.
 
 ---
 
-## 🌟 一、零基础快速上手：从拆箱到看见第一条脑电波
+## Table of Contents
 
-对于从未接触过脑机接口或没有任何编程经验的用户，您不需要了解汇编、C++ 指针或复杂的蓝牙底层通信，按照以下步骤即可在 3 分钟内看到自己大脑跳动的真实电信号。
+- [🌟 1. Beginner Quickstart: From Unboxing to Your First Brainwave](#-1-beginner-quickstart-from-unboxing-to-your-first-brainwave)
+  - [1.1 BCI Core Principles & Brainwave Metrics in Plain English](#11-bci-core-principles--brainwave-metrics-in-plain-english)
+  - [1.2 Zero-Code Quick-Run Experiences (No Environment Setup Needed)](#12-zero-code-quick-run-experiences-no-environment-setup-needed)
+  - [1.3 Wearing Guidelines & Hardware Pitfall Checklist](#13-wearing-guidelines--hardware-pitfall-checklist)
+- [🚀 2. Trending GitHub BCI Projects Comparison & Commercial Blueprints](#-2-trending-github-bci-projects-comparison--commercial-blueprints)
+  - [2.1 BrainFlow & OpenBCI GUI Model ➔ Professional BCI Analysis Workstation](#21-brainflow--openbci-gui-model--professional-bci-analysis-workstation)
+  - [2.2 EEG-Notebooks & MNE-Python Model ➔ Cognitive Neuroscience & Research Workstation](#22-eeg-notebooks--mne-python-model--cognitive-neuroscience--research-workstation)
+  - [2.3 Brain-Invaders & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing](#23-brain-invaders--neurogaming-model--mind-controlled-gaming--xr-computing)
+  - [2.4 Sleep Staging & Auditory Biofeedback System](#24-sleep-staging--auditory-biofeedback-system)
+  - [2.5 ADHD Attention Training & Neurofeedback Focus Pomodoro](#25-adhd-attention-training--neurofeedback-focus-pomodoro)
+  - [2.6 Smart Industrial Safety Helmet & Fleet Driver Fatigue Edge Gateway](#26-smart-industrial-safety-helmet--fleet-driver-fatigue-edge-gateway)
+  - [2.7 Web-Bluetooth Browser Driver-Free Cloud BCI & Interactive Showroom](#27-web-bluetooth-browser-driver-free-cloud-bci--interactive-showroom)
+- [📂 3. The 15 Production-Grade Templates Matrix](#-3-the-15-production-grade-templates-matrix)
+  - [3.1 Mobile Native](#31-mobile-native)
+  - [3.2 Cross-Platform & MiniProgram](#32-cross-platform--miniprogram)
+  - [3.3 Desktop Workstation](#33-desktop-workstation)
+  - [3.4 Gaming, XR, Scientific Research & AIoT Edge Computing](#34-gaming-xr-scientific-research--aiot-edge-computing)
+- [🛠️ 4. System Architecture & Industrial Engineering Standards](#️-4-system-architecture--industrial-engineering-standards)
+  - [4.1 Automatic Hardware Protocol Routing (ZKTeco ASCII vs NeuroSky 20B XMW)](#41-automatic-hardware-protocol-routing-zkteco-ascii-vs-neurosky-20b-xmw)
+  - [4.2 1:1 Standard UI & 4x3 Tri-Color Data Table Specifications](#42-11-standard-ui--4x3-tri-color-data-table-specifications)
+  - [4.3 100% Pure English Runtime Logs Standard](#43-100-pure-english-runtime-logs-standard)
+- [📚 5. Developer Resources & Open-Source Licensing](#-5-developer-resources--open-source-licensing)
+
+---
+
+## 🌟 1. Beginner Quickstart: From Unboxing to Your First Brainwave
+
+For users with no prior experience with brain-computer interfaces or programming, you do not need to understand assembly, C++ pointers, or low-level Bluetooth protocol stacks. Follow the steps below to observe your brain's real electrical signals within 3 minutes.
 
 ```mermaid
 flowchart LR
-    A["1. 正确佩戴头环<br/>(额头电极 + 耳夹参考地)"] --> B["2. 开机蓝灯闪烁<br/>(进入低功耗蓝牙广播)"]
-    B --> C["3. 运行现成模板<br/>(Web浏览器 / 双击桌面程序)"]
-    C --> D["4. 实时看见脑波<br/>(专注度/放松度/8频段)"]
+    A["1. Wear Headband Correctly<br/>(Forehead Electrode + Ear Clip)"] --> B["2. Power On<br/>(LED Blinks in BLE Mode)"]
+    B --> C["3. Launch Template<br/>(Web Browser / Double-Click App)"]
+    C --> D["4. Watch Real-time Waves<br/>(Attention / Meditation / 8 Bands)"]
 ```
 
-### 1. 脑机接口 (BCI) 核心原理与生理指标大白话
+### 1.1 BCI Core Principles & Brainwave Metrics in Plain English
 
-- **人脑是如何发出信号的？**
-  人的大脑在思考、走神、焦虑或睡觉时，数十亿个神经元会产生微弱的生物电流（仅数微伏 $\mu\text{V}$，相当于普通五号干电池的百万分之一）。ZKBrain 脑电设备通过贴在额头处的干电极感应这种微电信号，并以耳垂作为人体零电位参考点，放大滤波后通过蓝牙传输出来。
+- **How does the human brain emit electrical signals?**
+  When thinking, daydreaming, relaxing, or sleeping, billions of neurons in the brain fire synchronistic action potentials, generating microvolt-level ($\mu\text{V}$) bioelectrical signals (about one-millionth the voltage of a 1.5V AA battery). ZKBrain headbands pick up these subtle microvolt signals via forehead dry electrodes, using the earlobe as an electrical ground reference. After hardware amplification and filtering, the digitized data is transmitted via Bluetooth Low Energy (BLE).
 
-- **常见 12 项脑电指标白话对照表**：
-  | 指标名称 | 取值范围 | 白话解释 | 真实日常场景示例 |
+- **12 Core Brainwave Metrics Plain-English Glossary**:
+  | Metric Name | Value Range | Plain-English Explanation | Real-Life Scenario Example |
   | :--- | :---: | :--- | :--- |
-  | **信号质量 (Signal Quality)** | `0 ~ 200` | **电极接触好不好**：`0` 代表接触良好、数据极度可信；`200` 代表完全脱落或没戴好。 | 戴好头环后数值降为 0，摘下头环瞬间变为 200。 |
-  | **专注度 (Attention)** | `0 ~ 100` | **注意力集中程度**：数值越高代表大脑越聚焦、目标感越强。 | 正在做复杂的算术题、阅读专业论文（数值通常 70~95）。 |
-  | **放松度 (Meditation)** | `0 ~ 100` | **身心平静程度**：数值越高代表大脑越放松、无杂念。 | 闭上眼睛深呼吸、放空大脑、冥想（数值通常 70~90）。 |
-  | **Delta 波 (0.5~2.75Hz)** | 能量值 | **深度睡眠波**：通常在无意识、深睡状态下大幅增加。 | 婴儿时期或成年人无梦的熟睡期。 |
-  | **Theta 波 (3.5~6.75Hz)** | 能量值 | **潜意识与走神波**：介于清醒与睡眠之间，与白日梦、灵感、疲倦相关。 | 上午开会犯困打瞌睡、刚睡醒还没回过神。 |
-  | **Low/High Alpha 波 (7.5~11.75Hz)** | 能量值 | **心流与安宁波**：清醒但非常平静的状态，闭眼即明显上升。 | 听舒缓轻音乐、瑜伽冥想、高手做熟悉的熟练工作。 |
-  | **Low/High Beta 波 (13~29.75Hz)** | 能量值 | **敏捷思考与警觉波**：大脑处于积极处理任务、逻辑计算或焦虑应激。 | 面对突发工作紧急救火、高难度电子竞技操作。 |
-  | **Gamma 波 (31~49.75Hz)** | 能量值 | **多感官高阶整合波**：信息加工的高峰期，与瞬间洞察、记忆唤醒相关。 | 突然灵光一闪想通难题、多视角同时观察判断。 |
-  | **MEMS 6 轴姿态 (Euler/Quat)** | 角度/四元数 | **头部的真实物理空间姿态**：横滚 (Roll)、俯仰 (Pitch)、偏航 (Yaw)。 | 记录是否在点头打瞌睡、低头看手机或左右晃脑。 |
+  | **Signal Quality** | `0 ~ 200` | **Electrode Contact Quality**: `0` means excellent skin contact and high data fidelity; `200` means completely detached or poor contact. | Drops to `0` when properly worn, jumps to `200` immediately upon taking off the headband. |
+  | **Attention** | `0 ~ 100` | **Mental Focus Level**: Higher values indicate higher cognitive focus and goal-directed mental processing. | Solving a math puzzle or reading a technical specification (typically 70~95). |
+  | **Meditation** | `0 ~ 100` | **Mental Calmness Level**: Higher values indicate psychological relaxation, calm breathing, and absence of mental chatter. | Closed-eye breathing exercises, mindfulness, or listening to calm music (typically 70~90). |
+  | **Delta Band (0.5~2.75Hz)** | Power value | **Deep Sleep Wave**: Predominant during dreamless, restorative deep sleep. | Adult non-REM slow-wave sleep. |
+  | **Theta Band (3.5~6.75Hz)** | Power value | **Subconscious & Drowsiness Wave**: Between wakefulness and sleep; tied to daydreams, intuition, and drowsiness. | Nodding off during a boring morning meeting or waking up half-conscious. |
+  | **Low/High Alpha (7.5~11.75Hz)** | Power value | **Flow & Calmness Wave**: Relaxed alertness; rises sharply whenever the eyes are closed. | Flow state while doing familiar craftsmanship or meditating peacefully. |
+  | **Low/High Beta (13~29.75Hz)** | Power value | **Active Thinking & Alertness Wave**: Active cognitive tasks, logical calculation, or acute stress. | Emergency work troubleshooting, esports tournaments. |
+  | **Gamma Band (31~49.75Hz)** | Power value | **High-Order Cognitive Integration Wave**: Peak cognitive processing, rapid association, and multisensory binding. | An "aha!" moment when solving a difficult riddle. |
+  | **MEMS 6-Axis Posture (Euler/Quat)** | Angles/Quat | **Real-world physical head orientation**: Roll, Pitch, Yaw. | Detecting head drooping from drowsiness, nodding, or looking down at phones. |
 
 ---
 
-### 2. 零代码基础极速运行体验（免配置开发环境）
+### 1.2 Zero-Code Quick-Run Experiences (No Environment Setup Needed)
 
-不需要安装庞大的 IDE 或搭建复杂的开发依赖，任意普通电脑都可以直接体验：
+No bulky IDEs, SDK compilations, or complex toolchains required:
 
-#### 方案 A：Web 浏览器秒级体验（无需安装任何软件）
-1. 使用电脑或安卓手机自带的 **Google Chrome** 或 **Microsoft Edge** 浏览器；
-2. 打开 [`templates/web-ts/index.html`](templates/web-ts/index.html)（或通过轻量静态服务器访问）；
-3. 确保电脑蓝牙开启，点击页面上的 **“🔍 搜索设备 (Search Devices)”**；
-4. 浏览器会弹出系统蓝牙选择窗口，点击您的脑电头环（如 `ZKBrain-PRO-8801` 或 `MindWave Mobile`）并点击“配对”；
-5. 3 秒内，页面上的 4x3 三色数据表与脑电跳动曲线将实时点亮！
+#### Option A: Web Browser 3-Second Experience (Zero Installation)
+1. Launch **Google Chrome** or **Microsoft Edge** on your PC, Mac, or Android device;
+2. Open [`templates/web-ts/index.html`](templates/web-ts/index.html) (or serve it via any simple local static web server);
+3. Ensure Bluetooth is enabled, and click **"🔍 Search Devices"**;
+4. Select your BCI headband (e.g. `ZKBrain-PRO-8801` or `MindWave Mobile`) in the browser pop-up and click "Pair";
+5. Within 3 seconds, the 4x3 tri-color data table and dynamic EEG waveform line chart will start streaming live!
 
-#### 方案 B：Windows 桌面双击即运行（自带 Python 即可）
-1. 在 Windows 电脑中进入目录：[`templates/windows-desktop/python/`](templates/windows-desktop/python/)；
-2. 直接双击运行 `gui_demo.py`（若未关联，在终端输入 `python gui_demo.py`）；
-3. 弹出官方 1:1 独立桌面控制台，支持设备搜索、连接断开、指令调试与全频段频谱观测。
+#### Option B: Windows Desktop One-Click GUI (Runs on Default Python)
+1. On your Windows machine, open the folder: [`templates/windows-desktop/python/`](templates/windows-desktop/python/);
+2. Double-click `gui_demo.py` (or run `python gui_demo.py` in terminal);
+3. An official 1:1 desktop dashboard will open immediately, offering device scanning, live telemetry, and frequency spectrum visualization.
 
-#### 方案 C：微信小程序即扫即用
-1. 使用微信开发者工具导入 [`templates/miniprogram/`](templates/miniprogram/)；
-2. 点击真机预览，用微信扫码即可在手机上体验无缝蓝牙连接与专注力实时大屏。
-
----
-
-### 3. 初学者正确佩戴与硬件避坑清单
-
-1. **电极接触清洁**：
-   - 额头处如果有油脂或汗水，容易造成接触不良（信号质量呈现 50~200 的噪点）。佩戴前建议用纸巾或酒精棉片擦拭额头传感器触点位置。
-2. **耳夹参考电极至关重要**：
-   - 必须将金属耳夹牢固夹在**左耳或右耳耳垂处**。耳垂为人体基准电位，若耳夹脱落，脑电信号将变为纯空气电磁噪声。
-3. **硬件秒关秒开“电容未放电死锁”警示**：
-   - 类似 NeuroSky MindWave 等硬件采用物理滑动开关。关机时，头环内部电路电容需要 **2~3 秒完全放电**；
-   - 若关机后立即（1 秒内）重新打开，蓝牙芯片容易处于半复位的死锁假死状态，导致电脑或手机搜不到蓝牙；
-   - **正确做法**：关机后心里默数“1、2、3”，然后再开机，指示灯恢复有节奏的蓝灯闪烁即可秒级建连。
+#### Option C: WeChat MiniProgram Instant QR Scan
+1. Import [`templates/miniprogram/`](templates/miniprogram/) into the WeChat DevTools;
+2. Click Preview and scan the QR code on your mobile phone to experience instant BLE connectivity and attention dashboards.
 
 ---
 
-## 🚀 二、市面上流行 GitHub 脑机项目对照与商业化蓝图
+### 1.3 Wearing Guidelines & Hardware Pitfall Checklist
 
-脑机接口（BCI）在 GitHub 上拥有活跃的开源社区。许多开发者希望复刻经典产品或打造创新的消费级脑电应用。以下列出全球最流行、商业化最成功的脑机产品形态，并阐明如何直接基于 ZKBrain 现成模板进行 1:1 落地：
+1. **Electrode Skin Contact**:
+   - Sweat or skin oil on the forehead can cause impedance noise (signal quality reading 50~200). Wipe the forehead skin and sensor contact pads before wearing.
+2. **The Ear Clip Reference Electrode is Mandatory**:
+   - The metal clip must be firmly clamped onto the **earlobe**. The earlobe provides the human electrical ground reference; if unclipped, the sensor will only measure environmental 50Hz/60Hz electromagnetic noise.
+3. **Capacitor Discharge Deadlock Alert**:
+   - Devices like NeuroSky MindWave utilize physical toggle switches. When turned off, **internal circuit capacitors take 2~3 seconds to discharge completely**;
+   - Toggling the power switch off and immediately back on (< 1 second) causes the BLE chip to enter a half-reset deadlock state where it fails to advertise;
+   - **Remedy**: Always wait 3 full seconds after powering off before powering on again.
+
+---
+
+## 🚀 2. Trending GitHub BCI Projects Comparison & Commercial Blueprints
+
+The brain-computer interface community has seen prominent open-source innovations. Here is how popular GitHub BCI projects map to the ZKBrain Starter Kit:
 
 ```mermaid
 flowchart TD
-    subgraph GitHubTopProjects["全球流行开源标杆与商业应用形态"]
-        P1["BrainFlow & OpenBCI GUI<br/>(通用生物传感工作站)"]
-        P2["EEG-Notebooks & MNE-Python<br/>(心理认知与科研实验)"]
-        P3["Brain-Invaders / NeuroGaming<br/>(脑控意念互动游戏)"]
-        P4["ZKBrain XSleep 睡眠健康模式<br/>(助眠监测与双耳节拍声疗)"]
-        P5["ADHD & Focus Pomodoro<br/>(儿童专注力感统与番茄钟)"]
-        P6["Smart Safety Helmet<br/>(工业特种作业疲劳驾驶预警)"]
-        P7["Web-Bluetooth Cloud BCI<br/>(免安装在线脑机 SaaS)"]
-        P8["Arduino BCI / Maker Robotics<br/>(嵌入式单片机与意念机械执行器)"]
+    subgraph GitHubTopProjects["Leading Open-Source Benchmarks & Commercial Paradigms"]
+        P1["BrainFlow & OpenBCI GUI<br/>(Universal Biosensing Workstation)"]
+        P2["EEG-Notebooks & MNE-Python<br/>(Cognitive Psychology & Neuroscience)"]
+        P3["Brain-Invaders / NeuroGaming<br/>(Mind-Controlled Games & XR)"]
+        P4["ZKBrain XSleep Sleep Paradigm<br/>(Sleep Staging & Binaural Biofeedback)"]
+        P5["ADHD & Focus Pomodoro<br/>(Attention Training & Pomodoro)"]
+        P6["Smart Safety Helmet<br/>(Industrial IoT & Fleet Drowsiness Alert)"]
+        P7["Web-Bluetooth Cloud BCI<br/>(Driver-Free Online BCI SaaS)"]
+        P8["Arduino BCI / Maker Robotics<br/>(Embedded MCU & Mind-Controlled Actuators)"]
     end
 
-    subgraph ZKBrainTemplates["ZKBrain 官方脚手架映射"]
+    subgraph ZKBrainTemplates["ZKBrain Starter Templates"]
         T1["templates/electron-desktop & windows-desktop"]
         T2["templates/python-research"]
         T3["templates/unity"]
@@ -145,148 +145,147 @@ flowchart TD
     P8 -.-> T8
 ```
 
-### 1. BrainFlow & OpenBCI GUI 模式 ➔ 跨平台专业脑电分析工作站
-- **开源标杆**：`brainflow-dev/brainflow` (2k+ 🌟), `OpenBCI/OpenBCI_GUI`
-- **产品核心功能**：
-  多通道信号采集、512Hz 原始波形平滑滤波、8 频段功率谱密度条形图、实时频域变换（FFT/Welch）、设备电量与阻抗检测。
-- **推荐对应脚手架**：[`templates/electron-desktop/`](templates/electron-desktop/) 或 [`templates/windows-desktop/`](templates/windows-desktop/)
-- **工程落地蓝图**：
-  - 基于 Electron + Web Bluetooth 技术栈，支持一套代码一键交叉编译为 Windows (`.exe`)、macOS (`.dmg`) 与 Linux (`.deb`) 独立安装包；
-  - 模板已内置完整的 4x3 三色全波段数据表（`DeviceShowTable`），粉色专注/放松、青色慢波与 Alpha、黄色高频 Beta/Gamma 严格对齐，支持 512Hz 高速 Canvas 离屏缓冲绘制。
+### 2.1 BrainFlow & OpenBCI GUI Model ➔ Professional BCI Analysis Workstation
+- **Open-Source Benchmarks**: `brainflow-dev/brainflow` (2k+ 🌟), `OpenBCI/OpenBCI_GUI`
+- **Product Features**:
+  Multi-channel acquisition, 512Hz raw waveform filtering, 8-band power spectrum bars, FFT/Welch spectral estimation, battery and impedance diagnostics.
+- **Recommended Templates**: [`templates/electron-desktop/`](templates/electron-desktop/) or [`templates/windows-desktop/`](templates/windows-desktop/)
+- **Engineering Blueprint**:
+  - Built with Electron + Web Bluetooth or Python Tkinter/WinUI, cross-compilable to Windows (`.exe`), macOS (`.dmg`), and Linux (`.deb`);
+  - Built-in 4x3 tri-color data grid (`DeviceShowTable`) with high-frequency 512Hz off-screen Canvas rendering.
 
-### 2. EEG-Notebooks & MNE-Python 模式 ➔ 认知心理学科研与实验平台
-- **开源标杆**：`NeuroTechX/eeg-notebooks` (1.5k+ 🌟), `mne-tools/mne-python`
-- **产品核心功能**：
-  认知心理学实验（视觉/听觉诱发电位 ERP、P300 实验、N200 靶刺激识别）、基线校准、时序事件打标、国际标准 EDF+ 脑电数据集打包。
-- **推荐对应脚手架**：[`templates/python-research/`](templates/python-research/)
-- **工程落地蓝图**：
-  - 模板内置交互式 Jupyter Notebook（`zkbrain_eeg_analysis.ipynb`）与独立科研 GUI 工作站（`research_gui.py`）；
-  - 内置 0.5~50Hz 带通滤波 + 50Hz 工频陷波处理流程；
-  - 提供**一键导出欧洲数据格式 (EDF+)** 脑电数据集功能，以及包含每秒时序事件的 `events.csv` 与 `meta.json`，可直接供 EEGLAB、MNE、Matlab 读取分析。
+### 2.2 EEG-Notebooks & MNE-Python Model ➔ Cognitive Neuroscience & Research Workstation
+- **Open-Source Benchmarks**: `NeuroTechX/eeg-notebooks` (1.5k+ 🌟), `mne-tools/mne-python`
+- **Product Features**:
+  Event-Related Potentials (ERP), P300 visual/auditory oddball experiments, N200 target detection, baseline calibration, and European Data Format (EDF+) export.
+- **Recommended Template**: [`templates/python-research/`](templates/python-research/)
+- **Engineering Blueprint**:
+  - Interactive Jupyter Notebook (`zkbrain_eeg_analysis.ipynb`) and standalone research GUI (`research_gui.py`);
+  - 0.5~50Hz bandpass filter + 50Hz notch filter pipeline;
+  - One-click export to international standard **EDF+** files, alongside synchronized `events.csv` and `meta.json` tables for EEGLAB, MNE, and MATLAB.
 
-### 3. Brain-Invaders & NeuroGaming 模式 ➔ 脑控念力游戏与 XR 空间交互
-- **开源标杆**：`bcipipeline_cs/brain-invaders`, Unity OpenBCI VR
-- **产品核心功能**：
-  意念施法（专注度越高伤害越高/物体悬浮越高）、心理状态自适应难度调整（当玩家紧张/焦虑时敌人变强）、VR/XR 空间计算眼动与脑电多模态融合。
-- **推荐对应脚手架**：[`templates/unity/`](templates/unity/)
-- **工程落地蓝图**：
-  - 模板内置现成的 **“脑控念力悬浮小球 (Force Levitation)”** 演示场景；
-  - 核心脚本 `ForceLevitationController.cs` 示范了如何将平滑后的 `Attention` 数值实时映射为 Unity 物理刚体（Rigidbody）的垂直向浮力；
-  - 支持直接构建部署到 PC、Android、iOS，或主流 XR 头显（Meta Quest 3、Pico 4、Apple Vision Pro）。
+### 2.3 Brain-Invaders & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing
+- **Open-Source Benchmarks**: `bcipipeline_cs/brain-invaders`, Unity OpenBCI VR
+- **Product Features**:
+  Telekinesis / mind-controlled casting (higher attention = higher levitation or spell damage), dynamic game difficulty adjustment based on player stress/relaxation, and XR multimodal gaze-and-brain fusion.
+- **Recommended Template**: [`templates/unity/`](templates/unity/)
+- **Engineering Blueprint**:
+  - Includes a complete **"Force Levitation"** demo scene;
+  - `ForceLevitationController.cs` maps smoothed `Attention` values directly into vertical upward forces on Unity Rigidbodies;
+  - Ready for PC, Android, iOS, or XR head-mounted displays (Meta Quest 3, Pico 4, Apple Vision Pro).
 
-### 4. 睡眠周期分期与脑波声疗助眠系统
-- **商业代表**：ZKBrain XSleep 睡眠健康头带、智能脑波声疗助眠仪系列
-- **产品核心功能**：
-  整夜睡眠追踪、快速眼动期 (REM)/深睡/浅睡自动分期、根据脑电 Alpha/Theta 波强弱实时改变耳机中的白噪音、雨声或双耳节拍 (Binaural Beats)，引导大脑快速进入睡眠状态。
-- **推荐对应脚手架**：[`templates/flutter/`](templates/flutter/) 或 [`templates/ios-swiftui/`](templates/ios-swiftui/)
-- **工程落地蓝图**：
-  - 利用 Flutter 或 Swift 原生后台蓝牙采集保活机制，整夜持续监听 1Hz 综合指标；
-  - 实时计算 Theta 与 Delta 能量比值，当检测到入睡时自动渐弱音频音量；
-  - 生成整夜睡眠质量柱状图与疲劳恢复评分。
+### 2.4 Sleep Staging & Auditory Biofeedback System
+- **Commercial Benchmarks**: ZKBrain XSleep Smart Sleep Headband & EEG Audio-Relaxation Series
+- **Product Features**:
+  Overnight sleep tracking, automated REM/Deep/Light sleep hypnogram classification, and closed-loop auditory feedback (adjusting rain sounds or binaural beats based on real-time Alpha/Theta waves to induce sleep).
+- **Recommended Templates**: [`templates/flutter/`](templates/flutter/) or [`templates/ios-swiftui/`](templates/ios-swiftui/)
+- **Engineering Blueprint**:
+  - Flutter or Swift background BLE acquisition pipelines for all-night recording;
+  - Real-time Theta-to-Delta power ratio monitoring; automatic audio volume fade-out upon verified sleep onset.
 
-### 5. ADHD 儿童感统训练 & 考研考公高效专注番茄钟
-- **产品核心功能**：
-  神经反馈训练（Neurofeedback）：用户在专注阅读时保持舒缓背景音，一旦走神（Attention 跌破 40）立即触发温和蜂鸣提醒；每坚持专注 25 分钟奖励勋章并生成脑电热力图。
-- **推荐对应脚手架**：[`templates/android-compose/`](templates/android-compose/) 或 [`templates/miniprogram/`](templates/miniprogram/)
-- **工程落地蓝图**：
-  - 采用现代声明式 Jetpack Compose 或微信小程序架构；
-  - 结合手机本地轻量数据库存储每日训练历史，方便家长或学员自身直观对比注意力曲线演进。
+### 2.5 ADHD Attention Training & Neurofeedback Focus Pomodoro
+- **Product Features**:
+  Neurofeedback training: users read or study while soothing audio plays; if distraction occurs (Attention drops below 40), gentle audio chimes remind the user to re-focus; rewards focus streaks.
+- **Recommended Templates**: [`templates/android-compose/`](templates/android-compose/) or [`templates/miniprogram/`](templates/miniprogram/)
+- **Engineering Blueprint**:
+  - Jetpack Compose or WeChat MiniProgram architectures;
+  - Local SQLite/MMKV persistence storing daily attention scores and session heatmaps.
 
-### 6. 工业智能安全帽 & 车载特种作业疲劳驾驶边缘预警网关
-- **产品核心功能**：
-  在矿山、重型工程车辆、长途货运或高空作业场景中，通过头带实时监测操作人员疲劳度。当综合疲劳指数超标时，边缘主机毫秒级触发蜂鸣器高分贝警报并上传云端安防系统。
-- **推荐对应脚手架**：[`templates/iot-raspberrypi/`](templates/iot-raspberrypi/)
-- **工程落地蓝图**：
-  - 纯 Python 编写的 Linux systemd 守护进程（`daemon_fatigue_alert.py`），支持开机自启与静默看门狗重连；
-  - 内置树莓派物理引脚控制（`RPi.GPIO` Pin 18），超限时直接拉高电平触发实体蜂鸣器/爆闪灯；
-  - 内置轻量局域网 Web 监控大屏（`edge_web_dashboard.py`），工控平板或手机在同一局域网下输入 `http://<树莓派IP>:8080` 即可实时查看全员状态。
+### 2.6 Smart Industrial Safety Helmet & Fleet Driver Fatigue Edge Gateway
+- **Product Features**:
+  Monitors industrial workers, heavy vehicle drivers, or miners in real-time. If cumulative fatigue index exceeds safe thresholds, the edge gateway sounds an immediate 85dB+ buzzer alert and reports coordinates to fleet management.
+- **Recommended Template**: [`templates/iot-raspberrypi/`](templates/iot-raspberrypi/)
+- **Engineering Blueprint**:
+  - Pure Python Linux systemd service (`daemon_fatigue_alert.py`) with watchdog auto-healing;
+  - Controls physical Raspberry Pi GPIO Pin 18 to trigger buzzers or strobe lights;
+  - Lightweight LAN Web Dashboard (`edge_web_dashboard.py`) accessible on industrial tablets at `http://<Pi-IP>:8080`.
 
-### 7. Web-Bluetooth 网页免驱直连与科技馆交互云展厅
-- **产品核心功能**：
-  在科技馆、高校开放日或企业展厅中，参观者只需打开网页就能戴上头带互动，免去排队下载安装客户端的繁琐流程。
-- **推荐对应脚手架**：[`templates/web-ts/`](templates/web-ts/) 或 [`templates/uni-app/`](templates/uni-app/)
-- **工程落地蓝图**：
-  - 基于 W3C 标准 Web Bluetooth API，纯前端 TypeScript 实现，零服务端驱动；
-  - 结合 Three.js 或 Canvas 可快速拓展三维大脑神经元粒子流互动。
+### 2.7 Web-Bluetooth Browser Driver-Free Cloud BCI & Interactive Showroom
+- **Product Features**:
+  Science museums, school open-days, or corporate exhibition booths where visitors can try BCI on an iPad or PC browser without installing native apps.
+- **Recommended Templates**: [`templates/web-ts/`](templates/web-ts/) or [`templates/uni-app/`](templates/uni-app/)
+- **Engineering Blueprint**:
+  - W3C Standard Web Bluetooth API, pure TypeScript client;
+  - Easily extendable with Three.js for 3D neural particle stream visualizations.
 
-### 8. Arduino BCI & 嵌入式意念控制执行器 (Maker & Robotics)
-- **产品核心功能**：
-  在创客 DIY、智能硬件原型或微型穿戴设备中，使用超低成本 ESP32 芯片直接读取脑电。当专注度达到阈值时吸合继电器开门或驱动舵机机械手，分心时触发蜂鸣器报警，并在 0.96 寸 OLED 屏上实时呈现专注度与各频段柱状图。
-- **推荐对应脚手架**：[`templates/mcu-esp32/`](templates/mcu-esp32/)
-- **工程落地蓝图**：
-  - 支持 **BLE Central 无线主机** 与 **TGAM 硬件串口直连 (57600 波特率)** 双模运行；
-  - 零堆内存分配 (Zero Dynamic Allocation) 状态机解析器，杜绝嵌入式内存碎片化；
-  - 驱动 GPIO2 PWM 线性调光 LED、GPIO18 蜂鸣器走神报警、GPIO19 继电器高专注触发。
-
----
-
-## 📂 三、15 大官方脚手架工程全景矩阵
-
-全工程严格收敛在 `templates/` 目录下，所有模板均已通过编译验证与真机联调：
-
-### 1. 移动端原生开发 (Mobile Native)
-| 平台 / 技术栈 | 模板目录 | 运行方式 | 核心特性 |
-| :--- | :--- | :--- | :--- |
-| **Android Compose (官方主推)** | [`templates/android-compose/`](templates/android-compose/) | Android Studio 打开，执行 `./gradlew assembleDebug` | Jetpack Compose 声明式大屏，内置 `zkbrain-android-1.2.1.aar`（已含 `jl_bt_ota`），支持中英切换与 4 步云端体验中心 |
-| **Android Native (经典原生)** | [`templates/android-native/`](templates/android-native/) | Android Studio 打开运行 | XML + ViewBinding 架构，内置 `zkbrain-android-1.2.1.aar`、中英切换与 4 步云端录制中心 |
-| **华为鸿蒙 (HarmonyOS Next)** | [`templates/harmonyos/`](templates/harmonyos/) | DevEco Studio 打开运行 | ArkTS Stage 模型，闭源字节码 HAR（`modules.abc` + 双架构 `.so`），支持 Nordic Secure DFU、中英切换与 4 步云端录制 |
-| **原生 iOS (SwiftUI)** | [`templates/ios-swiftui/`](templates/ios-swiftui/) | Xcode 打开 `Package.swift` | SwiftUI + `zkbrain_parser.xcframework`，支持中英切换与 4 步云端录制中心 |
-
-### 2. 跨平台与轻应用 (Cross-Platform & MiniProgram)
-| 平台 / 技术栈 | 模板目录 | 运行方式 | 核心特性 |
-| :--- | :--- | :--- | :--- |
-| **Flutter 跨平台** | [`templates/flutter/`](templates/flutter/) | `flutter run` | Dart 跨 Android / iOS 双端，`flutter_blue_plus` 响应式流，1:1 克隆完整控制台 |
-| **Uni-app (Vue 3 + TS)** | [`templates/uni-app/`](templates/uni-app/) | `npm run dev:mp-weixin` | **一套代码发布 10+ 平台**：同时支持微信/支付宝/抖音小程序及 iOS/Android App |
-| **React Native (TS)** | [`templates/react-native/`](templates/react-native/) | `npm start` | 国际化主流跨端方案，`react-native-ble-plx` 物理层驱动，动态权限与控制台完备 |
-| **微信小程序** | [`templates/miniprogram/`](templates/miniprogram/) | 微信开发者工具导入 | 原生小程序架构，引入官方 SDK，内置蓝牙搜索、连接弹窗与 4x3 三色大屏 |
-| **Web 浏览器 (H5)** | [`templates/web-ts/`](templates/web-ts/) | `npm install && npm run dev` | Vite + TypeScript，基于 W3C Web Bluetooth 直连，免驱动在 Chrome/Edge 中秒开 |
-
-### 3. 专业桌面端开发 (Desktop Workstation)
-| 平台 / 技术栈 | 模板目录 | 运行方式 | 核心特性 |
-| :--- | :--- | :--- | :--- |
-| **Electron 跨平台桌面端** | [`templates/electron-desktop/`](templates/electron-desktop/) | `npm install && npm start` | 一键打包 Windows (`.exe`)、macOS (`.dmg`) 与 Linux (`.deb`) 商业分析大屏 |
-| **Windows 桌面端 (C#/Python)** | [`templates/windows-desktop/`](templates/windows-desktop/) | 双击 `python/gui_demo.py` 或 Visual Studio 编译 C# | 原生 Windows BLE/串口驱动，内置闭源 `zkbrain_sec.dll`（含黑盒云端三表封包与签名引擎）、Python Tkinter 控制台与 C# 工程 |
-
-### 4. 游戏、XR、科研算法与 AIoT 边缘计算
-| 平台 / 技术栈 | 模板目录 | 运行方式 | 核心特性 |
-| :--- | :--- | :--- | :--- |
-| **Unity 3D / XR 脑控** | [`templates/unity/`](templates/unity/) | Unity 2021+ 导入打开场景 | **意念悬浮小球场景**：专注度越高小球悬浮越高，支持 Meta Quest / Pico / Vision Pro |
-| **Python 科研算法工作站** | [`templates/python-research/`](templates/python-research/) | `python research_gui.py` 或启动 Jupyter | 0.5-50Hz 带通滤波、Welch PSD 功率谱估计，一键导出国际标准 **EDF+** 与 CSV 数据集 |
-| **树莓派 / Linux IoT 边缘网关** | [`templates/iot-raspberrypi/`](templates/iot-raspberrypi/) | `python daemon_fatigue_alert.py` | 工业边缘守护进程，疲劳超限触发硬件 GPIO 引脚 18 蜂鸣器报警，带局域网 Web 看板 |
-| **ESP32 嵌入式单片机 / 物联网** | [`templates/mcu-esp32/`](templates/mcu-esp32/) | PlatformIO `pio run -t upload` 或 Arduino IDE 打开示例 | 专为 ESP32/S3/C3 打造，零堆分配解析器，BLE Central 与 TGAM 串口直连双模，驱动 OLED 屏与意念继电器/蜂鸣器 |
+### 2.8 Arduino BCI & Embedded Mind-Controlled Actuators (Maker & Robotics)
+- **Product Features**:
+  Maker DIY projects, wearable prototypes, or robotic actuation where an ultra-low-cost ESP32 reads EEG directly, triggers a physical relay/servo on high focus, alarms via buzzer on distraction, and renders on a 0.96" OLED screen.
+- **Recommended Template**: [`templates/mcu-esp32/`](templates/mcu-esp32/)
+- **Engineering Blueprint**:
+  - Dual-mode support for **wireless BLE Central** and **TGAM direct hardware UART (57600 baud)**;
+  - Zero-heap dynamic memory allocation state machine parser, preventing embedded memory fragmentation;
+  - Controls GPIO2 PWM dimming LED, GPIO18 distraction buzzer, and GPIO19 mind-triggered relay.
 
 ---
 
-## 🛠️ 四、系统架构与工业级核心规范
+## 📂 3. The 15 Production-Grade Templates Matrix
 
-### 1. 硬件协议自动分流 (ZKTeco ASCII vs NeuroSky 20B XMW)
+All templates reside cleanly inside `templates/`, pre-validated across physical hardware:
 
-SDK 底层内置智能硬件路由器，开发者无需手动关心分包与粘包：
-1. **NeuroSky MindWave 系列 (XMW 二进制协议)**：
-   - 设备建连后**不会主动输出数据**；
-   - SDK 在物理链路接通后，自动向写入特征下发 20 字节点火序列：`0x15` (开启 512Hz Raw) 与 `0x17` (开启 8 频段)；
-   - 支持下发工频陷波滤波（`0x1B` 50Hz / `0x1C` 60Hz）与读取设备电量（`0x06`）。
-2. **ZKTeco 自研脑电设备 (ASCII 协议)**：
-   - 握手后自动透传数据流，支持纯文本控制指令（如 `mems_on:1;` 开启 6 轴空间姿态、`eeg_data_rate:512;` 切换采样率、`battery:?;` 查电量）。
+### 3.1 Mobile Native
+| Platform / Tech Stack | Directory | How to Run | Key Highlights |
+| :--- | :--- | :--- | :--- |
+| **Android Compose (Recommended)** | [`templates/android-compose/`](templates/android-compose/) | Android Studio, `./gradlew assembleDebug` | Jetpack Compose declarative UI, bundled `zkbrain-android-1.2.1.aar` (includes `jl_bt_ota`), zh/en switch & 4-step Cloud Wizard |
+| **Android Native (Classic View)** | [`templates/android-native/`](templates/android-native/) | Android Studio | Classic XML + ViewBinding, bundled `zkbrain-android-1.2.1.aar`, zh/en switch & 4-step Cloud Wizard |
+| **HarmonyOS Next (ArkTS)** | [`templates/harmonyos/`](templates/harmonyos/) | DevEco Studio | ArkTS Stage model, closed-source bytecode HAR (`modules.abc` + dual-arch `.so`), Nordic Secure DFU, zh/en switch & Cloud Wizard |
+| **iOS Native (SwiftUI)** | [`templates/ios-swiftui/`](templates/ios-swiftui/) | Open `Package.swift` in Xcode | SwiftUI + `zkbrain_parser.xcframework`, zh/en switch & 4-step Cloud Wizard |
 
-### 2. 1:1 标准 UI 与 4x3 三色数据表规范
+### 3.2 Cross-Platform & MiniProgram
+| Platform / Tech Stack | Directory | How to Run | Key Highlights |
+| :--- | :--- | :--- | :--- |
+| **Flutter Cross-Platform** | [`templates/flutter/`](templates/flutter/) | `flutter run` | Dart for Android & iOS, `flutter_blue_plus`, 1:1 identical device console |
+| **Uni-app (Vue 3 + TS)** | [`templates/uni-app/`](templates/uni-app/) | `npm run dev:mp-weixin` | **One codebase for 10+ platforms**: WeChat/Alipay/Douyin MiniPrograms & iOS/Android apps |
+| **React Native (TS)** | [`templates/react-native/`](templates/react-native/) | `npm start` | Cross-platform standard, `react-native-ble-plx`, full device console |
+| **WeChat MiniProgram** | [`templates/miniprogram/`](templates/miniprogram/) | WeChat DevTools | Native MiniProgram architecture, official SDK, scanning modal & 4x3 tri-color board |
+| **Web Browser (H5)** | [`templates/web-ts/`](templates/web-ts/) | `npm install && npm run dev` | Vite + TypeScript, W3C Web Bluetooth, driver-free in Chrome & Edge |
 
-全套模板在交互规范与控制台上保持高度统一，在图形界面端（14 款具备屏幕呈现的模板）均包含以下 7 大核心功能板块（ESP32 端则通过标准 0.96 寸 OLED 屏与纯英文串口呈现）：
-- **板块 1：顶部操作栏** ➔ 包含设备搜索弹窗按钮、OTA/DFU 固件升级通道、云端录制入口、授权徽章与 **中文 / EN 实时语言切换**；
-- **板块 2：统一设备连接状态卡片** ➔ 状态指示圆点、设备名称、电量胶囊、技术特性 Badges（包含硬件型号 Model 识别，如 `NRF52832`）、MAC / Model / SN 序列号展示与断开/重连主按钮；
-- **板块 3：Channel Settings 通道配置** ➔ Left (FP1) 单通道使能开关；
-- **板块 4：Chart Display Settings 图表显隐矩阵** ➔ 12 项生理指标独立显隐过滤；
-- **板块 5：NeuroSky / MindWave 专属协议控制台** ➔ 20 字节二进制点火、50/60Hz 陷波、读电量与 OTA 升级按钮组；
-- **板块 6：ZKBrain 自研脑电控制台与 MEMS 姿态卡片** ➔ 姿态欧拉角 (Euler) 与四元数 (Quaternion) 实时演算、采样率切换与指令输入框；
-- **板块 7：4x3 三色全波段数据表 (DeviceShowTable)** ➔ 居中 MAC 地址黑底条，严格分为：
-  - **粉色背景 (`#FFE4E1`)**：Attention、Meditation、Signal Quality、Raw EEG（认知与原始信号）；
-  - **青色背景 (`#E0FFFF`)**：Delta、Theta、Low Alpha、High Alpha（慢波与清醒节律）；
-  - **黄色背景 (`#F0E68C`)**：Low Beta、High Beta、Low Gamma、Mid Gamma（思考与高阶感知）。
-- **板块 8：统一 4 步云端体验中心（8 大客户端平台全对齐）** ➔ 顶部 4 步进度向导横幅 + Step 1 登录鉴权 + Step 2 30s 基线倒计时与基线列表 + Step 3 60s/90s 任务倒计时与上传进度 + Step 4 算法分析轮询与会话历史列表（含 PDF 报告预览）+ 实时日志终端。
+### 3.3 Desktop Workstation
+| Platform / Tech Stack | Directory | How to Run | Key Highlights |
+| :--- | :--- | :--- | :--- |
+| **Electron Desktop** | [`templates/electron-desktop/`](templates/electron-desktop/) | `npm install && npm start` | Cross-compiles to Windows (`.exe`), macOS (`.dmg`), and Linux (`.deb`) installers |
+| **Windows Desktop (C#/Python)** | [`templates/windows-desktop/`](templates/windows-desktop/) | Launch `python/gui_demo.py` or build C# in VS | Native Windows BLE/Serial driver, closed-source `zkbrain_sec.dll` (with blackbox cloud sealing & signing), Python Tkinter & C# projects |
 
-### 3. 全平台 100% 纯英文运行时日志规范
+### 3.4 Gaming, XR, Scientific Research & AIoT Edge Computing
+| Platform / Tech Stack | Directory | How to Run | Key Highlights |
+| :--- | :--- | :--- | :--- |
+| **Unity 3D / XR Telekinesis** | [`templates/unity/`](templates/unity/) | Open scene in Unity 2021+ | **Force Levitation Demo**: Attention controls physics upward thrust; Meta Quest / Pico / Vision Pro ready |
+| **Python Research Workstation** | [`templates/python-research/`](templates/python-research/) | Run `python research_gui.py` or Jupyter | 0.5-50Hz bandpass, Welch PSD analysis, one-click export to standard **EDF+** & CSV |
+| **Raspberry Pi / Linux IoT Gateway** | [`templates/iot-raspberrypi/`](templates/iot-raspberrypi/) | `python daemon_fatigue_alert.py` | Linux daemon, GPIO Pin 18 buzzer alert on fatigue threshold, LAN Web console |
+| **ESP32 Embedded MCU / AIoT** | [`templates/mcu-esp32/`](templates/mcu-esp32/) | PlatformIO `pio run -t upload` or Arduino IDE | Tailored for ESP32/S3/C3, zero-heap parser, dual-mode BLE Central + UART direct, OLED & relay/buzzer triggers |
 
-为确保跨端系统在专业生产环境下的严谨性与整洁度，所有模板工程的运行时日志、控制台回显、Toast 提示及终端打印均严格遵循 **100% 纯英文规范 (Pure English Runtime Outputs)**：
+---
+
+## 🛠️ 4. System Architecture & Industrial Engineering Standards
+
+### 4.1 Automatic Hardware Protocol Routing (ZKTeco ASCII vs NeuroSky 20B XMW)
+
+The SDK features an intelligent hardware routing engine:
+1. **NeuroSky MindWave Series (XMW Binary Protocol)**:
+   - Does **NOT** stream data actively upon physical connection;
+   - The SDK automatically dispatches the 20-byte binary ignition commands upon GATT connection: `0x15` (Start 512Hz Raw) and `0x17` (Start 8-Band power spectrum);
+   - Supports 50Hz/60Hz notch filter selection (`0x1B`/`0x1C`) and battery level query (`0x06`).
+2. **ZKTeco Proprietary BCI Series (ASCII Protocol)**:
+   - Streams data immediately post-handshake, supporting ASCII control commands (`mems_on:1;`, `eeg_data_rate:512;`, `battery:?;`).
+
+### 4.2 1:1 Standard UI & 4x3 Tri-Color Data Table Specifications
+
+All screen-enabled templates share an identical 7-module layout (with ESP32 presenting real-time telemetry via a standard 0.96" OLED display and serial console):
+- **Module 1: Top Navigation Bar** ➔ Search modal button, DFU/OTA upgrade, Cloud Recording entry, license badge, and **real-time zh/en language switcher**;
+- **Module 2: Unified Device Status Card** ➔ Indicator dot, device name, battery capsule, capability badges (including hardware Model identification, e.g. `NRF52832`), MAC / Model / SN display, and Connect/Disconnect button;
+- **Module 3: Channel Settings** ➔ Left (FP1) channel toggle with Right (FP2) greyed-out safeguard;
+- **Module 4: Chart Display Filter Matrix** ➔ Independent visibility toggles for 12 metrics;
+- **Module 5: NeuroSky / MindWave Protocol Panel** ➔ Binary ignition, notch filters, battery query, and OTA buttons;
+- **Module 6: ZKTeco BCI Panel & MEMS Posture Card** ➔ Live Euler angles (Roll/Pitch/Yaw) and Quaternion (Q0-Q3) telemetry;
+- **Module 7: 4x3 Tri-Color Full-Band Data Table (`DeviceShowTable`)**:
+  - **Pink Background (`#FFE4E1`)**: Attention, Meditation, Signal Quality, Raw EEG (Cognitive & Raw signals);
+  - **Cyan Background (`#E0FFFF`)**: Delta, Theta, Low Alpha, High Alpha (Slow-wave & Relaxed rhythms);
+  - **Yellow Background (`#F0E68C`)**: Low Beta, High Beta, Low Gamma, Mid Gamma (Active thinking & Cognitive binding).
+- **Module 8: Unified 4-Step Cloud Recording Center (Aligned across 8 Client Platforms)** ➔ Top 4-step wizard banner + Step 1 Auth + Step 2 30s baseline countdown & baseline list + Step 3 60s/90s task countdown & upload progress + Step 4 analysis polling & session history list (with PDF report access) + live API terminal.
+
+### 4.3 100% Pure English Runtime Logs Standard
+
+To guarantee international production consistency, all templates enforce **100% Pure English Runtime Outputs** across terminals, console prints, toasts, and dialogs:
 - `[System] ZKBrain <Platform> console initialized successfully.`
 - `[BLE] Scanning for nearby BLE BCI devices...`
 - `[BLE] Connected successfully to: <DeviceName> (<MAC>, Model: <Model>)`
@@ -296,18 +295,18 @@ SDK 底层内置智能硬件路由器，开发者无需手动关心分包与粘�
 
 ---
 
-## 📚 五、开发者资源与开源授权
+## 📚 5. Developer Resources & Open-Source Licensing
 
-- **Maven Central 依赖坐标 (Android)**：`io.github.zkteco-xteam:zkbrain-android:1.2.1`
-- **版本演进日志**：[`CHANGELOG.md`](CHANGELOG.md)
-- **安全与合规策略**：[`SECURITY.md`](SECURITY.md)
-- **贡献指南**：[`CONTRIBUTING.md`](CONTRIBUTING.md)
-- **一行引入速查手册**：[`docs/SDK_ONE_LINE_IMPORT_GUIDE.md`](docs/SDK_ONE_LINE_IMPORT_GUIDE.md)
-- **纯契约接口签名速查**：[`.agents/skills/zkbrain-sdk-dev/references/api-signatures.md`](.agents/skills/zkbrain-sdk-dev/references/api-signatures.md)
-- **20 行黄金代码样板**：[`.agents/skills/zkbrain-sdk-dev/references/recipes.md`](.agents/skills/zkbrain-sdk-dev/references/recipes.md)
-- **跨端避坑与 DO/DON'T 铁律**：[`.agents/skills/zkbrain-sdk-dev/references/gotchas.md`](.agents/skills/zkbrain-sdk-dev/references/gotchas.md)
-- **硬件指令与协议集成规范**：[`docs/ZKBrain_设备指令下发与硬件协议集成指南.md`](docs/ZKBrain_设备指令下发与硬件协议集成指南.md)
+- **Maven Central Coordinate (Android)**: `io.github.zkteco-xteam:zkbrain-android:1.2.1`
+- **Changelog**: [`CHANGELOG.md`](CHANGELOG.md)
+- **Security Policy**: [`SECURITY.md`](SECURITY.md)
+- **Contributing Guide**: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- **One-Line Import Guide**: [`docs/SDK_ONE_LINE_IMPORT_GUIDE.md`](docs/SDK_ONE_LINE_IMPORT_GUIDE.md)
+- **API Signatures Reference**: [`.agents/skills/zkbrain-sdk-dev/references/api-signatures-en.md`](.agents/skills/zkbrain-sdk-dev/references/api-signatures-en.md)
+- **20-Line Golden Recipes**: [`.agents/skills/zkbrain-sdk-dev/references/recipes-en.md`](.agents/skills/zkbrain-sdk-dev/references/recipes-en.md)
+- **Gotchas & DO/DON'T Rules**: [`.agents/skills/zkbrain-sdk-dev/references/gotchas-en.md`](.agents/skills/zkbrain-sdk-dev/references/gotchas-en.md)
+- **Hardware Protocol Specification**: [`docs/ZKBrain_设备指令下发与硬件协议集成指南.md`](docs/ZKBrain_设备指令下发与硬件协议集成指南.md)
 
-### 开源许可 (License)
-- 本仓库脚手架应用代码与文档遵循 [**Apache License 2.0**](LICENSE) 开源，开发者可自由修改、集成与二次开发；
-- 预编译商业闭源 SDK 产物（`.aar` / `.xcframework` / 字节码 `.har` / `.dll` / `.a` / 混淆 `.js`）归 **熵基科技脑机事业部 (ZKTeco Brain-Computer Interface Division)** 所有，授权配合官方硬件产品集成使用。
+### Open-Source License
+- Starter templates and documentation are open-sourced under the [**Apache License 2.0**](LICENSE);
+- Precompiled commercial SDK binaries (`.aar`, `.xcframework`, bytecode `.har`, `.dll`, `.a`, and obfuscated `.js` bundles) are proprietary software of the **ZKTeco Brain-Computer Interface Division**, licensed for use with authorized hardware products.
