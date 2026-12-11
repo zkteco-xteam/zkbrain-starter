@@ -106,7 +106,14 @@ const DICT: Record<Lang, Record<string, string>> = {
     logSelfCheck: '[自检] 全部通过={passed}，检查项数={count}',
     logLangSwitched: '[系统] 界面语言已切换为：简体中文',
     stateOn: '开启',
-    stateOff: '关闭'
+    stateOff: '关闭',
+    tabConsole: '控制台',
+    tabCharts: '图表',
+    chartsPageTitle: '实时脑电指标图表',
+    chartsPageSubtitle: '根据“图表显示设置”中勾选的 12 项指标实时渲染折线图',
+    chartsEmptyHint: '未勾选任何图表指标，请在控制台“图表显示设置”中开启。',
+    chartsSamplesLabel: '样本',
+    chartsLatestLabel: '当前'
   },
   en: {
     pageTitle: 'Device Management (DeviceScreen) - ZKBrain Web',
@@ -211,7 +218,14 @@ const DICT: Record<Lang, Record<string, string>> = {
     logSelfCheck: '[SelfCheck] allPassed={passed} checks={count}',
     logLangSwitched: '[System] Language switched to: English',
     stateOn: 'ON',
-    stateOff: 'OFF'
+    stateOff: 'OFF',
+    tabConsole: 'Console',
+    tabCharts: 'Charts',
+    chartsPageTitle: 'Live EEG Metric Charts',
+    chartsPageSubtitle: 'Real-time line charts synchronized with the 12 Chart Display Settings toggles',
+    chartsEmptyHint: 'No metrics enabled. Enable metrics in Console -> Chart Display Settings.',
+    chartsSamplesLabel: 'pts',
+    chartsLatestLabel: 'Latest'
   }
 };
 

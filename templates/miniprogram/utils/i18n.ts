@@ -4,11 +4,13 @@ export interface I18nDict {
   langSwitchBtn: string;
   navIndexTitle: string;
   navCloudTitle: string;
+  navChartsTitle: string;
   // Index Header
   pageTitle: string;
   btnSearch: string;
   btnDfuUpgrade: string;
   btnCloud: string;
+  btnCharts: string;
   badgeAuthorized: string;
   // Device Status Card
   statusConnected: string;
@@ -153,6 +155,12 @@ export interface I18nDict {
   cloudSessionFailed: string;
   cloudSessionPending: string;
   cloudBtnHistory: string;
+  // Charts Page
+  chartsPageTitle: string;
+  chartsPageSubtitle: string;
+  chartsEmptyHint: string;
+  chartsSamplesLabel: string;
+  chartsLatestLabel: string;
 }
 
 const STORAGE_KEY = 'zk_lang';
@@ -161,10 +169,12 @@ const ZH_DICT: I18nDict = {
   langSwitchBtn: 'EN',
   navIndexTitle: 'ZKBrain 脑机控制台',
   navCloudTitle: '云端采集与分析',
+  navChartsTitle: '实时脑电图表',
   pageTitle: '设备管理',
   btnSearch: '🔍 搜索',
   btnDfuUpgrade: '🚀 DFU 升级',
   btnCloud: '☁️ 云录制',
+  btnCharts: '📈 图表',
   badgeAuthorized: '已授权',
   statusConnected: '已连接',
   statusReady: '已就绪',
@@ -299,16 +309,23 @@ const ZH_DICT: I18nDict = {
   cloudSessionFailed: '失败',
   cloudSessionPending: '未开始',
   cloudBtnHistory: '历史记录',
+  chartsPageTitle: '实时脑电指标图表',
+  chartsPageSubtitle: '根据“图表显示设置”勾选的 12 项指标实时绘制折线图',
+  chartsEmptyHint: '未勾选任何图表指标，请返回控制台开启“图表显示设置”。',
+  chartsSamplesLabel: '样本',
+  chartsLatestLabel: '当前',
 };
 
 const EN_DICT: I18nDict = {
   langSwitchBtn: '中文',
   navIndexTitle: 'ZKBrain BCI Console',
   navCloudTitle: 'Cloud Capture & Analysis',
+  navChartsTitle: 'Live EEG Charts',
   pageTitle: 'Device Management',
   btnSearch: '🔍 Search',
   btnDfuUpgrade: '🚀 DFU Upgrade',
   btnCloud: '☁️ Cloud',
+  btnCharts: '📈 Charts',
   badgeAuthorized: 'Authorized',
   statusConnected: 'CONNECTED',
   statusReady: 'READY',
@@ -443,6 +460,11 @@ const EN_DICT: I18nDict = {
   cloudSessionFailed: 'Failed',
   cloudSessionPending: 'Pending',
   cloudBtnHistory: 'History',
+  chartsPageTitle: 'Live EEG Metric Charts',
+  chartsPageSubtitle: 'Real-time line charts synchronized with Chart Display Settings',
+  chartsEmptyHint: 'No metrics enabled. Enable metrics in Console -> Chart Display Settings.',
+  chartsSamplesLabel: 'pts',
+  chartsLatestLabel: 'Latest',
 };
 
 const CHART_LABELS: Record<string, { zh: string; en: string }> = {

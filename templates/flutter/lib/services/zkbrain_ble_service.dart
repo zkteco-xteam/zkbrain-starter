@@ -29,7 +29,34 @@ class ZKBrainBleService extends ChangeNotifier {
 
   // Channel & Chart Display filter states (aligned with MiniProgram / HarmonyOS)
   String activeChannel = 'FP1';
-  final Set<String> enabledChartMetrics = {'Attention', 'Meditation', 'Raw EEG'};
+  static const int maxHistoryPoints = 60;
+  final Set<String> enabledChartMetrics = {
+    'Attention',
+    'Meditation',
+    'Signal',
+    'Raw EEG',
+    'Delta',
+    'Theta',
+    'LowAlpha',
+    'HighAlpha',
+    'LowBeta',
+    'HighBeta',
+    'LowGamma',
+    'MidGamma',
+  };
+  final Map<String, List<double>> metricHistoryBuffers = {
+    'Signal': [],
+    'Attention': [],
+    'Meditation': [],
+    'Delta': [],
+    'Theta': [],
+    'LowAlpha': [],
+    'HighAlpha': [],
+    'LowBeta': [],
+    'HighBeta': [],
+    'LowGamma': [],
+    'MidGamma': [],
+  };
 
   // Dual Recording States (System A: RecordManager, System B: CloudRecordManager)
   bool isLocalRecording = false;
@@ -66,6 +93,7 @@ class ZKBrainBleService extends ChangeNotifier {
       _subs.add(_sdk.stateStream.listen(_handleStateEvent));
       _subs.add(_sdk.brainStream.listen((m) {
         currentBrainData = BrainData.fromMap(m);
+        _appendMetricHistory(currentBrainData);
         notifyListeners();
       }));
       _subs.add(_sdk.rawBatchStream.listen((batch) {
@@ -216,9 +244,35 @@ class ZKBrainBleService extends ChangeNotifier {
     }
   }
 
+  void _appendMetricHistory(BrainData d) {
+    final w = d.waves;
+    final updates = <String, double>{
+      'Signal': d.signalQuality.toDouble(),
+      'Attention': d.attention.toDouble(),
+      'Meditation': d.meditation.toDouble(),
+      'Delta': w.delta.toDouble(),
+      'Theta': w.theta.toDouble(),
+      'LowAlpha': w.lowAlpha.toDouble(),
+      'HighAlpha': w.highAlpha.toDouble(),
+      'LowBeta': w.lowBeta.toDouble(),
+      'HighBeta': w.highBeta.toDouble(),
+      'LowGamma': w.lowGamma.toDouble(),
+      'MidGamma': w.middleGamma.toDouble(),
+    };
+    updates.forEach((key, val) {
+      final buf = metricHistoryBuffers[key];
+      if (buf != null) {
+        buf.add(val);
+        if (buf.length > maxHistoryPoints) {
+          buf.removeAt(0);
+        }
+      }
+    });
+  }
+
   void toggleChartMetric(String metric) {
     if (enabledChartMetrics.contains(metric)) {
-      if (enabledChartMetrics.length > 1) enabledChartMetrics.remove(metric);
+      enabledChartMetrics.remove(metric);
     } else {
       enabledChartMetrics.add(metric);
     }

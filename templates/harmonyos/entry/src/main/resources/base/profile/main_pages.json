@@ -1,6 +1,7 @@
 {
   "src": [
     "pages/Index",
-    "pages/CloudPage"
+    "pages/CloudPage",
+    "pages/ChartsPage"
   ]
 }

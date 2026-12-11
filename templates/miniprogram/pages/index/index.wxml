@@ -6,6 +6,7 @@
     <view class="header-actions">
       <button class="top-btn btn-search" bindtap="openScanModal">{{i18n.btnSearch}}</button>
       <button class="top-btn btn-dfu" bindtap="handleDfuUpgrade">{{i18n.btnDfuUpgrade}}</button>
+      <button class="top-btn btn-search" bindtap="openChartsPage">{{i18n.btnCharts}}</button>
       <button class="top-btn btn-search" bindtap="openCloudPage">{{i18n.btnCloud}}</button>
       <view class="badge-authorized">{{i18n.badgeAuthorized}}</view>
       <view class="btn-lang" bindtap="toggleLanguage">{{i18n.langSwitchBtn}}</view>

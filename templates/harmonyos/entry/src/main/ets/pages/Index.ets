@@ -11,6 +11,7 @@ import {
 } from '@zkteco/zkbrain-sdk';
 import { SpectrumTableCard } from '../components/SpectrumTableCard';
 import { BleScanModal, DfuUpgradeModal } from '../components/ConsoleModals';
+import { ChartStore } from '../model/ChartStore';
 import { t, toggleAppLang } from '../utils/I18n';
 
 class ChartToggleItem {
@@ -54,16 +55,17 @@ struct Index {
   @State isFp1Checked: boolean = true;
   @State chartToggles: ChartToggleItem[] = [
     new ChartToggleItem('Raw EEG', '原始脑电', 'Raw EEG', true),
+    new ChartToggleItem('Signal Quality', '信号质量', 'Signal Quality', true),
     new ChartToggleItem('Attention', '专注度', 'Attention', true),
     new ChartToggleItem('Meditation', '放松度', 'Meditation', true),
-    new ChartToggleItem('Delta', 'Delta 波', 'Delta', false),
-    new ChartToggleItem('Theta', 'Theta 波', 'Theta', false),
-    new ChartToggleItem('Low Alpha', '低 Alpha', 'Low Alpha', false),
-    new ChartToggleItem('High Alpha', '高 Alpha', 'High Alpha', false),
-    new ChartToggleItem('Low Beta', '低 Beta', 'Low Beta', false),
-    new ChartToggleItem('High Beta', '高 Beta', 'High Beta', false),
-    new ChartToggleItem('Low Gamma', '低 Gamma', 'Low Gamma', false),
-    new ChartToggleItem('Mid Gamma', '中 Gamma', 'Mid Gamma', false)
+    new ChartToggleItem('Delta', 'Delta 波', 'Delta', true),
+    new ChartToggleItem('Theta', 'Theta 波', 'Theta', true),
+    new ChartToggleItem('Low Alpha', '低 Alpha', 'Low Alpha', true),
+    new ChartToggleItem('High Alpha', '高 Alpha', 'High Alpha', true),
+    new ChartToggleItem('Low Beta', '低 Beta', 'Low Beta', true),
+    new ChartToggleItem('High Beta', '高 Beta', 'High Beta', true),
+    new ChartToggleItem('Low Gamma', '低 Gamma', 'Low Gamma', true),
+    new ChartToggleItem('Middle Gamma', '中 Gamma', 'Middle Gamma', true)
   ];
   @State customCmdInput: string = 'mems_on:1';
   @State commandLogs: string = '[System] ZKBrain HarmonyOS Console ready.';
@@ -104,6 +106,17 @@ struct Index {
       this.highBetaVal = d.waves.highBeta;
       this.lowGammaVal = d.waves.lowGamma;
       this.middleGammaVal = d.waves.middleGamma;
+      ChartStore.shared.pushSample('Signal Quality', d.signal, false);
+      ChartStore.shared.pushSample('Attention', d.attentionLevel, false);
+      ChartStore.shared.pushSample('Meditation', d.meditationDepth, false);
+      ChartStore.shared.pushSample('Delta', d.waves.delta, false);
+      ChartStore.shared.pushSample('Theta', d.waves.theta, false);
+      ChartStore.shared.pushSample('Low Alpha', d.waves.lowAlpha, false);
+      ChartStore.shared.pushSample('High Alpha', d.waves.highAlpha, false);
+      ChartStore.shared.pushSample('Low Beta', d.waves.lowBeta, false);
+      ChartStore.shared.pushSample('High Beta', d.waves.highBeta, false);
+      ChartStore.shared.pushSample('Low Gamma', d.waves.lowGamma, false);
+      ChartStore.shared.pushSample('Middle Gamma', d.waves.middleGamma, true);
     };
     mgr.onMemsPose = (p: MemsPoseModel) => {
       this.mems = p;
@@ -112,6 +125,7 @@ struct Index {
       if (batch.length > 0) {
         this.rawEeg = batch[batch.length - 1];
       }
+      ChartStore.shared.pushRawBatch(batch);
       const merged = this.rawSamples.concat(batch);
       this.rawSamples = merged.length > 160 ? merged.slice(merged.length - 160) : merged;
       this.drawWaveform();
@@ -183,7 +197,11 @@ struct Index {
     const next: ChartToggleItem[] = [];
     for (let i = 0; i < this.chartToggles.length; i++) {
       const item = this.chartToggles[i];
-      next.push(new ChartToggleItem(item.key, item.zhLabel, item.enLabel, item.key === key ? !item.checked : item.checked));
+      const nextChecked = item.key === key ? !item.checked : item.checked;
+      if (item.key === key) {
+        ChartStore.shared.setEnabled(key, nextChecked);
+      }
+      next.push(new ChartToggleItem(item.key, item.zhLabel, item.enLabel, nextChecked));
     }
     this.chartToggles = next;
   }
@@ -326,6 +344,13 @@ struct Index {
                   .borderRadius(6)
                   .padding({ left: 8, right: 8, top: 6, bottom: 6 })
                   .onClick(() => { this.showDfuModal = true; })
+                Text(t(this.lang, '图表', 'Charts'))
+                  .fontSize(11)
+                  .fontColor('#FFFFFF')
+                  .backgroundColor('#0D9488')
+                  .borderRadius(6)
+                  .padding({ left: 8, right: 8, top: 6, bottom: 6 })
+                  .onClick(() => { router.pushUrl({ url: 'pages/ChartsPage' }); })
                 Text(t(this.lang, '云录制', 'Cloud'))
                   .fontSize(11)
                   .fontColor('#FFFFFF')

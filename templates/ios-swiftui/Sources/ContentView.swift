@@ -36,7 +36,7 @@ class BrainMonitorViewModel: ObservableObject {
     @Published var connectedSn: String = "--"
     @Published var batteryLevel: Int = 0
     enum ActiveSheet: String, Identifiable {
-        case scan, dfu, cloud
+        case scan, dfu, cloud, charts
         var id: String { rawValue }
     }
 
@@ -58,6 +58,19 @@ class BrainMonitorViewModel: ObservableObject {
     @Published var highBeta: Int32 = 0
     @Published var lowGamma: Int32 = 0
     @Published var midGamma: Int32 = 0
+
+    // Rolling chart history buffers
+    @Published var rawEegHistory: [Double] = []
+    @Published var metricHistory: [String: [Double]] = [:]
+
+    private func pushMetricHistory(_ key: String, _ value: Double) {
+        var arr = metricHistory[key] ?? []
+        if arr.count >= 60 {
+            arr.removeFirst(arr.count - 59)
+        }
+        arr.append(value)
+        metricHistory[key] = arr
+    }
 
     // MEMS motion posture
     @Published var memsRoll: Double = 0.0
@@ -320,18 +333,36 @@ class BrainMonitorViewModel: ObservableObject {
                 self.midGamma = eeg.midGamma
                 #endif
                 self.addLog("[EEG <<] sig=\(self.signalQuality) att=\(self.attention) med=\(self.meditation) bat=\(self.batteryLevel)% δ=\(self.delta)")
+                self.pushMetricHistory("Signal Quality", Double(self.signalQuality))
+                self.pushMetricHistory("Attention", Double(self.attention))
+                self.pushMetricHistory("Meditation", Double(self.meditation))
+                self.pushMetricHistory("Delta", Double(self.delta))
+                self.pushMetricHistory("Theta", Double(self.theta))
+                self.pushMetricHistory("Low Alpha", Double(self.lowAlpha))
+                self.pushMetricHistory("High Alpha", Double(self.highAlpha))
+                self.pushMetricHistory("Low Beta", Double(self.lowBeta))
+                self.pushMetricHistory("High Beta", Double(self.highBeta))
+                self.pushMetricHistory("Low Gamma", Double(self.lowGamma))
+                self.pushMetricHistory("Middle Gamma", Double(self.midGamma))
             }
         }
 
         Task.detached(priority: .utility) { [weak self] in
             var lastRawUiUpdate = Date.distantPast
+            var rawBuffer: [Double] = []
             for await raw in ZKBrainManager.shared.rawdata {
+                let val = raw.int32Value
+                if rawBuffer.count >= 256 {
+                    rawBuffer.removeFirst(rawBuffer.count - 255)
+                }
+                rawBuffer.append(Double(val))
                 let now = Date()
                 if now.timeIntervalSince(lastRawUiUpdate) >= 0.05 {
                     lastRawUiUpdate = now
-                    let val = raw.int32Value
+                    let snapshot = rawBuffer
                     await MainActor.run {
                         self?.rawEeg = val
+                        self?.rawEegHistory = snapshot
                     }
                 }
             }
@@ -475,6 +506,14 @@ struct ContentView: View {
                             Text(i18n.t("云录制", "Cloud")).font(.caption)
                         }
                     }
+                    Button(action: {
+                        vm.activeSheet = .charts
+                    }) {
+                        HStack(spacing: 3) {
+                            Image(systemName: "waveform.path.ecg")
+                            Text(i18n.t("图表", "Charts")).font(.caption)
+                        }
+                    }
                     LangToggleButton()
                 }
             }
@@ -506,6 +545,8 @@ struct ContentView: View {
             DfuUpgradeSheet(vm: vm)
         case .cloud:
             CloudRecordView(vm: vm)
+        case .charts:
+            ChartsView(vm: vm)
         }
     }
 }

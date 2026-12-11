@@ -66,6 +66,9 @@ fun DashboardScreen() {
     var showScanDialog by remember { mutableStateOf(false) }
     var showDfuDialog by remember { mutableStateOf(false) }
     var showCloudScreen by remember { mutableStateOf(false) }
+    var showChartScreen by remember { mutableStateOf(false) }
+    var rawEegHistory by remember { mutableStateOf<List<Float>>(emptyList()) }
+    val metricHistory = remember { mutableStateMapOf<String, List<Float>>() }
     var selectedFirmwarePath by remember { mutableStateOf<String?>(null) }
     var selectedFirmwareName by remember { mutableStateOf<String?>(null) }
     var selectedDfuDevice by remember { mutableStateOf<ZKBrainDevice?>(null) }
@@ -239,6 +242,36 @@ fun DashboardScreen() {
             ZKBrainManager.brainData.collectLatest { eeg ->
                 brainData = eeg
                 if (eeg.batteryCapacity in 1..100) batteryLevel = eeg.batteryCapacity
+
+                fun pushMetric(key: String, value: Float) {
+                    val existing = metricHistory[key].orEmpty()
+                    val next = if (existing.size >= 60) existing.drop(existing.size - 59) + value else existing + value
+                    metricHistory[key] = next
+                }
+                pushMetric("Signal Quality", eeg.signal.toFloat())
+                pushMetric("Attention", eeg.attentionLevel.toFloat())
+                pushMetric("Meditation", eeg.meditationDepth.toFloat())
+                pushMetric("Delta", eeg.brainWaves.delta.toFloat())
+                pushMetric("Theta", eeg.brainWaves.theta.toFloat())
+                pushMetric("Low Alpha", eeg.brainWaves.lowAlpha.toFloat())
+                pushMetric("High Alpha", eeg.brainWaves.highAlpha.toFloat())
+                pushMetric("Low Beta", eeg.brainWaves.lowBeta.toFloat())
+                pushMetric("High Beta", eeg.brainWaves.highBeta.toFloat())
+                pushMetric("Low Gamma", eeg.brainWaves.lowGamma.toFloat())
+                pushMetric("Middle Gamma", eeg.brainWaves.middleGamma.toFloat())
+            }
+        }
+        launch {
+            val localRaw = ArrayDeque<Float>(256)
+            var lastUiPush = 0L
+            ZKBrainManager.rawdata.collect { raw ->
+                if (localRaw.size >= 256) localRaw.removeFirst()
+                localRaw.addLast(raw.toFloat())
+                val now = System.currentTimeMillis()
+                if (now - lastUiPush >= 33L) {
+                    lastUiPush = now
+                    rawEegHistory = localRaw.toList()
+                }
             }
         }
         launch {
@@ -267,6 +300,15 @@ fun DashboardScreen() {
         CloudRecordScreen(onClose = { showCloudScreen = false })
         return
     }
+    if (showChartScreen) {
+        ChartScreen(
+            chartToggles = chartToggles,
+            rawHistory = rawEegHistory,
+            metricHistory = metricHistory,
+            onClose = { showChartScreen = false }
+        )
+        return
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -283,21 +325,22 @@ fun DashboardScreen() {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
                 Button(
                     onClick = { checkAndStartScan() },
                     shape = RoundedCornerShape(6.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E88E5)),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = if (scanState == com.zkteco.zkbrain.bean.ZKBrainScanState.SCANNING) t("扫描中...", "Scanning...") else t("搜索蓝牙", "Search BLE"),
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -307,15 +350,16 @@ fun DashboardScreen() {
                     },
                     shape = RoundedCornerShape(6.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE65100)),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = t("固件升级", "DFU OTA"),
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
@@ -323,12 +367,28 @@ fun DashboardScreen() {
                     onClick = { showCloudScreen = true },
                     shape = RoundedCornerShape(6.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0284C7)),
-                    contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
                         text = t("云录制", "Cloud"),
-                        fontSize = 12.sp,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1
+                    )
+                }
+
+                Button(
+                    onClick = { showChartScreen = true },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0F766E)),
+                    contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        text = t("图表", "Charts"),
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.White,
                         maxLines = 1

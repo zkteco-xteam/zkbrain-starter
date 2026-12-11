@@ -120,6 +120,13 @@ DICT = {
         "log_ble_disconnected": "[BLE] 已断开连接并释放硬件资源。",
         "state_on": "开启",
         "state_off": "关闭",
+        "tab_console": "控制台",
+        "tab_charts": "实时图表",
+        "charts_page_title": "实时脑电与频谱趋势图表",
+        "charts_page_sub": "与“图表显示设置”中的 12 项指标实时同步（仅绘制已启用曲线）",
+        "charts_none_selected": "未选择任何显示指标，请在“图表显示设置”中至少启用一项。",
+        "charts_waiting": "等待实时数据流...",
+        "charts_latest_fmt": "当前: {val}  |  最小: {min_v}  |  最大: {max_v}",
     },
     "en": {
         "window_title": "Device Management (DeviceScreen) - ZKBrain Windows Desktop",
@@ -233,6 +240,13 @@ DICT = {
         "log_ble_disconnected": "[BLE] Disconnected and hardware resources released.",
         "state_on": "ON",
         "state_off": "OFF",
+        "tab_console": "Console",
+        "tab_charts": "Charts",
+        "charts_page_title": "Live EEG & Spectrum Trend Charts",
+        "charts_page_sub": "Synchronized with the 12 Chart Display Settings metrics (plots enabled curves only)",
+        "charts_none_selected": "No metrics selected. Enable at least one metric in Chart Display Settings.",
+        "charts_waiting": "Waiting for live stream...",
+        "charts_latest_fmt": "Latest: {val}  |  Min: {min_v}  |  Max: {max_v}",
     },
 }
 

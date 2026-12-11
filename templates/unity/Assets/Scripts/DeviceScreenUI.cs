@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ZKBrain.Unity
@@ -14,6 +16,22 @@ namespace ZKBrain.Unity
         private string terminalLogs = "";
         private string customCmd = "mems_on:1";
         private bool showScanDialog = false;
+        private bool showChartsPage = false;
+        private const int MaxChartPoints = 60;
+        private float nextSampleTime = 0f;
+        private Texture2D solidTex;
+
+        private class ChartMetricSpec
+        {
+            public string zhLabel;
+            public string enLabel;
+            public Color color;
+            public bool enabled = true;
+            public readonly List<float> history = new List<float>();
+            public Func<ZKBrainBleBridge, float> selector;
+        }
+
+        private List<ChartMetricSpec> chartMetrics;
 
         private void Start()
         {
@@ -29,6 +47,44 @@ namespace ZKBrain.Unity
             {
                 bridge.OnCommandLogEmitted += HandleCommandLog;
             }
+            InitChartMetrics();
+        }
+
+        private void InitChartMetrics()
+        {
+            chartMetrics = new List<ChartMetricSpec>
+            {
+                new ChartMetricSpec { zhLabel = "原始脑电", enLabel = "Raw EEG", color = new Color(0.94f, 0.27f, 0.27f), selector = b => b.rawEeg },
+                new ChartMetricSpec { zhLabel = "信号质量", enLabel = "Signal Quality", color = new Color(0.96f, 0.62f, 0.04f), selector = b => b.signalQuality },
+                new ChartMetricSpec { zhLabel = "专注度", enLabel = "Attention", color = new Color(0.15f, 0.39f, 0.92f), selector = b => b.attention },
+                new ChartMetricSpec { zhLabel = "放松度", enLabel = "Meditation", color = new Color(0.09f, 0.64f, 0.29f), selector = b => b.meditation },
+                new ChartMetricSpec { zhLabel = "Delta", enLabel = "Delta", color = new Color(0.03f, 0.57f, 0.70f), selector = b => b.waves.delta },
+                new ChartMetricSpec { zhLabel = "Theta", enLabel = "Theta", color = new Color(0.05f, 0.58f, 0.53f), selector = b => b.waves.theta },
+                new ChartMetricSpec { zhLabel = "Low Alpha", enLabel = "Low Alpha", color = new Color(0.39f, 0.40f, 0.95f), selector = b => b.waves.lowAlpha },
+                new ChartMetricSpec { zhLabel = "High Alpha", enLabel = "High Alpha", color = new Color(0.55f, 0.36f, 0.96f), selector = b => b.waves.highAlpha },
+                new ChartMetricSpec { zhLabel = "Low Beta", enLabel = "Low Beta", color = new Color(0.93f, 0.28f, 0.60f), selector = b => b.waves.lowBeta },
+                new ChartMetricSpec { zhLabel = "High Beta", enLabel = "High Beta", color = new Color(0.88f, 0.11f, 0.28f), selector = b => b.waves.highBeta },
+                new ChartMetricSpec { zhLabel = "Low Gamma", enLabel = "Low Gamma", color = new Color(0.85f, 0.47f, 0.02f), selector = b => b.waves.lowGamma },
+                new ChartMetricSpec { zhLabel = "Middle Gamma", enLabel = "Middle Gamma", color = new Color(0.40f, 0.64f, 0.05f), selector = b => b.waves.middleGamma },
+            };
+        }
+
+        private void Update()
+        {
+            if (bridge == null || chartMetrics == null) return;
+            if (Time.unscaledTime >= nextSampleTime)
+            {
+                nextSampleTime = Time.unscaledTime + 0.25f;
+                for (int i = 0; i < chartMetrics.Count; i++)
+                {
+                    var m = chartMetrics[i];
+                    m.history.Add(m.selector(bridge));
+                    if (m.history.Count > MaxChartPoints)
+                    {
+                        m.history.RemoveAt(0);
+                    }
+                }
+            }
         }
 
         private void OnDestroy()
@@ -37,6 +93,11 @@ namespace ZKBrain.Unity
             if (bridge != null)
             {
                 bridge.OnCommandLogEmitted -= HandleCommandLog;
+            }
+            if (solidTex != null)
+            {
+                Destroy(solidTex);
+                solidTex = null;
             }
         }
 
@@ -87,7 +148,37 @@ namespace ZKBrain.Unity
             GUILayout.Label($"<color=#16a34a><b>{ZKBrainI18n.T("✓ 已授权", "✓ SN Ready")}</b></color>");
             GUILayout.EndHorizontal();
 
+            GUILayout.Space(6);
+
+            // Page / Tab Mode Toggle (Console / Charts)
+            GUILayout.BeginHorizontal();
+            GUI.backgroundColor = !showChartsPage ? new Color(0.15f, 0.39f, 0.92f) : Color.white;
+            if (GUILayout.Button(ZKBrainI18n.T("控制台", "Console"), GUILayout.Height(26)))
+            {
+                showChartsPage = false;
+            }
+            GUI.backgroundColor = showChartsPage ? new Color(0.15f, 0.39f, 0.92f) : Color.white;
+            if (GUILayout.Button(ZKBrainI18n.T("实时图表", "Charts"), GUILayout.Height(26)))
+            {
+                showChartsPage = true;
+            }
+            GUI.backgroundColor = Color.white;
+            GUILayout.EndHorizontal();
+
             GUILayout.Space(8);
+
+            if (showChartsPage)
+            {
+                DrawChartsPage();
+                GUILayout.EndScrollView();
+                GUILayout.EndArea();
+
+                if (showScanDialog)
+                {
+                    DrawScanDialog();
+                }
+                return;
+            }
 
             // 2. Status Card
             GUILayout.BeginVertical(GUI.skin.box);
@@ -322,6 +413,156 @@ namespace ZKBrain.Unity
             GUILayout.EndHorizontal();
 
             GUILayout.EndArea();
+        }
+
+        private void DrawChartsPage()
+        {
+            if (chartMetrics == null) InitChartMetrics();
+
+            // 12-Metric Display Toggles
+            GUILayout.BeginVertical(GUI.skin.box);
+            GUILayout.Label($"<b>📊 {ZKBrainI18n.T("图表显示设置 (12 项实时指标)", "Chart Display Settings (12 Live Metrics)")}</b>");
+
+            for (int row = 0; row < 4; row++)
+            {
+                GUILayout.BeginHorizontal();
+                for (int col = 0; col < 3; col++)
+                {
+                    int idx = row * 3 + col;
+                    if (idx < chartMetrics.Count)
+                    {
+                        var m = chartMetrics[idx];
+                        m.enabled = GUILayout.Toggle(m.enabled, ZKBrainI18n.T(m.zhLabel, m.enLabel), GUILayout.Width(122));
+                    }
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.EndVertical();
+
+            GUILayout.Space(8);
+
+            int enabledCount = 0;
+            for (int i = 0; i < chartMetrics.Count; i++)
+            {
+                var m = chartMetrics[i];
+                if (!m.enabled) continue;
+                enabledCount++;
+
+                GUILayout.BeginVertical(GUI.skin.box);
+                string title = ZKBrainI18n.T(m.zhLabel, m.enLabel);
+                if (m.history.Count > 0)
+                {
+                    float minV = m.history[0];
+                    float maxV = m.history[0];
+                    for (int k = 1; k < m.history.Count; k++)
+                    {
+                        if (m.history[k] < minV) minV = m.history[k];
+                        if (m.history[k] > maxV) maxV = m.history[k];
+                    }
+                    float latest = m.history[m.history.Count - 1];
+                    GUILayout.BeginHorizontal();
+                    GUILayout.Label($"<b>{title}</b>");
+                    GUILayout.FlexibleSpace();
+                    GUILayout.Label($"<size=10>{latest:F0} ({minV:F0}..{maxV:F0})</size>");
+                    GUILayout.EndHorizontal();
+                }
+                else
+                {
+                    GUILayout.Label($"<b>{title}</b>");
+                }
+
+                Rect chartRect = GUILayoutUtility.GetRect(370, 68);
+                if (Event.current.type == EventType.Repaint)
+                {
+                    DrawMetricCurve(chartRect, m);
+                }
+                GUILayout.EndVertical();
+                GUILayout.Space(4);
+            }
+
+            if (enabledCount == 0)
+            {
+                GUILayout.BeginVertical(GUI.skin.box);
+                GUILayout.Label(ZKBrainI18n.T(
+                    "未选择任何显示指标，请在上方至少勾选一项。",
+                    "No metrics selected. Enable at least one toggle above."
+                ));
+                GUILayout.EndVertical();
+            }
+        }
+
+        private Texture2D EnsureSolidTex()
+        {
+            if (solidTex == null)
+            {
+                solidTex = new Texture2D(1, 1);
+                solidTex.SetPixel(0, 0, Color.white);
+                solidTex.Apply();
+            }
+            return solidTex;
+        }
+
+        private void DrawMetricCurve(Rect rect, ChartMetricSpec m)
+        {
+            Texture2D tex = EnsureSolidTex();
+            Color prevColor = GUI.color;
+
+            // Chart background
+            GUI.color = new Color(0.95f, 0.97f, 0.99f, 1f);
+            GUI.DrawTexture(rect, tex);
+
+            // Subtle horizontal grid lines
+            GUI.color = new Color(0.82f, 0.86f, 0.91f, 1f);
+            for (int g = 1; g <= 3; g++)
+            {
+                float gy = rect.y + rect.height * (g / 4f);
+                GUI.DrawTexture(new Rect(rect.x, gy, rect.width, 1f), tex);
+            }
+
+            int n = m.history.Count;
+            if (n >= 2)
+            {
+                float minV = m.history[0];
+                float maxV = m.history[0];
+                for (int i = 1; i < n; i++)
+                {
+                    if (m.history[i] < minV) minV = m.history[i];
+                    if (m.history[i] > maxV) maxV = m.history[i];
+                }
+                float span = Mathf.Approximately(maxV, minV) ? 1f : (maxV - minV);
+                float padX = 6f;
+                float padY = 8f;
+                float usableW = Mathf.Max(1f, rect.width - padX * 2f);
+                float usableH = Mathf.Max(1f, rect.height - padY * 2f);
+
+                Vector2 prevPt = Vector2.zero;
+                for (int i = 0; i < n; i++)
+                {
+                    float x = rect.x + padX + (i / (float)(n - 1)) * usableW;
+                    float y = rect.yMax - padY - ((m.history[i] - minV) / span) * usableH;
+                    Vector2 pt = new Vector2(x, y);
+                    if (i > 0)
+                    {
+                        DrawGuiLine(prevPt, pt, m.color, 2f, tex);
+                    }
+                    prevPt = pt;
+                }
+            }
+
+            GUI.color = prevColor;
+        }
+
+        private void DrawGuiLine(Vector2 p1, Vector2 p2, Color color, float width, Texture2D tex)
+        {
+            Vector2 delta = p2 - p1;
+            float len = delta.magnitude;
+            if (len < 0.01f) return;
+            float angle = Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg;
+            Matrix4x4 savedMatrix = GUI.matrix;
+            GUI.color = color;
+            GUIUtility.RotateAroundPivot(angle, p1);
+            GUI.DrawTexture(new Rect(p1.x, p1.y - width * 0.5f, len, width), tex);
+            GUI.matrix = savedMatrix;
         }
 
         private void DrawTableRow((string label, string val, string hex) c1, (string label, string val, string hex) c2, (string label, string val, string hex) c3)

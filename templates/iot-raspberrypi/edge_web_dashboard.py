@@ -84,6 +84,18 @@ HTML_CONTENT = """<!DOCTYPE html>
     .alarm-off { background: #dcfce7; color: #16a34a; }
     .alarm-on { background: #fee2e2; color: #dc2626; animation: blink 1s infinite; }
     @keyframes blink { 50% { opacity: 0.5; } }
+    .view-tabs { display: flex; gap: 6px; background: #e2e8f0; padding: 4px; border-radius: 8px; margin-bottom: 12px; }
+    .tab-btn { flex: 0 0 auto; border: none; border-radius: 6px; padding: 6px 16px; font-size: 13px; font-weight: 600; cursor: pointer; background: transparent; color: #334155; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+    .chart-toggles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 8px; }
+    .chart-toggle-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #1e293b; cursor: pointer; user-select: none; }
+    .chart-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .charts-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .chart-card { background: white; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: #1e293b; }
+    .chart-stats { font-family: monospace; font-size: 11px; color: #64748b; font-weight: normal; }
+    .chart-canvas { width: 100%; height: 110px; display: block; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
+    .empty-charts { background: white; border-radius: 12px; padding: 24px; text-align: center; color: #64748b; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -96,6 +108,12 @@ HTML_CONTENT = """<!DOCTYPE html>
       </div>
     </div>
 
+    <div class="view-tabs">
+      <button id="tab-console" class="tab-btn active" type="button" data-i18n="tabConsole" onclick="switchView('console')">控制台</button>
+      <button id="tab-charts" class="tab-btn" type="button" data-i18n="tabCharts" onclick="switchView('charts')">实时图表</button>
+    </div>
+
+    <div id="view-console">
     <div class="card">
       <div class="status-row">
         <span id="val-status" class="status-badge">已连接</span>
@@ -144,6 +162,15 @@ HTML_CONTENT = """<!DOCTYPE html>
       <div class="card-title" data-i18n="terminalTitle">边缘网关实时遥测与报警流</div>
       <div id="terminal-log" class="terminal-box"></div>
     </div>
+    </div>
+
+    <div id="view-charts" style="display:none;">
+      <div class="card">
+        <div class="card-title" data-i18n="chartSettingsTitle">图表显示设置 (12 项实时指标)</div>
+        <div id="chart-toggles" class="chart-toggles"></div>
+      </div>
+      <div id="charts-grid" class="charts-grid"></div>
+    </div>
   </div>
 
   <script>
@@ -174,6 +201,14 @@ HTML_CONTENT = """<!DOCTYPE html>
         alarmOff: '看门狗运行中 • 蜂鸣器待机',
         fatigueLabel: '疲劳度',
         modeLabel: '模式',
+        tabConsole: '控制台',
+        tabCharts: '实时图表',
+        chartSettingsTitle: '图表显示设置 (12 项实时指标)',
+        chartsEmpty: '未选择任何显示指标，请在上方至少勾选一项。',
+        chartWaiting: '等待实时数据流...',
+        chartLatest: '当前',
+        chartMin: '最小',
+        chartMax: '最大',
         initLogs: '[系统] 边缘网关监控面板已就绪<br>[BLE] 正在实时监测疲劳指数<br>[GPIO] Pin 18 蜂鸣器报警已布防'
       },
       en: {
@@ -202,6 +237,14 @@ HTML_CONTENT = """<!DOCTYPE html>
         alarmOff: 'Watchdog Active • Buzzer Idle',
         fatigueLabel: 'Fatigue',
         modeLabel: 'Mode',
+        tabConsole: 'Console',
+        tabCharts: 'Charts',
+        chartSettingsTitle: 'Chart Display Settings (12 Live Metrics)',
+        chartsEmpty: 'No metrics selected. Check at least one metric above.',
+        chartWaiting: 'Waiting for live stream...',
+        chartLatest: 'Latest',
+        chartMin: 'Min',
+        chartMax: 'Max',
         initLogs: '[System] Edge gateway dashboard ready<br>[BLE] Monitoring real-time fatigue index<br>[GPIO] Pin 18 buzzer alert armed'
       }
     };
@@ -209,6 +252,179 @@ HTML_CONTENT = """<!DOCTYPE html>
     let currentLang = localStorage.getItem('zkbrain_lang') || 'en';
     if (currentLang !== 'zh' && currentLang !== 'en') currentLang = 'en';
     let lastState = null;
+    let currentView = 'console';
+
+    const CHART_METRICS = [
+      { id: 'raw_eeg', zh: '原始脑电', en: 'Raw EEG', color: '#ef4444' },
+      { id: 'signal_quality', zh: '信号质量', en: 'Signal Quality', color: '#f59e0b' },
+      { id: 'attention', zh: '专注度', en: 'Attention', color: '#2563eb' },
+      { id: 'meditation', zh: '放松度', en: 'Meditation', color: '#16a34a' },
+      { id: 'delta', zh: 'Delta', en: 'Delta', color: '#0891b2' },
+      { id: 'theta', zh: 'Theta', en: 'Theta', color: '#0d9488' },
+      { id: 'low_alpha', zh: 'Low Alpha', en: 'Low Alpha', color: '#6366f1' },
+      { id: 'high_alpha', zh: 'High Alpha', en: 'High Alpha', color: '#8b5cf6' },
+      { id: 'low_beta', zh: 'Low Beta', en: 'Low Beta', color: '#ec4899' },
+      { id: 'high_beta', zh: 'High Beta', en: 'High Beta', color: '#e11d48' },
+      { id: 'low_gamma', zh: 'Low Gamma', en: 'Low Gamma', color: '#d97706' },
+      { id: 'mid_gamma', zh: 'Middle Gamma', en: 'Middle Gamma', color: '#65a30d' }
+    ];
+    const enabledMetrics = {};
+    const metricHistory = {};
+    CHART_METRICS.forEach(m => {
+      enabledMetrics[m.id] = true;
+      metricHistory[m.id] = [];
+    });
+
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('view-console').style.display = view === 'console' ? 'block' : 'none';
+      document.getElementById('view-charts').style.display = view === 'charts' ? 'block' : 'none';
+      document.getElementById('tab-console').classList.toggle('active', view === 'console');
+      document.getElementById('tab-charts').classList.toggle('active', view === 'charts');
+      if (view === 'charts') {
+        renderCharts();
+      }
+    }
+
+    function renderChartToggles() {
+      const container = document.getElementById('chart-toggles');
+      container.innerHTML = '';
+      CHART_METRICS.forEach(m => {
+        const label = document.createElement('label');
+        label.className = 'chart-toggle-item';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = !!enabledMetrics[m.id];
+        cb.addEventListener('change', () => {
+          enabledMetrics[m.id] = cb.checked;
+          renderCharts();
+        });
+        const dot = document.createElement('span');
+        dot.className = 'chart-dot';
+        dot.style.background = m.color;
+        const txt = document.createElement('span');
+        txt.textContent = currentLang === 'zh' ? m.zh : m.en;
+        label.appendChild(cb);
+        label.appendChild(dot);
+        label.appendChild(txt);
+        container.appendChild(label);
+      });
+    }
+
+    function drawLineChart(canvas, pts, color) {
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = canvas.clientWidth || 760;
+      const cssH = 110;
+      canvas.width = cssW * dpr;
+      canvas.height = cssH * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      [0.25, 0.5, 0.75].forEach(frac => {
+        const y = Math.round(cssH * frac) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cssW, y);
+        ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      if (!pts || pts.length === 0) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(I18N[currentLang].chartWaiting, cssW / 2, cssH / 2 + 4);
+        return;
+      }
+
+      const minV = Math.min(...pts);
+      const maxV = Math.max(...pts);
+      const span = maxV !== minV ? (maxV - minV) : 1;
+      const padX = 8, padY = 10;
+      const usableW = Math.max(1, cssW - padX * 2);
+      const usableH = Math.max(1, cssH - padY * 2);
+
+      if (pts.length === 1) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(cssW / 2, cssH / 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach((val, idx) => {
+        const x = padX + (idx / (pts.length - 1)) * usableW;
+        const y = cssH - padY - ((val - minV) / span) * usableH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function renderCharts() {
+      if (currentView !== 'charts') return;
+      const grid = document.getElementById('charts-grid');
+      const dict = I18N[currentLang];
+      const active = CHART_METRICS.filter(m => enabledMetrics[m.id]);
+      grid.innerHTML = '';
+
+      if (active.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-charts';
+        empty.textContent = dict.chartsEmpty;
+        grid.appendChild(empty);
+        return;
+      }
+
+      active.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'chart-card';
+        const header = document.createElement('div');
+        header.className = 'chart-header';
+
+        const titleWrap = document.createElement('span');
+        titleWrap.style.display = 'inline-flex';
+        titleWrap.style.alignItems = 'center';
+        titleWrap.style.gap = '6px';
+        const dot = document.createElement('span');
+        dot.className = 'chart-dot';
+        dot.style.background = m.color;
+        const titleText = document.createElement('span');
+        titleText.textContent = currentLang === 'zh' ? m.zh : m.en;
+        titleWrap.appendChild(dot);
+        titleWrap.appendChild(titleText);
+
+        const pts = metricHistory[m.id] || [];
+        const stats = document.createElement('span');
+        stats.className = 'chart-stats';
+        if (pts.length > 0) {
+          const minV = Math.min(...pts);
+          const maxV = Math.max(...pts);
+          const latestV = pts[pts.length - 1];
+          stats.textContent = `${dict.chartLatest}: ${latestV} | ${dict.chartMin}: ${minV} | ${dict.chartMax}: ${maxV}`;
+        } else {
+          stats.textContent = dict.chartWaiting;
+        }
+
+        header.appendChild(titleWrap);
+        header.appendChild(stats);
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'chart-canvas';
+        card.appendChild(header);
+        card.appendChild(canvas);
+        grid.appendChild(card);
+
+        drawLineChart(canvas, pts, m.color);
+      });
+    }
 
     function applyStaticI18n() {
       const dict = I18N[currentLang];
@@ -225,6 +441,10 @@ HTML_CONTENT = """<!DOCTYPE html>
       }
       if (lastState) {
         renderState(lastState, false);
+      }
+      renderChartToggles();
+      if (currentView === 'charts') {
+        renderCharts();
       }
     }
 
@@ -282,6 +502,31 @@ HTML_CONTENT = """<!DOCTYPE html>
         document.getElementById('val-mid-gamma').textContent = s.bands.mid_gamma || 0;
       }
 
+      if (appendLog) {
+        const bands = s.bands || {};
+        const sampleMap = {
+          raw_eeg: Number(s.raw_eeg || 0),
+          signal_quality: Number(s.signal || 0),
+          attention: Number(s.attention || 0),
+          meditation: Number(s.meditation || 0),
+          delta: Number(bands.delta || 0),
+          theta: Number(bands.theta || 0),
+          low_alpha: Number(bands.low_alpha || 0),
+          high_alpha: Number(bands.high_alpha || 0),
+          low_beta: Number(bands.low_beta || 0),
+          high_beta: Number(bands.high_beta || 0),
+          low_gamma: Number(bands.low_gamma || 0),
+          mid_gamma: Number(bands.mid_gamma || 0)
+        };
+        Object.keys(sampleMap).forEach(k => {
+          metricHistory[k].push(sampleMap[k]);
+          if (metricHistory[k].length > 60) metricHistory[k].shift();
+        });
+        if (currentView === 'charts') {
+          renderCharts();
+        }
+      }
+
       // Append log if present
       if (appendLog && s.last_log) {
         const term = document.getElementById('terminal-log');
@@ -307,6 +552,9 @@ HTML_CONTENT = """<!DOCTYPE html>
     }
 
     applyStaticI18n();
+    window.addEventListener('resize', () => {
+      if (currentView === 'charts') renderCharts();
+    });
     setInterval(pollState, 1000);
     pollState();
   </script>

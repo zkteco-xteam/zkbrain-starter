@@ -45,6 +45,8 @@ function AppContent() {
             connectedDevice={brain.connectedDevice}
             brain={brain.brainData}
             sampleRate={brain.sampleRate}
+            enabledChartMetrics={brain.enabledChartMetrics}
+            onToggleChartMetric={brain.toggleChartMetric}
             onScan={brain.startScan}
             onStopScan={brain.stopScan}
             onConnect={brain.connect}
@@ -52,7 +54,15 @@ function AppContent() {
             onSendCmd={brain.writeAscii}
           />
         )}
-        {tab === 'wave' && <WaveformTab rawSamples={brain.rawSamples} brain={brain.brainData} mems={brain.mems} />}
+        {tab === 'wave' && (
+          <WaveformTab
+            rawSamples={brain.rawSamples}
+            brain={brain.brainData}
+            mems={brain.mems}
+            enabledChartMetrics={brain.enabledChartMetrics}
+            metricHistory={brain.metricHistory}
+          />
+        )}
         {tab === 'record' && (
           <RecordTab
             isLocalRec={brain.isLocalRec}

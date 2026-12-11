@@ -98,9 +98,17 @@ class MainActivity : AppCompatActivity() {
         binding.btnTopScan.text = t("搜索蓝牙", "BLE Scan")
         binding.btnTopDfu.text = t("固件升级", "DFU OTA")
         binding.btnTopCloud.text = t("云录制", "Cloud")
+        binding.btnTopCharts.text = t("图表", "Charts")
         binding.tvLicenseBadge.text = t("授权正常", "License: Active")
 
         binding.tvChannelSettingsTitle.text = t("通道设置", "Channel Settings")
+        binding.tvChartSettingsTitle.text = t("图表显示设置", "Chart Display Settings")
+        chartToggleBoxes().forEach { (key, cb) ->
+            val spec = ChartState.ALL_METRICS.firstOrNull { it.key == key }
+            if (spec != null) {
+                cb.text = t(spec.zhLabel, spec.enLabel)
+            }
+        }
         binding.tvNeuroSkyTitle.text = t("NeuroSky / MindWave 20字节控制台", "NeuroSky / MindWave 20-Byte Console")
         binding.tvNeuroSkySubtitle.text = t("适用于 MindWave / MW / TGAM (20 字节 XMW 二进制协议)", "For MindWave / MW / TGAM (20-Byte XMW Binary Protocol)")
         binding.btnIgnite.text = t("点火 (0x15/17)", "Ignite (0x15/17)")
@@ -198,6 +206,16 @@ class MainActivity : AppCompatActivity() {
         binding.btnTopDfu.setOnClickListener { showDfuDialog() }
         binding.btnTopCloud.setOnClickListener {
             startActivity(Intent(this, CloudRecordActivity::class.java))
+        }
+        binding.btnTopCharts.setOnClickListener {
+            startActivity(Intent(this, ChartsActivity::class.java))
+        }
+
+        chartToggleBoxes().forEach { (key, cb) ->
+            cb.isChecked = ChartState.toggles[key] ?: true
+            cb.setOnCheckedChangeListener { _, isChecked ->
+                ChartState.toggles[key] = isChecked
+            }
         }
 
         binding.btnConnAction.setOnClickListener {
@@ -300,7 +318,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
         lifecycleScope.launch {
-            ZKBrainManager.brainData.collectLatest { eeg -> renderSpectrum(eeg) }
+            ZKBrainManager.brainData.collectLatest { eeg ->
+                ChartState.pushEeg(eeg)
+                renderSpectrum(eeg)
+            }
+        }
+        lifecycleScope.launch {
+            ZKBrainManager.rawdata.collect { raw ->
+                ChartState.pushRaw(raw)
+            }
         }
         lifecycleScope.launch {
             ZKBrainManager.gravityData.collectLatest { g ->
@@ -522,6 +548,21 @@ class MainActivity : AppCompatActivity() {
         ZKBrainManager.sendConfigCommand(mapOf(key to value))
         appendTerminal("[ZKTeco KV >>] $key:$value")
     }
+
+    private fun chartToggleBoxes() = listOf(
+        "Raw EEG" to binding.cbChartRaw,
+        "Signal Quality" to binding.cbChartSignal,
+        "Attention" to binding.cbChartAttention,
+        "Meditation" to binding.cbChartMeditation,
+        "Delta" to binding.cbChartDelta,
+        "Theta" to binding.cbChartTheta,
+        "Low Alpha" to binding.cbChartLowAlpha,
+        "High Alpha" to binding.cbChartHighAlpha,
+        "Low Beta" to binding.cbChartLowBeta,
+        "High Beta" to binding.cbChartHighBeta,
+        "Low Gamma" to binding.cbChartLowGamma,
+        "Middle Gamma" to binding.cbChartMidGamma
+    )
 
     private fun toastNeedConnect() {
         Toast.makeText(this, t("请先连接脑电设备", "Please connect a BCI device first"), Toast.LENGTH_SHORT).show()

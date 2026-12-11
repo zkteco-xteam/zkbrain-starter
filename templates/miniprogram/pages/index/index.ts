@@ -143,6 +143,26 @@ Page({
   onShow() {
     const latestLang = getLang();
     this.applyLang(latestLang);
+    const app = getApp<{ globalData: { chartDisplaySettings?: Record<string, boolean> } }>();
+    const settings = app?.globalData?.chartDisplaySettings;
+    if (settings) {
+      const synced = this.data.chartToggles.map(item => ({
+        ...item,
+        checked: settings[item.key] !== false
+      }));
+      this.setData({ chartToggles: synced });
+    }
+  },
+
+  pushHistorySample(key: string, val: number, maxLen: number) {
+    const app = getApp<{ globalData: { chartHistory?: Record<string, number[]> } }>();
+    const history = app?.globalData?.chartHistory;
+    if (!history) return;
+    if (!history[key]) history[key] = [];
+    history[key].push(Number(val) || 0);
+    if (history[key].length > maxLen) {
+      history[key].shift();
+    }
   },
 
   onLoad() {
@@ -158,28 +178,45 @@ Page({
       const nextBattery = typeof eeg.batteryCapacity === 'number' && eeg.batteryCapacity > 0
         ? eeg.batteryCapacity
         : this.data.batteryLevel;
+      const attn = eeg.attentionLevel ?? eeg.attention ?? this.data.attention;
+      const medi = eeg.meditationDepth ?? eeg.meditation ?? this.data.meditation;
+      const sig = eeg.signal ?? eeg.poorSignal ?? 0;
+      const raw = eeg.rawWave ?? this.data.rawEeg;
+      const waves = {
+        delta: bw.delta ?? eeg.delta ?? this.data.waves.delta,
+        theta: bw.theta ?? eeg.theta ?? this.data.waves.theta,
+        lowAlpha: bw.lowAlpha ?? eeg.lowAlpha ?? this.data.waves.lowAlpha,
+        highAlpha: bw.highAlpha ?? eeg.highAlpha ?? this.data.waves.highAlpha,
+        lowBeta: bw.lowBeta ?? eeg.lowBeta ?? this.data.waves.lowBeta,
+        highBeta: bw.highBeta ?? eeg.highBeta ?? this.data.waves.highBeta,
+        lowGamma: bw.lowGamma ?? eeg.lowGamma ?? this.data.waves.lowGamma,
+        middleGamma: bw.middleGamma ?? eeg.middleGamma ?? this.data.waves.middleGamma
+      };
+      this.pushHistorySample('Signal Quality', sig, 60);
+      this.pushHistorySample('Attention', attn, 60);
+      this.pushHistorySample('Meditation', medi, 60);
+      this.pushHistorySample('Delta', waves.delta, 60);
+      this.pushHistorySample('Theta', waves.theta, 60);
+      this.pushHistorySample('Low Alpha', waves.lowAlpha, 60);
+      this.pushHistorySample('High Alpha', waves.highAlpha, 60);
+      this.pushHistorySample('Low Beta', waves.lowBeta, 60);
+      this.pushHistorySample('High Beta', waves.highBeta, 60);
+      this.pushHistorySample('Low Gamma', waves.lowGamma, 60);
+      this.pushHistorySample('Middle Gamma', waves.middleGamma, 60);
       this.setData({
         batteryLevel: nextBattery,
-        attention: eeg.attentionLevel ?? eeg.attention ?? this.data.attention,
-        meditation: eeg.meditationDepth ?? eeg.meditation ?? this.data.meditation,
-        signalQuality: eeg.signal ?? eeg.poorSignal ?? 0,
-        rawEeg: eeg.rawWave ?? Math.floor((Math.random() - 0.5) * 200),
-        waves: {
-          delta: bw.delta ?? eeg.delta ?? this.data.waves.delta,
-          theta: bw.theta ?? eeg.theta ?? this.data.waves.theta,
-          lowAlpha: bw.lowAlpha ?? eeg.lowAlpha ?? this.data.waves.lowAlpha,
-          highAlpha: bw.highAlpha ?? eeg.highAlpha ?? this.data.waves.highAlpha,
-          lowBeta: bw.lowBeta ?? eeg.lowBeta ?? this.data.waves.lowBeta,
-          highBeta: bw.highBeta ?? eeg.highBeta ?? this.data.waves.highBeta,
-          lowGamma: bw.lowGamma ?? eeg.lowGamma ?? this.data.waves.lowGamma,
-          middleGamma: bw.middleGamma ?? eeg.middleGamma ?? this.data.waves.middleGamma
-        }
+        attention: attn,
+        meditation: medi,
+        signalQuality: sig,
+        rawEeg: raw,
+        waves
       });
     };
 
     if (sdk && typeof sdk.on === 'function') {
       sdk.on('brainData', handleBrainData);
       sdk.on('rawWave', (raw: number) => {
+        this.pushHistorySample('Raw EEG', raw, 256);
         this.setData({ rawEeg: raw });
       });
 
@@ -262,6 +299,10 @@ Page({
 
   openCloudPage() {
     wx.navigateTo({ url: '/pages/cloud/index' });
+  },
+
+  openChartsPage() {
+    wx.navigateTo({ url: '/pages/charts/index' });
   },
 
   openScanModal() {
@@ -405,12 +446,21 @@ Page({
 
   toggleChartItem(e: any) {
     const key = e.currentTarget.dataset.key;
+    const settings: Record<string, boolean> = {};
     const toggles = this.data.chartToggles.map(item => {
-      if (item.key === key) {
-        return { ...item, checked: !item.checked };
-      }
-      return item;
+      const checked = item.key === key ? !item.checked : item.checked;
+      settings[item.key] = checked;
+      return { ...item, checked };
     });
+    const app = getApp<{ globalData: { chartDisplaySettings?: Record<string, boolean> } }>();
+    if (app?.globalData) {
+      app.globalData.chartDisplaySettings = settings;
+    }
+    try {
+      wx.setStorageSync('zk_chart_settings', settings);
+    } catch (_e) {
+      // ignore storage write error
+    }
     this.setData({ chartToggles: toggles });
     this.appendLog(`[Chart] Toggle display for: ${key}`);
   },

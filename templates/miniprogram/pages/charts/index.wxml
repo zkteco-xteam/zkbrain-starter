@@ -1,0 +1,26 @@
+<view class="container">
+  <view class="card header-card">
+    <view class="header-row">
+      <view>
+        <view class="page-title">{{i18n.chartsPageTitle}}</view>
+        <view class="page-subtitle">{{i18n.chartsPageSubtitle}}</view>
+      </view>
+      <view class="btn-lang" bindtap="toggleLanguage">{{i18n.langSwitchBtn}}</view>
+    </view>
+  </view>
+
+  <view class="card empty-card" wx:if="{{enabledCharts.length === 0}}">
+    <text class="empty-text">{{i18n.chartsEmptyHint}}</text>
+  </view>
+
+  <view class="card chart-card" wx:for="{{enabledCharts}}" wx:key="id">
+    <view class="chart-head">
+      <view class="chart-title-wrap">
+        <view class="color-dot" style="background-color: {{item.color}};"></view>
+        <text class="chart-title">{{item.label}}</text>
+      </view>
+      <text class="chart-meta">{{i18n.chartsLatestLabel}}: {{item.latest}} | {{item.count}} {{i18n.chartsSamplesLabel}}</text>
+    </view>
+    <canvas type="2d" id="chart-{{item.id}}" class="chart-canvas"></canvas>
+  </view>
+</view>

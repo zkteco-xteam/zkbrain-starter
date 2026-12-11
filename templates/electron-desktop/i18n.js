@@ -128,7 +128,14 @@
       logExportEdf: '[导出] 已导出 EDF+ 二进制文件（{bytes} 字节，{samples} 采样点）',
       logLangSwitched: '[系统] 界面语言已切换为：简体中文',
       stateOn: '开启',
-      stateOff: '关闭'
+      stateOff: '关闭',
+      tabConsole: '控制台',
+      tabCharts: '图表',
+      chartsPageTitle: '实时脑电指标图表',
+      chartsPageSubtitle: '根据 12 项生理指标过滤矩阵实时渲染折线图',
+      chartsEmptyHint: '未勾选任何图表指标，请在控制台开启生理指标过滤矩阵。',
+      chartsSamplesLabel: '样本',
+      chartsLatestLabel: '当前'
     },
     en: {
       pageTitle: 'Device Management (DeviceScreen) - ZKBrain Electron Workstation',
@@ -254,7 +261,14 @@
       logExportEdf: '[Export] Exported EDF+ binary ({bytes} bytes, {samples} samples)',
       logLangSwitched: '[System] Language switched to: English',
       stateOn: 'ON',
-      stateOff: 'OFF'
+      stateOff: 'OFF',
+      tabConsole: 'Console',
+      tabCharts: 'Charts',
+      chartsPageTitle: 'Live EEG Metric Charts',
+      chartsPageSubtitle: 'Real-time line charts synchronized with the 12 Physiological Metrics Filter Matrix',
+      chartsEmptyHint: 'No metrics enabled. Enable metrics in Console -> 12 Physiological Metrics Filter Matrix.',
+      chartsSamplesLabel: 'pts',
+      chartsLatestLabel: 'Latest'
     }
   };
 

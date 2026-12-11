@@ -7,6 +7,40 @@ import {
   SelfCheckReportDto,
 } from '@zkteco/react-native-zkbrain-sdk';
 
+export const CHART_METRICS = [
+  'Raw EEG',
+  'Signal Quality',
+  'Attention',
+  'Meditation',
+  'Delta',
+  'Theta',
+  'Low Alpha',
+  'High Alpha',
+  'Low Beta',
+  'High Beta',
+  'Low Gamma',
+  'Middle Gamma',
+] as const;
+
+export type ChartMetricKey = (typeof CHART_METRICS)[number];
+export type MetricHistoryMap = Record<Exclude<ChartMetricKey, 'Raw EEG'>, number[]>;
+
+const MAX_HISTORY_POINTS = 60;
+
+const EMPTY_HISTORY: MetricHistoryMap = {
+  'Signal Quality': [],
+  Attention: [],
+  Meditation: [],
+  Delta: [],
+  Theta: [],
+  'Low Alpha': [],
+  'High Alpha': [],
+  'Low Beta': [],
+  'High Beta': [],
+  'Low Gamma': [],
+  'Middle Gamma': [],
+};
+
 const DEFAULT_BRAIN: MultiBrainEegDto = {
   signal: 200,
   attentionLevel: 0,
@@ -31,6 +65,8 @@ export function useZKBrain() {
   const [connectedDevice, setConnectedDevice] = useState<ZKBrainDeviceDto | null>(null);
   const [brainData, setBrainData] = useState<MultiBrainEegDto>(DEFAULT_BRAIN);
   const [rawSamples, setRawSamples] = useState<number[]>([]);
+  const [enabledChartMetrics, setEnabledChartMetrics] = useState<ChartMetricKey[]>([...CHART_METRICS]);
+  const [metricHistory, setMetricHistory] = useState<MetricHistoryMap>(EMPTY_HISTORY);
   const [sampleRate, setSampleRate] = useState(0);
   const [mems, setMems] = useState({ gx: 0, gy: 0, gz: 0, q0: 1, q1: 0, q2: 0, q3: 0 });
   const [ota, setOta] = useState<OtaProgressDto>({ state: 'IDLE', percent: 0, message: '', speed: 0 });
@@ -57,7 +93,22 @@ export function useZKBrain() {
         if (ev.event === 'commandResponse') appendLog(`[RX <<] ${ev.text}`);
         if (ev.event === 'hardwareError') appendLog(`[HW_ERR] ${ev.code}: ${ev.message}`);
       }),
-      ZKBrainRnSdk.onBrainData((d) => setBrainData(d)),
+      ZKBrainRnSdk.onBrainData((d) => {
+        setBrainData(d);
+        setMetricHistory((prev) => ({
+          'Signal Quality': [...prev['Signal Quality'], d.signal].slice(-MAX_HISTORY_POINTS),
+          Attention: [...prev.Attention, d.attentionLevel].slice(-MAX_HISTORY_POINTS),
+          Meditation: [...prev.Meditation, d.meditationDepth].slice(-MAX_HISTORY_POINTS),
+          Delta: [...prev.Delta, d.delta].slice(-MAX_HISTORY_POINTS),
+          Theta: [...prev.Theta, d.theta].slice(-MAX_HISTORY_POINTS),
+          'Low Alpha': [...prev['Low Alpha'], d.lowAlpha].slice(-MAX_HISTORY_POINTS),
+          'High Alpha': [...prev['High Alpha'], d.highAlpha].slice(-MAX_HISTORY_POINTS),
+          'Low Beta': [...prev['Low Beta'], d.lowBeta].slice(-MAX_HISTORY_POINTS),
+          'High Beta': [...prev['High Beta'], d.highBeta].slice(-MAX_HISTORY_POINTS),
+          'Low Gamma': [...prev['Low Gamma'], d.lowGamma].slice(-MAX_HISTORY_POINTS),
+          'Middle Gamma': [...prev['Middle Gamma'], d.middleGamma].slice(-MAX_HISTORY_POINTS),
+        }));
+      }),
       ZKBrainRnSdk.onRawBatch((ev) => {
         const batch = ev.samples ?? [];
         rawCounter.current += batch.length;
@@ -104,6 +155,12 @@ export function useZKBrain() {
     setStressStatus((s) => ({ ...s, running: false }));
   };
 
+  const toggleChartMetric = (metric: ChartMetricKey) => {
+    setEnabledChartMetrics((prev) =>
+      prev.includes(metric) ? prev.filter((m) => m !== metric) : [...prev, metric],
+    );
+  };
+
   return {
     connState,
     isScanning,
@@ -111,6 +168,9 @@ export function useZKBrain() {
     connectedDevice,
     brainData,
     rawSamples,
+    enabledChartMetrics,
+    metricHistory,
+    toggleChartMetric,
     sampleRate,
     mems,
     ota,

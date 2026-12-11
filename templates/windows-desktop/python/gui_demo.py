@@ -9,6 +9,7 @@ import sys
 import ctypes
 import asyncio
 import threading
+from collections import deque
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -88,10 +89,26 @@ def make_xmw_packet(op_code: int) -> bytearray:
     return pkt
 
 
+CHART_METRIC_SPECS = [
+    ("chart_raw_eeg", "#EF4444"),
+    ("chart_signal_quality", "#F59E0B"),
+    ("chart_attention", "#2563EB"),
+    ("chart_meditation", "#16A34A"),
+    ("chart_delta", "#0891B2"),
+    ("chart_theta", "#0D9488"),
+    ("chart_low_alpha", "#6366F1"),
+    ("chart_high_alpha", "#8B5CF6"),
+    ("chart_low_beta", "#EC4899"),
+    ("chart_high_beta", "#E11D48"),
+    ("chart_low_gamma", "#D97706"),
+    ("chart_mid_gamma", "#65A30D"),
+]
+
+
 class DeviceScreenApp(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.i18n = I18n(default_lang="zh")
+        self.i18n = I18n(default_lang="en")
         self.geometry("860x920")
         self.configure(bg="#F1F5F9")
         self.resizable(True, True)
@@ -140,10 +157,18 @@ class DeviceScreenApp(tk.Tk):
         # Widget bindings for live language switching: list of (widget, i18n_key)
         self._i18n_widgets = []
 
+        # View & Charts state
+        self.active_view = "console"
+        self.chart_enabled = {key: True for key, _ in CHART_METRIC_SPECS}
+        self.chart_history = {key: deque(maxlen=120) for key, _ in CHART_METRIC_SPECS}
+        self.chart_widgets = {}
+        self._charts_dirty = False
+
         self._start_async_worker()
         self._build_ui()
         self.apply_language()
         self.add_log(self.i18n.t("log_init"))
+        self.after(150, self._refresh_charts_loop)
 
     def _register_i18n(self, widget, key: str):
         self._i18n_widgets.append((widget, key))
@@ -174,6 +199,9 @@ class DeviceScreenApp(tk.Tk):
             self.btn_toggle_connect.config(text=t("btn_connect"), bg="#2563EB")
 
         self._refresh_device_banner()
+        self._update_nav_buttons()
+        if self.active_view == "charts":
+            self._redraw_charts()
 
     def _start_async_worker(self):
         """Starts persistent asyncio event loop on dedicated worker thread."""
@@ -199,12 +227,13 @@ class DeviceScreenApp(tk.Tk):
 
         canvas.pack(side="left", fill="both", expand=True, padx=10, pady=10)
         scrollbar.pack(side="right", fill="y")
+        self._main_canvas = canvas
 
         # ==========================================
         # Section 1: Top Bar
         # ==========================================
         header_frame = tk.Frame(scrollable_frame, bg="#F1F5F9")
-        header_frame.pack(fill="x", pady=(0, 10))
+        header_frame.pack(fill="x", pady=(0, 8))
 
         title_lbl = self._register_i18n(
             tk.Label(header_frame, text="", font=("Segoe UI", 16, "bold"), bg="#F1F5F9", fg="#0F172A"),
@@ -236,10 +265,39 @@ class DeviceScreenApp(tk.Tk):
         )
         self.lang_btn.pack(side="right", padx=6)
 
+        # View Switcher (Console / Charts)
+        nav_frame = tk.Frame(scrollable_frame, bg="#E2E8F0", padx=4, pady=4)
+        nav_frame.pack(fill="x", pady=(0, 8))
+        self.btn_tab_console = self._register_i18n(
+            tk.Button(
+                nav_frame, text="", font=("Segoe UI", 9, "bold"),
+                relief="flat", padx=16, pady=4, cursor="hand2",
+                command=lambda: self._switch_view("console")
+            ),
+            "tab_console"
+        )
+        self.btn_tab_console.pack(side="left", padx=(0, 4))
+
+        self.btn_tab_charts = self._register_i18n(
+            tk.Button(
+                nav_frame, text="", font=("Segoe UI", 9, "bold"),
+                relief="flat", padx=16, pady=4, cursor="hand2",
+                command=lambda: self._switch_view("charts")
+            ),
+            "tab_charts"
+        )
+        self.btn_tab_charts.pack(side="left")
+
+        self.console_frame = tk.Frame(scrollable_frame, bg="#F1F5F9")
+        self.console_frame.pack(fill="x")
+
+        self.charts_frame = tk.Frame(scrollable_frame, bg="#F1F5F9")
+        self._build_charts_page()
+
         # ==========================================
         # Section 2: Unified Device Connection Card
         # ==========================================
-        card2 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=14, relief="ridge", bd=1)
+        card2 = tk.Frame(self.console_frame, bg="white", padx=16, pady=14, relief="ridge", bd=1)
         card2.pack(fill="x", pady=6)
 
         row2_1 = tk.Frame(card2, bg="white")
@@ -274,7 +332,7 @@ class DeviceScreenApp(tk.Tk):
         # ==========================================
         # Section 3: Channel Settings
         # ==========================================
-        card3 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card3 = tk.Frame(self.console_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card3.pack(fill="x", pady=6)
         self._register_i18n(
             tk.Label(card3, text="", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white"),
@@ -310,7 +368,7 @@ class DeviceScreenApp(tk.Tk):
         # ==========================================
         # Section 4: Chart Display Settings
         # ==========================================
-        card4 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card4 = tk.Frame(self.console_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card4.pack(fill="x", pady=6)
         self._register_i18n(
             tk.Label(card4, text="", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white"),
@@ -339,7 +397,7 @@ class DeviceScreenApp(tk.Tk):
         # ==========================================
         # Section 5: NeuroSky / MindWave 20-Byte Protocol Console
         # ==========================================
-        card5 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card5 = tk.Frame(self.console_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card5.pack(fill="x", pady=6)
         self._register_i18n(
             tk.Label(card5, text="", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white"),
@@ -360,7 +418,7 @@ class DeviceScreenApp(tk.Tk):
         # ==========================================
         # Section 6: ZKBrain Native Device Official Console
         # ==========================================
-        card6 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card6 = tk.Frame(self.console_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card6.pack(fill="x", pady=6)
         self._register_i18n(
             tk.Label(card6, text="", font=("Segoe UI", 11, "bold"), fg="#1E293B", bg="white"),
@@ -428,7 +486,7 @@ class DeviceScreenApp(tk.Tk):
         # ==========================================
         # Section 7: Spectrum Data Table (DeviceShowTable 4x3)
         # ==========================================
-        card7 = tk.Frame(scrollable_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        card7 = tk.Frame(self.console_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card7.pack(fill="x", pady=6)
 
         self.mac_bar = tk.Label(card7, text="", font=("Consolas", 10, "bold"), bg="#1E293B", fg="white", pady=6)
@@ -482,14 +540,143 @@ class DeviceScreenApp(tk.Tk):
         return val_lbl
 
     def _toggle_chart_chip(self, btn, key):
-        curr_bg = btn.cget("bg")
         title = self.i18n.t(key)
-        if curr_bg == "#2563EB":
+        enabled = not self.chart_enabled.get(key, True)
+        self.chart_enabled[key] = enabled
+        if not enabled:
             btn.config(bg="#CBD5E1", fg="#475569")
             self.add_log(self.i18n.t("log_chart_disabled", title=title))
         else:
             btn.config(bg="#2563EB", fg="white")
             self.add_log(self.i18n.t("log_chart_enabled", title=title))
+        self._rebuild_charts_cards()
+        if self.active_view == "charts":
+            self._redraw_charts()
+
+    def _update_nav_buttons(self):
+        if self.active_view == "console":
+            self.btn_tab_console.config(bg="#2563EB", fg="white")
+            self.btn_tab_charts.config(bg="#E2E8F0", fg="#334155")
+        else:
+            self.btn_tab_console.config(bg="#E2E8F0", fg="#334155")
+            self.btn_tab_charts.config(bg="#2563EB", fg="white")
+
+    def _switch_view(self, view: str):
+        if view == self.active_view:
+            return
+        self.active_view = view
+        self._update_nav_buttons()
+        if view == "console":
+            self.charts_frame.pack_forget()
+            self.console_frame.pack(fill="x")
+        else:
+            self.console_frame.pack_forget()
+            self.charts_frame.pack(fill="x")
+            self._redraw_charts()
+        if hasattr(self, "_main_canvas"):
+            self._main_canvas.yview_moveto(0)
+
+    def _build_charts_page(self):
+        header_card = tk.Frame(self.charts_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
+        header_card.pack(fill="x", pady=6)
+        self._register_i18n(
+            tk.Label(header_card, text="", font=("Segoe UI", 12, "bold"), fg="#0F172A", bg="white"),
+            "charts_page_title"
+        ).pack(anchor="w")
+        self._register_i18n(
+            tk.Label(header_card, text="", font=("Segoe UI", 9), fg="#64748B", bg="white"),
+            "charts_page_sub"
+        ).pack(anchor="w", pady=(2, 0))
+
+        self.charts_empty_lbl = self._register_i18n(
+            tk.Label(self.charts_frame, text="", font=("Segoe UI", 10), fg="#64748B", bg="white", padx=16, pady=24, relief="ridge", bd=1),
+            "charts_none_selected"
+        )
+        self.charts_list_frame = tk.Frame(self.charts_frame, bg="#F1F5F9")
+        self.charts_list_frame.pack(fill="x")
+        self._rebuild_charts_cards()
+
+    def _rebuild_charts_cards(self):
+        for w in self.charts_list_frame.winfo_children():
+            w.destroy()
+        self.chart_widgets.clear()
+
+        enabled_specs = [(k, c) for k, c in CHART_METRIC_SPECS if self.chart_enabled.get(k, True)]
+        if not enabled_specs:
+            self.charts_empty_lbl.pack(fill="x", pady=6)
+            return
+
+        self.charts_empty_lbl.pack_forget()
+        for key, color in enabled_specs:
+            card = tk.Frame(self.charts_list_frame, bg="white", padx=14, pady=10, relief="ridge", bd=1)
+            card.pack(fill="x", pady=5)
+
+            top = tk.Frame(card, bg="white")
+            top.pack(fill="x", pady=(0, 6))
+
+            dot = tk.Canvas(top, width=10, height=10, bg="white", highlightthickness=0)
+            dot.pack(side="left", padx=(0, 6))
+            dot.create_oval(1, 1, 9, 9, fill=color, outline="")
+
+            title_lbl = tk.Label(top, text=self.i18n.t(key), font=("Segoe UI", 10, "bold"), fg="#1E293B", bg="white")
+            title_lbl.pack(side="left")
+
+            stats_lbl = tk.Label(top, text=self.i18n.t("charts_waiting"), font=("Consolas", 9), fg="#64748B", bg="white")
+            stats_lbl.pack(side="right")
+
+            chart_canvas = tk.Canvas(card, width=780, height=110, bg="#F8FAFC", highlightthickness=1, highlightbackground="#E2E8F0")
+            chart_canvas.pack(fill="x")
+
+            self.chart_widgets[key] = (title_lbl, stats_lbl, chart_canvas, color)
+
+    def _redraw_charts(self):
+        t = self.i18n.t
+        for key, (title_lbl, stats_lbl, cnv, color) in self.chart_widgets.items():
+            title_lbl.config(text=t(key))
+            cnv.delete("all")
+            w = cnv.winfo_width()
+            if w < 100:
+                w = 780
+            h = 110
+            pad_x, pad_y = 8, 10
+
+            for frac in (0.25, 0.5, 0.75):
+                gy = int(h * frac)
+                cnv.create_line(0, gy, w, gy, fill="#E2E8F0", dash=(3, 3))
+
+            pts = list(self.chart_history.get(key, ()))
+            if not pts:
+                stats_lbl.config(text=t("charts_waiting"))
+                cnv.create_text(w // 2, h // 2, text=t("charts_waiting"), fill="#94A3B8", font=("Segoe UI", 9))
+                continue
+
+            min_v = min(pts)
+            max_v = max(pts)
+            latest_v = pts[-1]
+            stats_lbl.config(text=t("charts_latest_fmt", val=latest_v, min_v=min_v, max_v=max_v))
+
+            span = (max_v - min_v) if max_v != min_v else 1.0
+            n = len(pts)
+            if n == 1:
+                y = h / 2
+                cnv.create_oval(w // 2 - 3, y - 3, w // 2 + 3, y + 3, fill=color, outline="")
+                continue
+
+            coords = []
+            usable_w = max(1, w - 2 * pad_x)
+            usable_h = max(1, h - 2 * pad_y)
+            for idx, val in enumerate(pts):
+                x = pad_x + (idx / (n - 1)) * usable_w
+                norm = (val - min_v) / span
+                y = h - pad_y - norm * usable_h
+                coords.extend((x, y))
+            cnv.create_line(*coords, fill=color, width=2, smooth=False)
+
+    def _refresh_charts_loop(self):
+        if self.active_view == "charts" and self._charts_dirty:
+            self._charts_dirty = False
+            self._redraw_charts()
+        self.after(150, self._refresh_charts_loop)
 
     def add_log(self, msg):
         self.term_text.insert("end", f"{msg}\n")
@@ -662,6 +849,9 @@ class DeviceScreenApp(tk.Tk):
         if sn and sn != self.device_sn:
             self.device_sn = sn
             self._refresh_device_banner()
+        self._update_nav_buttons()
+        if self.active_view == "charts":
+            self._redraw_charts()
 
     def _start_connection(self, name: str, mac: str, dialog: tk.Toplevel, sn: str = ""):
         dialog.destroy()
@@ -842,11 +1032,29 @@ class DeviceScreenApp(tk.Tk):
         self.after(0, lambda: self._update_metrics(att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma, bat))
 
     def _native_raw_wave_cb(self, raw, user_data):
-        self.after(0, lambda: self.cell_raw.config(text=str(raw)))
+        self.after(0, lambda r=raw: self._update_raw_wave(r))
+
+    def _update_raw_wave(self, raw):
+        self.val_raw_eeg = raw
+        self.cell_raw.config(text=str(raw))
+        self.chart_history["chart_raw_eeg"].append(raw)
+        self._charts_dirty = True
 
     def _update_metrics(self, att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma, bat=None):
         if bat is not None and 0 < bat <= 100:
             self._set_battery_ui(bat)
+        self.val_attention = att
+        self.val_meditation = med
+        self.val_quality = sig
+        self.val_delta = delta
+        self.val_theta = theta
+        self.val_low_alpha = low_alpha
+        self.val_high_alpha = high_alpha
+        self.val_low_beta = low_beta
+        self.val_high_beta = high_beta
+        self.val_low_gamma = low_gamma
+        self.val_mid_gamma = mid_gamma
+
         self.cell_att.config(text=str(att))
         self.cell_med.config(text=str(med))
         self.cell_qua.config(text=str(sig))
@@ -858,6 +1066,19 @@ class DeviceScreenApp(tk.Tk):
         self.cell_h_bet.config(text=str(high_beta))
         self.cell_l_gam.config(text=str(low_gamma))
         self.cell_m_gam.config(text=str(mid_gamma))
+
+        self.chart_history["chart_signal_quality"].append(sig)
+        self.chart_history["chart_attention"].append(att)
+        self.chart_history["chart_meditation"].append(med)
+        self.chart_history["chart_delta"].append(delta)
+        self.chart_history["chart_theta"].append(theta)
+        self.chart_history["chart_low_alpha"].append(low_alpha)
+        self.chart_history["chart_high_alpha"].append(high_alpha)
+        self.chart_history["chart_low_beta"].append(low_beta)
+        self.chart_history["chart_high_beta"].append(high_beta)
+        self.chart_history["chart_low_gamma"].append(low_gamma)
+        self.chart_history["chart_mid_gamma"].append(mid_gamma)
+        self._charts_dirty = True
 
     def _start_disconnection(self):
         self.add_log(self.i18n.t("log_ble_disconnecting"))

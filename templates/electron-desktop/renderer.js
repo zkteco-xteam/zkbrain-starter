@@ -137,14 +137,17 @@ class TgamStreamParser {
         // Poor Signal (Quality)
         const quality = payload[idx++];
         if (cellQuality) cellQuality.textContent = quality.toString();
+        if (typeof pushChartSample === 'function') pushChartSample('chartSignalQuality', quality);
       } else if (code === 0x04) {
         // Attention (0-100)
         const att = payload[idx++];
         if (cellAttention) cellAttention.textContent = att.toString();
+        if (typeof pushChartSample === 'function') pushChartSample('chartAttention', att);
       } else if (code === 0x05) {
         // Meditation (0-100)
         const med = payload[idx++];
         if (cellMeditation) cellMeditation.textContent = med.toString();
+        if (typeof pushChartSample === 'function') pushChartSample('chartMeditation', med);
       } else if (code === 0x80) {
         // Raw wave (int16 big-endian, length 2)
         const vLen = payload[idx++];
@@ -155,8 +158,9 @@ class TgamStreamParser {
           if (cellRawEeg) cellRawEeg.textContent = signedRaw.toString();
           if (typeof elecRawBuf !== 'undefined') {
             elecRawBuf.push(signedRaw);
-            if (elecRawBuf.length > 220) elecRawBuf.shift();
+            if (elecRawBuf.length > 256) elecRawBuf.shift();
             if (typeof drawElecWave === 'function') drawElecWave();
+            if (typeof drawChartByKey === 'function') drawChartByKey('chartRawEeg');
           }
         }
       } else if (code === 0x83) {
@@ -184,6 +188,16 @@ class TgamStreamParser {
           if (cellHighBeta) cellHighBeta.textContent = highBeta.toString();
           if (cellLowGamma) cellLowGamma.textContent = lowGamma.toString();
           if (cellMidGamma) cellMidGamma.textContent = midGamma.toString();
+          if (typeof pushChartSample === 'function') {
+            pushChartSample('chartDelta', delta);
+            pushChartSample('chartTheta', theta);
+            pushChartSample('chartLowAlpha', lowAlpha);
+            pushChartSample('chartHighAlpha', highAlpha);
+            pushChartSample('chartLowBeta', lowBeta);
+            pushChartSample('chartHighBeta', highBeta);
+            pushChartSample('chartLowGamma', lowGamma);
+            pushChartSample('chartMidGamma', midGamma);
+          }
         }
       } else {
         // Multi-byte or unknown extended code
@@ -472,23 +486,174 @@ window.connectMock = function(name, mac, model = 'NRF52832') {
   }, 300);
 };
 
-// 12-metric chart filters
-const chartKeyList = [
-  'chartRawEeg', 'chartSignalQuality', 'chartAttention', 'chartMeditation',
-  'chartDelta', 'chartTheta', 'chartLowAlpha', 'chartHighAlpha',
-  'chartLowBeta', 'chartHighBeta', 'chartLowGamma', 'chartMidGamma'
+// 12-metric chart filters & synchronized Charts Page
+const CHART_METRICS = [
+  { key: 'chartRawEeg', color: '#22d3ee', maxPoints: 256, fixedMin: -2048, fixedMax: 2048 },
+  { key: 'chartSignalQuality', color: '#f97316', maxPoints: 60, fixedMin: 0, fixedMax: 200 },
+  { key: 'chartAttention', color: '#ef4444', maxPoints: 60, fixedMin: 0, fixedMax: 100 },
+  { key: 'chartMeditation', color: '#22c55e', maxPoints: 60, fixedMin: 0, fixedMax: 100 },
+  { key: 'chartDelta', color: '#3b82f6', maxPoints: 60 },
+  { key: 'chartTheta', color: '#8b5cf6', maxPoints: 60 },
+  { key: 'chartLowAlpha', color: '#14b8a6', maxPoints: 60 },
+  { key: 'chartHighAlpha', color: '#06b6d4', maxPoints: 60 },
+  { key: 'chartLowBeta', color: '#eab308', maxPoints: 60 },
+  { key: 'chartHighBeta', color: '#f59e0b', maxPoints: 60 },
+  { key: 'chartLowGamma', color: '#ec4899', maxPoints: 60 },
+  { key: 'chartMidGamma', color: '#a855f7', maxPoints: 60 }
 ];
+const chartEnabled = {};
+const metricBuffers = {};
+CHART_METRICS.forEach((m) => {
+  chartEnabled[m.key] = true;
+  metricBuffers[m.key] = [];
+});
+
+const tabConsoleBtn = document.getElementById('tabConsoleBtn');
+const tabChartsBtn = document.getElementById('tabChartsBtn');
+const consoleView = document.getElementById('consoleView');
+const chartsView = document.getElementById('chartsView');
+const chartsGrid = document.getElementById('chartsGrid');
+const chartsEmpty = document.getElementById('chartsEmpty');
+let activeTab = 'console';
+const chartCanvases = {};
+
+function pushChartSample(key, val) {
+  const buf = metricBuffers[key];
+  if (!buf) return;
+  buf.push(Number(val) || 0);
+  if (buf.length > 60) buf.shift();
+  drawChartByKey(key);
+}
+
+function drawSingleChart(meta) {
+  const entry = chartCanvases[meta.key];
+  if (!entry) return;
+  const { canvas, metaEl } = entry;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const data = meta.key === 'chartRawEeg' ? elecRawBuf : (metricBuffers[meta.key] || []);
+  const latest = data.length > 0 ? data[data.length - 1] : 0;
+  metaEl.textContent = `${t('chartsLatestLabel')}: ${latest} | ${data.length} ${t('chartsSamplesLabel')}`;
+
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.fillStyle = '#090f1d';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+  ctx.lineWidth = 1;
+  for (let g = 1; g <= 3; g++) {
+    const gy = (h / 4) * g;
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(w, gy);
+    ctx.stroke();
+  }
+
+  if (data.length < 2) return;
+
+  let minV = meta.fixedMin;
+  let maxV = meta.fixedMax;
+  if (minV === undefined || maxV === undefined) {
+    minV = 0;
+    maxV = Math.max(10, ...data);
+  }
+  const span = Math.max(1, maxV - minV);
+
+  ctx.strokeStyle = meta.color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const step = w / Math.max(1, data.length - 1);
+  for (let i = 0; i < data.length; i++) {
+    const norm = (data[i] - minV) / span;
+    const y = Math.max(6, Math.min(h - 6, h - 6 - norm * (h - 12)));
+    if (i === 0) ctx.moveTo(0, y);
+    else ctx.lineTo(i * step, y);
+  }
+  ctx.stroke();
+}
+
+function drawChartByKey(key) {
+  if (activeTab !== 'charts' || !chartEnabled[key]) return;
+  const meta = CHART_METRICS.find((m) => m.key === key);
+  if (meta) drawSingleChart(meta);
+}
+
+function rebuildChartsGrid() {
+  if (!chartsGrid || !chartsEmpty) return;
+  chartsGrid.innerHTML = '';
+  Object.keys(chartCanvases).forEach((k) => delete chartCanvases[k]);
+
+  const enabledMetrics = CHART_METRICS.filter((m) => chartEnabled[m.key]);
+  if (enabledMetrics.length === 0) {
+    chartsEmpty.style.display = 'block';
+    return;
+  }
+  chartsEmpty.style.display = 'none';
+
+  enabledMetrics.forEach((meta) => {
+    const card = document.createElement('div');
+    card.className = 'chart-card';
+
+    const head = document.createElement('div');
+    head.className = 'chart-card-head';
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'chart-card-title';
+    const dot = document.createElement('span');
+    dot.className = 'chart-color-dot';
+    dot.style.backgroundColor = meta.color;
+    const labelSpan = document.createElement('span');
+    labelSpan.textContent = t(meta.key);
+    titleEl.appendChild(dot);
+    titleEl.appendChild(labelSpan);
+
+    const metaEl = document.createElement('div');
+    metaEl.className = 'chart-card-meta';
+
+    head.appendChild(titleEl);
+    head.appendChild(metaEl);
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'chart-card-canvas';
+    canvas.width = 400;
+    canvas.height = 130;
+
+    card.appendChild(head);
+    card.appendChild(canvas);
+    chartsGrid.appendChild(card);
+
+    chartCanvases[meta.key] = { canvas, metaEl, titleEl: labelSpan };
+    drawSingleChart(meta);
+  });
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  if (tabConsoleBtn) tabConsoleBtn.classList.toggle('active', tab === 'console');
+  if (tabChartsBtn) tabChartsBtn.classList.toggle('active', tab === 'charts');
+  if (consoleView) consoleView.style.display = tab === 'console' ? 'block' : 'none';
+  if (chartsView) chartsView.style.display = tab === 'charts' ? 'block' : 'none';
+  if (tab === 'charts') rebuildChartsGrid();
+}
+
+if (tabConsoleBtn) tabConsoleBtn.addEventListener('click', () => switchTab('console'));
+if (tabChartsBtn) tabChartsBtn.addEventListener('click', () => switchTab('charts'));
+
 const chartContainer = document.getElementById('chartChipsContainer');
 const chartChipRefs = [];
-chartKeyList.forEach((key) => {
+CHART_METRICS.forEach(({ key }) => {
   const btn = document.createElement('div');
   btn.className = 'chart-chip-btn active';
   btn.textContent = `✓ ${t(key)}`;
   btn.onclick = () => {
     btn.classList.toggle('active');
     const on = btn.classList.contains('active');
+    chartEnabled[key] = on;
     btn.textContent = `${on ? '✓ ' : ''}${t(key)}`;
     addLog(t('logChartToggle', { name: t(key), state: on ? t('stateOn') : t('stateOff') }));
+    if (activeTab === 'charts') rebuildChartsGrid();
   };
   chartContainer.appendChild(btn);
   chartChipRefs.push({ btn, key });
@@ -679,6 +844,13 @@ function refreshDynamicUi() {
   chartChipRefs.forEach(({ btn, key }) => {
     const on = btn.classList.contains('active');
     btn.textContent = `${on ? '✓ ' : ''}${t(key)}`;
+  });
+  CHART_METRICS.forEach((m) => {
+    const entry = chartCanvases[m.key];
+    if (entry) {
+      entry.titleEl.textContent = t(m.key);
+      drawSingleChart(m);
+    }
   });
 }
 

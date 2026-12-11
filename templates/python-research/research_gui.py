@@ -5,6 +5,7 @@ import time
 import ctypes
 import asyncio
 import threading
+from collections import deque
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -86,6 +87,22 @@ def make_xmw_packet(op_code: int) -> bytearray:
     return pkt
 
 
+CHART_METRIC_SPECS = [
+    ("raw_eeg", "原始脑电", "Raw EEG", "#EF4444"),
+    ("signal_quality", "信号质量", "Signal Quality", "#F59E0B"),
+    ("attention", "专注度", "Attention", "#2563EB"),
+    ("meditation", "放松度", "Meditation", "#16A34A"),
+    ("delta", "Delta", "Delta", "#0891B2"),
+    ("theta", "Theta", "Theta", "#0D9488"),
+    ("low_alpha", "Low Alpha", "Low Alpha", "#6366F1"),
+    ("high_alpha", "High Alpha", "High Alpha", "#8B5CF6"),
+    ("low_beta", "Low Beta", "Low Beta", "#EC4899"),
+    ("high_beta", "High Beta", "High Beta", "#E11D48"),
+    ("low_gamma", "Low Gamma", "Low Gamma", "#D97706"),
+    ("mid_gamma", "Middle Gamma", "Middle Gamma", "#65A30D"),
+]
+
+
 class ResearchGuiApp(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -134,6 +151,14 @@ class ResearchGuiApp(tk.Tk):
         self._c_raw_cb = None
         self.recorded_events = []
         self._metric_label_specs = []
+        self._chart_checkbox_specs = []
+
+        # Charts & Waveform View state
+        self.active_view = "console"
+        self.chart_vars = {k: tk.BooleanVar(value=True) for k, *_ in CHART_METRIC_SPECS}
+        self.chart_history = {k: deque(maxlen=150) for k, *_ in CHART_METRIC_SPECS}
+        self.chart_widgets = {}
+        self._charts_dirty = False
 
         self._start_async_worker()
         self._build_ui()
@@ -142,6 +167,7 @@ class ResearchGuiApp(tk.Tk):
             "[系统] ZKBrain Python 科研工作站已就绪（Bleak + 原生 DLL 解析内核）",
             "[System] ZKBrain Python Research Workstation initialized with Bleak & Native DLL Parser"
         ))
+        self.after(150, self._refresh_charts_loop)
 
     def _start_async_worker(self):
         """Starts dedicated asyncio background loop for non-blocking BLE operations."""
@@ -173,18 +199,41 @@ class ResearchGuiApp(tk.Tk):
         self.lbl_auth = tk.Label(top_bar, text="", bg="#dcfce7", fg="#16a34a", font=("Segoe UI", 9, "bold"), padx=6, pady=2)
         self.lbl_auth.pack(side="right", padx=4)
 
+        # View Switcher Bar (Console / Charts)
+        nav_bar = tk.Frame(self, bg="#e2e8f0", padx=4, pady=4)
+        nav_bar.pack(fill="x", padx=16, pady=(0, 6))
+        self.btn_tab_console = tk.Button(
+            nav_bar, text="", font=("Segoe UI", 9, "bold"),
+            relief="flat", padx=16, pady=4, cursor="hand2",
+            command=lambda: self._switch_view("console")
+        )
+        self.btn_tab_console.pack(side="left", padx=(0, 4))
+        self.btn_tab_charts = tk.Button(
+            nav_bar, text="", font=("Segoe UI", 9, "bold"),
+            relief="flat", padx=16, pady=4, cursor="hand2",
+            command=lambda: self._switch_view("charts")
+        )
+        self.btn_tab_charts.pack(side="left")
+
         # Main scrollable canvas
         canvas = tk.Canvas(self, bg="#f1f5f9", highlightthickness=0)
         scrollbar = ttk.Scrollbar(self, orient="vertical", command=canvas.yview)
         scroll_frame = tk.Frame(canvas, bg="#f1f5f9")
         scroll_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
-        canvas.create_window((0, 0), window=scroll_frame, anchor="nw")
+        canvas.create_window((0, 0), window=scroll_frame, anchor="nw", width=920)
         canvas.configure(yscrollcommand=scrollbar.set)
         canvas.pack(side="left", fill="both", expand=True, padx=16)
         scrollbar.pack(side="right", fill="y")
+        self._main_canvas = canvas
+
+        self.console_container = tk.Frame(scroll_frame, bg="#f1f5f9")
+        self.console_container.pack(fill="x")
+
+        self.charts_container = tk.Frame(scroll_frame, bg="#f1f5f9")
+        self._build_charts_view()
 
         # 1. Status Card
-        status_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
+        status_card = tk.Frame(self.console_container, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
         status_card.pack(fill="x", pady=6)
 
         st_row = tk.Frame(status_card, bg="white")
@@ -203,7 +252,7 @@ class ResearchGuiApp(tk.Tk):
         self.btn_conn.pack(fill="x", pady=(8, 0))
 
         # 2. 6-Axis MEMS Attitude Card
-        mems_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
+        mems_card = tk.Frame(self.console_container, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
         mems_card.pack(fill="x", pady=6)
         self.lbl_mems_title = tk.Label(mems_card, text="", font=("Segoe UI", 10, "bold"), bg="white", fg="#1e293b")
         self.lbl_mems_title.pack(anchor="w")
@@ -213,7 +262,7 @@ class ResearchGuiApp(tk.Tk):
         self.lbl_mems2.pack(anchor="w")
 
         # 3. 4x3 Spectrum Metrics Table (DeviceShowTable)
-        table_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
+        table_card = tk.Frame(self.console_container, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
         table_card.pack(fill="x", pady=6)
         self.lbl_table_title = tk.Label(table_card, text="", font=("Segoe UI", 11, "bold"), bg="white", fg="#1e293b")
         self.lbl_table_title.pack(anchor="w")
@@ -247,7 +296,7 @@ class ResearchGuiApp(tk.Tk):
             grid_frame.columnconfigure(col, weight=1)
 
         # 4. Research Export Toolbox
-        export_card = tk.Frame(scroll_frame, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
+        export_card = tk.Frame(self.console_container, bg="white", padx=14, pady=12, highlightthickness=1, highlightbackground="#e2e8f0")
         export_card.pack(fill="x", pady=6)
         self.lbl_export_title = tk.Label(export_card, text="", font=("Segoe UI", 10, "bold"), bg="white", fg="#1e293b")
         self.lbl_export_title.pack(anchor="w", pady=(0, 6))
@@ -262,7 +311,7 @@ class ResearchGuiApp(tk.Tk):
         self.btn_plot_psd.pack(side="left", padx=4)
 
         # 5. Terminal Monitor
-        term_card = tk.Frame(scroll_frame, bg="#0f172a", padx=12, pady=10)
+        term_card = tk.Frame(self.console_container, bg="#0f172a", padx=12, pady=10)
         term_card.pack(fill="x", pady=6)
         t_top = tk.Frame(term_card, bg="#0f172a")
         t_top.pack(fill="x")
@@ -355,6 +404,163 @@ class ResearchGuiApp(tk.Tk):
             "Algorithm Pipeline & Hardware Monitor:"
         ))
         self.btn_clear.config(text=t("清空", "Clear"))
+
+        # View tabs & Charts Page
+        self.btn_tab_console.config(text=t("控制台", "Console"))
+        self.btn_tab_charts.config(text=t("实时波形图表", "Charts"))
+        self._update_nav_buttons()
+        self.lbl_chart_settings_title.config(text=t("图表显示设置 (12 项实时指标)", "Chart Display Settings (12 Live Metrics)"))
+        self.lbl_charts_empty.config(text=t(
+            "未选择任何指标，请在上方勾选至少一项以绘制实时波形。",
+            "No metrics selected. Check at least one metric above to plot live curves."
+        ))
+        for cb, zh_label, en_label in self._chart_checkbox_specs:
+            cb.config(text=t(zh_label, en_label))
+        if self.active_view == "charts":
+            self._redraw_charts()
+
+    def _update_nav_buttons(self):
+        if self.active_view == "console":
+            self.btn_tab_console.config(bg="#2563eb", fg="white")
+            self.btn_tab_charts.config(bg="#e2e8f0", fg="#334155")
+        else:
+            self.btn_tab_console.config(bg="#e2e8f0", fg="#334155")
+            self.btn_tab_charts.config(bg="#2563eb", fg="white")
+
+    def _switch_view(self, view: str):
+        if view == self.active_view:
+            return
+        self.active_view = view
+        self._update_nav_buttons()
+        if view == "console":
+            self.charts_container.pack_forget()
+            self.console_container.pack(fill="x")
+        else:
+            self.console_container.pack_forget()
+            self.charts_container.pack(fill="x")
+            self._redraw_charts()
+        if hasattr(self, "_main_canvas"):
+            self._main_canvas.yview_moveto(0)
+
+    def _build_charts_view(self):
+        settings_card = tk.Frame(
+            self.charts_container, bg="white", padx=14, pady=12,
+            highlightthickness=1, highlightbackground="#e2e8f0"
+        )
+        settings_card.pack(fill="x", pady=6)
+        self.lbl_chart_settings_title = tk.Label(
+            settings_card, text="", font=("Segoe UI", 10, "bold"), bg="white", fg="#1e293b"
+        )
+        self.lbl_chart_settings_title.pack(anchor="w", pady=(0, 8))
+
+        cb_grid = tk.Frame(settings_card, bg="white")
+        cb_grid.pack(fill="x")
+        for idx, (key, zh_label, en_label, _color) in enumerate(CHART_METRIC_SPECS):
+            cb = tk.Checkbutton(
+                cb_grid, text="", variable=self.chart_vars[key],
+                font=("Segoe UI", 9), bg="white", activebackground="white",
+                command=self._on_chart_toggle
+            )
+            cb.grid(row=idx // 4, column=idx % 4, sticky="w", padx=8, pady=3)
+            self._chart_checkbox_specs.append((cb, zh_label, en_label))
+        for col in range(4):
+            cb_grid.columnconfigure(col, weight=1)
+
+        self.lbl_charts_empty = tk.Label(
+            self.charts_container, text="", font=("Segoe UI", 10),
+            fg="#64748b", bg="white", padx=16, pady=24,
+            highlightthickness=1, highlightbackground="#e2e8f0"
+        )
+        self.charts_list_frame = tk.Frame(self.charts_container, bg="#f1f5f9")
+        self.charts_list_frame.pack(fill="x")
+        self._rebuild_charts_cards()
+
+    def _on_chart_toggle(self):
+        self._rebuild_charts_cards()
+        if self.active_view == "charts":
+            self._redraw_charts()
+
+    def _rebuild_charts_cards(self):
+        for w in self.charts_list_frame.winfo_children():
+            w.destroy()
+        self.chart_widgets.clear()
+
+        enabled_specs = [spec for spec in CHART_METRIC_SPECS if self.chart_vars[spec[0]].get()]
+        if not enabled_specs:
+            self.lbl_charts_empty.pack(fill="x", pady=6)
+            return
+
+        self.lbl_charts_empty.pack_forget()
+        for key, zh_label, en_label, color in enabled_specs:
+            card = tk.Frame(
+                self.charts_list_frame, bg="white", padx=14, pady=10,
+                highlightthickness=1, highlightbackground="#e2e8f0"
+            )
+            card.pack(fill="x", pady=5)
+
+            top = tk.Frame(card, bg="white")
+            top.pack(fill="x", pady=(0, 6))
+            dot = tk.Canvas(top, width=10, height=10, bg="white", highlightthickness=0)
+            dot.pack(side="left", padx=(0, 6))
+            dot.create_oval(1, 1, 9, 9, fill=color, outline="")
+
+            title_lbl = tk.Label(top, text=t(zh_label, en_label), font=("Segoe UI", 10, "bold"), bg="white", fg="#1e293b")
+            title_lbl.pack(side="left")
+
+            stats_lbl = tk.Label(top, text=t("等待实时数据流...", "Waiting for live stream..."), font=("Courier", 9), bg="white", fg="#64748b")
+            stats_lbl.pack(side="right")
+
+            cnv = tk.Canvas(card, width=860, height=110, bg="#f8fafc", highlightthickness=1, highlightbackground="#e2e8f0")
+            cnv.pack(fill="x")
+            self.chart_widgets[key] = (title_lbl, stats_lbl, cnv, zh_label, en_label, color)
+
+    def _redraw_charts(self):
+        for key, (title_lbl, stats_lbl, cnv, zh_label, en_label, color) in self.chart_widgets.items():
+            title_lbl.config(text=t(zh_label, en_label))
+            cnv.delete("all")
+            w = cnv.winfo_width()
+            if w < 100:
+                w = 860
+            h = 110
+            pad_x, pad_y = 8, 10
+
+            for frac in (0.25, 0.5, 0.75):
+                gy = int(h * frac)
+                cnv.create_line(0, gy, w, gy, fill="#e2e8f0", dash=(3, 3))
+
+            pts = list(self.chart_history.get(key, ()))
+            if not pts:
+                msg = t("等待实时数据流...", "Waiting for live stream...")
+                stats_lbl.config(text=msg)
+                cnv.create_text(w // 2, h // 2, text=msg, fill="#94a3b8", font=("Segoe UI", 9))
+                continue
+
+            min_v, max_v, latest_v = min(pts), max(pts), pts[-1]
+            stats_lbl.config(text=t(
+                f"当前: {latest_v} | 最小: {min_v} | 最大: {max_v}",
+                f"Latest: {latest_v} | Min: {min_v} | Max: {max_v}"
+            ))
+
+            span = (max_v - min_v) if max_v != min_v else 1.0
+            n = len(pts)
+            if n == 1:
+                cnv.create_oval(w // 2 - 3, h // 2 - 3, w // 2 + 3, h // 2 + 3, fill=color, outline="")
+                continue
+
+            coords = []
+            usable_w = max(1, w - 2 * pad_x)
+            usable_h = max(1, h - 2 * pad_y)
+            for idx, val in enumerate(pts):
+                x = pad_x + (idx / (n - 1)) * usable_w
+                y = h - pad_y - ((val - min_v) / span) * usable_h
+                coords.extend((x, y))
+            cnv.create_line(*coords, fill=color, width=2, smooth=False)
+
+    def _refresh_charts_loop(self):
+        if self.active_view == "charts" and self._charts_dirty:
+            self._charts_dirty = False
+            self._redraw_charts()
+        self.after(150, self._refresh_charts_loop)
 
     def _update_mems_labels(self):
         self.lbl_mems1.config(text=t(
@@ -714,7 +920,12 @@ class ResearchGuiApp(tk.Tk):
         self.after(0, lambda: self._update_metrics(att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma, bat))
 
     def _native_raw_wave_cb(self, raw, user_data):
-        self.after(0, lambda: self.raw_eeg.set(raw))
+        self.after(0, lambda r=raw: self._update_raw_wave(r))
+
+    def _update_raw_wave(self, raw):
+        self.raw_eeg.set(raw)
+        self.chart_history["raw_eeg"].append(raw)
+        self._charts_dirty = True
 
     def _update_metrics(self, att, med, sig, delta, theta, low_alpha, high_alpha, low_beta, high_beta, low_gamma, mid_gamma, bat=None):
         if bat is not None and 0 <= bat <= 100 and bat > 0:
@@ -730,6 +941,19 @@ class ResearchGuiApp(tk.Tk):
         self.high_beta.set(high_beta)
         self.low_gamma.set(low_gamma)
         self.mid_gamma.set(mid_gamma)
+
+        self.chart_history["signal_quality"].append(sig)
+        self.chart_history["attention"].append(att)
+        self.chart_history["meditation"].append(med)
+        self.chart_history["delta"].append(delta)
+        self.chart_history["theta"].append(theta)
+        self.chart_history["low_alpha"].append(low_alpha)
+        self.chart_history["high_alpha"].append(high_alpha)
+        self.chart_history["low_beta"].append(low_beta)
+        self.chart_history["high_beta"].append(high_beta)
+        self.chart_history["low_gamma"].append(low_gamma)
+        self.chart_history["mid_gamma"].append(mid_gamma)
+        self._charts_dirty = True
 
     def _start_disconnection(self):
         self._append_log(t("[BLE] 正在断开设备连接...", "[BLE] Disconnecting from device..."))
