@@ -246,12 +246,6 @@ class DeviceScreenApp(tk.Tk):
         )
         title_lbl.pack(side="left")
 
-        auth_badge = self._register_i18n(
-            tk.Label(header_frame, text="", font=("Segoe UI", 9, "bold"), bg="#DCFCE7", fg="#16A34A", padx=8, pady=4, relief="solid", bd=1),
-            "badge_auth"
-        )
-        auth_badge.pack(side="right", padx=(6, 0))
-
         dfu_btn = self._register_i18n(
             tk.Button(header_frame, text="", font=("Segoe UI", 9), bg="#475569", fg="white", padx=10, pady=3, relief="flat", cursor="hand2", command=self._on_dfu),
             "btn_dfu"

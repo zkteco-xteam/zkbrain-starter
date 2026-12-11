@@ -196,9 +196,6 @@ class ResearchGuiApp(tk.Tk):
         self.btn_search = tk.Button(top_bar, text="", bg="#2563eb", fg="white", font=("Segoe UI", 9, "bold"), relief="flat", padx=10, command=self._show_scan_dialog)
         self.btn_search.pack(side="right", padx=4)
 
-        self.lbl_auth = tk.Label(top_bar, text="", bg="#dcfce7", fg="#16a34a", font=("Segoe UI", 9, "bold"), padx=6, pady=2)
-        self.lbl_auth.pack(side="right", padx=4)
-
         # View Switcher Bar (Console / Charts)
         nav_bar = tk.Frame(self, bg="#e2e8f0", padx=4, pady=4)
         nav_bar.pack(fill="x", padx=16, pady=(0, 6))
@@ -355,7 +352,6 @@ class ResearchGuiApp(tk.Tk):
         self.btn_lang.config(text=switch_button_label())
         self.btn_dfu.config(text=t("固件 OTA", "DFU OTA"))
         self.btn_search.config(text=t("搜索 BLE", "Search BLE"))
-        self.lbl_auth.config(text=t("已授权", "Authorized"))
 
         # Connection status & button
         if self.conn_state == "connected":

@@ -145,7 +145,6 @@ namespace ZKBrain.Unity
             {
                 ZKBrainI18n.Toggle();
             }
-            GUILayout.Label($"<color=#16a34a><b>{ZKBrainI18n.T("✓ 已授权", "✓ SN Ready")}</b></color>");
             GUILayout.EndHorizontal();
 
             GUILayout.Space(6);

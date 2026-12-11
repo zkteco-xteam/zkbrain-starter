@@ -358,14 +358,6 @@ struct Index {
                   .borderRadius(6)
                   .padding({ left: 8, right: 8, top: 6, bottom: 6 })
                   .onClick(() => { router.pushUrl({ url: 'pages/CloudPage' }); })
-                Text(t(this.lang, '已授权', 'Authorized'))
-                  .fontSize(10)
-                  .fontWeight(FontWeight.Bold)
-                  .fontColor('#16A34A')
-                  .backgroundColor('#DCFCE7')
-                  .border({ width: 1, color: '#86EFAC' })
-                  .borderRadius(4)
-                  .padding({ left: 6, right: 6, top: 4, bottom: 4 })
               }
             }
             .width('100%')
