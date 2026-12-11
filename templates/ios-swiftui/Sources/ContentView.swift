@@ -109,19 +109,32 @@ class BrainMonitorViewModel: ObservableObject {
         ZKBrainManager.shared.sendConfigCommand(config: [key: value])
     }
 
+    private func makeKotlinByteArray(_ bytes: [UInt8]) -> KotlinByteArray {
+        let kBytes = KotlinByteArray(size: Int32(bytes.count))
+        for (i, b) in bytes.enumerated() {
+            kBytes.set(index: Int32(i), value: Int8(bitPattern: b))
+        }
+        return kBytes
+    }
+
+    private func buildXmw20Frame(opCode: UInt8) -> KotlinByteArray {
+        var packet = [UInt8](repeating: 0, count: 20)
+        packet[0] = 0x77
+        packet[1] = 0x01
+        packet[2] = opCode
+        let sum = (0x01 + Int(opCode)) & 0xFF
+        packet[19] = UInt8(sum ^ 0xFF)
+        return makeKotlinByteArray(packet)
+    }
+
     func sendXmwCommand(opCode: UInt8, desc: String) {
         guard let dev = ZKBrainManager.shared.connectedDevice.value,
               connectionStatus == "CONNECTED" || connectionStatus == "READY" else {
             addLog("[TX >> XMW Simulated] \(desc) (0x\(String(format: "%02X", opCode)))")
             return
         }
-        let bytes: [UInt8] = [0x02, opCode]
         addLog("[TX >> XMW] \(desc) (0x\(String(format: "%02X", opCode)))")
-        let kBytes = KotlinByteArray(size: Int32(bytes.count))
-        for (i, b) in bytes.enumerated() {
-            kBytes.set(index: Int32(i), value: Int8(bitPattern: b))
-        }
-        ZKBrainManager.shared.writeCommand(address: dev.address, command: kBytes)
+        ZKBrainManager.shared.writeCommand(address: dev.address, command: buildXmw20Frame(opCode: opCode))
     }
 
     func sendCommand(_ cmd: String) {
@@ -144,28 +157,31 @@ class BrainMonitorViewModel: ObservableObject {
     }
 
     func sendIgnitionBytes() {
+        guard let dev = ZKBrainManager.shared.connectedDevice.value,
+              connectionStatus == "CONNECTED" || connectionStatus == "READY" else {
+            addLog("[TX >> XMW Simulated] Standard 20-byte ignition: 0x15 (Raw) + 0x17 (Band)")
+            return
+        }
         addLog("[TX >> XMW] Standard 20-byte ignition sent: 0x15 (Raw) + 0x17 (Band)")
-        guard let dev = ZKBrainManager.shared.connectedDevice.value, connectionStatus == "CONNECTED" || connectionStatus == "READY" else { return }
-        // OpCode 0x15 Raw On (20 bytes) & 0x17 Band On (20 bytes) with standard checksums
-        let rawBytes: [UInt8] = [
-            0x77, 0x01, 0x15, 0x00, 0x00, 0x00, 0x00, 0x00,
-            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE9
-        ]
-        let bandBytes: [UInt8] = [
-            0x77, 0x01, 0x17, 0x00, 0x00, 0x00, 0x00, 0x00,
-            0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xE7
-        ]
-        let kRaw = KotlinByteArray(size: Int32(rawBytes.count))
-        for (i, b) in rawBytes.enumerated() {
-            kRaw.set(index: Int32(i), value: Int8(bitPattern: b))
+        let address = dev.address
+        ZKBrainManager.shared.writeCommand(address: address, command: buildXmw20Frame(opCode: 0x15))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            ZKBrainManager.shared.writeCommand(address: address, command: self.buildXmw20Frame(opCode: 0x17))
         }
-        ZKBrainManager.shared.writeCommand(address: dev.address, command: kRaw)
+    }
 
-        let kBand = KotlinByteArray(size: Int32(bandBytes.count))
-        for (i, b) in bandBytes.enumerated() {
-            kBand.set(index: Int32(i), value: Int8(bitPattern: b))
+    func sendStopBytes() {
+        guard let dev = ZKBrainManager.shared.connectedDevice.value,
+              connectionStatus == "CONNECTED" || connectionStatus == "READY" else {
+            addLog("[TX >> XMW Simulated] Standard 20-byte stop: 0x16 (Raw Off) + 0x18 (Band Off)")
+            return
         }
-        ZKBrainManager.shared.writeCommand(address: dev.address, command: kBand)
+        addLog("[TX >> XMW] Standard 20-byte stop sent: 0x16 (Raw Off) + 0x18 (Band Off)")
+        let address = dev.address
+        ZKBrainManager.shared.writeCommand(address: address, command: buildXmw20Frame(opCode: 0x16))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            ZKBrainManager.shared.writeCommand(address: address, command: self.buildXmw20Frame(opCode: 0x18))
+        }
     }
 
     func toggleScan() {
@@ -705,7 +721,7 @@ struct NeuroSkyConsoleCard: View {
                     vm.sendIgnitionBytes()
                 }
                 ActionBtn(label: i18n.t("🛑 停止 (0x16/18)", "🛑 Stop (0x16/18)"), color: .red) {
-                    vm.sendXmwCommand(opCode: 0x16, desc: "Stop Transmission")
+                    vm.sendStopBytes()
                 }
                 ActionBtn(label: i18n.t("50Hz 陷波 (0x1B)", "50Hz Notch (0x1B)"), color: .gray) {
                     vm.sendXmwCommand(opCode: 0x1B, desc: "Notch Filter 50Hz")
