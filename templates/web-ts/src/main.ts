@@ -302,6 +302,11 @@ topDfuBtn.addEventListener('click', () => {
 // Scan & connect logic (W3C Web Bluetooth)
 async function triggerConnect() {
   if (isConnected) {
+    try {
+      await sdk.disconnect();
+    } catch {
+      // ignore disconnect errors
+    }
     isConnected = false;
     statusDot.classList.remove('connected');
     statusText.classList.remove('connected');
@@ -341,15 +346,21 @@ topSearchBtn.addEventListener('click', triggerConnect);
 // Section 5: NeuroSky / MindWave 20-Byte Protocol Console
 document.getElementById('btnIgnition')!.addEventListener('click', () => {
   addLog(t('logXmwIgnition'));
+  sdk.enableRawWave(true).catch(() => {});
+  setTimeout(() => { sdk.enableBandPower(true).catch(() => {}); }, 120);
 });
 document.getElementById('btnStopXmw')!.addEventListener('click', () => {
   addLog(t('logXmwStop'));
+  sdk.enableRawWave(false).catch(() => {});
+  setTimeout(() => { sdk.enableBandPower(false).catch(() => {}); }, 120);
 });
 document.getElementById('btn50Hz')!.addEventListener('click', () => {
   addLog(t('logXmw50Hz'));
+  sdk.setNotchFilter(50).catch(() => {});
 });
 document.getElementById('btn60Hz')!.addEventListener('click', () => {
   addLog(t('logXmw60Hz'));
+  sdk.setNotchFilter(60).catch(() => {});
 });
 // Section 6: ZKBrain Native Device Official Console
 document.getElementById('btnEegOn')!.addEventListener('click', () => {
@@ -499,6 +510,16 @@ sdk.on('commandResponse', (txt: string) => {
 });
 
 // SDK Real-time EEG Data Listener
+sdk.on('connectionStateChange', (state: string) => {
+  if (state === 'DISCONNECTED' && isConnected) {
+    isConnected = false;
+    statusDot.classList.remove('connected');
+    statusText.classList.remove('connected');
+    mainConnectBtn.classList.remove('connected');
+    refreshDynamicUi();
+  }
+});
+
 sdk.on('brainData', (eeg: any) => {
   recorder.pushBrainData(eeg);
   if (typeof eeg.batteryCapacity === 'number' && eeg.batteryCapacity > 0) {
