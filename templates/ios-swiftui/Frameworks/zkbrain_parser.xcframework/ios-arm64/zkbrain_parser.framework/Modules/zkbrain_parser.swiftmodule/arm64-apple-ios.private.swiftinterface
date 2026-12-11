@@ -459,6 +459,8 @@ extension zkbrain_parser.BrainscapeEnterpriseApiClient {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func getSession(sessionId: Swift.String) async throws -> zkbrain_parser.SessionDetailResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.UserBaselineResponseData?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func getUserBaseline(baselineId: Swift.Int64) async throws -> zkbrain_parser.UserBaselineResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func getUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.UserBaselineResponseData]
@@ -516,6 +518,8 @@ extension zkbrain_parser.BrainscapeApiClient {
   public func getSession(sessionId: Swift.String, isRetry: Swift.Bool) async throws -> zkbrain_parser.SessionDetailResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func getSessionsByUserId(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.SessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.UserBaselineResponseData?
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func getUserBaseline(baselineId: Swift.Int64) async throws -> zkbrain_parser.UserBaselineResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
@@ -823,8 +827,13 @@ extension zkbrain_parser.ZKBrainCloudRecordManager {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func cancelRecording() async throws
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func deletePendingBaseline(baselineId: Swift.String) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func deletePendingSession(sessionId: Swift.String, deleteLocalFile: Swift.Bool) async throws
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchBaselineDetail(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.UserBaselineResponseData?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  @available(*, deprecated, message: "Legacy query-by-ID API has been replaced by fetchBaselineDetail(userId, deviceModel, sdkVersion) per API spec 5.2.4")
   public func fetchBaselineDetail(baselineId: Swift.Int64) async throws -> zkbrain_parser.UserBaselineResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func fetchCurrentDeviceSessionHistory(page: Swift.Int32, pageSize: Swift.Int32, status: zkbrain_parser.KotlinInt?) async throws -> zkbrain_parser.PaginatedSessionResponseData
@@ -839,7 +848,7 @@ extension zkbrain_parser.ZKBrainCloudRecordManager {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func fetchSessionDetail(sessionId: Swift.String) async throws -> zkbrain_parser.SessionDetailResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
-  public func fetchSessionHistory(page: Swift.Int32, pageSize: Swift.Int32, snFilter: Swift.String?, status: zkbrain_parser.KotlinInt?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkbrain_parser.PaginatedSessionResponseData
+  public func fetchSessionHistory(page: Swift.Int32, pageSize: Swift.Int32, snFilter: Swift.String?, status: zkbrain_parser.KotlinInt?, startTime: Swift.String?, endTime: Swift.String?, keyword: Swift.String?) async throws -> zkbrain_parser.PaginatedSessionResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func fetchUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkbrain_parser.UserBaselineResponseData]
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
@@ -849,9 +858,13 @@ extension zkbrain_parser.ZKBrainCloudRecordManager {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func finishRecordingAndUpload(autoUpload: Swift.Bool, startProcess: Swift.Bool, pollResult: Swift.Bool, language: Swift.String, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, skipQualityCheck: Swift.Bool, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?, onPollProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.CloudRecordExecutionResult
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
-  public func doInitBaseline(userId: Swift.String, fileName: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.BaselinePresignResponseData
+  public func hasCloudBaseline(userId: Swift.String, deviceModel: Swift.String?, sdkVersion: Swift.String?) async throws -> zkbrain_parser.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String, fileName: Swift.String) async throws -> zkbrain_parser.BaselinePresignResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func doInitCloudSession(userId: Swift.String, fileName: Swift.String, fileSignature: Swift.String?, sn: Swift.String?) async throws -> zkbrain_parser.InitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listPendingBaselines() async throws -> [zkbrain_parser.PendingCloudBaseline]
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func listPendingSessions() async throws -> [zkbrain_parser.PendingCloudSession]
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
@@ -863,6 +876,10 @@ extension zkbrain_parser.ZKBrainCloudRecordManager {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func resetRecording() async throws
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func retryUploadLastBaseline(userId: Swift.String, deviceModel: Swift.String?, sdkVersion: Swift.String, pollUntilEnabled: Swift.Bool, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws -> zkbrain_parser.CloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func retryUploadPendingBaseline(baselineId: Swift.String, pollUntilEnabled: Swift.Bool, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?) async throws -> zkbrain_parser.CloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func retryUploadPendingSession(sessionId: Swift.String, language: Swift.String, pollResult: Swift.Bool, pollIntervalMs: Swift.Int64, pollMaxWaitMs: Swift.Int64, onUploadProgress: ((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> Swift.Void)?, onPollProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt) -> Swift.Void)?) async throws -> zkbrain_parser.CloudRecordExecutionResult
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func startBaselineRecording(userId: Swift.String, sn: Swift.String?, deviceModel: Swift.String?, sdkVersion: Swift.String, fileName: Swift.String, qualityConfig: zkbrain_parser.RecordQualityConfig?, requireDeviceConnected: Swift.Bool, forceRestart: Swift.Bool) async throws -> zkbrain_parser.InitSessionResponseData
@@ -872,6 +889,8 @@ extension zkbrain_parser.ZKBrainCloudRecordManager {
   public func startRecording(params: zkbrain_parser.CloudRecordStartParams) async throws -> zkbrain_parser.InitSessionResponseData
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func submitBaseline(userId: Swift.String, fileKey: Swift.String?, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkbrain_parser.BaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncAllPendingBaselines(pollUntilEnabled: Swift.Bool, onItemProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt, Swift.String) -> Swift.Void)?) async throws -> [Any]
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
   public func syncAllPendingSessions(language: Swift.String, pollResult: Swift.Bool, onItemProgress: ((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt, Swift.String) -> Swift.Void)?) async throws -> [Any]
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
@@ -891,7 +910,7 @@ extension zkbrain_parser.ZKBrainDataPipeline {
 }
 extension zkbrain_parser.ZKBrainMiniZip.Companion {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
-  public func packSessionFolder(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, filesToPack: [Swift.String], compress: Swift.Bool) async throws -> zkbrain_parser.KotlinByteArray
+  public func packSessionFolder(sessionFolder: zkbrain_parser.Korlibs_io_vfsVfsFile, filesToPack: [Swift.String], compress: Swift.Bool, minSizeBytes: Swift.Int32, maxSizeBytes: Swift.Int32) async throws -> zkbrain_parser.KotlinByteArray
 }
 extension zkbrain_parser.ZKBrainRecordPacker {
   @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)

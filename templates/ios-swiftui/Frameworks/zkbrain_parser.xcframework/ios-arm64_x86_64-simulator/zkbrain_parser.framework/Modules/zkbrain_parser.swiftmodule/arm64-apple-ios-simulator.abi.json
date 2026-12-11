@@ -43688,6 +43688,63 @@
           {
             "kind": "Function",
             "name": "getUserBaseline",
+            "printedName": "getUserBaseline(userId:deviceModel:sdkVersion:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "zkbrain_parser.UserBaselineResponseData?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UserBaselineResponseData",
+                    "printedName": "zkbrain_parser.UserBaselineResponseData",
+                    "usr": "c:objc(cs)Zkbrain_parserUserBaselineResponseData"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So43Zkbrain_parserBrainscapeEnterpriseApiClientC08zkbrain_B0E15getUserBaseline6userId11deviceModel10sdkVersionSo0a1_biJ12ResponseDataCSgSS_S2StYaKF",
+            "mangledName": "$sSo43Zkbrain_parserBrainscapeEnterpriseApiClientC08zkbrain_B0E15getUserBaseline6userId11deviceModel10sdkVersionSo0a1_biJ12ResponseDataCSgSS_S2StYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getUserBaseline",
             "printedName": "getUserBaseline(baselineId:)",
             "children": [
               {
@@ -45120,6 +45177,63 @@
             "declKind": "Func",
             "usr": "s:So33Zkbrain_parserBrainscapeApiClientC08zkbrain_B0E19getSessionsByUserId04userK05limit6offsetSaySo0a1_B25SessionDetailResponseDataCGSS_s5Int32VALtYaKF",
             "mangledName": "$sSo33Zkbrain_parserBrainscapeApiClientC08zkbrain_B0E19getSessionsByUserId04userK05limit6offsetSaySo0a1_B25SessionDetailResponseDataCGSS_s5Int32VALtYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "getUserBaseline",
+            "printedName": "getUserBaseline(userId:deviceModel:sdkVersion:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "zkbrain_parser.UserBaselineResponseData?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UserBaselineResponseData",
+                    "printedName": "zkbrain_parser.UserBaselineResponseData",
+                    "usr": "c:objc(cs)Zkbrain_parserUserBaselineResponseData"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So33Zkbrain_parserBrainscapeApiClientC08zkbrain_B0E15getUserBaseline6userId11deviceModel10sdkVersionSo0a1_bhI12ResponseDataCSgSS_S2StYaKF",
+            "mangledName": "$sSo33Zkbrain_parserBrainscapeApiClientC08zkbrain_B0E15getUserBaseline6userId11deviceModel10sdkVersionSo0a1_bhI12ResponseDataCSgSS_S2StYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
@@ -52468,6 +52582,42 @@
           },
           {
             "kind": "Function",
+            "name": "deletePendingBaseline",
+            "printedName": "deletePendingBaseline(baselineId:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Void",
+                "printedName": "()"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E21deletePendingBaseline10baselineIdySS_tYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E21deletePendingBaseline10baselineIdySS_tYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "deletePendingSession",
             "printedName": "deletePendingSession(sessionId:deleteLocalFile:)",
             "children": [
@@ -52511,6 +52661,63 @@
           {
             "kind": "Function",
             "name": "fetchBaselineDetail",
+            "printedName": "fetchBaselineDetail(userId:deviceModel:sdkVersion:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "zkbrain_parser.UserBaselineResponseData?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "UserBaselineResponseData",
+                    "printedName": "zkbrain_parser.UserBaselineResponseData",
+                    "usr": "c:objc(cs)Zkbrain_parserUserBaselineResponseData"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchBaselineDetail6userId11deviceModel10sdkVersionSo0a1_b4UserI12ResponseDataCSgSS_S2StYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchBaselineDetail6userId11deviceModel10sdkVersionSo0a1_b4UserI12ResponseDataCSgSS_S2StYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "fetchBaselineDetail",
             "printedName": "fetchBaselineDetail(baselineId:)",
             "children": [
               {
@@ -52530,12 +52737,14 @@
             "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchBaselineDetail10baselineIdSo0a1_b4UserI12ResponseDataCs5Int64V_tYaKF",
             "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchBaselineDetail10baselineIdSo0a1_b4UserI12ResponseDataCs5Int64V_tYaKF",
             "moduleName": "zkbrain_parser",
+            "deprecated": true,
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
             "intro_tvOS": "13",
             "intro_watchOS": "6",
             "declAttributes": [
               "AccessControl",
+              "Available",
               "Available",
               "Available",
               "Available",
@@ -52860,7 +53069,7 @@
           {
             "kind": "Function",
             "name": "fetchSessionHistory",
-            "printedName": "fetchSessionHistory(page:pageSize:snFilter:status:startTime:endTime:)",
+            "printedName": "fetchSessionHistory(page:pageSize:snFilter:status:startTime:endTime:keyword:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -52935,11 +53144,25 @@
                   }
                 ],
                 "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
               }
             ],
             "declKind": "Func",
-            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchSessionHistory4page0K4Size8snFilter6status9startTime03endQ0So0a1_b9PaginatedI12ResponseDataCs5Int32V_ANSSSgSo0a1_B3IntCSgA2OtYaKF",
-            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchSessionHistory4page0K4Size8snFilter6status9startTime03endQ0So0a1_b9PaginatedI12ResponseDataCs5Int32V_ANSSSgSo0a1_B3IntCSgA2OtYaKF",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchSessionHistory4page0K4Size8snFilter6status9startTime03endQ07keywordSo0a1_b9PaginatedI12ResponseDataCs5Int32V_AOSSSgSo0a1_B3IntCSgA3PtYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E19fetchSessionHistory4page0K4Size8snFilter6status9startTime03endQ07keywordSo0a1_b9PaginatedI12ResponseDataCs5Int32V_AOSSSgSo0a1_B3IntCSgA3PtYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
@@ -53335,8 +53558,73 @@
           },
           {
             "kind": "Function",
+            "name": "hasCloudBaseline",
+            "printedName": "hasCloudBaseline(userId:deviceModel:sdkVersion:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "KotlinBoolean",
+                "printedName": "zkbrain_parser.KotlinBoolean",
+                "usr": "c:objc(cs)Zkbrain_parserBoolean"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E03hasD8Baseline6userId11deviceModel10sdkVersionSo0a1_B7BooleanCSS_SSSgAJtYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E03hasD8Baseline6userId11deviceModel10sdkVersionSo0a1_B7BooleanCSS_SSSgAJtYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
             "name": "doInitBaseline",
-            "printedName": "doInitBaseline(userId:fileName:deviceModel:sdkVersion:)",
+            "printedName": "doInitBaseline(userId:deviceModel:sdkVersion:fileName:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -53370,8 +53658,8 @@
               }
             ],
             "declKind": "Func",
-            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14doInitBaseline6userId8fileName11deviceModel10sdkVersionSo0a1_bJ19PresignResponseDataCSS_S3StYaKF",
-            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14doInitBaseline6userId8fileName11deviceModel10sdkVersionSo0a1_bJ19PresignResponseDataCSS_S3StYaKF",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14doInitBaseline6userId11deviceModel10sdkVersion8fileNameSo0a1_bJ19PresignResponseDataCSS_S3StYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14doInitBaseline6userId11deviceModel10sdkVersion8fileNameSo0a1_bJ19PresignResponseDataCSS_S3StYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
@@ -53443,6 +53731,45 @@
             "declKind": "Func",
             "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E06doInitD7Session6userId8fileName0M9Signature2snSo0a1_biJ12ResponseDataCSS_S2SSgAKtYaKF",
             "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E06doInitD7Session6userId8fileName0M9Signature2snSo0a1_biJ12ResponseDataCSS_S2SSgAKtYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "listPendingBaselines",
+            "printedName": "listPendingBaselines()",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[zkbrain_parser.PendingCloudBaseline]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "PendingCloudBaseline",
+                    "printedName": "zkbrain_parser.PendingCloudBaseline",
+                    "usr": "c:objc(cs)Zkbrain_parserPendingCloudBaseline"
+                  }
+                ],
+                "usr": "s:Sa"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E20listPendingBaselinesSaySo0a1_biD8BaselineCGyYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E20listPendingBaselinesSaySo0a1_biD8BaselineCGyYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
@@ -53668,6 +53995,214 @@
             "declKind": "Func",
             "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14resetRecordingyyYaKF",
             "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14resetRecordingyyYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "retryUploadLastBaseline",
+            "printedName": "retryUploadLastBaseline(userId:deviceModel:sdkVersion:pollUntilEnabled:onUploadProgress:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "CloudBaselineUploadResult",
+                "printedName": "zkbrain_parser.CloudBaselineUploadResult",
+                "usr": "c:objc(cs)Zkbrain_parserCloudBaselineUploadResult"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "Swift.String?",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "String",
+                    "printedName": "Swift.String",
+                    "usr": "s:SS"
+                  }
+                ],
+                "usr": "s:Sq"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Tuple",
+                        "printedName": "(zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat)",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinLong",
+                            "printedName": "zkbrain_parser.KotlinLong",
+                            "usr": "c:objc(cs)Zkbrain_parserLong"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinLong",
+                            "printedName": "zkbrain_parser.KotlinLong",
+                            "usr": "c:objc(cs)Zkbrain_parserLong"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinFloat",
+                            "printedName": "zkbrain_parser.KotlinFloat",
+                            "usr": "c:objc(cs)Zkbrain_parserFloat"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E23retryUploadLastBaseline6userId11deviceModel10sdkVersion16pollUntilEnabled02onI8ProgressSo0a1_bdkI6ResultCSS_SSSgSSSbySo0a1_B4LongC_ANSo0a1_B5FloatCtcSgtYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E23retryUploadLastBaseline6userId11deviceModel10sdkVersion16pollUntilEnabled02onI8ProgressSo0a1_bdkI6ResultCSS_SSSgSSSbySo0a1_B4LongC_ANSo0a1_B5FloatCtcSgtYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "retryUploadPendingBaseline",
+            "printedName": "retryUploadPendingBaseline(baselineId:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "CloudBaselineUploadResult",
+                "printedName": "zkbrain_parser.CloudBaselineUploadResult",
+                "usr": "c:objc(cs)Zkbrain_parserCloudBaselineUploadResult"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "String",
+                "printedName": "Swift.String",
+                "usr": "s:SS"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int64",
+                "printedName": "Swift.Int64",
+                "usr": "s:s5Int64V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int64",
+                "printedName": "Swift.Int64",
+                "usr": "s:s5Int64V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat) -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Tuple",
+                        "printedName": "(zkbrain_parser.KotlinLong, zkbrain_parser.KotlinLong, zkbrain_parser.KotlinFloat)",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinLong",
+                            "printedName": "zkbrain_parser.KotlinLong",
+                            "usr": "c:objc(cs)Zkbrain_parserLong"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinLong",
+                            "printedName": "zkbrain_parser.KotlinLong",
+                            "usr": "c:objc(cs)Zkbrain_parserLong"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinFloat",
+                            "printedName": "zkbrain_parser.KotlinFloat",
+                            "usr": "c:objc(cs)Zkbrain_parserFloat"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E26retryUploadPendingBaseline10baselineId16pollUntilEnabled0N10IntervalMs0n7MaxWaitR002onI8ProgressSo0a1_bdkI6ResultCSS_Sbs5Int64VAMySo0a1_B4LongC_AOSo0a1_B5FloatCtcSgtYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E26retryUploadPendingBaseline10baselineId16pollUntilEnabled0N10IntervalMs0n7MaxWaitR002onI8ProgressSo0a1_bdkI6ResultCSS_Sbs5Int64VAMySo0a1_B4LongC_AOSo0a1_B5FloatCtcSgtYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
@@ -54059,6 +54594,95 @@
             "declKind": "Func",
             "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14submitBaseline6userId7fileKey11deviceModel10sdkVersionSo0a1_bI20AcceptedResponseDataCSS_SSSgS2StYaKF",
             "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E14submitBaseline6userId7fileKey11deviceModel10sdkVersionSo0a1_bI20AcceptedResponseDataCSS_SSSgS2StYaKF",
+            "moduleName": "zkbrain_parser",
+            "intro_Macosx": "10.15",
+            "intro_iOS": "13",
+            "intro_tvOS": "13",
+            "intro_watchOS": "6",
+            "declAttributes": [
+              "AccessControl",
+              "Available",
+              "Available",
+              "Available",
+              "Available"
+            ],
+            "isFromExtension": true,
+            "throwing": true,
+            "funcSelfKind": "NonMutating"
+          },
+          {
+            "kind": "Function",
+            "name": "syncAllPendingBaselines",
+            "printedName": "syncAllPendingBaselines(pollUntilEnabled:onItemProgress:)",
+            "children": [
+              {
+                "kind": "TypeNominal",
+                "name": "Array",
+                "printedName": "[Any]",
+                "children": [
+                  {
+                    "kind": "TypeNominal",
+                    "name": "ProtocolComposition",
+                    "printedName": "Any"
+                  }
+                ],
+                "usr": "s:Sa"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Bool",
+                "printedName": "Swift.Bool",
+                "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Optional",
+                "printedName": "((zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt, Swift.String) -> ())?",
+                "children": [
+                  {
+                    "kind": "TypeFunc",
+                    "name": "Function",
+                    "printedName": "(zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt, Swift.String) -> ()",
+                    "children": [
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Void",
+                        "printedName": "()"
+                      },
+                      {
+                        "kind": "TypeNominal",
+                        "name": "Tuple",
+                        "printedName": "(zkbrain_parser.KotlinInt, zkbrain_parser.KotlinInt, Swift.String)",
+                        "children": [
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinInt",
+                            "printedName": "zkbrain_parser.KotlinInt",
+                            "usr": "c:objc(cs)Zkbrain_parserInt"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "KotlinInt",
+                            "printedName": "zkbrain_parser.KotlinInt",
+                            "usr": "c:objc(cs)Zkbrain_parserInt"
+                          },
+                          {
+                            "kind": "TypeNominal",
+                            "name": "String",
+                            "printedName": "Swift.String",
+                            "usr": "s:SS"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "usr": "s:Sq"
+              }
+            ],
+            "declKind": "Func",
+            "usr": "s:So39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E23syncAllPendingBaselines16pollUntilEnabled14onItemProgressSayypGSb_ySo0a1_B3IntC_AISStcSgtYaKF",
+            "mangledName": "$sSo39Zkbrain_parserZKBrainCloudRecordManagerC08zkbrain_B0E23syncAllPendingBaselines16pollUntilEnabled14onItemProgressSayypGSb_ySo0a1_B3IntC_AISStcSgtYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",
@@ -54788,7 +55412,7 @@
           {
             "kind": "Function",
             "name": "packSessionFolder",
-            "printedName": "packSessionFolder(sessionFolder:filesToPack:compress:)",
+            "printedName": "packSessionFolder(sessionFolder:filesToPack:compress:minSizeBytes:maxSizeBytes:)",
             "children": [
               {
                 "kind": "TypeNominal",
@@ -54821,11 +55445,23 @@
                 "name": "Bool",
                 "printedName": "Swift.Bool",
                 "usr": "s:Sb"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int32",
+                "printedName": "Swift.Int32",
+                "usr": "s:s5Int32V"
+              },
+              {
+                "kind": "TypeNominal",
+                "name": "Int32",
+                "printedName": "Swift.Int32",
+                "usr": "s:s5Int32V"
               }
             ],
             "declKind": "Func",
-            "usr": "s:So37Zkbrain_parserZKBrainMiniZipCompanionC08zkbrain_B0E17packSessionFolder07sessionJ011filesToPack8compressSo0a1_B15KotlinByteArrayCSo0a1_B21Korlibs_io_vfsVfsFileC_SaySSGSbtYaKF",
-            "mangledName": "$sSo37Zkbrain_parserZKBrainMiniZipCompanionC08zkbrain_B0E17packSessionFolder07sessionJ011filesToPack8compressSo0a1_B15KotlinByteArrayCSo0a1_B21Korlibs_io_vfsVfsFileC_SaySSGSbtYaKF",
+            "usr": "s:So37Zkbrain_parserZKBrainMiniZipCompanionC08zkbrain_B0E17packSessionFolder07sessionJ011filesToPack8compress12minSizeBytes03maxqR0So0a1_B15KotlinByteArrayCSo0a1_B21Korlibs_io_vfsVfsFileC_SaySSGSbs5Int32VAPtYaKF",
+            "mangledName": "$sSo37Zkbrain_parserZKBrainMiniZipCompanionC08zkbrain_B0E17packSessionFolder07sessionJ011filesToPack8compress12minSizeBytes03maxqR0So0a1_B15KotlinByteArrayCSo0a1_B21Korlibs_io_vfsVfsFileC_SaySSGSbs5Int32VAPtYaKF",
             "moduleName": "zkbrain_parser",
             "intro_Macosx": "10.15",
             "intro_iOS": "13",

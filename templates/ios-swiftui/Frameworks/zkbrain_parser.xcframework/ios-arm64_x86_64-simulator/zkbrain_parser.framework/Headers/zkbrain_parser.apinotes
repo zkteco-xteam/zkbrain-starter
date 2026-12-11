@@ -4532,14 +4532,18 @@ Classes:
     PropertyKind: "Instance"
     SwiftName: "status"
     Type: "int32_t"
+  - Name: "updatedAt"
+    PropertyKind: "Instance"
+    SwiftName: "updatedAt"
+    Type: "NSString * _Nullable"
   - Name: "userId"
     PropertyKind: "Instance"
     SwiftName: "userId"
     Type: "NSString * _Nonnull"
   Methods:
-  - Selector: "initWithId:userId:deviceModel:createdAt:fileKey:sdkVersion:status:"
+  - Selector: "initWithId:userId:deviceModel:createdAt:updatedAt:fileKey:sdkVersion:status:"
     MethodKind: "Instance"
-    SwiftName: "init(id:userId:deviceModel:createdAt:fileKey:sdkVersion:status:)"
+    SwiftName: "init(id:userId:deviceModel:createdAt:updatedAt:fileKey:sdkVersion:status:)"
     Parameters:
     - Position: 0
       Type: "int64_t"
@@ -4554,10 +4558,12 @@ Classes:
     - Position: 5
       Type: "NSString * _Nullable"
     - Position: 6
+      Type: "NSString * _Nullable"
+    - Position: 7
       Type: "int32_t"
-  - Selector: "doCopyId:userId:deviceModel:createdAt:fileKey:sdkVersion:status:"
+  - Selector: "doCopyId:userId:deviceModel:createdAt:updatedAt:fileKey:sdkVersion:status:"
     MethodKind: "Instance"
-    SwiftName: "doCopy(id:userId:deviceModel:createdAt:fileKey:sdkVersion:status:)"
+    SwiftName: "doCopy(id:userId:deviceModel:createdAt:updatedAt:fileKey:sdkVersion:status:)"
     ResultType: "Zkbrain_parserUserBaselineResponseData * _Nonnull"
     Parameters:
     - Position: 0
@@ -4573,6 +4579,8 @@ Classes:
     - Position: 5
       Type: "NSString * _Nullable"
     - Position: 6
+      Type: "NSString * _Nullable"
+    - Position: 7
       Type: "int32_t"
   - Selector: "isEqual:"
     MethodKind: "Instance"
@@ -5747,6 +5755,20 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 1
       Type: "void (^ _Nonnull)(Zkbrain_parserSessionDetailResponseData * _Nullable, NSError * _Nullable)"
+  - Selector: "getUserBaselineUserId:deviceModel:sdkVersion:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__getUserBaseline(userId:deviceModel:sdkVersion:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "void (^ _Nonnull)(Zkbrain_parserUserBaselineResponseData * _Nullable_result, NSError * _Nullable)"
   - Selector: "getUserBaselineBaselineId:completionHandler:"
     MethodKind: "Instance"
     SwiftName: "__getUserBaseline(baselineId:completionHandler:)"
@@ -6878,14 +6900,22 @@ Classes:
     PropertyKind: "Instance"
     SwiftName: "clientSecret"
     Type: "NSString * _Nonnull"
+  - Name: "presignedUploadProxyBaseUrl"
+    PropertyKind: "Instance"
+    SwiftName: "presignedUploadProxyBaseUrl"
+    Type: "NSString * _Nullable"
+  - Name: "presignedUrlRewriter"
+    PropertyKind: "Instance"
+    SwiftName: "presignedUrlRewriter"
+    Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
   - Name: "timeoutMs"
     PropertyKind: "Instance"
     SwiftName: "timeoutMs"
     Type: "int64_t"
   Methods:
-  - Selector: "initWithBaseUrl:clientKey:clientSecret:timeoutMs:clientId:"
+  - Selector: "initWithBaseUrl:clientKey:clientSecret:timeoutMs:clientId:presignedUploadProxyBaseUrl:presignedUrlRewriter:"
     MethodKind: "Instance"
-    SwiftName: "init(baseUrl:clientKey:clientSecret:timeoutMs:clientId:)"
+    SwiftName: "init(baseUrl:clientKey:clientSecret:timeoutMs:clientId:presignedUploadProxyBaseUrl:presignedUrlRewriter:)"
     Parameters:
     - Position: 0
       Type: "NSString * _Nonnull"
@@ -6897,9 +6927,13 @@ Classes:
       Type: "int64_t"
     - Position: 4
       Type: "NSString * _Nonnull"
-  - Selector: "doCopyBaseUrl:clientKey:clientSecret:timeoutMs:clientId:"
+    - Position: 5
+      Type: "NSString * _Nullable"
+    - Position: 6
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
+  - Selector: "doCopyBaseUrl:clientKey:clientSecret:timeoutMs:clientId:presignedUploadProxyBaseUrl:presignedUrlRewriter:"
     MethodKind: "Instance"
-    SwiftName: "doCopy(baseUrl:clientKey:clientSecret:timeoutMs:clientId:)"
+    SwiftName: "doCopy(baseUrl:clientKey:clientSecret:timeoutMs:clientId:presignedUploadProxyBaseUrl:presignedUrlRewriter:)"
     ResultType: "Zkbrain_parserBrainscapeClientConfig * _Nonnull"
     Parameters:
     - Position: 0
@@ -6912,6 +6946,10 @@ Classes:
       Type: "int64_t"
     - Position: 4
       Type: "NSString * _Nonnull"
+    - Position: 5
+      Type: "NSString * _Nullable"
+    - Position: 6
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
   - Selector: "isEqual:"
     MethodKind: "Instance"
     SwiftName: "isEqual(_:)"
@@ -6930,15 +6968,19 @@ Classes:
 - Name: "Zkbrain_parserBrainscapeClientConfigCompanion"
   SwiftName: "BrainscapeClientConfig.Companion"
   Methods:
-  - Selector: "forProxyTokenBaseUrl:timeoutMs:"
+  - Selector: "forProxyTokenBaseUrl:timeoutMs:presignedUploadProxyBaseUrl:presignedUrlRewriter:"
     MethodKind: "Instance"
-    SwiftName: "forProxyToken(baseUrl:timeoutMs:)"
+    SwiftName: "forProxyToken(baseUrl:timeoutMs:presignedUploadProxyBaseUrl:presignedUrlRewriter:)"
     ResultType: "Zkbrain_parserBrainscapeClientConfig * _Nonnull"
     Parameters:
     - Position: 0
       Type: "NSString * _Nonnull"
     - Position: 1
       Type: "int64_t"
+    - Position: 2
+      Type: "NSString * _Nullable"
+    - Position: 3
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
 - Name: "Zkbrain_parserBrainscapeApiClient"
   SwiftName: "BrainscapeApiClient"
   Properties:
@@ -6959,9 +7001,9 @@ Classes:
     SwiftName: "mobileClient"
     Type: "Zkbrain_parserBrainscapeMobileApiClient * _Nonnull"
   Methods:
-  - Selector: "initWithConfig:"
+  - Selector: "initWithInitialConfig:"
     MethodKind: "Instance"
-    SwiftName: "init(config:)"
+    SwiftName: "init(initialConfig:)"
     Parameters:
     - Position: 0
       Type: "Zkbrain_parserBrainscapeClientConfig * _Nonnull"
@@ -7099,6 +7141,20 @@ Classes:
       Type: "int32_t"
     - Position: 3
       Type: "void (^ _Nonnull)(NSArray<Zkbrain_parserSessionDetailResponseData *> * _Nullable, NSError * _Nullable)"
+  - Selector: "getUserBaselineUserId:deviceModel:sdkVersion:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__getUserBaseline(userId:deviceModel:sdkVersion:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "void (^ _Nonnull)(Zkbrain_parserUserBaselineResponseData * _Nullable_result, NSError * _Nullable)"
   - Selector: "getUserBaselineBaselineId:completionHandler:"
     MethodKind: "Instance"
     SwiftName: "__getUserBaseline(baselineId:completionHandler:)"
@@ -7577,6 +7633,10 @@ Classes:
     PropertyKind: "Instance"
     SwiftName: "RATE_LIMIT_EXCEEDED"
     Type: "NSString * _Nonnull"
+  - Name: "REPORT_FORBIDDEN_FOR_TENANT"
+    PropertyKind: "Instance"
+    SwiftName: "REPORT_FORBIDDEN_FOR_TENANT"
+    Type: "NSString * _Nonnull"
   - Name: "REPORT_UNAVAILABLE"
     PropertyKind: "Instance"
     SwiftName: "REPORT_UNAVAILABLE"
@@ -7600,6 +7660,10 @@ Classes:
   - Name: "SESSION_NOT_FOUND"
     PropertyKind: "Instance"
     SwiftName: "SESSION_NOT_FOUND"
+    Type: "NSString * _Nonnull"
+  - Name: "SESSION_PROCESS_FAILED"
+    PropertyKind: "Instance"
+    SwiftName: "SESSION_PROCESS_FAILED"
     Type: "NSString * _Nonnull"
   - Name: "SESSION_TENANT_MISSING"
     PropertyKind: "Instance"
@@ -9158,6 +9222,619 @@ Classes:
     Parameters:
     - Position: 0
       Type: "NSString * _Nonnull"
+- Name: "Zkbrain_parserCloudRecordStartParams"
+  SwiftName: "CloudRecordStartParams"
+  Properties:
+  - Name: "actualFileName"
+    PropertyKind: "Instance"
+    SwiftName: "actualFileName"
+    Type: "NSString * _Nullable"
+  - Name: "allowOfflineStart"
+    PropertyKind: "Instance"
+    SwiftName: "allowOfflineStart"
+    Type: "BOOL"
+  - Name: "attachedBaseline"
+    PropertyKind: "Instance"
+    SwiftName: "attachedBaseline"
+    Type: "Zkbrain_parserBaselineBundle * _Nullable"
+  - Name: "autoCheckCloudBaseline"
+    PropertyKind: "Instance"
+    SwiftName: "autoCheckCloudBaseline"
+    Type: "BOOL"
+  - Name: "autoRegisterDevice"
+    PropertyKind: "Instance"
+    SwiftName: "autoRegisterDevice"
+    Type: "BOOL"
+  - Name: "baselineOnly"
+    PropertyKind: "Instance"
+    SwiftName: "baselineOnly"
+    Type: "BOOL"
+  - Name: "clearAttachedBaselineAfterFinish"
+    PropertyKind: "Instance"
+    SwiftName: "clearAttachedBaselineAfterFinish"
+    Type: "BOOL"
+  - Name: "deferSessionInit"
+    PropertyKind: "Instance"
+    SwiftName: "deferSessionInit"
+    Type: "BOOL"
+  - Name: "deviceModel"
+    PropertyKind: "Instance"
+    SwiftName: "deviceModel"
+    Type: "NSString * _Nullable"
+  - Name: "fileName"
+    PropertyKind: "Instance"
+    SwiftName: "fileName"
+    Type: "NSString * _Nullable"
+  - Name: "filename"
+    PropertyKind: "Instance"
+    SwiftName: "filename"
+    Type: "NSString * _Nullable"
+  - Name: "forceRestart"
+    PropertyKind: "Instance"
+    SwiftName: "forceRestart"
+    Type: "BOOL"
+  - Name: "hasCloudBaseline"
+    PropertyKind: "Instance"
+    SwiftName: "hasCloudBaseline"
+    Type: "Zkbrain_parserBoolean * _Nullable"
+  - Name: "minSessionUploadBytes"
+    PropertyKind: "Instance"
+    SwiftName: "minSessionUploadBytes"
+    Type: "int32_t"
+  - Name: "qualityConfig"
+    PropertyKind: "Instance"
+    SwiftName: "qualityConfig"
+    Type: "Zkbrain_parserRecordQualityConfig * _Nullable"
+  - Name: "requireDeviceConnected"
+    PropertyKind: "Instance"
+    SwiftName: "requireDeviceConnected"
+    Type: "BOOL"
+  - Name: "sampleRate"
+    PropertyKind: "Instance"
+    SwiftName: "sampleRate"
+    Type: "int32_t"
+  - Name: "scene"
+    PropertyKind: "Instance"
+    SwiftName: "scene"
+    Type: "NSString * _Nonnull"
+  - Name: "sdkVersion"
+    PropertyKind: "Instance"
+    SwiftName: "sdkVersion"
+    Type: "NSString * _Nonnull"
+  - Name: "sn"
+    PropertyKind: "Instance"
+    SwiftName: "sn"
+    Type: "NSString * _Nullable"
+  - Name: "taskType"
+    PropertyKind: "Instance"
+    SwiftName: "taskType"
+    Type: "NSString * _Nonnull"
+  - Name: "uploadBaselineToCloud"
+    PropertyKind: "Instance"
+    SwiftName: "uploadBaselineToCloud"
+    Type: "BOOL"
+  - Name: "userId"
+    PropertyKind: "Instance"
+    SwiftName: "userId"
+    Type: "NSString * _Nonnull"
+  Methods:
+  - Selector: "initWithUserId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:hasCloudBaseline:autoCheckCloudBaseline:minSessionUploadBytes:"
+    MethodKind: "Instance"
+    SwiftName: "init(userId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:hasCloudBaseline:autoCheckCloudBaseline:minSessionUploadBytes:)"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nullable"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "NSString * _Nullable"
+    - Position: 5
+      Type: "NSString * _Nullable"
+    - Position: 6
+      Type: "int32_t"
+    - Position: 7
+      Type: "BOOL"
+    - Position: 8
+      Type: "Zkbrain_parserRecordQualityConfig * _Nullable"
+    - Position: 9
+      Type: "BOOL"
+    - Position: 10
+      Type: "BOOL"
+    - Position: 11
+      Type: "Zkbrain_parserBaselineBundle * _Nullable"
+    - Position: 12
+      Type: "BOOL"
+    - Position: 13
+      Type: "BOOL"
+    - Position: 14
+      Type: "BOOL"
+    - Position: 15
+      Type: "BOOL"
+    - Position: 16
+      Type: "BOOL"
+    - Position: 17
+      Type: "NSString * _Nullable"
+    - Position: 18
+      Type: "NSString * _Nonnull"
+    - Position: 19
+      Type: "Zkbrain_parserBoolean * _Nullable"
+    - Position: 20
+      Type: "BOOL"
+    - Position: 21
+      Type: "int32_t"
+  - Selector: "doCopyUserId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:hasCloudBaseline:autoCheckCloudBaseline:minSessionUploadBytes:"
+    MethodKind: "Instance"
+    SwiftName: "doCopy(userId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:hasCloudBaseline:autoCheckCloudBaseline:minSessionUploadBytes:)"
+    ResultType: "Zkbrain_parserCloudRecordStartParams * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nullable"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "NSString * _Nullable"
+    - Position: 5
+      Type: "NSString * _Nullable"
+    - Position: 6
+      Type: "int32_t"
+    - Position: 7
+      Type: "BOOL"
+    - Position: 8
+      Type: "Zkbrain_parserRecordQualityConfig * _Nullable"
+    - Position: 9
+      Type: "BOOL"
+    - Position: 10
+      Type: "BOOL"
+    - Position: 11
+      Type: "Zkbrain_parserBaselineBundle * _Nullable"
+    - Position: 12
+      Type: "BOOL"
+    - Position: 13
+      Type: "BOOL"
+    - Position: 14
+      Type: "BOOL"
+    - Position: 15
+      Type: "BOOL"
+    - Position: 16
+      Type: "BOOL"
+    - Position: 17
+      Type: "NSString * _Nullable"
+    - Position: 18
+      Type: "NSString * _Nonnull"
+    - Position: 19
+      Type: "Zkbrain_parserBoolean * _Nullable"
+    - Position: 20
+      Type: "BOOL"
+    - Position: 21
+      Type: "int32_t"
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserRecordQualityConfig"
+  SwiftName: "RecordQualityConfig"
+  Properties:
+  - Name: "enforceValidation"
+    PropertyKind: "Instance"
+    SwiftName: "enforceValidation"
+    Type: "BOOL"
+  - Name: "minBaselineEffectiveSeconds"
+    PropertyKind: "Instance"
+    SwiftName: "minBaselineEffectiveSeconds"
+    Type: "int32_t"
+  - Name: "minTaskEffectiveSeconds"
+    PropertyKind: "Instance"
+    SwiftName: "minTaskEffectiveSeconds"
+    Type: "int32_t"
+  - Name: "minTotalEffectiveSeconds"
+    PropertyKind: "Instance"
+    SwiftName: "minTotalEffectiveSeconds"
+    Type: "int32_t"
+  - Name: "requireBaseline"
+    PropertyKind: "Instance"
+    SwiftName: "requireBaseline"
+    Type: "BOOL"
+  Methods:
+  - Selector: "initWithMinBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:"
+    MethodKind: "Instance"
+    SwiftName: "init(minBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:)"
+    Parameters:
+    - Position: 0
+      Type: "int32_t"
+    - Position: 1
+      Type: "int32_t"
+    - Position: 2
+      Type: "int32_t"
+    - Position: 3
+      Type: "BOOL"
+    - Position: 4
+      Type: "BOOL"
+  - Selector: "doCopyMinBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:"
+    MethodKind: "Instance"
+    SwiftName: "doCopy(minBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:)"
+    ResultType: "Zkbrain_parserRecordQualityConfig * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "int32_t"
+    - Position: 1
+      Type: "int32_t"
+    - Position: 2
+      Type: "int32_t"
+    - Position: 3
+      Type: "BOOL"
+    - Position: 4
+      Type: "BOOL"
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserRecordQualityConfigCompanion"
+  SwiftName: "RecordQualityConfig.Companion"
+  Properties:
+  - Name: "DEFAULT_MIN_BASELINE_SECONDS"
+    PropertyKind: "Instance"
+    SwiftName: "DEFAULT_MIN_BASELINE_SECONDS"
+    Type: "int32_t"
+  - Name: "DEFAULT_MIN_TASK_SECONDS"
+    PropertyKind: "Instance"
+    SwiftName: "DEFAULT_MIN_TASK_SECONDS"
+    Type: "int32_t"
+  - Name: "DEFAULT_MIN_TOTAL_SECONDS"
+    PropertyKind: "Instance"
+    SwiftName: "DEFAULT_MIN_TOTAL_SECONDS"
+    Type: "int32_t"
+  - Name: "EFFECTIVE_SIGNAL_MAX_INCLUSIVE"
+    PropertyKind: "Instance"
+    SwiftName: "EFFECTIVE_SIGNAL_MAX_INCLUSIVE"
+    Type: "int32_t"
+  - Name: "MIN_ALLOWED_BASELINE_SECONDS"
+    PropertyKind: "Instance"
+    SwiftName: "MIN_ALLOWED_BASELINE_SECONDS"
+    Type: "int32_t"
+  - Name: "MIN_ALLOWED_TASK_SECONDS"
+    PropertyKind: "Instance"
+    SwiftName: "MIN_ALLOWED_TASK_SECONDS"
+    Type: "int32_t"
+  Methods:
+  - Selector: "isEffectiveSignalSignal:"
+    MethodKind: "Instance"
+    SwiftName: "isEffectiveSignal(signal:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "int32_t"
+  - Selector: "safeMinBaselineSeconds:minTaskSeconds:minTotalSeconds:enforceValidation:requireBaseline:"
+    MethodKind: "Instance"
+    SwiftName: "safe(minBaselineSeconds:minTaskSeconds:minTotalSeconds:enforceValidation:requireBaseline:)"
+    ResultType: "Zkbrain_parserRecordQualityConfig * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "int32_t"
+    - Position: 1
+      Type: "int32_t"
+    - Position: 2
+      Type: "int32_t"
+    - Position: 3
+      Type: "BOOL"
+    - Position: 4
+      Type: "BOOL"
+  - Selector: "serializer"
+    MethodKind: "Instance"
+    SwiftName: "serializer()"
+    ResultType: "id<Zkbrain_parserKotlinx_serialization_coreKSerializer> _Nonnull"
+- Name: "Zkbrain_parserCloudOperationState"
+  SwiftName: "CloudOperationState"
+- Name: "Zkbrain_parserCloudOperationStateIdle"
+  SwiftName: "CloudOperationState.Idle"
+  Methods:
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserCloudOperationStateLoading"
+  SwiftName: "CloudOperationState.Loading"
+  Properties:
+  - Name: "action"
+    PropertyKind: "Instance"
+    SwiftName: "action"
+    Type: "NSString * _Nonnull"
+  - Name: "message"
+    PropertyKind: "Instance"
+    SwiftName: "message"
+    Type: "NSString * _Nonnull"
+  - Name: "progress"
+    PropertyKind: "Instance"
+    SwiftName: "progress"
+    Type: "Zkbrain_parserFloat * _Nullable"
+  Methods:
+  - Selector: "initWithAction:message:progress:"
+    MethodKind: "Instance"
+    SwiftName: "init(action:message:progress:)"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "Zkbrain_parserFloat * _Nullable"
+  - Selector: "doCopyAction:message:progress:"
+    MethodKind: "Instance"
+    SwiftName: "doCopy(action:message:progress:)"
+    ResultType: "Zkbrain_parserCloudOperationStateLoading * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "Zkbrain_parserFloat * _Nullable"
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserCloudOperationStateSuccess"
+  SwiftName: "CloudOperationState.Success"
+  Properties:
+  - Name: "action"
+    PropertyKind: "Instance"
+    SwiftName: "action"
+    Type: "NSString * _Nonnull"
+  - Name: "message"
+    PropertyKind: "Instance"
+    SwiftName: "message"
+    Type: "NSString * _Nonnull"
+  Methods:
+  - Selector: "initWithAction:message:"
+    MethodKind: "Instance"
+    SwiftName: "init(action:message:)"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+  - Selector: "doCopyAction:message:"
+    MethodKind: "Instance"
+    SwiftName: "doCopy(action:message:)"
+    ResultType: "Zkbrain_parserCloudOperationStateSuccess * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserCloudOperationStateError"
+  SwiftName: "CloudOperationState.Error"
+  Properties:
+  - Name: "action"
+    PropertyKind: "Instance"
+    SwiftName: "action"
+    Type: "NSString * _Nonnull"
+  - Name: "code"
+    PropertyKind: "Instance"
+    SwiftName: "code"
+    Type: "NSString * _Nonnull"
+  - Name: "message"
+    PropertyKind: "Instance"
+    SwiftName: "message"
+    Type: "NSString * _Nonnull"
+  Methods:
+  - Selector: "initWithAction:code:message:"
+    MethodKind: "Instance"
+    SwiftName: "init(action:code:message:)"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+  - Selector: "doCopyAction:code:message:"
+    MethodKind: "Instance"
+    SwiftName: "doCopy(action:code:message:)"
+    ResultType: "Zkbrain_parserCloudOperationStateError * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserPendingCloudBaseline"
+  SwiftName: "PendingCloudBaseline"
+  Properties:
+  - Name: "baselineId"
+    PropertyKind: "Instance"
+    SwiftName: "baselineId"
+    Type: "NSString * _Nonnull"
+  - Name: "bundle"
+    PropertyKind: "Instance"
+    SwiftName: "bundle"
+    Type: "Zkbrain_parserBaselineBundle * _Nonnull"
+  - Name: "createdAt"
+    PropertyKind: "Instance"
+    SwiftName: "createdAt"
+    Type: "int64_t"
+  - Name: "deviceModel"
+    PropertyKind: "Instance"
+    SwiftName: "deviceModel"
+    Type: "NSString * _Nonnull"
+  - Name: "fileName"
+    PropertyKind: "Instance"
+    SwiftName: "fileName"
+    Type: "NSString * _Nonnull"
+  - Name: "lastError"
+    PropertyKind: "Instance"
+    SwiftName: "lastError"
+    Type: "NSString * _Nullable"
+  - Name: "minUploadBytes"
+    PropertyKind: "Instance"
+    SwiftName: "minUploadBytes"
+    Type: "int32_t"
+  - Name: "retryCount"
+    PropertyKind: "Instance"
+    SwiftName: "retryCount"
+    Type: "int32_t"
+  - Name: "sdkVersion"
+    PropertyKind: "Instance"
+    SwiftName: "sdkVersion"
+    Type: "NSString * _Nonnull"
+  - Name: "userId"
+    PropertyKind: "Instance"
+    SwiftName: "userId"
+    Type: "NSString * _Nonnull"
+  Methods:
+  - Selector: "initWithBaselineId:userId:deviceModel:sdkVersion:fileName:minUploadBytes:createdAt:retryCount:lastError:bundle:"
+    MethodKind: "Instance"
+    SwiftName: "init(baselineId:userId:deviceModel:sdkVersion:fileName:minUploadBytes:createdAt:retryCount:lastError:bundle:)"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "NSString * _Nonnull"
+    - Position: 5
+      Type: "int32_t"
+    - Position: 6
+      Type: "int64_t"
+    - Position: 7
+      Type: "int32_t"
+    - Position: 8
+      Type: "NSString * _Nullable"
+    - Position: 9
+      Type: "Zkbrain_parserBaselineBundle * _Nonnull"
+  - Selector: "doCopyBaselineId:userId:deviceModel:sdkVersion:fileName:minUploadBytes:createdAt:retryCount:lastError:bundle:"
+    MethodKind: "Instance"
+    SwiftName: "doCopy(baselineId:userId:deviceModel:sdkVersion:fileName:minUploadBytes:createdAt:retryCount:lastError:bundle:)"
+    ResultType: "Zkbrain_parserPendingCloudBaseline * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "NSString * _Nonnull"
+    - Position: 5
+      Type: "int32_t"
+    - Position: 6
+      Type: "int64_t"
+    - Position: 7
+      Type: "int32_t"
+    - Position: 8
+      Type: "NSString * _Nullable"
+    - Position: 9
+      Type: "Zkbrain_parserBaselineBundle * _Nonnull"
+  - Selector: "isEqual:"
+    MethodKind: "Instance"
+    SwiftName: "isEqual(_:)"
+    ResultType: "BOOL"
+    Parameters:
+    - Position: 0
+      Type: "id _Nullable"
+  - Selector: "hash"
+    MethodKind: "Instance"
+    SwiftName: "hash()"
+    ResultType: "NSUInteger"
+  - Selector: "description"
+    MethodKind: "Instance"
+    SwiftName: "description()"
+    ResultType: "NSString * _Nonnull"
+- Name: "Zkbrain_parserPendingCloudBaselineCompanion"
+  SwiftName: "PendingCloudBaseline.Companion"
+  Methods:
+  - Selector: "serializer"
+    MethodKind: "Instance"
+    SwiftName: "serializer()"
+    ResultType: "id<Zkbrain_parserKotlinx_serialization_coreKSerializer> _Nonnull"
 - Name: "Zkbrain_parserEnvelopeResult"
   SwiftName: "EnvelopeResult"
   Properties:
@@ -9693,117 +10370,6 @@ Classes:
     MethodKind: "Instance"
     SwiftName: "serializer()"
     ResultType: "id<Zkbrain_parserKotlinx_serialization_coreKSerializer> _Nonnull"
-- Name: "Zkbrain_parserRecordQualityConfig"
-  SwiftName: "RecordQualityConfig"
-  Properties:
-  - Name: "enforceValidation"
-    PropertyKind: "Instance"
-    SwiftName: "enforceValidation"
-    Type: "BOOL"
-  - Name: "minBaselineEffectiveSeconds"
-    PropertyKind: "Instance"
-    SwiftName: "minBaselineEffectiveSeconds"
-    Type: "int32_t"
-  - Name: "minTaskEffectiveSeconds"
-    PropertyKind: "Instance"
-    SwiftName: "minTaskEffectiveSeconds"
-    Type: "int32_t"
-  - Name: "minTotalEffectiveSeconds"
-    PropertyKind: "Instance"
-    SwiftName: "minTotalEffectiveSeconds"
-    Type: "int32_t"
-  - Name: "requireBaseline"
-    PropertyKind: "Instance"
-    SwiftName: "requireBaseline"
-    Type: "BOOL"
-  Methods:
-  - Selector: "initWithMinBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:"
-    MethodKind: "Instance"
-    SwiftName: "init(minBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:)"
-    Parameters:
-    - Position: 0
-      Type: "int32_t"
-    - Position: 1
-      Type: "int32_t"
-    - Position: 2
-      Type: "int32_t"
-    - Position: 3
-      Type: "BOOL"
-    - Position: 4
-      Type: "BOOL"
-  - Selector: "doCopyMinBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:"
-    MethodKind: "Instance"
-    SwiftName: "doCopy(minBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:)"
-    ResultType: "Zkbrain_parserRecordQualityConfig * _Nonnull"
-    Parameters:
-    - Position: 0
-      Type: "int32_t"
-    - Position: 1
-      Type: "int32_t"
-    - Position: 2
-      Type: "int32_t"
-    - Position: 3
-      Type: "BOOL"
-    - Position: 4
-      Type: "BOOL"
-  - Selector: "isEqual:"
-    MethodKind: "Instance"
-    SwiftName: "isEqual(_:)"
-    ResultType: "BOOL"
-    Parameters:
-    - Position: 0
-      Type: "id _Nullable"
-  - Selector: "hash"
-    MethodKind: "Instance"
-    SwiftName: "hash()"
-    ResultType: "NSUInteger"
-  - Selector: "description"
-    MethodKind: "Instance"
-    SwiftName: "description()"
-    ResultType: "NSString * _Nonnull"
-- Name: "Zkbrain_parserRecordQualityConfigCompanion"
-  SwiftName: "RecordQualityConfig.Companion"
-  Properties:
-  - Name: "DEFAULT_MIN_BASELINE_SECONDS"
-    PropertyKind: "Instance"
-    SwiftName: "DEFAULT_MIN_BASELINE_SECONDS"
-    Type: "int32_t"
-  - Name: "DEFAULT_MIN_TASK_SECONDS"
-    PropertyKind: "Instance"
-    SwiftName: "DEFAULT_MIN_TASK_SECONDS"
-    Type: "int32_t"
-  - Name: "DEFAULT_MIN_TOTAL_SECONDS"
-    PropertyKind: "Instance"
-    SwiftName: "DEFAULT_MIN_TOTAL_SECONDS"
-    Type: "int32_t"
-  - Name: "MIN_ALLOWED_BASELINE_SECONDS"
-    PropertyKind: "Instance"
-    SwiftName: "MIN_ALLOWED_BASELINE_SECONDS"
-    Type: "int32_t"
-  - Name: "MIN_ALLOWED_TASK_SECONDS"
-    PropertyKind: "Instance"
-    SwiftName: "MIN_ALLOWED_TASK_SECONDS"
-    Type: "int32_t"
-  Methods:
-  - Selector: "safeMinBaselineSeconds:minTaskSeconds:minTotalSeconds:enforceValidation:requireBaseline:"
-    MethodKind: "Instance"
-    SwiftName: "safe(minBaselineSeconds:minTaskSeconds:minTotalSeconds:enforceValidation:requireBaseline:)"
-    ResultType: "Zkbrain_parserRecordQualityConfig * _Nonnull"
-    Parameters:
-    - Position: 0
-      Type: "int32_t"
-    - Position: 1
-      Type: "int32_t"
-    - Position: 2
-      Type: "int32_t"
-    - Position: 3
-      Type: "BOOL"
-    - Position: 4
-      Type: "BOOL"
-  - Selector: "serializer"
-    MethodKind: "Instance"
-    SwiftName: "serializer()"
-    ResultType: "id<Zkbrain_parserKotlinx_serialization_coreKSerializer> _Nonnull"
 - Name: "Zkbrain_parserRecordQualityValidationResult"
   SwiftName: "RecordQualityValidationResult"
   Properties:
@@ -10266,9 +10832,9 @@ Classes:
     MethodKind: "Instance"
     SwiftName: "resetSync()"
     ResultType: "void"
-  - Selector: "validateEvents:totalDurationSeconds:currentScene:currentTaskType:overrideConfig:attachedBaselineEffectiveSeconds:attachedBaselineTotalSeconds:"
+  - Selector: "validateEvents:totalDurationSeconds:currentScene:currentTaskType:overrideConfig:attachedBaselineEffectiveSeconds:attachedBaselineTotalSeconds:hasCloudBaseline:"
     MethodKind: "Instance"
-    SwiftName: "validate(events:totalDurationSeconds:currentScene:currentTaskType:overrideConfig:attachedBaselineEffectiveSeconds:attachedBaselineTotalSeconds:)"
+    SwiftName: "validate(events:totalDurationSeconds:currentScene:currentTaskType:overrideConfig:attachedBaselineEffectiveSeconds:attachedBaselineTotalSeconds:hasCloudBaseline:)"
     ResultType: "Zkbrain_parserRecordQualityValidationResult * _Nonnull"
     Parameters:
     - Position: 0
@@ -10285,6 +10851,8 @@ Classes:
       Type: "int32_t"
     - Position: 6
       Type: "int32_t"
+    - Position: 7
+      Type: "BOOL"
 - Name: "Zkbrain_parserBaselineStitchOutcome"
   SwiftName: "BaselineStitchOutcome"
   Properties:
@@ -10531,358 +11099,6 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 9
       Type: "void (^ _Nonnull)(Zkbrain_parserLocalBaselineStitchResult * _Nullable, NSError * _Nullable)"
-- Name: "Zkbrain_parserCloudRecordStartParams"
-  SwiftName: "CloudRecordStartParams"
-  Properties:
-  - Name: "actualFileName"
-    PropertyKind: "Instance"
-    SwiftName: "actualFileName"
-    Type: "NSString * _Nullable"
-  - Name: "allowOfflineStart"
-    PropertyKind: "Instance"
-    SwiftName: "allowOfflineStart"
-    Type: "BOOL"
-  - Name: "attachedBaseline"
-    PropertyKind: "Instance"
-    SwiftName: "attachedBaseline"
-    Type: "Zkbrain_parserBaselineBundle * _Nullable"
-  - Name: "autoRegisterDevice"
-    PropertyKind: "Instance"
-    SwiftName: "autoRegisterDevice"
-    Type: "BOOL"
-  - Name: "baselineOnly"
-    PropertyKind: "Instance"
-    SwiftName: "baselineOnly"
-    Type: "BOOL"
-  - Name: "clearAttachedBaselineAfterFinish"
-    PropertyKind: "Instance"
-    SwiftName: "clearAttachedBaselineAfterFinish"
-    Type: "BOOL"
-  - Name: "deferSessionInit"
-    PropertyKind: "Instance"
-    SwiftName: "deferSessionInit"
-    Type: "BOOL"
-  - Name: "deviceModel"
-    PropertyKind: "Instance"
-    SwiftName: "deviceModel"
-    Type: "NSString * _Nullable"
-  - Name: "fileName"
-    PropertyKind: "Instance"
-    SwiftName: "fileName"
-    Type: "NSString * _Nullable"
-  - Name: "filename"
-    PropertyKind: "Instance"
-    SwiftName: "filename"
-    Type: "NSString * _Nullable"
-  - Name: "forceRestart"
-    PropertyKind: "Instance"
-    SwiftName: "forceRestart"
-    Type: "BOOL"
-  - Name: "qualityConfig"
-    PropertyKind: "Instance"
-    SwiftName: "qualityConfig"
-    Type: "Zkbrain_parserRecordQualityConfig * _Nullable"
-  - Name: "requireDeviceConnected"
-    PropertyKind: "Instance"
-    SwiftName: "requireDeviceConnected"
-    Type: "BOOL"
-  - Name: "sampleRate"
-    PropertyKind: "Instance"
-    SwiftName: "sampleRate"
-    Type: "int32_t"
-  - Name: "scene"
-    PropertyKind: "Instance"
-    SwiftName: "scene"
-    Type: "NSString * _Nonnull"
-  - Name: "sdkVersion"
-    PropertyKind: "Instance"
-    SwiftName: "sdkVersion"
-    Type: "NSString * _Nonnull"
-  - Name: "sn"
-    PropertyKind: "Instance"
-    SwiftName: "sn"
-    Type: "NSString * _Nullable"
-  - Name: "taskType"
-    PropertyKind: "Instance"
-    SwiftName: "taskType"
-    Type: "NSString * _Nonnull"
-  - Name: "uploadBaselineToCloud"
-    PropertyKind: "Instance"
-    SwiftName: "uploadBaselineToCloud"
-    Type: "BOOL"
-  - Name: "userId"
-    PropertyKind: "Instance"
-    SwiftName: "userId"
-    Type: "NSString * _Nonnull"
-  Methods:
-  - Selector: "initWithUserId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:"
-    MethodKind: "Instance"
-    SwiftName: "init(userId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:)"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nullable"
-    - Position: 2
-      Type: "NSString * _Nonnull"
-    - Position: 3
-      Type: "NSString * _Nonnull"
-    - Position: 4
-      Type: "NSString * _Nullable"
-    - Position: 5
-      Type: "NSString * _Nullable"
-    - Position: 6
-      Type: "int32_t"
-    - Position: 7
-      Type: "BOOL"
-    - Position: 8
-      Type: "Zkbrain_parserRecordQualityConfig * _Nullable"
-    - Position: 9
-      Type: "BOOL"
-    - Position: 10
-      Type: "BOOL"
-    - Position: 11
-      Type: "Zkbrain_parserBaselineBundle * _Nullable"
-    - Position: 12
-      Type: "BOOL"
-    - Position: 13
-      Type: "BOOL"
-    - Position: 14
-      Type: "BOOL"
-    - Position: 15
-      Type: "BOOL"
-    - Position: 16
-      Type: "BOOL"
-    - Position: 17
-      Type: "NSString * _Nullable"
-    - Position: 18
-      Type: "NSString * _Nonnull"
-  - Selector: "doCopyUserId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:"
-    MethodKind: "Instance"
-    SwiftName: "doCopy(userId:sn:scene:taskType:fileName:filename:sampleRate:autoRegisterDevice:qualityConfig:forceRestart:requireDeviceConnected:attachedBaseline:clearAttachedBaselineAfterFinish:allowOfflineStart:deferSessionInit:uploadBaselineToCloud:baselineOnly:deviceModel:sdkVersion:)"
-    ResultType: "Zkbrain_parserCloudRecordStartParams * _Nonnull"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nullable"
-    - Position: 2
-      Type: "NSString * _Nonnull"
-    - Position: 3
-      Type: "NSString * _Nonnull"
-    - Position: 4
-      Type: "NSString * _Nullable"
-    - Position: 5
-      Type: "NSString * _Nullable"
-    - Position: 6
-      Type: "int32_t"
-    - Position: 7
-      Type: "BOOL"
-    - Position: 8
-      Type: "Zkbrain_parserRecordQualityConfig * _Nullable"
-    - Position: 9
-      Type: "BOOL"
-    - Position: 10
-      Type: "BOOL"
-    - Position: 11
-      Type: "Zkbrain_parserBaselineBundle * _Nullable"
-    - Position: 12
-      Type: "BOOL"
-    - Position: 13
-      Type: "BOOL"
-    - Position: 14
-      Type: "BOOL"
-    - Position: 15
-      Type: "BOOL"
-    - Position: 16
-      Type: "BOOL"
-    - Position: 17
-      Type: "NSString * _Nullable"
-    - Position: 18
-      Type: "NSString * _Nonnull"
-  - Selector: "isEqual:"
-    MethodKind: "Instance"
-    SwiftName: "isEqual(_:)"
-    ResultType: "BOOL"
-    Parameters:
-    - Position: 0
-      Type: "id _Nullable"
-  - Selector: "hash"
-    MethodKind: "Instance"
-    SwiftName: "hash()"
-    ResultType: "NSUInteger"
-  - Selector: "description"
-    MethodKind: "Instance"
-    SwiftName: "description()"
-    ResultType: "NSString * _Nonnull"
-- Name: "Zkbrain_parserCloudOperationState"
-  SwiftName: "CloudOperationState"
-- Name: "Zkbrain_parserCloudOperationStateIdle"
-  SwiftName: "CloudOperationState.Idle"
-  Methods:
-  - Selector: "isEqual:"
-    MethodKind: "Instance"
-    SwiftName: "isEqual(_:)"
-    ResultType: "BOOL"
-    Parameters:
-    - Position: 0
-      Type: "id _Nullable"
-  - Selector: "hash"
-    MethodKind: "Instance"
-    SwiftName: "hash()"
-    ResultType: "NSUInteger"
-  - Selector: "description"
-    MethodKind: "Instance"
-    SwiftName: "description()"
-    ResultType: "NSString * _Nonnull"
-- Name: "Zkbrain_parserCloudOperationStateLoading"
-  SwiftName: "CloudOperationState.Loading"
-  Properties:
-  - Name: "action"
-    PropertyKind: "Instance"
-    SwiftName: "action"
-    Type: "NSString * _Nonnull"
-  - Name: "message"
-    PropertyKind: "Instance"
-    SwiftName: "message"
-    Type: "NSString * _Nonnull"
-  - Name: "progress"
-    PropertyKind: "Instance"
-    SwiftName: "progress"
-    Type: "Zkbrain_parserFloat * _Nullable"
-  Methods:
-  - Selector: "initWithAction:message:progress:"
-    MethodKind: "Instance"
-    SwiftName: "init(action:message:progress:)"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-    - Position: 2
-      Type: "Zkbrain_parserFloat * _Nullable"
-  - Selector: "doCopyAction:message:progress:"
-    MethodKind: "Instance"
-    SwiftName: "doCopy(action:message:progress:)"
-    ResultType: "Zkbrain_parserCloudOperationStateLoading * _Nonnull"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-    - Position: 2
-      Type: "Zkbrain_parserFloat * _Nullable"
-  - Selector: "isEqual:"
-    MethodKind: "Instance"
-    SwiftName: "isEqual(_:)"
-    ResultType: "BOOL"
-    Parameters:
-    - Position: 0
-      Type: "id _Nullable"
-  - Selector: "hash"
-    MethodKind: "Instance"
-    SwiftName: "hash()"
-    ResultType: "NSUInteger"
-  - Selector: "description"
-    MethodKind: "Instance"
-    SwiftName: "description()"
-    ResultType: "NSString * _Nonnull"
-- Name: "Zkbrain_parserCloudOperationStateSuccess"
-  SwiftName: "CloudOperationState.Success"
-  Properties:
-  - Name: "action"
-    PropertyKind: "Instance"
-    SwiftName: "action"
-    Type: "NSString * _Nonnull"
-  - Name: "message"
-    PropertyKind: "Instance"
-    SwiftName: "message"
-    Type: "NSString * _Nonnull"
-  Methods:
-  - Selector: "initWithAction:message:"
-    MethodKind: "Instance"
-    SwiftName: "init(action:message:)"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-  - Selector: "doCopyAction:message:"
-    MethodKind: "Instance"
-    SwiftName: "doCopy(action:message:)"
-    ResultType: "Zkbrain_parserCloudOperationStateSuccess * _Nonnull"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-  - Selector: "isEqual:"
-    MethodKind: "Instance"
-    SwiftName: "isEqual(_:)"
-    ResultType: "BOOL"
-    Parameters:
-    - Position: 0
-      Type: "id _Nullable"
-  - Selector: "hash"
-    MethodKind: "Instance"
-    SwiftName: "hash()"
-    ResultType: "NSUInteger"
-  - Selector: "description"
-    MethodKind: "Instance"
-    SwiftName: "description()"
-    ResultType: "NSString * _Nonnull"
-- Name: "Zkbrain_parserCloudOperationStateError"
-  SwiftName: "CloudOperationState.Error"
-  Properties:
-  - Name: "action"
-    PropertyKind: "Instance"
-    SwiftName: "action"
-    Type: "NSString * _Nonnull"
-  - Name: "code"
-    PropertyKind: "Instance"
-    SwiftName: "code"
-    Type: "NSString * _Nonnull"
-  - Name: "message"
-    PropertyKind: "Instance"
-    SwiftName: "message"
-    Type: "NSString * _Nonnull"
-  Methods:
-  - Selector: "initWithAction:code:message:"
-    MethodKind: "Instance"
-    SwiftName: "init(action:code:message:)"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-    - Position: 2
-      Type: "NSString * _Nonnull"
-  - Selector: "doCopyAction:code:message:"
-    MethodKind: "Instance"
-    SwiftName: "doCopy(action:code:message:)"
-    ResultType: "Zkbrain_parserCloudOperationStateError * _Nonnull"
-    Parameters:
-    - Position: 0
-      Type: "NSString * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-    - Position: 2
-      Type: "NSString * _Nonnull"
-  - Selector: "isEqual:"
-    MethodKind: "Instance"
-    SwiftName: "isEqual(_:)"
-    ResultType: "BOOL"
-    Parameters:
-    - Position: 0
-      Type: "id _Nullable"
-  - Selector: "hash"
-    MethodKind: "Instance"
-    SwiftName: "hash()"
-    ResultType: "NSUInteger"
-  - Selector: "description"
-    MethodKind: "Instance"
-    SwiftName: "description()"
-    ResultType: "NSString * _Nonnull"
 - Name: "Zkbrain_parserZKBrainCloudRecordManager"
   SwiftName: "ZKBrainCloudRecordManager"
   Properties:
@@ -10964,6 +11180,13 @@ Classes:
     Parameters:
     - Position: 0
       Type: "void (^ _Nonnull)(NSError * _Nullable)"
+  - Selector: "clearCloudBaselineCacheUserId:"
+    MethodKind: "Instance"
+    SwiftName: "clearCloudBaselineCache(userId:)"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nullable"
   - Selector: "computeFileSignatureFileBytes:"
     MethodKind: "Instance"
     SwiftName: "computeFileSignature(fileBytes:)"
@@ -10971,9 +11194,9 @@ Classes:
     Parameters:
     - Position: 0
       Type: "Zkbrain_parserKotlinByteArray * _Nonnull"
-  - Selector: "configClientBaseUrl:clientKey:clientSecret:"
+  - Selector: "configClientBaseUrl:clientKey:clientSecret:presignedUploadProxyBaseUrl:presignedUrlRewriter:"
     MethodKind: "Instance"
-    SwiftName: "configClient(baseUrl:clientKey:clientSecret:)"
+    SwiftName: "configClient(baseUrl:clientKey:clientSecret:presignedUploadProxyBaseUrl:presignedUrlRewriter:)"
     ResultType: "void"
     Parameters:
     - Position: 0
@@ -10982,9 +11205,13 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "NSString * _Nonnull"
-  - Selector: "configClientWithIdBaseUrl:clientId:clientSecret:"
+    - Position: 3
+      Type: "NSString * _Nullable"
+    - Position: 4
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
+  - Selector: "configClientWithIdBaseUrl:clientId:clientSecret:presignedUploadProxyBaseUrl:presignedUrlRewriter:"
     MethodKind: "Instance"
-    SwiftName: "configClientWithId(baseUrl:clientId:clientSecret:)"
+    SwiftName: "configClientWithId(baseUrl:clientId:clientSecret:presignedUploadProxyBaseUrl:presignedUrlRewriter:)"
     ResultType: "void"
     Parameters:
     - Position: 0
@@ -10993,9 +11220,13 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "NSString * _Nonnull"
-  - Selector: "configClientWithTokenBaseUrl:token:signatureSecret:expiresInSeconds:tokenProvider:"
+    - Position: 3
+      Type: "NSString * _Nullable"
+    - Position: 4
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
+  - Selector: "configClientWithTokenBaseUrl:token:signatureSecret:expiresInSeconds:tokenProvider:presignedUploadProxyBaseUrl:presignedUrlRewriter:"
     MethodKind: "Instance"
-    SwiftName: "configClientWithToken(baseUrl:token:signatureSecret:expiresInSeconds:tokenProvider:)"
+    SwiftName: "configClientWithToken(baseUrl:token:signatureSecret:expiresInSeconds:tokenProvider:presignedUploadProxyBaseUrl:presignedUrlRewriter:)"
     ResultType: "void"
     Parameters:
     - Position: 0
@@ -11008,6 +11239,10 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "id<Zkbrain_parserBrainscapeTokenProvider> _Nullable"
+    - Position: 5
+      Type: "NSString * _Nullable"
+    - Position: 6
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
   - Selector: "configureQualityThresholdsMinBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:"
     MethodKind: "Instance"
     SwiftName: "configureQualityThresholds(minBaselineEffectiveSeconds:minTaskEffectiveSeconds:minTotalEffectiveSeconds:enforceValidation:requireBaseline:)"
@@ -11023,6 +11258,16 @@ Classes:
       Type: "BOOL"
     - Position: 4
       Type: "BOOL"
+  - Selector: "deletePendingBaselineBaselineId:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__deletePendingBaseline(baselineId:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "void (^ _Nonnull)(NSError * _Nullable)"
   - Selector: "deletePendingSessionSessionId:deleteLocalFile:completionHandler:"
     MethodKind: "Instance"
     SwiftName: "__deletePendingSession(sessionId:deleteLocalFile:completionHandler:)"
@@ -11039,6 +11284,20 @@ Classes:
     MethodKind: "Instance"
     SwiftName: "detachBaseline()"
     ResultType: "void"
+  - Selector: "fetchBaselineDetailUserId:deviceModel:sdkVersion:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__fetchBaselineDetail(userId:deviceModel:sdkVersion:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "void (^ _Nonnull)(Zkbrain_parserUserBaselineResponseData * _Nullable_result, NSError * _Nullable)"
   - Selector: "fetchBaselineDetailBaselineId:completionHandler:"
     MethodKind: "Instance"
     SwiftName: "__fetchBaselineDetail(baselineId:completionHandler:)"
@@ -11123,9 +11382,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 1
       Type: "void (^ _Nonnull)(Zkbrain_parserSessionDetailResponseData * _Nullable, NSError * _Nullable)"
-  - Selector: "fetchSessionHistoryPage:pageSize:snFilter:status:startTime:endTime:completionHandler:"
+  - Selector: "fetchSessionHistoryPage:pageSize:snFilter:status:startTime:endTime:keyword:completionHandler:"
     MethodKind: "Instance"
-    SwiftName: "__fetchSessionHistory(page:pageSize:snFilter:status:startTime:endTime:completionHandler:)"
+    SwiftName: "__fetchSessionHistory(page:pageSize:snFilter:status:startTime:endTime:keyword:completionHandler:)"
     SwiftPrivate: true
     ResultType: "void"
     Parameters:
@@ -11142,6 +11401,8 @@ Classes:
     - Position: 5
       Type: "NSString * _Nullable"
     - Position: 6
+      Type: "NSString * _Nullable"
+    - Position: 7
       Type: "void (^ _Nonnull)(Zkbrain_parserPaginatedSessionResponseData * _Nullable, NSError * _Nullable)"
   - Selector: "fetchUserBaselinesUserId:limit:offset:completionHandler:"
     MethodKind: "Instance"
@@ -11241,9 +11502,23 @@ Classes:
     MethodKind: "Instance"
     SwiftName: "getLastExportedBaselineBundle()"
     ResultType: "Zkbrain_parserBaselineBundle * _Nullable"
-  - Selector: "doInitBaselineUserId:fileName:deviceModel:sdkVersion:completionHandler:"
+  - Selector: "hasCloudBaselineUserId:deviceModel:sdkVersion:completionHandler:"
     MethodKind: "Instance"
-    SwiftName: "__doInitBaseline(userId:fileName:deviceModel:sdkVersion:completionHandler:)"
+    SwiftName: "__hasCloudBaseline(userId:deviceModel:sdkVersion:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nullable"
+    - Position: 2
+      Type: "NSString * _Nullable"
+    - Position: 3
+      Type: "void (^ _Nonnull)(Zkbrain_parserBoolean * _Nullable, NSError * _Nullable)"
+  - Selector: "doInitBaselineUserId:deviceModel:sdkVersion:fileName:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__doInitBaseline(userId:deviceModel:sdkVersion:fileName:completionHandler:)"
     SwiftPrivate: true
     ResultType: "void"
     Parameters:
@@ -11273,6 +11548,14 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 4
       Type: "void (^ _Nonnull)(Zkbrain_parserInitSessionResponseData * _Nullable, NSError * _Nullable)"
+  - Selector: "listPendingBaselinesWithCompletionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__listPendingBaselines(completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "void (^ _Nonnull)(NSArray<Zkbrain_parserPendingCloudBaseline *> * _Nullable, NSError * _Nullable)"
   - Selector: "listPendingSessionsWithCompletionHandler:"
     MethodKind: "Instance"
     SwiftName: "__listPendingSessions(completionHandler:)"
@@ -11348,6 +11631,42 @@ Classes:
     Parameters:
     - Position: 0
       Type: "NSString * _Nullable"
+  - Selector: "retryUploadLastBaselineUserId:deviceModel:sdkVersion:pollUntilEnabled:onUploadProgress:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__retryUploadLastBaseline(userId:deviceModel:sdkVersion:pollUntilEnabled:onUploadProgress:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nullable"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "BOOL"
+    - Position: 4
+      Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
+    - Position: 5
+      Type: "void (^ _Nonnull)(Zkbrain_parserCloudBaselineUploadResult * _Nullable, NSError * _Nullable)"
+  - Selector: "retryUploadPendingBaselineBaselineId:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__retryUploadPendingBaseline(baselineId:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nonnull"
+    - Position: 1
+      Type: "BOOL"
+    - Position: 2
+      Type: "int64_t"
+    - Position: 3
+      Type: "int64_t"
+    - Position: 4
+      Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
+    - Position: 5
+      Type: "void (^ _Nonnull)(Zkbrain_parserCloudBaselineUploadResult * _Nullable, NSError * _Nullable)"
   - Selector: "retryUploadPendingSessionSessionId:language:pollResult:pollIntervalMs:pollMaxWaitMs:onUploadProgress:onPollProgress:completionHandler:"
     MethodKind: "Instance"
     SwiftName: "__retryUploadPendingSession(sessionId:language:pollResult:pollIntervalMs:pollMaxWaitMs:onUploadProgress:onPollProgress:completionHandler:)"
@@ -11397,6 +11716,15 @@ Classes:
     Parameters:
     - Position: 0
       Type: "NSString * _Nullable"
+  - Selector: "setPresignedUploadProxyProxyBaseUrl:customRewriter:"
+    MethodKind: "Instance"
+    SwiftName: "setPresignedUploadProxy(proxyBaseUrl:customRewriter:)"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "NSString * _Nullable"
+    - Position: 1
+      Type: "NSString * _Nonnull (^ _Nullable)(NSString * _Nonnull)"
   - Selector: "startBaselineOptions:"
     MethodKind: "Instance"
     SwiftName: "startBaseline(options:)"
@@ -11484,6 +11812,18 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 4
       Type: "void (^ _Nonnull)(Zkbrain_parserBaselineAcceptedResponseData * _Nullable, NSError * _Nullable)"
+  - Selector: "syncAllPendingBaselinesPollUntilEnabled:onItemProgress:completionHandler:"
+    MethodKind: "Instance"
+    SwiftName: "__syncAllPendingBaselines(pollUntilEnabled:onItemProgress:completionHandler:)"
+    SwiftPrivate: true
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "BOOL"
+    - Position: 1
+      Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull, NSString * _Nonnull)"
+    - Position: 2
+      Type: "void (^ _Nonnull)(NSArray<id> * _Nullable, NSError * _Nullable)"
   - Selector: "syncAllPendingSessionsLanguage:pollResult:onItemProgress:completionHandler:"
     MethodKind: "Instance"
     SwiftName: "__syncAllPendingSessions(language:pollResult:onItemProgress:completionHandler:)"
@@ -11764,10 +12104,13 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "BOOL"
-  - Selector: "build"
+  - Selector: "buildMinSizeBytes:"
     MethodKind: "Instance"
-    SwiftName: "build()"
+    SwiftName: "build(minSizeBytes:)"
     ResultType: "Zkbrain_parserKotlinByteArray * _Nonnull"
+    Parameters:
+    - Position: 0
+      Type: "int32_t"
 - Name: "Zkbrain_parserZKBrainMiniZipCompanion"
   SwiftName: "ZKBrainMiniZip.Companion"
   Methods:
@@ -11778,9 +12121,9 @@ Classes:
     Parameters:
     - Position: 0
       Type: "Zkbrain_parserKotlinByteArray * _Nonnull"
-  - Selector: "packSessionFolderSessionFolder:filesToPack:compress:completionHandler:"
+  - Selector: "packSessionFolderSessionFolder:filesToPack:compress:minSizeBytes:maxSizeBytes:completionHandler:"
     MethodKind: "Instance"
-    SwiftName: "__packSessionFolder(sessionFolder:filesToPack:compress:completionHandler:)"
+    SwiftName: "__packSessionFolder(sessionFolder:filesToPack:compress:minSizeBytes:maxSizeBytes:completionHandler:)"
     SwiftPrivate: true
     ResultType: "void"
     Parameters:
@@ -11791,6 +12134,10 @@ Classes:
     - Position: 2
       Type: "BOOL"
     - Position: 3
+      Type: "int32_t"
+    - Position: 4
+      Type: "int32_t"
+    - Position: 5
       Type: "void (^ _Nonnull)(Zkbrain_parserKotlinByteArray * _Nullable, NSError * _Nullable)"
 - Name: "Zkbrain_parserZKBrainCrc32"
   SwiftName: "ZKBrainCrc32"
@@ -21699,9 +22046,25 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__38__getUserBaselineDispatchReceiver:baselineId:suspendHandler:"
+  - Selector: "Skie_Suspend__38__getUserBaselineDispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__38__getUserBaseline(dispatchReceiver:baselineId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__38__getUserBaseline(dispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserBrainscapeEnterpriseApiClient * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__39__getUserBaselineDispatchReceiver:baselineId:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__39__getUserBaseline(dispatchReceiver:baselineId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21711,9 +22074,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__39__getUserBaselinesDispatchReceiver:userId:limit:offset:suspendHandler:"
+  - Selector: "Skie_Suspend__40__getUserBaselinesDispatchReceiver:userId:limit:offset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__39__getUserBaselines(dispatchReceiver:userId:limit:offset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__40__getUserBaselines(dispatchReceiver:userId:limit:offset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21727,9 +22090,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__40__getUserSessionsDispatchReceiver:userId:limit:offset:suspendHandler:"
+  - Selector: "Skie_Suspend__41__getUserSessionsDispatchReceiver:userId:limit:offset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__40__getUserSessions(dispatchReceiver:userId:limit:offset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__41__getUserSessions(dispatchReceiver:userId:limit:offset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21743,9 +22106,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__41__initBaselineDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__42__initBaselineDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__41__initBaseline(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__42__initBaseline(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21755,9 +22118,9 @@ Classes:
       Type: "Zkbrain_parserBaselinePresignRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__42__initSessionDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__43__initSessionDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__42__initSession(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__43__initSession(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21767,9 +22130,9 @@ Classes:
       Type: "Zkbrain_parserInitSessionRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__43__listDevicesDispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:"
+  - Selector: "Skie_Suspend__44__listDevicesDispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__43__listDevices(dispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:)"
+    SwiftName: "Skie_Suspend__44__listDevices(dispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21789,9 +22152,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__44__listSessionsDispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:"
+  - Selector: "Skie_Suspend__45__listSessionsDispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__44__listSessions(dispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:)"
+    SwiftName: "Skie_Suspend__45__listSessions(dispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21811,9 +22174,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__45__loginDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__46__loginDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__45__login(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__46__login(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21821,9 +22184,9 @@ Classes:
       Type: "Zkbrain_parserBrainscapeEnterpriseApiClient * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__46__pollSessionUntilCompleteDispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__47__pollSessionUntilCompleteDispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__46__pollSessionUntilComplete(dispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__47__pollSessionUntilComplete(dispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21839,9 +22202,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__47__startSessionDispatchReceiver:sessionId:language:suspendHandler:"
+  - Selector: "Skie_Suspend__48__startSessionDispatchReceiver:sessionId:language:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__47__startSession(dispatchReceiver:sessionId:language:suspendHandler:)"
+    SwiftName: "Skie_Suspend__48__startSession(dispatchReceiver:sessionId:language:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21853,9 +22216,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__48__submitBaselineDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__49__submitBaselineDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__48__submitBaseline(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__49__submitBaseline(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21865,29 +22228,15 @@ Classes:
       Type: "Zkbrain_parserCreateBaselineRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__49__syncDevicesDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__50__syncDevicesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__49__syncDevices(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__50__syncDevices(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
     - Position: 0
       Type: "Zkbrain_parserBrainscapeEnterpriseApiClient * _Nonnull"
     - Position: 1
-      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__50__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
-    MethodKind: "Class"
-    SwiftName: "Skie_Suspend__50__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
-    Availability: "nonswift"
-    ResultType: "void"
-    Parameters:
-    - Position: 0
-      Type: "Zkbrain_parserBrainscapeEnterpriseApiClient * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-    - Position: 2
-      Type: "Zkbrain_parserDeviceRequest * _Nonnull"
-    - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
   - Selector: "Skie_Suspend__51__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
     MethodKind: "Class"
@@ -21900,12 +22249,26 @@ Classes:
     - Position: 1
       Type: "NSString * _Nonnull"
     - Position: 2
+      Type: "Zkbrain_parserDeviceRequest * _Nonnull"
+    - Position: 3
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__52__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__52__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserBrainscapeEnterpriseApiClient * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
       Type: "Zkbrain_parserDeviceResponseData * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__52__uploadToPresignedUrlDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__53__uploadToPresignedUrlDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__52__uploadToPresignedUrl(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__53__uploadToPresignedUrl(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21921,9 +22284,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__53__addDeviceDispatchReceiver:device:suspendHandler:"
+  - Selector: "Skie_Suspend__54__addDeviceDispatchReceiver:device:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__53__addDevice(dispatchReceiver:device:suspendHandler:)"
+    SwiftName: "Skie_Suspend__54__addDevice(dispatchReceiver:device:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21933,9 +22296,9 @@ Classes:
       Type: "Zkbrain_parserDeviceRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__54__changePasswordDispatchReceiver:currentPassword:newPassword:suspendHandler:"
+  - Selector: "Skie_Suspend__55__changePasswordDispatchReceiver:currentPassword:newPassword:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__54__changePassword(dispatchReceiver:currentPassword:newPassword:suspendHandler:)"
+    SwiftName: "Skie_Suspend__55__changePassword(dispatchReceiver:currentPassword:newPassword:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21947,9 +22310,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__55__createBaselineDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__56__createBaselineDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__55__createBaseline(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__56__createBaseline(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21959,9 +22322,9 @@ Classes:
       Type: "Zkbrain_parserBaselineRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__56__ensureTokenDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__57__ensureTokenDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__56__ensureToken(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__57__ensureToken(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21969,9 +22332,9 @@ Classes:
       Type: "Zkbrain_parserBrainscapeApiClient * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__57__getAccountMeDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__58__getAccountMeDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__57__getAccountMe(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__58__getAccountMe(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21979,9 +22342,9 @@ Classes:
       Type: "Zkbrain_parserBrainscapeApiClient * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__58__getBaselineDispatchReceiver:baselineId:suspendHandler:"
+  - Selector: "Skie_Suspend__59__getBaselineDispatchReceiver:baselineId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__58__getBaseline(dispatchReceiver:baselineId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__59__getBaseline(dispatchReceiver:baselineId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -21991,9 +22354,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__59__getDeviceDispatchReceiver:deviceId:suspendHandler:"
+  - Selector: "Skie_Suspend__60__getDeviceDispatchReceiver:deviceId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__59__getDevice(dispatchReceiver:deviceId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__60__getDevice(dispatchReceiver:deviceId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22003,9 +22366,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__60__getDeviceBySnDispatchReceiver:sn:suspendHandler:"
+  - Selector: "Skie_Suspend__61__getDeviceBySnDispatchReceiver:sn:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__60__getDeviceBySn(dispatchReceiver:sn:suspendHandler:)"
+    SwiftName: "Skie_Suspend__61__getDeviceBySn(dispatchReceiver:sn:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22015,9 +22378,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__61__getDevicesByClientKeyDispatchReceiver:clientKey:suspendHandler:"
+  - Selector: "Skie_Suspend__62__getDevicesByClientKeyDispatchReceiver:clientKey:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__61__getDevicesByClientKey(dispatchReceiver:clientKey:suspendHandler:)"
+    SwiftName: "Skie_Suspend__62__getDevicesByClientKey(dispatchReceiver:clientKey:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22027,9 +22390,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__62__getDevicesByUserIdDispatchReceiver:userId:suspendHandler:"
+  - Selector: "Skie_Suspend__63__getDevicesByUserIdDispatchReceiver:userId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__62__getDevicesByUserId(dispatchReceiver:userId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__63__getDevicesByUserId(dispatchReceiver:userId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22039,9 +22402,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__63__getReportPresignDispatchReceiver:sessionId:suspendHandler:"
+  - Selector: "Skie_Suspend__64__getReportPresignDispatchReceiver:sessionId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__63__getReportPresign(dispatchReceiver:sessionId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__64__getReportPresign(dispatchReceiver:sessionId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22051,9 +22414,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__64__getSessionDispatchReceiver:sessionId:isRetry:suspendHandler:"
+  - Selector: "Skie_Suspend__65__getSessionDispatchReceiver:sessionId:isRetry:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__64__getSession(dispatchReceiver:sessionId:isRetry:suspendHandler:)"
+    SwiftName: "Skie_Suspend__65__getSession(dispatchReceiver:sessionId:isRetry:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22065,9 +22428,9 @@ Classes:
       Type: "BOOL"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__65__getSessionsByUserIdDispatchReceiver:userId:limit:offset:suspendHandler:"
+  - Selector: "Skie_Suspend__66__getSessionsByUserIdDispatchReceiver:userId:limit:offset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__65__getSessionsByUserId(dispatchReceiver:userId:limit:offset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__66__getSessionsByUserId(dispatchReceiver:userId:limit:offset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22081,9 +22444,25 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__66__getUserBaselineDispatchReceiver:baselineId:suspendHandler:"
+  - Selector: "Skie_Suspend__67__getUserBaselineDispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__66__getUserBaseline(dispatchReceiver:baselineId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__67__getUserBaseline(dispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserBrainscapeApiClient * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__68__getUserBaselineDispatchReceiver:baselineId:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__68__getUserBaseline(dispatchReceiver:baselineId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22093,9 +22472,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__67__getUserBaselinesDispatchReceiver:userId:limit:offset:suspendHandler:"
+  - Selector: "Skie_Suspend__69__getUserBaselinesDispatchReceiver:userId:limit:offset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__67__getUserBaselines(dispatchReceiver:userId:limit:offset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__69__getUserBaselines(dispatchReceiver:userId:limit:offset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22109,9 +22488,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__68__initBaselineDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__70__initBaselineDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__68__initBaseline(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__70__initBaseline(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22121,9 +22500,9 @@ Classes:
       Type: "Zkbrain_parserBaselinePresignRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__69__initSessionDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__71__initSessionDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__69__initSession(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__71__initSession(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22133,9 +22512,9 @@ Classes:
       Type: "Zkbrain_parserInitSessionRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__70__listDevicesDispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:"
+  - Selector: "Skie_Suspend__72__listDevicesDispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__70__listDevices(dispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:)"
+    SwiftName: "Skie_Suspend__72__listDevices(dispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22155,9 +22534,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__71__listSessionsDispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:"
+  - Selector: "Skie_Suspend__73__listSessionsDispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__71__listSessions(dispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:)"
+    SwiftName: "Skie_Suspend__73__listSessions(dispatchReceiver:page:pageSize:status:keyword:startTime:endTime:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22177,9 +22556,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__72__loginDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__74__loginDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__72__login(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__74__login(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22187,9 +22566,9 @@ Classes:
       Type: "Zkbrain_parserBrainscapeApiClient * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__73__loginMobileDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__75__loginMobileDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__73__loginMobile(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__75__loginMobile(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22199,9 +22578,9 @@ Classes:
       Type: "Zkbrain_parserMobileLoginRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__74__logoutMobileDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__76__logoutMobileDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__74__logoutMobile(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__76__logoutMobile(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22209,9 +22588,9 @@ Classes:
       Type: "Zkbrain_parserBrainscapeApiClient * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__75__pollSessionUntilCompleteDispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__77__pollSessionUntilCompleteDispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__75__pollSessionUntilComplete(dispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__77__pollSessionUntilComplete(dispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22227,9 +22606,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__76__registerMobileDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__78__registerMobileDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__76__registerMobile(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__78__registerMobile(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22239,9 +22618,9 @@ Classes:
       Type: "Zkbrain_parserMobileRegisterRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__77__startSessionDispatchReceiver:sessionId:language:suspendHandler:"
+  - Selector: "Skie_Suspend__79__startSessionDispatchReceiver:sessionId:language:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__77__startSession(dispatchReceiver:sessionId:language:suspendHandler:)"
+    SwiftName: "Skie_Suspend__79__startSession(dispatchReceiver:sessionId:language:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22253,9 +22632,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__78__submitBaselineDispatchReceiver:req:suspendHandler:"
+  - Selector: "Skie_Suspend__80__submitBaselineDispatchReceiver:req:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__78__submitBaseline(dispatchReceiver:req:suspendHandler:)"
+    SwiftName: "Skie_Suspend__80__submitBaseline(dispatchReceiver:req:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22265,9 +22644,9 @@ Classes:
       Type: "Zkbrain_parserCreateBaselineRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__79__syncDevicesDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__81__syncDevicesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__79__syncDevices(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__81__syncDevices(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22275,9 +22654,9 @@ Classes:
       Type: "Zkbrain_parserBrainscapeApiClient * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__80__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
+  - Selector: "Skie_Suspend__82__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__80__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
+    SwiftName: "Skie_Suspend__82__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22289,9 +22668,9 @@ Classes:
       Type: "Zkbrain_parserDeviceRequest * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__81__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
+  - Selector: "Skie_Suspend__83__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__81__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
+    SwiftName: "Skie_Suspend__83__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22303,9 +22682,9 @@ Classes:
       Type: "Zkbrain_parserDeviceResponseData * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__82__updateProfileDispatchReceiver:name:suspendHandler:"
+  - Selector: "Skie_Suspend__84__updateProfileDispatchReceiver:name:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__82__updateProfile(dispatchReceiver:name:suspendHandler:)"
+    SwiftName: "Skie_Suspend__84__updateProfile(dispatchReceiver:name:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22315,9 +22694,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__83__uploadToPresignedUrlDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__85__uploadToPresignedUrlDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__83__uploadToPresignedUrl(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__85__uploadToPresignedUrl(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22333,9 +22712,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__84__recordSampleDispatchReceiver:timelineMs:signal:suspendHandler:"
+  - Selector: "Skie_Suspend__86__recordSampleDispatchReceiver:timelineMs:signal:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__84__recordSample(dispatchReceiver:timelineMs:signal:suspendHandler:)"
+    SwiftName: "Skie_Suspend__86__recordSample(dispatchReceiver:timelineMs:signal:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22347,9 +22726,9 @@ Classes:
       Type: "int32_t"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__85__resetDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__87__resetDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__85__reset(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__87__reset(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22357,9 +22736,9 @@ Classes:
       Type: "Zkbrain_parserRecordQualityTracker * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__86__extractBaselineBundleDispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:taskDurationSecs:validation:eventsSnapshot:suspendHandler:"
+  - Selector: "Skie_Suspend__88__extractBaselineBundleDispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:taskDurationSecs:validation:eventsSnapshot:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__86__extractBaselineBundle(dispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:taskDurationSecs:validation:eventsSnapshot:suspendHandler:)"
+    SwiftName: "Skie_Suspend__88__extractBaselineBundle(dispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:taskDurationSecs:validation:eventsSnapshot:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22383,9 +22762,9 @@ Classes:
       Type: "NSArray<Zkbrain_parserEventRecord *> * _Nonnull"
     - Position: 9
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__87__prependAttachedBaselineToSessionDispatchReceiver:sessionFolder:sampleRate:taskDurationSecs:validation:eventsSnapshot:bundle:suspendHandler:"
+  - Selector: "Skie_Suspend__89__prependAttachedBaselineToSessionDispatchReceiver:sessionFolder:sampleRate:taskDurationSecs:validation:eventsSnapshot:bundle:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__87__prependAttachedBaselineToSession(dispatchReceiver:sessionFolder:sampleRate:taskDurationSecs:validation:eventsSnapshot:bundle:suspendHandler:)"
+    SwiftName: "Skie_Suspend__89__prependAttachedBaselineToSession(dispatchReceiver:sessionFolder:sampleRate:taskDurationSecs:validation:eventsSnapshot:bundle:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22405,9 +22784,9 @@ Classes:
       Type: "Zkbrain_parserBaselineBundle * _Nonnull"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__88__stitchBaselineToThreeTablesDispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:currentScene:currentTaskType:taskDurationSecs:validation:eventsSnapshot:reusedBaseline:suspendHandler:"
+  - Selector: "Skie_Suspend__90__stitchBaselineToThreeTablesDispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:currentScene:currentTaskType:taskDurationSecs:validation:eventsSnapshot:reusedBaseline:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__88__stitchBaselineToThreeTables(dispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:currentScene:currentTaskType:taskDurationSecs:validation:eventsSnapshot:reusedBaseline:suspendHandler:)"
+    SwiftName: "Skie_Suspend__90__stitchBaselineToThreeTables(dispatchReceiver:sessionFolder:sessionId:userId:sn:sampleRate:currentScene:currentTaskType:taskDurationSecs:validation:eventsSnapshot:reusedBaseline:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22437,9 +22816,9 @@ Classes:
       Type: "Zkbrain_parserBaselineBundle * _Nullable"
     - Position: 12
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__89__writeStandardEventsCsvDispatchReceiver:eventsFile:events:suspendHandler:"
+  - Selector: "Skie_Suspend__91__writeStandardEventsCsvDispatchReceiver:eventsFile:events:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__89__writeStandardEventsCsv(dispatchReceiver:eventsFile:events:suspendHandler:)"
+    SwiftName: "Skie_Suspend__91__writeStandardEventsCsv(dispatchReceiver:eventsFile:events:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22451,9 +22830,9 @@ Classes:
       Type: "NSArray<Zkbrain_parserEventRecord *> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__90__chmodDispatchReceiver:mode:suspendHandler:"
+  - Selector: "Skie_Suspend__92__chmodDispatchReceiver:mode:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__90__chmod(dispatchReceiver:mode:suspendHandler:)"
+    SwiftName: "Skie_Suspend__92__chmod(dispatchReceiver:mode:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22463,9 +22842,9 @@ Classes:
       Type: "int32_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__91__copyToDispatchReceiver:target:suspendHandler:"
+  - Selector: "Skie_Suspend__93__copyToDispatchReceiver:target:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__91__copyTo(dispatchReceiver:target:suspendHandler:)"
+    SwiftName: "Skie_Suspend__93__copyTo(dispatchReceiver:target:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22475,9 +22854,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncOutputStream> _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__92__copyToDispatchReceiver:target:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__94__copyToDispatchReceiver:target:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__92__copyTo(dispatchReceiver:target:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__94__copyTo(dispatchReceiver:target:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22489,9 +22868,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__93__copyToRecursivelyDispatchReceiver:target:attributes:notify:suspendHandler:"
+  - Selector: "Skie_Suspend__95__copyToRecursivelyDispatchReceiver:target:attributes:notify:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__93__copyToRecursively(dispatchReceiver:target:attributes:notify:suspendHandler:)"
+    SwiftName: "Skie_Suspend__95__copyToRecursively(dispatchReceiver:target:attributes:notify:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22505,9 +22884,9 @@ Classes:
       Type: "id<Zkbrain_parserKotlinSuspendFunction1> _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__94__deleteDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__96__deleteDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__94__delete(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__96__delete(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22515,9 +22894,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__95__ensureParentsDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__97__ensureParentsDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__95__ensureParents(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__97__ensureParents(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22525,9 +22904,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__96__execDispatchReceiver:cmdAndArgs:env:handler:suspendHandler:"
+  - Selector: "Skie_Suspend__98__execDispatchReceiver:cmdAndArgs:env:handler:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__96__exec(dispatchReceiver:cmdAndArgs:env:handler:suspendHandler:)"
+    SwiftName: "Skie_Suspend__98__exec(dispatchReceiver:cmdAndArgs:env:handler:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22541,9 +22920,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsProcessHandler * _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__97__execProcessDispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__99__execProcessDispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__97__execProcess(dispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__99__execProcess(dispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22559,9 +22938,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__98__execProcessDispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__100__execProcessDispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__98__execProcess(dispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__100__execProcess(dispatchReceiver:cmdAndArgs:env:captureError:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22577,9 +22956,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__99__execToStringDispatchReceiver:cmdAndArgs:env:charset:captureError:throwOnError:suspendHandler:"
+  - Selector: "Skie_Suspend__101__execToStringDispatchReceiver:cmdAndArgs:env:charset:captureError:throwOnError:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__99__execToString(dispatchReceiver:cmdAndArgs:env:charset:captureError:throwOnError:suspendHandler:)"
+    SwiftName: "Skie_Suspend__101__execToString(dispatchReceiver:cmdAndArgs:env:charset:captureError:throwOnError:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22597,9 +22976,9 @@ Classes:
       Type: "BOOL"
     - Position: 6
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__100__execToStringDispatchReceiver:cmdAndArgs:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__102__execToStringDispatchReceiver:cmdAndArgs:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__100__execToString(dispatchReceiver:cmdAndArgs:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__102__execToString(dispatchReceiver:cmdAndArgs:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22611,9 +22990,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__101__existsDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__103__existsDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__101__exists(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__103__exists(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22621,9 +23000,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__102__getAttributeDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__104__getAttributeDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__102__getAttribute(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__104__getAttribute(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22631,9 +23010,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__103__getAttributesDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__105__getAttributesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__103__getAttributes(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__105__getAttributes(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22641,9 +23020,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__104__isCaseSensitiveDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__106__isCaseSensitiveDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__104__isCaseSensitive(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__106__isCaseSensitive(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22651,9 +23030,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__105__isDirectoryDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__107__isDirectoryDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__105__isDirectory(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__107__isDirectory(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22661,9 +23040,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__106__isFileDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__108__isFileDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__106__isFile(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__108__isFile(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22671,9 +23050,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__107__listDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__109__listDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__107__list(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__109__list(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22681,9 +23060,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__108__listNamesDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__110__listNamesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__108__listNames(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__110__listNames(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22691,21 +23070,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__109__listRecursiveDispatchReceiver:filter:suspendHandler:"
+  - Selector: "Skie_Suspend__111__listRecursiveDispatchReceiver:filter:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__109__listRecursive(dispatchReceiver:filter:suspendHandler:)"
-    Availability: "nonswift"
-    ResultType: "void"
-    Parameters:
-    - Position: 0
-      Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
-    - Position: 1
-      Type: "Zkbrain_parserBoolean * _Nonnull (^ _Nonnull)(Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull)"
-    - Position: 2
-      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__110__listRecursiveSimpleDispatchReceiver:filter:suspendHandler:"
-    MethodKind: "Class"
-    SwiftName: "Skie_Suspend__110__listRecursiveSimple(dispatchReceiver:filter:suspendHandler:)"
+    SwiftName: "Skie_Suspend__111__listRecursive(dispatchReceiver:filter:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22715,9 +23082,21 @@ Classes:
       Type: "Zkbrain_parserBoolean * _Nonnull (^ _Nonnull)(Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull)"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__111__listSimpleDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__112__listRecursiveSimpleDispatchReceiver:filter:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__111__listSimple(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__112__listRecursiveSimple(dispatchReceiver:filter:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
+    - Position: 1
+      Type: "Zkbrain_parserBoolean * _Nonnull (^ _Nonnull)(Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull)"
+    - Position: 2
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__113__listSimpleDispatchReceiver:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__113__listSimple(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22725,9 +23104,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__112__mkdirDispatchReceiver:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__114__mkdirDispatchReceiver:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__112__mkdir(dispatchReceiver:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__114__mkdir(dispatchReceiver:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22737,9 +23116,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__113__mkdirDispatchReceiver:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__115__mkdirDispatchReceiver:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__113__mkdir(dispatchReceiver:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__115__mkdir(dispatchReceiver:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22749,9 +23128,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__114__mkdirsDispatchReceiver:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__116__mkdirsDispatchReceiver:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__114__mkdirs(dispatchReceiver:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__116__mkdirs(dispatchReceiver:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22761,9 +23140,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__115__mkdirsDispatchReceiver:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__117__mkdirsDispatchReceiver:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__115__mkdirs(dispatchReceiver:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__117__mkdirs(dispatchReceiver:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22773,9 +23152,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__116__openDispatchReceiver:mode:suspendHandler:"
+  - Selector: "Skie_Suspend__118__openDispatchReceiver:mode:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__116__open(dispatchReceiver:mode:suspendHandler:)"
+    SwiftName: "Skie_Suspend__118__open(dispatchReceiver:mode:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22785,9 +23164,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsOpenMode * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__117__openInputStreamDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__119__openInputStreamDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__117__openInputStream(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__119__openInputStream(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22795,9 +23174,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__118__openUseDispatchReceiver:mode:callback:suspendHandler:"
+  - Selector: "Skie_Suspend__120__openUseDispatchReceiver:mode:callback:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__118__openUse(dispatchReceiver:mode:callback:suspendHandler:)"
+    SwiftName: "Skie_Suspend__120__openUse(dispatchReceiver:mode:callback:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22809,9 +23188,9 @@ Classes:
       Type: "id _Nullable (^ _Nonnull)(Zkbrain_parserKorlibs_io_streamAsyncStream * _Nonnull)"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__119__openUseItDispatchReceiver:mode:callback:suspendHandler:"
+  - Selector: "Skie_Suspend__121__openUseItDispatchReceiver:mode:callback:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__119__openUseIt(dispatchReceiver:mode:callback:suspendHandler:)"
+    SwiftName: "Skie_Suspend__121__openUseIt(dispatchReceiver:mode:callback:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22823,9 +23202,9 @@ Classes:
       Type: "id _Nullable (^ _Nonnull)(Zkbrain_parserKorlibs_io_streamAsyncStream * _Nonnull)"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__120__passthruDispatchReceiver:cmdAndArgs:env:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__122__passthruDispatchReceiver:cmdAndArgs:env:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__120__passthru(dispatchReceiver:cmdAndArgs:env:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__122__passthru(dispatchReceiver:cmdAndArgs:env:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22839,9 +23218,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__121__passthruDispatchReceiver:cmdAndArgs:env:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__123__passthruDispatchReceiver:cmdAndArgs:env:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__121__passthru(dispatchReceiver:cmdAndArgs:env:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__123__passthru(dispatchReceiver:cmdAndArgs:env:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22855,9 +23234,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__122__putDispatchReceiver:content:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__124__putDispatchReceiver:content:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__122__put(dispatchReceiver:content:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__124__put(dispatchReceiver:content:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22869,9 +23248,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__123__putDispatchReceiver:content:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__125__putDispatchReceiver:content:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__123__put(dispatchReceiver:content:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__125__put(dispatchReceiver:content:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22883,9 +23262,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__124__readDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__126__readDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__124__read(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__126__read(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22893,9 +23272,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__125__readAllDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__127__readAllDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__125__readAll(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__127__readAll(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22903,9 +23282,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__126__readBytesDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__128__readBytesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__126__readBytes(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__128__readBytes(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22913,9 +23292,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__127__readChunkDispatchReceiver:offset:size:suspendHandler:"
+  - Selector: "Skie_Suspend__129__readChunkDispatchReceiver:offset:size:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__127__readChunk(dispatchReceiver:offset:size:suspendHandler:)"
+    SwiftName: "Skie_Suspend__129__readChunk(dispatchReceiver:offset:size:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22927,9 +23306,9 @@ Classes:
       Type: "int32_t"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__128__readLinesDispatchReceiver:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__130__readLinesDispatchReceiver:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__128__readLines(dispatchReceiver:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__130__readLines(dispatchReceiver:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22939,9 +23318,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__129__readRangeBytesDispatchReceiver:range:suspendHandler:"
+  - Selector: "Skie_Suspend__131__readRangeBytesDispatchReceiver:range:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__129__readRangeBytes(dispatchReceiver:range:suspendHandler:)"
+    SwiftName: "Skie_Suspend__131__readRangeBytes(dispatchReceiver:range:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22951,9 +23330,9 @@ Classes:
       Type: "Zkbrain_parserKotlinLongRange * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__130__readRangeBytesDispatchReceiver:range:suspendHandler:"
+  - Selector: "Skie_Suspend__132__readRangeBytesDispatchReceiver:range:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__130__readRangeBytes(dispatchReceiver:range:suspendHandler:)"
+    SwiftName: "Skie_Suspend__132__readRangeBytes(dispatchReceiver:range:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22963,9 +23342,9 @@ Classes:
       Type: "Zkbrain_parserKotlinIntRange * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__131__readStringDispatchReceiver:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__133__readStringDispatchReceiver:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__131__readString(dispatchReceiver:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__133__readString(dispatchReceiver:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22975,9 +23354,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__132__redirectedDispatchReceiver:pathRedirector:suspendHandler:"
+  - Selector: "Skie_Suspend__134__redirectedDispatchReceiver:pathRedirector:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__132__redirected(dispatchReceiver:pathRedirector:suspendHandler:)"
+    SwiftName: "Skie_Suspend__134__redirected(dispatchReceiver:pathRedirector:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -22987,9 +23366,9 @@ Classes:
       Type: "id<Zkbrain_parserKotlinSuspendFunction2> _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__133__renameDispatchReceiver:src:dst:suspendHandler:"
+  - Selector: "Skie_Suspend__135__renameDispatchReceiver:src:dst:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__133__rename(dispatchReceiver:src:dst:suspendHandler:)"
+    SwiftName: "Skie_Suspend__135__rename(dispatchReceiver:src:dst:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23001,9 +23380,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__134__renameToDispatchReceiver:dstPath:suspendHandler:"
+  - Selector: "Skie_Suspend__136__renameToDispatchReceiver:dstPath:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__134__renameTo(dispatchReceiver:dstPath:suspendHandler:)"
+    SwiftName: "Skie_Suspend__136__renameTo(dispatchReceiver:dstPath:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23013,9 +23392,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__135__setAttributesDispatchReceiver:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__137__setAttributesDispatchReceiver:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__135__setAttributes(dispatchReceiver:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__137__setAttributes(dispatchReceiver:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23025,9 +23404,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__136__setAttributesDispatchReceiver:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__138__setAttributesDispatchReceiver:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__136__setAttributes(dispatchReceiver:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__138__setAttributes(dispatchReceiver:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23037,9 +23416,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__137__setSizeDispatchReceiver:size:suspendHandler:"
+  - Selector: "Skie_Suspend__139__setSizeDispatchReceiver:size:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__137__setSize(dispatchReceiver:size:suspendHandler:)"
+    SwiftName: "Skie_Suspend__139__setSize(dispatchReceiver:size:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23049,9 +23428,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__138__sizeDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__140__sizeDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__138__size(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__140__size(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23059,9 +23438,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__139__statDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__141__statDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__139__stat(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__141__stat(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23069,9 +23448,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__140__takeIfExistsDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__142__takeIfExistsDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__140__takeIfExists(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__142__takeIfExists(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23079,9 +23458,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__141__touchDispatchReceiver:time:atime:suspendHandler:"
+  - Selector: "Skie_Suspend__143__touchDispatchReceiver:time:atime:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__141__touch(dispatchReceiver:time:atime:suspendHandler:)"
+    SwiftName: "Skie_Suspend__143__touch(dispatchReceiver:time:atime:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23093,9 +23472,9 @@ Classes:
       Type: "double"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__142__watchDispatchReceiver:handler:suspendHandler:"
+  - Selector: "Skie_Suspend__144__watchDispatchReceiver:handler:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__142__watch(dispatchReceiver:handler:suspendHandler:)"
+    SwiftName: "Skie_Suspend__144__watch(dispatchReceiver:handler:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23105,9 +23484,9 @@ Classes:
       Type: "id<Zkbrain_parserKotlinSuspendFunction1> _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__143__writeDispatchReceiver:data:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__145__writeDispatchReceiver:data:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__143__write(dispatchReceiver:data:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__145__write(dispatchReceiver:data:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23119,9 +23498,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__144__writeBytesDispatchReceiver:data:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__146__writeBytesDispatchReceiver:data:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__144__writeBytes(dispatchReceiver:data:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__146__writeBytes(dispatchReceiver:data:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23133,9 +23512,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__145__writeChunkDispatchReceiver:data:offset:resize:suspendHandler:"
+  - Selector: "Skie_Suspend__147__writeChunkDispatchReceiver:data:offset:resize:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__145__writeChunk(dispatchReceiver:data:offset:resize:suspendHandler:)"
+    SwiftName: "Skie_Suspend__147__writeChunk(dispatchReceiver:data:offset:resize:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23149,9 +23528,9 @@ Classes:
       Type: "BOOL"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__146__writeFileDispatchReceiver:file:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__148__writeFileDispatchReceiver:file:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__146__writeFile(dispatchReceiver:file:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__148__writeFile(dispatchReceiver:file:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23163,9 +23542,9 @@ Classes:
       Type: "Zkbrain_parserKotlinArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__147__writeLinesDispatchReceiver:lines:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__149__writeLinesDispatchReceiver:lines:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__147__writeLines(dispatchReceiver:lines:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__149__writeLines(dispatchReceiver:lines:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23177,9 +23556,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__148__writeStreamDispatchReceiver:src:attributes:autoClose:suspendHandler:"
+  - Selector: "Skie_Suspend__150__writeStreamDispatchReceiver:src:attributes:autoClose:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__148__writeStream(dispatchReceiver:src:attributes:autoClose:suspendHandler:)"
+    SwiftName: "Skie_Suspend__150__writeStream(dispatchReceiver:src:attributes:autoClose:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23193,9 +23572,9 @@ Classes:
       Type: "BOOL"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__149__writeStringDispatchReceiver:data:attributes:charset:suspendHandler:"
+  - Selector: "Skie_Suspend__151__writeStringDispatchReceiver:data:attributes:charset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__149__writeString(dispatchReceiver:data:attributes:charset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__151__writeString(dispatchReceiver:data:attributes:charset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23209,9 +23588,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_stringCharset * _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__150__readDispatchReceiver:buffer:offset:len:suspendHandler:"
+  - Selector: "Skie_Suspend__152__readDispatchReceiver:buffer:offset:len:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__150__read(dispatchReceiver:buffer:offset:len:suspendHandler:)"
+    SwiftName: "Skie_Suspend__152__read(dispatchReceiver:buffer:offset:len:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23225,9 +23604,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__151__readDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__153__readDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__151__read(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__153__read(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23235,9 +23614,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncInputStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__152__closeDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__154__closeDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__152__close(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__154__close(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23245,9 +23624,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_platformAsyncCloseable> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__153__invokeDispatchReceiver:p1:suspendHandler:"
+  - Selector: "Skie_Suspend__155__invokeDispatchReceiver:p1:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__153__invoke(dispatchReceiver:p1:suspendHandler:)"
+    SwiftName: "Skie_Suspend__155__invoke(dispatchReceiver:p1:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23257,9 +23636,9 @@ Classes:
       Type: "id _Nullable"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__154__invokeDispatchReceiver:p1:p2:suspendHandler:"
+  - Selector: "Skie_Suspend__156__invokeDispatchReceiver:p1:p2:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__154__invoke(dispatchReceiver:p1:p2:suspendHandler:)"
+    SwiftName: "Skie_Suspend__156__invoke(dispatchReceiver:p1:p2:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23271,9 +23650,9 @@ Classes:
       Type: "id _Nullable"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__155__sizeDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__157__sizeDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__155__size(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__157__size(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23281,9 +23660,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_streamAsyncStream * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__156__setLengthDispatchReceiver:value:suspendHandler:"
+  - Selector: "Skie_Suspend__158__setLengthDispatchReceiver:value:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__156__setLength(dispatchReceiver:value:suspendHandler:)"
+    SwiftName: "Skie_Suspend__158__setLength(dispatchReceiver:value:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23293,9 +23672,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__157__getLengthDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__159__getLengthDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__157__getLength(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__159__getLength(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23303,9 +23682,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncGetLengthStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__158__hasLengthDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__160__hasLengthDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__158__hasLength(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__160__hasLength(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23313,9 +23692,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncGetLengthStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__159__writeDispatchReceiver:position:buffer:offset:len:suspendHandler:"
+  - Selector: "Skie_Suspend__161__writeDispatchReceiver:position:buffer:offset:len:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__159__write(dispatchReceiver:position:buffer:offset:len:suspendHandler:)"
+    SwiftName: "Skie_Suspend__161__write(dispatchReceiver:position:buffer:offset:len:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23331,9 +23710,9 @@ Classes:
       Type: "int32_t"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__160__readDispatchReceiver:position:buffer:offset:len:suspendHandler:"
+  - Selector: "Skie_Suspend__162__readDispatchReceiver:position:buffer:offset:len:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__160__read(dispatchReceiver:position:buffer:offset:len:suspendHandler:)"
+    SwiftName: "Skie_Suspend__162__read(dispatchReceiver:position:buffer:offset:len:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23349,9 +23728,9 @@ Classes:
       Type: "int32_t"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__161__eofDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__163__eofDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__161__eof(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__163__eof(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23359,9 +23738,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncPositionLengthStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__162__getAvailableDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__164__getAvailableDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__162__getAvailable(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__164__getAvailable(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23369,9 +23748,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncPositionLengthStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__163__hasAvailableDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__165__hasAvailableDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__163__hasAvailable(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__165__hasAvailable(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23379,9 +23758,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncPositionLengthStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__164__setPositionDispatchReceiver:value:suspendHandler:"
+  - Selector: "Skie_Suspend__166__setPositionDispatchReceiver:value:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__164__setPosition(dispatchReceiver:value:suspendHandler:)"
+    SwiftName: "Skie_Suspend__166__setPosition(dispatchReceiver:value:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23391,9 +23770,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__165__getPositionDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__167__getPositionDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__165__getPosition(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__167__getPosition(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23401,9 +23780,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncGetPositionStream> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__166__writeDispatchReceiver:buffer:offset:len:suspendHandler:"
+  - Selector: "Skie_Suspend__168__writeDispatchReceiver:buffer:offset:len:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__166__write(dispatchReceiver:buffer:offset:len:suspendHandler:)"
+    SwiftName: "Skie_Suspend__168__write(dispatchReceiver:buffer:offset:len:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23417,9 +23796,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__167__writeDispatchReceiver:byte:suspendHandler:"
+  - Selector: "Skie_Suspend__169__writeDispatchReceiver:byte:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__167__write(dispatchReceiver:byte:suspendHandler:)"
+    SwiftName: "Skie_Suspend__169__write(dispatchReceiver:byte:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23429,9 +23808,9 @@ Classes:
       Type: "int32_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__168__onErrDispatchReceiver:data:suspendHandler:"
+  - Selector: "Skie_Suspend__170__onErrDispatchReceiver:data:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__168__onErr(dispatchReceiver:data:suspendHandler:)"
+    SwiftName: "Skie_Suspend__170__onErr(dispatchReceiver:data:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23441,9 +23820,9 @@ Classes:
       Type: "Zkbrain_parserKotlinByteArray * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__169__onOutDispatchReceiver:data:suspendHandler:"
+  - Selector: "Skie_Suspend__171__onOutDispatchReceiver:data:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__169__onOut(dispatchReceiver:data:suspendHandler:)"
+    SwiftName: "Skie_Suspend__171__onOut(dispatchReceiver:data:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23453,9 +23832,9 @@ Classes:
       Type: "Zkbrain_parserKotlinByteArray * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__170__checkExecFolderDispatchReceiver:path:cmdAndArgs:suspendHandler:"
+  - Selector: "Skie_Suspend__172__checkExecFolderDispatchReceiver:path:cmdAndArgs:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__170__checkExecFolder(dispatchReceiver:path:cmdAndArgs:suspendHandler:)"
+    SwiftName: "Skie_Suspend__172__checkExecFolder(dispatchReceiver:path:cmdAndArgs:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23467,9 +23846,9 @@ Classes:
       Type: "NSArray<NSString *> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__171__chmodDispatchReceiver:path:mode:suspendHandler:"
+  - Selector: "Skie_Suspend__173__chmodDispatchReceiver:path:mode:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__171__chmod(dispatchReceiver:path:mode:suspendHandler:)"
+    SwiftName: "Skie_Suspend__173__chmod(dispatchReceiver:path:mode:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23481,9 +23860,9 @@ Classes:
       Type: "int32_t"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__172__deleteDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__174__deleteDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__172__delete(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__174__delete(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23493,9 +23872,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__173__execDispatchReceiver:path:cmdAndArgs:env:handler:suspendHandler:"
+  - Selector: "Skie_Suspend__175__execDispatchReceiver:path:cmdAndArgs:env:handler:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__173__exec(dispatchReceiver:path:cmdAndArgs:env:handler:suspendHandler:)"
+    SwiftName: "Skie_Suspend__175__exec(dispatchReceiver:path:cmdAndArgs:env:handler:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23511,9 +23890,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsProcessHandler * _Nonnull"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__174__getAttributesDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__176__getAttributesDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__174__getAttributes(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__176__getAttributes(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23523,9 +23902,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__175__getUnderlyingUnscapedFileDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__177__getUnderlyingUnscapedFileDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__175__getUnderlyingUnscapedFile(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__177__getUnderlyingUnscapedFile(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23535,9 +23914,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__176__isCaseSensitiveDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__178__isCaseSensitiveDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__176__isCaseSensitive(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__178__isCaseSensitive(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23547,9 +23926,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__177__listFlowDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__179__listFlowDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__177__listFlow(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__179__listFlow(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23559,9 +23938,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__178__listSimpleDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__180__listSimpleDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__178__listSimple(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__180__listSimple(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23571,23 +23950,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__179__mkdirDispatchReceiver:path:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__181__mkdirDispatchReceiver:path:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__179__mkdir(dispatchReceiver:path:attributes:suspendHandler:)"
-    Availability: "nonswift"
-    ResultType: "void"
-    Parameters:
-    - Position: 0
-      Type: "Zkbrain_parserKorlibs_io_vfsVfs * _Nonnull"
-    - Position: 1
-      Type: "NSString * _Nonnull"
-    - Position: 2
-      Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
-    - Position: 3
-      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__180__mkdirsDispatchReceiver:path:attributes:suspendHandler:"
-    MethodKind: "Class"
-    SwiftName: "Skie_Suspend__180__mkdirs(dispatchReceiver:path:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__181__mkdir(dispatchReceiver:path:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23599,9 +23964,23 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__181__openDispatchReceiver:path:mode:suspendHandler:"
+  - Selector: "Skie_Suspend__182__mkdirsDispatchReceiver:path:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__181__open(dispatchReceiver:path:mode:suspendHandler:)"
+    SwiftName: "Skie_Suspend__182__mkdirs(dispatchReceiver:path:attributes:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserKorlibs_io_vfsVfs * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
+    - Position: 3
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__183__openDispatchReceiver:path:mode:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__183__open(dispatchReceiver:path:mode:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23613,9 +23992,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsOpenMode * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__182__openInputStreamDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__184__openInputStreamDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__182__openInputStream(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__184__openInputStream(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23625,9 +24004,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__183__putDispatchReceiver:path:content:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__185__putDispatchReceiver:path:content:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__183__put(dispatchReceiver:path:content:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__185__put(dispatchReceiver:path:content:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23641,9 +24020,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__184__putDispatchReceiver:path:content:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__186__putDispatchReceiver:path:content:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__184__put(dispatchReceiver:path:content:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__186__put(dispatchReceiver:path:content:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23657,9 +24036,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__185__readChunkDispatchReceiver:path:offset:size:suspendHandler:"
+  - Selector: "Skie_Suspend__187__readChunkDispatchReceiver:path:offset:size:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__185__readChunk(dispatchReceiver:path:offset:size:suspendHandler:)"
+    SwiftName: "Skie_Suspend__187__readChunk(dispatchReceiver:path:offset:size:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23673,9 +24052,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__186__readRangeDispatchReceiver:path:range:suspendHandler:"
+  - Selector: "Skie_Suspend__188__readRangeDispatchReceiver:path:range:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__186__readRange(dispatchReceiver:path:range:suspendHandler:)"
+    SwiftName: "Skie_Suspend__188__readRange(dispatchReceiver:path:range:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23687,9 +24066,9 @@ Classes:
       Type: "Zkbrain_parserKotlinLongRange * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__187__renameDispatchReceiver:src:dst:suspendHandler:"
+  - Selector: "Skie_Suspend__189__renameDispatchReceiver:src:dst:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__187__rename(dispatchReceiver:src:dst:suspendHandler:)"
+    SwiftName: "Skie_Suspend__189__rename(dispatchReceiver:src:dst:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23701,9 +24080,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__188__rmdirDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__190__rmdirDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__188__rmdir(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__190__rmdir(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23713,9 +24092,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__189__setAttributesDispatchReceiver:path:attributes:suspendHandler:"
+  - Selector: "Skie_Suspend__191__setAttributesDispatchReceiver:path:attributes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__189__setAttributes(dispatchReceiver:path:attributes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__191__setAttributes(dispatchReceiver:path:attributes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23727,9 +24106,9 @@ Classes:
       Type: "NSArray<id<Zkbrain_parserKorlibs_io_vfsVfsAttribute>> * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__190__setSizeDispatchReceiver:path:size:suspendHandler:"
+  - Selector: "Skie_Suspend__192__setSizeDispatchReceiver:path:size:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__190__setSize(dispatchReceiver:path:size:suspendHandler:)"
+    SwiftName: "Skie_Suspend__192__setSize(dispatchReceiver:path:size:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23741,9 +24120,9 @@ Classes:
       Type: "int64_t"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__191__statDispatchReceiver:path:suspendHandler:"
+  - Selector: "Skie_Suspend__193__statDispatchReceiver:path:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__191__stat(dispatchReceiver:path:suspendHandler:)"
+    SwiftName: "Skie_Suspend__193__stat(dispatchReceiver:path:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23753,9 +24132,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__192__touchDispatchReceiver:path:time:atime:suspendHandler:"
+  - Selector: "Skie_Suspend__194__touchDispatchReceiver:path:time:atime:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__192__touch(dispatchReceiver:path:time:atime:suspendHandler:)"
+    SwiftName: "Skie_Suspend__194__touch(dispatchReceiver:path:time:atime:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23769,9 +24148,9 @@ Classes:
       Type: "double"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__193__watchDispatchReceiver:path:handler:suspendHandler:"
+  - Selector: "Skie_Suspend__195__watchDispatchReceiver:path:handler:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__193__watch(dispatchReceiver:path:handler:suspendHandler:)"
+    SwiftName: "Skie_Suspend__195__watch(dispatchReceiver:path:handler:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23783,9 +24162,9 @@ Classes:
       Type: "void (^ _Nonnull)(Zkbrain_parserKorlibs_io_vfsVfsFileEvent * _Nonnull)"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__194__writeChunkDispatchReceiver:path:data:offset:resize:suspendHandler:"
+  - Selector: "Skie_Suspend__196__writeChunkDispatchReceiver:path:data:offset:resize:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__194__writeChunk(dispatchReceiver:path:data:offset:resize:suspendHandler:)"
+    SwiftName: "Skie_Suspend__196__writeChunk(dispatchReceiver:path:data:offset:resize:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23801,9 +24180,9 @@ Classes:
       Type: "BOOL"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__195__openReadDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__197__openReadDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__195__openRead(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__197__openRead(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23811,9 +24190,9 @@ Classes:
       Type: "id<Zkbrain_parserKorlibs_io_streamAsyncInputOpenable> _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__196__stitchDispatchReceiver:sessionFolder:events:baselinePayload:baselineId:sessionDurationMs:isBaselineSession:currentSampleRate:userId:deviceSn:suspendHandler:"
+  - Selector: "Skie_Suspend__198__stitchDispatchReceiver:sessionFolder:events:baselinePayload:baselineId:sessionDurationMs:isBaselineSession:currentSampleRate:userId:deviceSn:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__196__stitch(dispatchReceiver:sessionFolder:events:baselinePayload:baselineId:sessionDurationMs:isBaselineSession:currentSampleRate:userId:deviceSn:suspendHandler:)"
+    SwiftName: "Skie_Suspend__198__stitch(dispatchReceiver:sessionFolder:events:baselinePayload:baselineId:sessionDurationMs:isBaselineSession:currentSampleRate:userId:deviceSn:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23839,9 +24218,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 10
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__197__cancelRecordingDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__199__cancelRecordingDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__197__cancelRecording(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__199__cancelRecording(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23849,9 +24228,21 @@ Classes:
       Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__198__deletePendingSessionDispatchReceiver:sessionId:deleteLocalFile:suspendHandler:"
+  - Selector: "Skie_Suspend__200__deletePendingBaselineDispatchReceiver:baselineId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__198__deletePendingSession(dispatchReceiver:sessionId:deleteLocalFile:suspendHandler:)"
+    SwiftName: "Skie_Suspend__200__deletePendingBaseline(dispatchReceiver:baselineId:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__201__deletePendingSessionDispatchReceiver:sessionId:deleteLocalFile:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__201__deletePendingSession(dispatchReceiver:sessionId:deleteLocalFile:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23863,9 +24254,25 @@ Classes:
       Type: "BOOL"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__199__fetchBaselineDetailDispatchReceiver:baselineId:suspendHandler:"
+  - Selector: "Skie_Suspend__202__fetchBaselineDetailDispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__199__fetchBaselineDetail(dispatchReceiver:baselineId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__202__fetchBaselineDetail(dispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nonnull"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__203__fetchBaselineDetailDispatchReceiver:baselineId:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__203__fetchBaselineDetail(dispatchReceiver:baselineId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23875,9 +24282,9 @@ Classes:
       Type: "int64_t"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__200__fetchCurrentDeviceSessionHistoryDispatchReceiver:page:pageSize:status:suspendHandler:"
+  - Selector: "Skie_Suspend__204__fetchCurrentDeviceSessionHistoryDispatchReceiver:page:pageSize:status:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__200__fetchCurrentDeviceSessionHistory(dispatchReceiver:page:pageSize:status:suspendHandler:)"
+    SwiftName: "Skie_Suspend__204__fetchCurrentDeviceSessionHistory(dispatchReceiver:page:pageSize:status:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23891,9 +24298,9 @@ Classes:
       Type: "Zkbrain_parserInt * _Nullable"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__201__fetchDeviceBySnDispatchReceiver:sn:suspendHandler:"
+  - Selector: "Skie_Suspend__205__fetchDeviceBySnDispatchReceiver:sn:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__201__fetchDeviceBySn(dispatchReceiver:sn:suspendHandler:)"
+    SwiftName: "Skie_Suspend__205__fetchDeviceBySn(dispatchReceiver:sn:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23903,9 +24310,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__202__fetchDeviceListDispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:"
+  - Selector: "Skie_Suspend__206__fetchDeviceListDispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__202__fetchDeviceList(dispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:)"
+    SwiftName: "Skie_Suspend__206__fetchDeviceList(dispatchReceiver:page:pageSize:userId:sn:createTimeStart:createTimeEnd:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23925,9 +24332,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__203__fetchDevicesByUserIdDispatchReceiver:userId:suspendHandler:"
+  - Selector: "Skie_Suspend__207__fetchDevicesByUserIdDispatchReceiver:userId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__203__fetchDevicesByUserId(dispatchReceiver:userId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__207__fetchDevicesByUserId(dispatchReceiver:userId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23937,9 +24344,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__204__fetchReportPresignDispatchReceiver:sessionId:suspendHandler:"
+  - Selector: "Skie_Suspend__208__fetchReportPresignDispatchReceiver:sessionId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__204__fetchReportPresign(dispatchReceiver:sessionId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__208__fetchReportPresign(dispatchReceiver:sessionId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23949,9 +24356,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__205__fetchSessionDetailDispatchReceiver:sessionId:suspendHandler:"
+  - Selector: "Skie_Suspend__209__fetchSessionDetailDispatchReceiver:sessionId:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__205__fetchSessionDetail(dispatchReceiver:sessionId:suspendHandler:)"
+    SwiftName: "Skie_Suspend__209__fetchSessionDetail(dispatchReceiver:sessionId:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23961,9 +24368,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__206__fetchSessionHistoryDispatchReceiver:page:pageSize:snFilter:status:startTime:endTime:suspendHandler:"
+  - Selector: "Skie_Suspend__210__fetchSessionHistoryDispatchReceiver:page:pageSize:snFilter:status:startTime:endTime:keyword:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__206__fetchSessionHistory(dispatchReceiver:page:pageSize:snFilter:status:startTime:endTime:suspendHandler:)"
+    SwiftName: "Skie_Suspend__210__fetchSessionHistory(dispatchReceiver:page:pageSize:snFilter:status:startTime:endTime:keyword:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23982,10 +24389,12 @@ Classes:
     - Position: 6
       Type: "NSString * _Nullable"
     - Position: 7
+      Type: "NSString * _Nullable"
+    - Position: 8
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__207__fetchUserBaselinesDispatchReceiver:userId:limit:offset:suspendHandler:"
+  - Selector: "Skie_Suspend__211__fetchUserBaselinesDispatchReceiver:userId:limit:offset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__207__fetchUserBaselines(dispatchReceiver:userId:limit:offset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__211__fetchUserBaselines(dispatchReceiver:userId:limit:offset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -23999,9 +24408,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__208__fetchUserSessionHistoryDispatchReceiver:userId:limit:offset:suspendHandler:"
+  - Selector: "Skie_Suspend__212__fetchUserSessionHistoryDispatchReceiver:userId:limit:offset:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__208__fetchUserSessionHistory(dispatchReceiver:userId:limit:offset:suspendHandler:)"
+    SwiftName: "Skie_Suspend__212__fetchUserSessionHistory(dispatchReceiver:userId:limit:offset:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24015,9 +24424,9 @@ Classes:
       Type: "int32_t"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__209__finishBaselineRecordingAndUploadDispatchReceiver:minUploadBytes:pollUntilEnabled:skipQualityCheck:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__213__finishBaselineRecordingAndUploadDispatchReceiver:minUploadBytes:pollUntilEnabled:skipQualityCheck:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__209__finishBaselineRecordingAndUpload(dispatchReceiver:minUploadBytes:pollUntilEnabled:skipQualityCheck:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__213__finishBaselineRecordingAndUpload(dispatchReceiver:minUploadBytes:pollUntilEnabled:skipQualityCheck:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24037,9 +24446,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
     - Position: 7
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__210__finishRecordingAndUploadDispatchReceiver:autoUpload:startProcess:pollResult:language:pollIntervalMs:pollMaxWaitMs:skipQualityCheck:onUploadProgress:onPollProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__214__finishRecordingAndUploadDispatchReceiver:autoUpload:startProcess:pollResult:language:pollIntervalMs:pollMaxWaitMs:skipQualityCheck:onUploadProgress:onPollProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__210__finishRecordingAndUpload(dispatchReceiver:autoUpload:startProcess:pollResult:language:pollIntervalMs:pollMaxWaitMs:skipQualityCheck:onUploadProgress:onPollProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__214__finishRecordingAndUpload(dispatchReceiver:autoUpload:startProcess:pollResult:language:pollIntervalMs:pollMaxWaitMs:skipQualityCheck:onUploadProgress:onPollProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24065,9 +24474,25 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull)"
     - Position: 10
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__211__initBaselineDispatchReceiver:userId:fileName:deviceModel:sdkVersion:suspendHandler:"
+  - Selector: "Skie_Suspend__215__hasCloudBaselineDispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__211__initBaseline(dispatchReceiver:userId:fileName:deviceModel:sdkVersion:suspendHandler:)"
+    SwiftName: "Skie_Suspend__215__hasCloudBaseline(dispatchReceiver:userId:deviceModel:sdkVersion:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nullable"
+    - Position: 3
+      Type: "NSString * _Nullable"
+    - Position: 4
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__216__initBaselineDispatchReceiver:userId:deviceModel:sdkVersion:fileName:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__216__initBaseline(dispatchReceiver:userId:deviceModel:sdkVersion:fileName:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24083,9 +24508,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__212__initCloudSessionDispatchReceiver:userId:fileName:fileSignature:sn:suspendHandler:"
+  - Selector: "Skie_Suspend__217__initCloudSessionDispatchReceiver:userId:fileName:fileSignature:sn:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__212__initCloudSession(dispatchReceiver:userId:fileName:fileSignature:sn:suspendHandler:)"
+    SwiftName: "Skie_Suspend__217__initCloudSession(dispatchReceiver:userId:fileName:fileSignature:sn:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24101,9 +24526,9 @@ Classes:
       Type: "NSString * _Nullable"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__213__listPendingSessionsDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__218__listPendingBaselinesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__213__listPendingSessions(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__218__listPendingBaselines(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24111,9 +24536,9 @@ Classes:
       Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__214__loginDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__219__listPendingSessionsDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__214__login(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__219__listPendingSessions(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24121,9 +24546,19 @@ Classes:
       Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__215__pollReportPresignUntilCompleteDispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__220__loginDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__215__pollReportPresignUntilComplete(dispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__220__login(dispatchReceiver:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__221__pollReportPresignUntilCompleteDispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__221__pollReportPresignUntilComplete(dispatchReceiver:sessionId:intervalMs:maxWaitMs:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24139,9 +24574,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__216__registerDeviceDispatchReceiver:device:suspendHandler:"
+  - Selector: "Skie_Suspend__222__registerDeviceDispatchReceiver:device:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__216__registerDevice(dispatchReceiver:device:suspendHandler:)"
+    SwiftName: "Skie_Suspend__222__registerDevice(dispatchReceiver:device:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24151,9 +24586,9 @@ Classes:
       Type: "Zkbrain_parserDeviceRequest * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__217__resetRecordingDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__223__resetRecordingDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__217__resetRecording(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__223__resetRecording(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24161,9 +24596,49 @@ Classes:
       Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__218__retryUploadPendingSessionDispatchReceiver:sessionId:language:pollResult:pollIntervalMs:pollMaxWaitMs:onUploadProgress:onPollProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__224__retryUploadLastBaselineDispatchReceiver:userId:deviceModel:sdkVersion:pollUntilEnabled:onUploadProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__218__retryUploadPendingSession(dispatchReceiver:sessionId:language:pollResult:pollIntervalMs:pollMaxWaitMs:onUploadProgress:onPollProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__224__retryUploadLastBaseline(dispatchReceiver:userId:deviceModel:sdkVersion:pollUntilEnabled:onUploadProgress:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "NSString * _Nullable"
+    - Position: 3
+      Type: "NSString * _Nonnull"
+    - Position: 4
+      Type: "BOOL"
+    - Position: 5
+      Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
+    - Position: 6
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__225__retryUploadPendingBaselineDispatchReceiver:baselineId:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__225__retryUploadPendingBaseline(dispatchReceiver:baselineId:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "NSString * _Nonnull"
+    - Position: 2
+      Type: "BOOL"
+    - Position: 3
+      Type: "int64_t"
+    - Position: 4
+      Type: "int64_t"
+    - Position: 5
+      Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
+    - Position: 6
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__226__retryUploadPendingSessionDispatchReceiver:sessionId:language:pollResult:pollIntervalMs:pollMaxWaitMs:onUploadProgress:onPollProgress:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__226__retryUploadPendingSession(dispatchReceiver:sessionId:language:pollResult:pollIntervalMs:pollMaxWaitMs:onUploadProgress:onPollProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24185,9 +24660,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull)"
     - Position: 8
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__219__startBaselineRecordingDispatchReceiver:userId:sn:deviceModel:sdkVersion:fileName:qualityConfig:requireDeviceConnected:forceRestart:suspendHandler:"
+  - Selector: "Skie_Suspend__227__startBaselineRecordingDispatchReceiver:userId:sn:deviceModel:sdkVersion:fileName:qualityConfig:requireDeviceConnected:forceRestart:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__219__startBaselineRecording(dispatchReceiver:userId:sn:deviceModel:sdkVersion:fileName:qualityConfig:requireDeviceConnected:forceRestart:suspendHandler:)"
+    SwiftName: "Skie_Suspend__227__startBaselineRecording(dispatchReceiver:userId:sn:deviceModel:sdkVersion:fileName:qualityConfig:requireDeviceConnected:forceRestart:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24211,9 +24686,9 @@ Classes:
       Type: "BOOL"
     - Position: 9
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__220__startCloudSessionAnalysisDispatchReceiver:sessionId:language:suspendHandler:"
+  - Selector: "Skie_Suspend__228__startCloudSessionAnalysisDispatchReceiver:sessionId:language:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__220__startCloudSessionAnalysis(dispatchReceiver:sessionId:language:suspendHandler:)"
+    SwiftName: "Skie_Suspend__228__startCloudSessionAnalysis(dispatchReceiver:sessionId:language:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24225,9 +24700,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__221__startRecordingDispatchReceiver:params:suspendHandler:"
+  - Selector: "Skie_Suspend__229__startRecordingDispatchReceiver:params:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__221__startRecording(dispatchReceiver:params:suspendHandler:)"
+    SwiftName: "Skie_Suspend__229__startRecording(dispatchReceiver:params:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24237,9 +24712,9 @@ Classes:
       Type: "Zkbrain_parserCloudRecordStartParams * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__222__submitBaselineDispatchReceiver:userId:fileKey:deviceModel:sdkVersion:suspendHandler:"
+  - Selector: "Skie_Suspend__230__submitBaselineDispatchReceiver:userId:fileKey:deviceModel:sdkVersion:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__222__submitBaseline(dispatchReceiver:userId:fileKey:deviceModel:sdkVersion:suspendHandler:)"
+    SwiftName: "Skie_Suspend__230__submitBaseline(dispatchReceiver:userId:fileKey:deviceModel:sdkVersion:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24255,9 +24730,23 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__223__syncAllPendingSessionsDispatchReceiver:language:pollResult:onItemProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__231__syncAllPendingBaselinesDispatchReceiver:pollUntilEnabled:onItemProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__223__syncAllPendingSessions(dispatchReceiver:language:pollResult:onItemProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__231__syncAllPendingBaselines(dispatchReceiver:pollUntilEnabled:onItemProgress:suspendHandler:)"
+    Availability: "nonswift"
+    ResultType: "void"
+    Parameters:
+    - Position: 0
+      Type: "Zkbrain_parserZKBrainCloudRecordManager * _Nonnull"
+    - Position: 1
+      Type: "BOOL"
+    - Position: 2
+      Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull, NSString * _Nonnull)"
+    - Position: 3
+      Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
+  - Selector: "Skie_Suspend__232__syncAllPendingSessionsDispatchReceiver:language:pollResult:onItemProgress:suspendHandler:"
+    MethodKind: "Class"
+    SwiftName: "Skie_Suspend__232__syncAllPendingSessions(dispatchReceiver:language:pollResult:onItemProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24271,9 +24760,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserInt * _Nonnull, Zkbrain_parserInt * _Nonnull, NSString * _Nonnull)"
     - Position: 4
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__224__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
+  - Selector: "Skie_Suspend__233__updateDeviceDispatchReceiver:deviceId:device:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__224__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
+    SwiftName: "Skie_Suspend__233__updateDevice(dispatchReceiver:deviceId:device:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24285,9 +24774,9 @@ Classes:
       Type: "Zkbrain_parserDeviceResponseData * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__225__uploadBaselineBundleDispatchReceiver:userId:bundle:deviceModel:sdkVersion:fileName:minUploadBytes:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__234__uploadBaselineBundleDispatchReceiver:userId:bundle:deviceModel:sdkVersion:fileName:minUploadBytes:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__225__uploadBaselineBundle(dispatchReceiver:userId:bundle:deviceModel:sdkVersion:fileName:minUploadBytes:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__234__uploadBaselineBundle(dispatchReceiver:userId:bundle:deviceModel:sdkVersion:fileName:minUploadBytes:pollUntilEnabled:pollIntervalMs:pollMaxWaitMs:onUploadProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24315,9 +24804,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
     - Position: 11
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__226__uploadBaselineFileDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__235__uploadBaselineFileDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__226__uploadBaselineFile(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__235__uploadBaselineFile(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24333,9 +24822,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__227__uploadSessionFileDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
+  - Selector: "Skie_Suspend__236__uploadSessionFileDispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__227__uploadSessionFile(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__236__uploadSessionFile(dispatchReceiver:presignedInfo:fileBytes:fileName:onProgress:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24351,9 +24840,9 @@ Classes:
       Type: "void (^ _Nullable)(Zkbrain_parserLong * _Nonnull, Zkbrain_parserLong * _Nonnull, Zkbrain_parserFloat * _Nonnull)"
     - Position: 5
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__228__closeStorageDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__237__closeStorageDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__228__closeStorage(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__237__closeStorage(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24361,9 +24850,9 @@ Classes:
       Type: "Zkbrain_parserZKBrainDataPipeline * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__229__initStorageDispatchReceiver:sessionFolder:suspendHandler:"
+  - Selector: "Skie_Suspend__238__initStorageDispatchReceiver:sessionFolder:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__229__initStorage(dispatchReceiver:sessionFolder:suspendHandler:)"
+    SwiftName: "Skie_Suspend__238__initStorage(dispatchReceiver:sessionFolder:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24373,9 +24862,9 @@ Classes:
       Type: "Zkbrain_parserKorlibs_io_vfsVfsFile * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__230__packSessionFolderDispatchReceiver:sessionFolder:filesToPack:compress:suspendHandler:"
+  - Selector: "Skie_Suspend__239__packSessionFolderDispatchReceiver:sessionFolder:filesToPack:compress:minSizeBytes:maxSizeBytes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__230__packSessionFolder(dispatchReceiver:sessionFolder:filesToPack:compress:suspendHandler:)"
+    SwiftName: "Skie_Suspend__239__packSessionFolder(dispatchReceiver:sessionFolder:filesToPack:compress:minSizeBytes:maxSizeBytes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24388,10 +24877,14 @@ Classes:
     - Position: 3
       Type: "BOOL"
     - Position: 4
+      Type: "int32_t"
+    - Position: 5
+      Type: "int32_t"
+    - Position: 6
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__231__packSessionDispatchReceiver:context:sessionFolder:baseDir:startTimestamp:endTimeMs:currentSampleRate:measuredSampleRate:sampleRatesPerSecond:abnormalSampleRates:stitchResult:isPersonalMode:options:serverPublicKeyPem:baselineId:isBaselineSession:jsonFormat:suspendHandler:"
+  - Selector: "Skie_Suspend__240__packSessionDispatchReceiver:context:sessionFolder:baseDir:startTimestamp:endTimeMs:currentSampleRate:measuredSampleRate:sampleRatesPerSecond:abnormalSampleRates:stitchResult:isPersonalMode:options:serverPublicKeyPem:baselineId:isBaselineSession:jsonFormat:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__231__packSession(dispatchReceiver:context:sessionFolder:baseDir:startTimestamp:endTimeMs:currentSampleRate:measuredSampleRate:sampleRatesPerSecond:abnormalSampleRates:stitchResult:isPersonalMode:options:serverPublicKeyPem:baselineId:isBaselineSession:jsonFormat:suspendHandler:)"
+    SwiftName: "Skie_Suspend__240__packSession(dispatchReceiver:context:sessionFolder:baseDir:startTimestamp:endTimeMs:currentSampleRate:measuredSampleRate:sampleRatesPerSecond:abnormalSampleRates:stitchResult:isPersonalMode:options:serverPublicKeyPem:baselineId:isBaselineSession:jsonFormat:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24431,9 +24924,9 @@ Classes:
       Type: "Zkbrain_parserKotlinx_serialization_jsonJson * _Nonnull"
     - Position: 17
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__232__uploadAndAnalyzeDispatchReceiver:targetZip:targetSessionId:isPersonalMode:mobileApiClient:enterpriseApiClient:autoUpload:startProcess:pollResult:suspendHandler:"
+  - Selector: "Skie_Suspend__241__uploadAndAnalyzeDispatchReceiver:targetZip:targetSessionId:isPersonalMode:mobileApiClient:enterpriseApiClient:autoUpload:startProcess:pollResult:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__232__uploadAndAnalyze(dispatchReceiver:targetZip:targetSessionId:isPersonalMode:mobileApiClient:enterpriseApiClient:autoUpload:startProcess:pollResult:suspendHandler:)"
+    SwiftName: "Skie_Suspend__241__uploadAndAnalyze(dispatchReceiver:targetZip:targetSessionId:isPersonalMode:mobileApiClient:enterpriseApiClient:autoUpload:startProcess:pollResult:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24457,9 +24950,9 @@ Classes:
       Type: "BOOL"
     - Position: 9
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__233__getAvailableDatesDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__242__getAvailableDatesDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__233__getAvailableDates(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__242__getAvailableDates(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24467,9 +24960,9 @@ Classes:
       Type: "Zkbrain_parserWatchDataLogger * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__234__getAvailableTypesForDateDispatchReceiver:date:suspendHandler:"
+  - Selector: "Skie_Suspend__243__getAvailableTypesForDateDispatchReceiver:date:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__234__getAvailableTypesForDate(dispatchReceiver:date:suspendHandler:)"
+    SwiftName: "Skie_Suspend__243__getAvailableTypesForDate(dispatchReceiver:date:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24479,9 +24972,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__235__readDataDispatchReceiver:date:type:suspendHandler:"
+  - Selector: "Skie_Suspend__244__readDataDispatchReceiver:date:type:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__235__readData(dispatchReceiver:date:type:suspendHandler:)"
+    SwiftName: "Skie_Suspend__244__readData(dispatchReceiver:date:type:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24493,9 +24986,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 3
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__236__preProcessDispatchReceiver:rawBytes:suspendHandler:"
+  - Selector: "Skie_Suspend__245__preProcessDispatchReceiver:rawBytes:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__236__preProcess(dispatchReceiver:rawBytes:suspendHandler:)"
+    SwiftName: "Skie_Suspend__245__preProcess(dispatchReceiver:rawBytes:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24505,9 +24998,9 @@ Classes:
       Type: "Zkbrain_parserKotlinByteArray * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__237__resetDispatchReceiver:suspendHandler:"
+  - Selector: "Skie_Suspend__246__resetDispatchReceiver:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__237__reset(dispatchReceiver:suspendHandler:)"
+    SwiftName: "Skie_Suspend__246__reset(dispatchReceiver:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24515,9 +25008,9 @@ Classes:
       Type: "Zkbrain_parserWatchPacketParser * _Nonnull"
     - Position: 1
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__238__getPeripheralDispatchReceiver:address:suspendHandler:"
+  - Selector: "Skie_Suspend__247__getPeripheralDispatchReceiver:address:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__238__getPeripheral(dispatchReceiver:address:suspendHandler:)"
+    SwiftName: "Skie_Suspend__247__getPeripheral(dispatchReceiver:address:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
@@ -24527,9 +25020,9 @@ Classes:
       Type: "NSString * _Nonnull"
     - Position: 2
       Type: "Zkbrain_parserSkie_SuspendHandler * _Nonnull"
-  - Selector: "Skie_Suspend__239__onPeripheralDiscoveredDispatchReceiver:peripheral:advertisementData:rssi:suspendHandler:"
+  - Selector: "Skie_Suspend__248__onPeripheralDiscoveredDispatchReceiver:peripheral:advertisementData:rssi:suspendHandler:"
     MethodKind: "Class"
-    SwiftName: "Skie_Suspend__239__onPeripheralDiscovered(dispatchReceiver:peripheral:advertisementData:rssi:suspendHandler:)"
+    SwiftName: "Skie_Suspend__248__onPeripheralDiscovered(dispatchReceiver:peripheral:advertisementData:rssi:suspendHandler:)"
     Availability: "nonswift"
     ResultType: "void"
     Parameters:
