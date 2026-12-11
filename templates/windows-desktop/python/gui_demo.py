@@ -356,7 +356,6 @@ class DeviceScreenApp(tk.Tk):
         self._register_i18n(self._build_action_btn(btn_grid5, "", "#DC2626", self._action_xmw_stop), "btn_stop_xmw")
         self._register_i18n(self._build_action_btn(btn_grid5, "", "#475569", lambda: self._send_xmw_cmd(0x1B, "desc_50hz")), "btn_50hz")
         self._register_i18n(self._build_action_btn(btn_grid5, "", "#475569", lambda: self._send_xmw_cmd(0x1C, "desc_60hz")), "btn_60hz")
-        self._register_i18n(self._build_action_btn(btn_grid5, "", "#D97706", lambda: self._send_xmw_cmd(0x06, "desc_battery")), "btn_battery_sky")
 
         # ==========================================
         # Section 6: ZKBrain Native Device Official Console
@@ -374,8 +373,6 @@ class DeviceScreenApp(tk.Tk):
 
         btn_grid6 = tk.Frame(card6, bg="white")
         btn_grid6.pack(fill="x", pady=(0, 8))
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#0284C7", lambda: self._send_ascii_cmd("license:?\n")), "btn_license")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#0284C7", lambda: self._send_ascii_cmd("battery:?\n")), "btn_battery_zk")
         self._register_i18n(self._build_action_btn(btn_grid6, "", "#0284C7", lambda: self._send_ascii_cmd("version:?\n")), "btn_version")
         self._register_i18n(self._build_action_btn(btn_grid6, "", "#16A34A", lambda: self._send_ascii_cmd("eeg_data_on:1;\n")), "btn_eeg_on")
         self._register_i18n(self._build_action_btn(btn_grid6, "", "#DC2626", lambda: self._send_ascii_cmd("eeg_data_on:0;\n")), "btn_eeg_off")

@@ -513,9 +513,6 @@ struct Index {
                 this.actionChipButton(t(this.lang, '60Hz 陷波 (0x1C)', '60Hz Notch (0x1C)'), 'rgba(71, 85, 105, 0.1)', '#475569', 'rgba(71, 85, 105, 0.3)', () => {
                   this.sendXmwCmd('60Hz Notch (0x1C)', 0x1C);
                 })
-                this.actionChipButton(t(this.lang, '电量查询 (0x06)', 'Battery (0x06)'), 'rgba(217, 119, 6, 0.12)', '#D97706', 'rgba(217, 119, 6, 0.4)', () => {
-                  this.sendXmwCmd('Battery Query (0x06)', 0x06);
-                })
               }.width('100%')
             }
             .width('100%')
@@ -536,11 +533,6 @@ struct Index {
                 .width('100%')
 
               Flex({ wrap: FlexWrap.Wrap }) {
-                this.actionChipButton(t(this.lang, '授权自检', 'License'), 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)', () => {
-                  const r = ZKBrainManager.shared.runSelfCheck();
-                  this.appendLog(`[SelfCheck] allPassed=${r.allPassed} sdk=${r.sdkVersion}`);
-                })
-                this.actionChipButton(t(this.lang, '电量', 'Battery'), 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)', () => this.sendAsciiCmd('battery:?'))
                 this.actionChipButton(t(this.lang, '版本', 'Version'), 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)', () => this.sendAsciiCmd('version:?'))
                 this.actionChipButton(t(this.lang, '开启 EEG', 'Start EEG'), 'rgba(22, 163, 74, 0.12)', '#16A34A', 'rgba(22, 163, 74, 0.4)', () => this.sendAsciiCmd('eeg_data_on:1'))
                 this.actionChipButton(t(this.lang, '停止 EEG', 'Stop EEG'), 'rgba(220, 38, 38, 0.12)', '#DC2626', 'rgba(220, 38, 38, 0.4)', () => this.sendAsciiCmd('eeg_data_on:0'))

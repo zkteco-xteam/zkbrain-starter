@@ -542,7 +542,6 @@ if (elStop) {
 
 bindXmwCmd('btn50Hz', 0x1b, 'desc50Hz');
 bindXmwCmd('btn60Hz', 0x1c, 'desc60Hz');
-bindXmwCmd('btnBatterySky', 0x06, 'descBattery');
 
 // Hardware command bindings: ZKTeco ASCII commands
 const bindAsciiCmd = (id, cmdStr, descKey) => {
@@ -556,8 +555,6 @@ const bindAsciiCmd = (id, cmdStr, descKey) => {
   }
 };
 
-bindAsciiCmd('btnLicense', 'license:?', 'descLicense');
-bindAsciiCmd('btnBatteryZk', 'battery:?', 'descBattery');
 bindAsciiCmd('btnVersion', 'version:?', 'descVersion');
 bindAsciiCmd('btnEegOn', 'eeg_data_on:1', 'descEegOn');
 bindAsciiCmd('btnEegOff', 'eeg_data_on:0', 'descEegOff');

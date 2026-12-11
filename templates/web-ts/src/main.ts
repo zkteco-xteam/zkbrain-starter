@@ -179,20 +179,7 @@ document.getElementById('btn50Hz')!.addEventListener('click', () => {
 document.getElementById('btn60Hz')!.addEventListener('click', () => {
   addLog(t('logXmw60Hz'));
 });
-document.getElementById('btnBatterySky')!.addEventListener('click', () => {
-  addLog(t('logXmwBattery'));
-  sdk.sendAsciiCommand('0x06').catch(() => {});
-});
-
 // Section 6: ZKBrain Native Device Official Console
-document.getElementById('btnLicense')!.addEventListener('click', () => {
-  addLog('[TX >>] license:?');
-  sdk.sendAsciiCommand('license:?').catch(() => {});
-});
-document.getElementById('btnBatteryZk')!.addEventListener('click', () => {
-  addLog('[TX >>] battery:?');
-  sdk.queryBattery().catch(() => {});
-});
 document.getElementById('btnVersion')!.addEventListener('click', () => {
   addLog('[TX >>] version:?');
   sdk.queryVersion().catch(() => {});

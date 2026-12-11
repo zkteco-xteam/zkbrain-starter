@@ -440,26 +440,7 @@ Page({
     this.appendLog('[TX >> XMW] Notch filter set to 60Hz (0x1C)');
   },
 
-  handleBatterySky() {
-    this.appendLog('[TX >> XMW] Read battery level (0x06)');
-    sdk?.sendAsciiCommand?.('cmd_xmw_battery')?.catch?.(() => {});
-  },
-
   // ZKBrain proprietary device console actions
-  handleLicenseQuery() {
-    this.appendLog('[TX >>] license:?');
-    sdk?.sendAsciiCommand?.('license:?')?.catch?.(() => {});
-  },
-
-  handleBatteryQuery() {
-    this.appendLog('[TX >>] battery:?');
-    if (sdk && typeof sdk.queryBattery === 'function') {
-      sdk.queryBattery().catch(() => {});
-    } else {
-      sdk?.sendAsciiCommand?.('battery:?')?.catch?.(() => {});
-    }
-  },
-
   handleVersionQuery() {
     this.appendLog('[TX >>] version:?');
     if (sdk && typeof sdk.queryVersion === 'function') {

@@ -747,12 +747,6 @@ struct NeuroSkyConsoleCard: View {
                 }
             }
 
-            Text(i18n.t("3. 硬件信息查询", "3. Hardware Information Query"))
-                .font(.caption.bold()).foregroundColor(.secondary)
-                .padding(.top, 4)
-            ActionBtn(label: i18n.t("读取电量 (0x06)", "Battery (0x06)"), color: .indigo) {
-                vm.sendXmwCommand(opCode: 0x06, desc: "Read battery level")
-            }
         }
         .padding(14)
         .background(Color(.systemBackground))
@@ -776,12 +770,6 @@ struct ZKBrainConsoleCard: View {
                 .font(.caption2).foregroundColor(.secondary)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 105))], spacing: 6) {
-                ActionBtn(label: i18n.t("查询授权", "License"), color: .blue) {
-                    vm.sendConfig(key: "license", value: "?")
-                }
-                ActionBtn(label: i18n.t("查询电量", "Battery"), color: .blue) {
-                    vm.sendConfig(key: "battery", value: "?")
-                }
                 ActionBtn(label: i18n.t("查询版本", "Version"), color: .blue) {
                     vm.sendConfig(key: "version", value: "?")
                 }

@@ -92,7 +92,6 @@
       <button class="action-btn btn-red" bindtap="handleStopXmw">{{i18n.btnStopXmw}}</button>
       <button class="action-btn btn-gray" bindtap="handleFilter50">{{i18n.btnNotch50}}</button>
       <button class="action-btn btn-gray" bindtap="handleFilter60">{{i18n.btnNotch60}}</button>
-      <button class="action-btn btn-orange" bindtap="handleBatterySky">{{i18n.btnBatterySky}}</button>
     </view>
   </view>
 
@@ -105,8 +104,6 @@
     <view class="card-subtitle">{{i18n.zkConsoleSubtitle}}</view>
 
     <view class="btn-grid">
-      <button class="action-btn btn-blue" bindtap="handleLicenseQuery">{{i18n.btnLicense}}</button>
-      <button class="action-btn btn-blue" bindtap="handleBatteryQuery">{{i18n.btnBattery}}</button>
       <button class="action-btn btn-blue" bindtap="handleVersionQuery">{{i18n.btnVersion}}</button>
       <button class="action-btn btn-green" bindtap="handleEegOn">{{i18n.btnStartEeg}}</button>
       <button class="action-btn btn-red" bindtap="handleEegOff">{{i18n.btnStopEeg}}</button>

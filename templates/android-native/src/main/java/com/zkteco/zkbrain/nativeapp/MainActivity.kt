@@ -105,7 +105,6 @@ class MainActivity : AppCompatActivity() {
         binding.tvNeuroSkySubtitle.text = t("适用于 MindWave / MW / TGAM (20 字节 XMW 二进制协议)", "For MindWave / MW / TGAM (20-Byte XMW Binary Protocol)")
         binding.btnIgnite.text = t("点火 (0x15/17)", "Ignite (0x15/17)")
         binding.btnStopStream.text = t("停止 (0x16/18)", "Stop (0x16/18)")
-        binding.btnQueryBat.text = t("电量 (0x06)", "Bat (0x06)")
         binding.btnQueryVer.text = t("50Hz (0x1B)", "50Hz (0x1B)")
         binding.btnXmwAlgo.text = t("60Hz (0x1C)", "60Hz (0x1C)")
 
@@ -223,11 +222,6 @@ class MainActivity : AppCompatActivity() {
             ZKBrainManager.writeCommand(dev.address, XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_BAND_OFF))
             appendTerminal("[NeuroSky >>] Stop 20B (0x16 + 0x18)")
         }
-        binding.btnQueryBat.setOnClickListener {
-            val dev = ZKBrainManager.connectedDevice.value ?: return@setOnClickListener toastNeedConnect()
-            ZKBrainManager.writeCommand(dev.address, XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_BATTERY))
-            appendTerminal("[NeuroSky >>] Query Battery 20B (0x06)")
-        }
         binding.btnQueryVer.setOnClickListener {
             val dev = ZKBrainManager.connectedDevice.value ?: return@setOnClickListener toastNeedConnect()
             ZKBrainManager.writeCommand(dev.address, XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_50HZ))
@@ -240,7 +234,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         // ZKTeco 自研 ASCII 独立指令组 (1:1 对齐 shared1 DeviceScreen)
-        binding.btnNativeBat.setOnClickListener { sendZktecoConfig("battery", "?") }
         binding.btnNativeVer.setOnClickListener { sendZktecoConfig("version", "?") }
         binding.btnNativeEer.setOnClickListener { sendZktecoConfig("eer", "?") }
 

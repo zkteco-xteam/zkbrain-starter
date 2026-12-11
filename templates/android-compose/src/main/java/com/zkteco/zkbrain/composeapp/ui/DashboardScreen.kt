@@ -812,24 +812,6 @@ fun DashboardScreen() {
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // 3. Hardware Info
-                Text(t("3. 硬件信息查询", "3. Hardware Information Query"), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFF424242))
-                Spacer(modifier = Modifier.height(4.dp))
-                Button(
-                    onClick = {
-                        connectedDevice?.let { dev ->
-                            ZKBrainManager.writeCommand(dev.address, XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_BATTERY))
-                            appendTerminal("[TX >>] Read battery level (0x06)")
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(6.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF4527A0))
-                ) {
-                    Text(t("读取电量 (0x06)", "Battery (0x06)"), fontSize = 12.sp, color = Color.White)
-                }
             }
         }
 
@@ -904,16 +886,6 @@ fun DashboardScreen() {
                         fontSize = 12.sp,
                         color = Color(0xFF333333)
                     )
-                    Button(
-                        onClick = {
-                            ZKBrainManager.sendConfigCommand(mapOf("battery" to "?"))
-                            appendTerminal("[TX >>] battery:?")
-                        },
-                        shape = RoundedCornerShape(6.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(t("读取电量", "Read Battery"), fontSize = 12.sp)
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(6.dp))
