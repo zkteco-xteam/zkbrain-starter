@@ -720,7 +720,6 @@ const bindAsciiCmd = (id, cmdStr, descKey) => {
   }
 };
 
-bindAsciiCmd('btnVersion', 'version:?', 'descVersion');
 bindAsciiCmd('btnEegOn', 'eeg_data_on:1', 'descEegOn');
 bindAsciiCmd('btnEegOff', 'eeg_data_on:0', 'descEegOff');
 bindAsciiCmd('btnBandOn', 'eeg_band_on:1', 'descBandOn');

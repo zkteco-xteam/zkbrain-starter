@@ -252,7 +252,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         // ZKTeco 自研 ASCII 独立指令组 (1:1 对齐 shared1 DeviceScreen)
-        binding.btnNativeVer.setOnClickListener { sendZktecoConfig("version", "?") }
         binding.btnNativeEer.setOnClickListener { sendZktecoConfig("eer", "?") }
 
         binding.btnEegOn.setOnClickListener { sendZktecoConfig("eeg_data_on", "1") }

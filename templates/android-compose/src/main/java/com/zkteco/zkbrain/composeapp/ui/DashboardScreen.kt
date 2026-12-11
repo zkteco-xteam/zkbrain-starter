@@ -960,16 +960,6 @@ fun DashboardScreen() {
                         fontSize = 12.sp,
                         color = Color(0xFF333333)
                     )
-                    Button(
-                        onClick = {
-                            ZKBrainManager.sendConfigCommand(mapOf("version" to "?"))
-                            appendTerminal("[TX >>] version:?")
-                        },
-                        shape = RoundedCornerShape(6.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(t("读取版本", "Read Version"), fontSize = 12.sp)
-                    }
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))

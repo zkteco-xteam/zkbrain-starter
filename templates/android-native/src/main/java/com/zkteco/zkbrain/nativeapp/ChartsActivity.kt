@@ -55,7 +55,7 @@ class ChartsActivity : AppCompatActivity() {
     private fun buildUi() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(0xFFF8FAFC.toInt())
+            setBackgroundColor(0xFFFAFAFA.toInt())
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }
 
@@ -66,12 +66,14 @@ class ChartsActivity : AppCompatActivity() {
             setPadding(0, 0, 0, dp(12))
         }
 
-        btnBack = MaterialButton(this).apply {
+        btnBack = MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
             text = t("← 返回", "← Back")
             textSize = 12f
             isAllCaps = false
             setTextColor(0xFF1E293B.toInt())
-            setBackgroundColor(0xFFE2E8F0.toInt())
+            backgroundTintList = android.content.res.ColorStateList.valueOf(0xFFFFFFFF.toInt())
+            strokeColor = android.content.res.ColorStateList.valueOf(0xFFCBD5E1.toInt())
+            strokeWidth = dp(1)
             cornerRadius = dp(8)
             insetTop = 0
             insetBottom = 0

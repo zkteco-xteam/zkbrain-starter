@@ -352,10 +352,6 @@ document.getElementById('btn60Hz')!.addEventListener('click', () => {
   addLog(t('logXmw60Hz'));
 });
 // Section 6: ZKBrain Native Device Official Console
-document.getElementById('btnVersion')!.addEventListener('click', () => {
-  addLog('[TX >>] version:?');
-  sdk.queryVersion().catch(() => {});
-});
 document.getElementById('btnEegOn')!.addEventListener('click', () => {
   addLog('[TX >>] eeg_data_on:1');
   sdk.sendConfigCommand({ eeg_data_on: 1 }).catch(() => {});

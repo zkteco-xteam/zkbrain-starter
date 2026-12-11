@@ -558,7 +558,6 @@ struct Index {
                 .width('100%')
 
               Flex({ wrap: FlexWrap.Wrap }) {
-                this.actionChipButton(t(this.lang, '版本', 'Version'), 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)', () => this.sendAsciiCmd('version:?'))
                 this.actionChipButton(t(this.lang, '开启 EEG', 'Start EEG'), 'rgba(22, 163, 74, 0.12)', '#16A34A', 'rgba(22, 163, 74, 0.4)', () => this.sendAsciiCmd('eeg_data_on:1'))
                 this.actionChipButton(t(this.lang, '停止 EEG', 'Stop EEG'), 'rgba(220, 38, 38, 0.12)', '#DC2626', 'rgba(220, 38, 38, 0.4)', () => this.sendAsciiCmd('eeg_data_on:0'))
                 this.actionChipButton(t(this.lang, '开启频段', 'Start Band'), 'rgba(22, 163, 74, 0.12)', '#16A34A', 'rgba(22, 163, 74, 0.4)', () => this.sendAsciiCmd('eeg_band_on:1'))

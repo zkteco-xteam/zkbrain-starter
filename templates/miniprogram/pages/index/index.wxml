@@ -105,7 +105,6 @@
     <view class="card-subtitle">{{i18n.zkConsoleSubtitle}}</view>
 
     <view class="btn-grid">
-      <button class="action-btn btn-blue" bindtap="handleVersionQuery">{{i18n.btnVersion}}</button>
       <button class="action-btn btn-green" bindtap="handleEegOn">{{i18n.btnStartEeg}}</button>
       <button class="action-btn btn-red" bindtap="handleEegOff">{{i18n.btnStopEeg}}</button>
       <button class="action-btn btn-green" bindtap="handleBandOn">{{i18n.btnStartBand}}</button>

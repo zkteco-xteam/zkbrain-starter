@@ -431,7 +431,6 @@ class DeviceScreenApp(tk.Tk):
 
         btn_grid6 = tk.Frame(card6, bg="white")
         btn_grid6.pack(fill="x", pady=(0, 8))
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#0284C7", lambda: self._send_ascii_cmd("version:?\n")), "btn_version")
         self._register_i18n(self._build_action_btn(btn_grid6, "", "#16A34A", lambda: self._send_ascii_cmd("eeg_data_on:1;\n")), "btn_eeg_on")
         self._register_i18n(self._build_action_btn(btn_grid6, "", "#DC2626", lambda: self._send_ascii_cmd("eeg_data_on:0;\n")), "btn_eeg_off")
         self._register_i18n(self._build_action_btn(btn_grid6, "", "#16A34A", lambda: self._send_ascii_cmd("eeg_band_on:1;\n")), "btn_band_on")

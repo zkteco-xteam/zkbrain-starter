@@ -811,9 +811,6 @@ struct ZKBrainConsoleCard: View {
                 .font(.caption2).foregroundColor(.secondary)
 
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 105))], spacing: 6) {
-                ActionBtn(label: i18n.t("查询版本", "Version"), color: .blue) {
-                    vm.sendConfig(key: "version", value: "?")
-                }
                 ActionBtn(label: i18n.t("开启脑电", "Start EEG"), color: .green) {
                     vm.sendConfig(key: "eeg_data_on", value: "1")
                 }

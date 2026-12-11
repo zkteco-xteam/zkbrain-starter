@@ -587,26 +587,12 @@
                     android:textColor="#757575"
                     android:textSize="11sp" />
 
-                <!-- Row 0: Query Info (version:?, eer:?) -->
+                <!-- Row 0: Query Info (eer:?) -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnNativeVer"
-                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                        android:layout_width="0dp"
-                        android:layout_height="34dp"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:insetTop="0dp"
-                        android:insetBottom="0dp"
-                        android:text="version:?"
-                        android:textAllCaps="false"
-                        android:textSize="11sp"
-                        app:cornerRadius="6dp" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnNativeEer"

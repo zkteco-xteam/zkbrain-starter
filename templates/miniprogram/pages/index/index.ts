@@ -491,15 +491,6 @@ Page({
   },
 
   // ZKBrain proprietary device console actions
-  handleVersionQuery() {
-    this.appendLog('[TX >>] version:?');
-    if (sdk && typeof sdk.queryVersion === 'function') {
-      sdk.queryVersion().catch(() => {});
-    } else {
-      sdk?.sendAsciiCommand?.('version:?')?.catch?.(() => {});
-    }
-  },
-
   handleEegOn() {
     this.appendLog('[TX >>] eeg_data_on:1');
     sdk?.sendConfigCommand?.({ eeg_data_on: 1 })?.catch?.(() => {});
