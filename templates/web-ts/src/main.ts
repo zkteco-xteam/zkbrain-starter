@@ -42,6 +42,8 @@ const cellLowBeta = document.getElementById('cellLowBeta')!;
 const cellHighBeta = document.getElementById('cellHighBeta')!;
 const cellLowGamma = document.getElementById('cellLowGamma')!;
 const cellMidGamma = document.getElementById('cellMidGamma')!;
+const memsEulerEl = document.getElementById('memsEuler')!;
+const memsQuatEl = document.getElementById('memsQuat')!;
 
 function renderDeviceSummary() {
   document.getElementById('deviceName')!.textContent = deviceName;
@@ -587,4 +589,12 @@ sdk.on('rawWave', (raw: number) => {
   if (activeTab === 'charts' && chartEnabled['chartRawEeg']) {
     drawSingleChart(CHART_METRICS[0]);
   }
+});
+
+sdk.on('gravity', (g: { x: number; y: number; z: number }) => {
+  memsEulerEl.textContent = `Euler:  Roll: ${g.y.toFixed(1)}°   Pitch: ${g.x.toFixed(1)}°   Yaw: ${g.z.toFixed(1)}°`;
+});
+
+sdk.on('quaternion', (q: { q0: number; q1: number; q2: number; q3: number }) => {
+  memsQuatEl.textContent = `Quat:   Q0: ${q.q0.toFixed(3)}  Q1: ${q.q1.toFixed(3)}  Q2: ${q.q2.toFixed(3)}  Q3: ${q.q3.toFixed(3)}`;
 });

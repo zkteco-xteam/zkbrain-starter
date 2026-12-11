@@ -62,6 +62,15 @@ export interface Gravity {
     z: number;
 }
 /**
+ * MEMS 3D 空间四元数旋转姿态数据实体 (Quaternion)
+ */
+export interface Quaternion {
+    q0: number;
+    q1: number;
+    q2: number;
+    q3: number;
+}
+/**
  * 发现/已连接的脑机设备信息
  */
 export interface ZKBrainDevice {
@@ -111,6 +120,8 @@ export interface ZKBrainEvents {
     gravity: (data: Gravity) => void;
     /** 别名兼容：MEMS 三轴数据更新 */
     memsData: (data: Gravity) => void;
+    /** 🌟 MEMS 3D 空间四元数旋转姿态数据更新 (Quaternion, 0xF3) */
+    quaternion: (data: Quaternion) => void;
     /** 硬件配置回包与响应流 (ASCII 回包与 XMW 响应) */
     commandResponse: (response: string) => void;
     /** 硬件故障与无数据诊断流 (eer:101/102/103/eer:0 与无数据超时) */
