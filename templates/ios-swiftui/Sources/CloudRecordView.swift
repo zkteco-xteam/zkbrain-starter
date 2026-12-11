@@ -731,21 +731,23 @@ struct CloudRecordView: View {
                     scene: "focus",
                     taskType: "freestyle",
                     fileName: nil,
+                    filename: nil,
                     sampleRate: 256,
                     autoRegisterDevice: false,
-                    allowOfflineStart: false,
-                    reusedBaseline: nil,
-                    assignedBaselineId: nil,
-                    useExistingBaseline: false,
-                    recalibrateBaseline: false,
-                    forceRestart: true,
                     qualityConfig: nil,
+                    forceRestart: true,
                     requireDeviceConnected: true,
+                    attachedBaseline: nil,
+                    clearAttachedBaselineAfterFinish: false,
+                    allowOfflineStart: false,
                     deferSessionInit: true,
                     uploadBaselineToCloud: false,
                     baselineOnly: false,
                     deviceModel: effectiveModel,
-                    sdkVersion: "1.2.1"
+                    sdkVersion: "1.2.1",
+                    hasCloudBaseline: nil,
+                    autoCheckCloudBaseline: true,
+                    minSessionUploadBytes: 307_200
                 )
                 _ = try await cloudMgr.startRecording(params: params)
                 sessionStartDate = Date()
