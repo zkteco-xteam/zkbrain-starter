@@ -9,7 +9,8 @@
 /* Begin PBXBuildFile section */
 		AA0000010000000000000001 /* BrainMonitorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000001 /* BrainMonitorApp.swift */; };
 		AA0000010000000000000002 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000002 /* ContentView.swift */; };
-		AA0000010000000000000003 /* CloudRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000003 /* CloudRecordView.swift */; };
+		AA0000010000000000000005 /* CloudRecordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000006 /* CloudRecordView.swift */; };
+		AA0000010000000000000006 /* AppI18n.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000007 /* AppI18n.swift */; };
 		AA0000010000000000000003 /* zkbrain_parser.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = AA0000020000000000000003 /* zkbrain_parser.xcframework */; };
 		AA0000010000000000000004 /* NordicDFU in Frameworks */ = {isa = PBXBuildFile; productRef = AA0000070000000000000001 /* NordicDFU */; };
 /* End PBXBuildFile section */
@@ -17,7 +18,8 @@
 /* Begin PBXFileReference section */
 		AA0000020000000000000001 /* BrainMonitorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrainMonitorApp.swift; sourceTree = "<group>"; };
 		AA0000020000000000000002 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		AA0000020000000000000003 /* CloudRecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudRecordView.swift; sourceTree = "<group>"; };
+		AA0000020000000000000006 /* CloudRecordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudRecordView.swift; sourceTree = "<group>"; };
+		AA0000020000000000000007 /* AppI18n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppI18n.swift; sourceTree = "<group>"; };
 		AA0000020000000000000003 /* zkbrain_parser.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = zkbrain_parser.xcframework; path = Frameworks/zkbrain_parser.xcframework; sourceTree = "<group>"; };
 		AA0000020000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000020000000000000005 /* BrainMonitorApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BrainMonitorApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -51,7 +53,8 @@
 			children = (
 				AA0000020000000000000001 /* BrainMonitorApp.swift */,
 				AA0000020000000000000002 /* ContentView.swift */,
-				AA0000020000000000000003 /* CloudRecordView.swift */,
+				AA0000020000000000000006 /* CloudRecordView.swift */,
+				AA0000020000000000000007 /* AppI18n.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -148,7 +151,8 @@
 			files = (
 				AA0000010000000000000001 /* BrainMonitorApp.swift in Sources */,
 				AA0000010000000000000002 /* ContentView.swift in Sources */,
-				AA0000010000000000000003 /* CloudRecordView.swift in Sources */,
+				AA0000010000000000000005 /* CloudRecordView.swift in Sources */,
+				AA0000010000000000000006 /* AppI18n.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
