@@ -43,6 +43,8 @@ if os.path.exists(DLL_PATH):
         zkbrain_dll = ctypes.CDLL(DLL_PATH)
         BRAIN_DATA_CB = ctypes.CFUNCTYPE(None, ctypes.POINTER(ctypes.c_int), ctypes.c_double, ctypes.c_float, ctypes.c_void_p)
         RAW_WAVE_CB = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_void_p)
+        GRAVITY_CB = ctypes.CFUNCTYPE(None, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p)
+        QUATERNION_CB = ctypes.CFUNCTYPE(None, ctypes.c_float, ctypes.c_float, ctypes.c_float, ctypes.c_float, ctypes.c_void_p)
 
         zkbrain_dll.zkbrain_sec_init.argtypes = [ctypes.c_char_p]
         zkbrain_dll.zkbrain_sec_init.restype = ctypes.c_int
@@ -54,9 +56,9 @@ if os.path.exists(DLL_PATH):
             ctypes.c_void_p,
             BRAIN_DATA_CB,
             RAW_WAVE_CB,
+            GRAVITY_CB,
             ctypes.c_void_p,
-            ctypes.c_void_p,
-            ctypes.c_void_p,
+            QUATERNION_CB,
             ctypes.c_void_p
         ]
 
@@ -109,7 +111,8 @@ class DeviceScreenApp(tk.Tk):
     def __init__(self):
         super().__init__()
         self.i18n = I18n(default_lang="en")
-        self.geometry("860x920")
+        self.geometry("960x900")
+        self.minsize(780, 680)
         self.configure(bg="#F1F5F9")
         self.resizable(True, True)
 
@@ -137,12 +140,13 @@ class DeviceScreenApp(tk.Tk):
         self.val_mid_gamma = 2200
 
         # MEMS attitude & Euler angles
-        self.mems_roll = 1.2
-        self.mems_pitch = -0.5
-        self.mems_yaw = 14.8
-        self.mems_q0 = 0.992
-        self.mems_q1 = 0.010
-        self.mems_q2 = -0.004
+        self.mems_roll = 0.0
+        self.mems_pitch = 0.0
+        self.mems_yaw = 0.0
+        self.mems_q0 = 1.000
+        self.mems_q1 = 0.000
+        self.mems_q2 = 0.000
+        self.mems_q3 = 0.000
         self.mems_q3 = 0.129
 
         # BLE & Parser runtime state
@@ -222,7 +226,8 @@ class DeviceScreenApp(tk.Tk):
             "<Configure>",
             lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
         )
-        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw", width=840)
+        self._canvas_win = canvas.create_window((0, 0), window=scrollable_frame, anchor="nw", width=920)
+        canvas.bind("<Configure>", lambda e: canvas.itemconfig(self._canvas_win, width=max(e.width - 4, 320)))
         canvas.configure(yscrollcommand=scrollbar.set)
 
         canvas.pack(side="left", fill="both", expand=True, padx=10, pady=10)
@@ -236,7 +241,7 @@ class DeviceScreenApp(tk.Tk):
         header_frame.pack(fill="x", pady=(0, 8))
 
         title_lbl = self._register_i18n(
-            tk.Label(header_frame, text="", font=("Segoe UI", 16, "bold"), bg="#F1F5F9", fg="#0F172A"),
+            tk.Label(header_frame, text="", font=("Segoe UI", 14, "bold"), bg="#F1F5F9", fg="#0F172A"),
             "header_title"
         )
         title_lbl.pack(side="left")
@@ -410,10 +415,20 @@ class DeviceScreenApp(tk.Tk):
 
         btn_grid5 = tk.Frame(card5, bg="white")
         btn_grid5.pack(fill="x", pady=(0, 8))
-        self._register_i18n(self._build_action_btn(btn_grid5, "", "#16A34A", self._action_xmw_ignition), "btn_ignition")
-        self._register_i18n(self._build_action_btn(btn_grid5, "", "#DC2626", self._action_xmw_stop), "btn_stop_xmw")
-        self._register_i18n(self._build_action_btn(btn_grid5, "", "#475569", lambda: self._send_xmw_cmd(0x1B, "desc_50hz")), "btn_50hz")
-        self._register_i18n(self._build_action_btn(btn_grid5, "", "#475569", lambda: self._send_xmw_cmd(0x1C, "desc_60hz")), "btn_60hz")
+        for col in range(3):
+            btn_grid5.columnconfigure(col, weight=1, uniform="ns_btn")
+        ns_buttons = [
+            ("btn_raw_on", "#16A34A", lambda: self._send_xmw_cmd(0x15, "desc_raw_on")),
+            ("btn_raw_off", "#DC2626", lambda: self._send_xmw_cmd(0x16, "desc_raw_off")),
+            ("btn_50hz", "#475569", lambda: self._send_xmw_cmd(0x1B, "desc_50hz")),
+            ("btn_band_xmw_on", "#16A34A", lambda: self._send_xmw_cmd(0x17, "desc_band_xmw_on")),
+            ("btn_band_xmw_off", "#DC2626", lambda: self._send_xmw_cmd(0x18, "desc_band_xmw_off")),
+            ("btn_60hz", "#475569", lambda: self._send_xmw_cmd(0x1C, "desc_60hz")),
+        ]
+        for idx, (key, color, cmd) in enumerate(ns_buttons):
+            b = self._build_action_btn(btn_grid5, "", color, cmd, use_pack=False)
+            b.grid(row=idx // 3, column=idx % 3, sticky="ew", padx=3, pady=3)
+            self._register_i18n(b, key)
 
         # ==========================================
         # Section 6: ZKBrain Native Device Official Console
@@ -431,15 +446,24 @@ class DeviceScreenApp(tk.Tk):
 
         btn_grid6 = tk.Frame(card6, bg="white")
         btn_grid6.pack(fill="x", pady=(0, 8))
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#16A34A", lambda: self._send_ascii_cmd("eeg_data_on:1;\n")), "btn_eeg_on")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#DC2626", lambda: self._send_ascii_cmd("eeg_data_on:0;\n")), "btn_eeg_off")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#16A34A", lambda: self._send_ascii_cmd("eeg_band_on:1;\n")), "btn_band_on")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#DC2626", lambda: self._send_ascii_cmd("eeg_band_on:0;\n")), "btn_band_off")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:2;\n")), "btn_rate_256")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:1;\n")), "btn_rate_512")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#0D9488", lambda: self._send_ascii_cmd("mems_on:1;\n")), "btn_mems_on")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#94A3B8", lambda: self._send_ascii_cmd("mems_on:0;\n")), "btn_mems_off")
-        self._register_i18n(self._build_action_btn(btn_grid6, "", "#7C3AED", lambda: self._send_ascii_cmd("dfu_scan:1;\n")), "btn_dfu_mode")
+        for col in range(4):
+            btn_grid6.columnconfigure(col, weight=1, uniform="zk_btn")
+        zk_buttons = [
+            ("btn_eeg_on", "#16A34A", lambda: self._send_ascii_cmd("eeg_data_on:1;\n")),
+            ("btn_eeg_off", "#DC2626", lambda: self._send_ascii_cmd("eeg_data_on:0;\n")),
+            ("btn_band_on", "#16A34A", lambda: self._send_ascii_cmd("eeg_band_on:1;\n")),
+            ("btn_band_off", "#DC2626", lambda: self._send_ascii_cmd("eeg_band_on:0;\n")),
+            ("btn_rate_128", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:128;\n")),
+            ("btn_rate_256", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:256;\n")),
+            ("btn_rate_512", "#475569", lambda: self._send_ascii_cmd("eeg_data_rate:512;\n")),
+            ("btn_mems_on", "#0D9488", lambda: self._send_ascii_cmd("mems_on:1;\n")),
+            ("btn_mems_off", "#64748B", lambda: self._send_ascii_cmd("mems_on:0;\n")),
+            ("btn_dfu_mode", "#7C3AED", lambda: self._send_ascii_cmd("dfu_scan:1;\n")),
+        ]
+        for idx, (key, color, cmd) in enumerate(zk_buttons):
+            b = self._build_action_btn(btn_grid6, "", color, cmd, use_pack=False)
+            b.grid(row=idx // 4, column=idx % 4, sticky="ew", padx=3, pady=3)
+            self._register_i18n(b, key)
 
         # MEMS attitude card
         mems_card = tk.Frame(card6, bg="#F8FAFC", padx=10, pady=8, relief="solid", bd=1)
@@ -448,9 +472,9 @@ class DeviceScreenApp(tk.Tk):
             tk.Label(mems_card, text="", font=("Segoe UI", 9, "bold"), fg="#334155", bg="#F8FAFC"),
             "mems_title"
         ).pack(anchor="w")
-        self.mems_euler_lbl = tk.Label(mems_card, text=f"Euler:  Roll: {self.mems_roll}   Pitch: {self.mems_pitch}   Yaw: {self.mems_yaw}", font=("Consolas", 9), fg="#1E293B", bg="#F8FAFC")
+        self.mems_euler_lbl = tk.Label(mems_card, text=f"Euler:  Roll: {self.mems_roll:.1f}°   Pitch: {self.mems_pitch:.1f}°   Yaw: {self.mems_yaw:.1f}°", font=("Consolas", 9), fg="#1E293B", bg="#F8FAFC")
         self.mems_euler_lbl.pack(anchor="w")
-        self.mems_quat_lbl = tk.Label(mems_card, text=f"Quat:   Q0: {self.mems_q0}  Q1: {self.mems_q1}  Q2: {self.mems_q2}  Q3: {self.mems_q3}", font=("Consolas", 9), fg="#64748B", bg="#F8FAFC")
+        self.mems_quat_lbl = tk.Label(mems_card, text=f"Quat:   Q0: {self.mems_q0:.3f}  Q1: {self.mems_q1:.3f}  Q2: {self.mems_q2:.3f}  Q3: {self.mems_q3:.3f}", font=("Consolas", 9), fg="#64748B", bg="#F8FAFC")
         self.mems_quat_lbl.pack(anchor="w")
 
         cmd_row = tk.Frame(card6, bg="white")
@@ -523,9 +547,10 @@ class DeviceScreenApp(tk.Tk):
         lbl.pack(side="left", padx=(0, 6))
         return lbl
 
-    def _build_action_btn(self, parent, text, color, cmd):
-        btn = tk.Button(parent, text=text, font=("Segoe UI", 8, "bold"), fg=color, bg="#F1F5F9", relief="solid", bd=1, padx=6, pady=3, cursor="hand2", command=cmd)
-        btn.pack(side="left", padx=3, pady=3)
+    def _build_action_btn(self, parent, text, color, cmd, use_pack=True):
+        btn = tk.Button(parent, text=text, font=("Segoe UI", 8, "bold"), fg=color, bg="#F1F5F9", relief="solid", bd=1, padx=6, pady=4, cursor="hand2", command=cmd)
+        if use_pack:
+            btn.pack(side="left", padx=3, pady=3)
         return btn
 
     def _build_table_cell(self, parent, r, c, label_key, val, bg):
@@ -948,12 +973,17 @@ class DeviceScreenApp(tk.Tk):
 
                     self._c_brain_cb = BRAIN_DATA_CB(self._native_brain_data_cb)
                     self._c_raw_cb = RAW_WAVE_CB(self._native_raw_wave_cb)
+                    self._c_gravity_cb = GRAVITY_CB(self._native_gravity_cb)
+                    self._c_quat_cb = QUATERNION_CB(self._native_quaternion_cb)
 
                     zkbrain_dll.zkbrain_parser_set_callbacks(
                         self.parser_handle,
                         self._c_brain_cb,
                         self._c_raw_cb,
-                        None, None, None, None
+                        self._c_gravity_cb,
+                        None,
+                        self._c_quat_cb,
+                        None
                     )
 
                 # 2.5 Read Device Information (0x2A24 Model / 0x2A25 Serial) & Battery Service (0x2A19)
@@ -1073,6 +1103,25 @@ class DeviceScreenApp(tk.Tk):
 
     def _native_raw_wave_cb(self, raw, user_data):
         self.after(0, lambda r=raw: self._update_raw_wave(r))
+
+    def _native_gravity_cb(self, x, y, z, user_data):
+        self.after(0, lambda gx=x, gy=y, gz=z: self._update_gravity(gx, gy, gz))
+
+    def _native_quaternion_cb(self, q0, q1, q2, q3, user_data):
+        self.after(0, lambda w=q0, x=q1, y=q2, z=q3: self._update_quaternion(w, x, y, z))
+
+    def _update_gravity(self, x, y, z):
+        self.mems_pitch = float(x)
+        self.mems_roll = float(y)
+        self.mems_yaw = float(z)
+        self.mems_euler_lbl.config(text=f"Euler:  Roll: {self.mems_roll:.1f}°   Pitch: {self.mems_pitch:.1f}°   Yaw: {self.mems_yaw:.1f}°")
+
+    def _update_quaternion(self, q0, q1, q2, q3):
+        self.mems_q0 = float(q0)
+        self.mems_q1 = float(q1)
+        self.mems_q2 = float(q2)
+        self.mems_q3 = float(q3)
+        self.mems_quat_lbl.config(text=f"Quat:   Q0: {self.mems_q0:.3f}  Q1: {self.mems_q1:.3f}  Q2: {self.mems_q2:.3f}  Q3: {self.mems_q3:.3f}")
 
     def _update_raw_wave(self, raw):
         self.val_raw_eeg = raw
