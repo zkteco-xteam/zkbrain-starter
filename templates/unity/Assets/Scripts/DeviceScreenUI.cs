@@ -137,8 +137,8 @@ namespace ZKBrain.Unity
             if (GUILayout.Button(ZKBrainI18n.T("固件", "DFU"), GUILayout.Width(48)))
             {
                 bridge?.Log(ZKBrainI18n.T(
-                    "[DFU] 正在检查固件 OTA：当前已是最新稳定版 v2.4.0",
-                    "[DFU] Checking firmware OTA: currently on latest stable v2.4.0"
+                    "[DFU] Unity 示例暂未集成 DFU 刷写，请使用 Android / iOS / HarmonyOS 原生端。",
+                    "[DFU] DFU firmware upgrade is supported on Android / iOS / HarmonyOS native SDKs."
                 ));
             }
             if (GUILayout.Button(ZKBrainI18n.SwitchButtonLabel, GUILayout.Width(48)))

@@ -578,12 +578,12 @@ class ResearchGuiApp(tk.Tk):
 
     def _ota_check(self):
         self._append_log(t(
-            "[DFU] OTA 固件检查：当前已是最新稳定版本 v2.4.0",
-            "[DFU] OTA firmware check: Already on latest stable release v2.4.0"
+            "[DFU] 科研工作站暂不支持 DFU 固件升级，请使用 Android / iOS / HarmonyOS 原生端。",
+            "[DFU] DFU OTA is supported on Android / iOS / HarmonyOS native SDKs."
         ))
         messagebox.showinfo(
-            t("固件检查", "Firmware Check"),
-            t("当前固件已是最新版本 (v2.4.0)", "Current firmware is up to date (v2.4.0)")
+            t("固件升级 (DFU)", "DFU Firmware Upgrade"),
+            t("科研工作站暂不支持 DFU 固件升级，请使用 Android / iOS / HarmonyOS 原生端。", "DFU firmware upgrade is supported on Android / iOS / HarmonyOS native templates.")
         )
 
     def _toggle_connect(self):
