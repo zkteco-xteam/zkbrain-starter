@@ -482,14 +482,7 @@ struct ContentView: View {
                 vm.startListeningData()
             }
             .sheet(item: $vm.activeSheet) { sheet in
-                switch sheet {
-                case .scan:
-                    BleScanSheet(vm: vm)
-                case .dfu:
-                    DfuUpgradeSheet(vm: vm)
-                case .cloud:
-                    CloudRecordView(vm: vm)
-                }
+                sheetContent(for: sheet)
             }
             .alert(i18n.t("需要蓝牙权限", "Bluetooth Permission Required"), isPresented: $vm.showBluetoothPermissionAlert) {
                 Button(i18n.t("前往设置", "Settings")) {
@@ -501,6 +494,18 @@ struct ContentView: View {
             } message: {
                 Text(i18n.t("请在 iOS 系统设置中允许蓝牙权限，以扫描并连接 ZKBrain 脑电设备。", "Please allow Bluetooth access in iOS Settings to scan and connect ZKBrain BCI devices."))
             }
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(for sheet: BrainMonitorViewModel.ActiveSheet) -> some View {
+        switch sheet {
+        case .scan:
+            BleScanSheet(vm: vm)
+        case .dfu:
+            DfuUpgradeSheet(vm: vm)
+        case .cloud:
+            CloudRecordView(vm: vm)
         }
     }
 }
