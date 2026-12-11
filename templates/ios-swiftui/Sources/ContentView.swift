@@ -35,8 +35,13 @@ class BrainMonitorViewModel: ObservableObject {
     @Published var connectedModel: String = "--"
     @Published var connectedSn: String = "--"
     @Published var batteryLevel: Int = 0
+    enum ActiveSheet: String, Identifiable {
+        case scan, dfu, cloud
+        var id: String { rawValue }
+    }
+
     @Published var showBluetoothPermissionAlert: Bool = false
-    @Published var showScanSheet: Bool = false
+    @Published var activeSheet: ActiveSheet? = nil
     @Published var isScanning: Bool = false
     private var hasStartedListening: Bool = false
 
@@ -84,8 +89,6 @@ class BrainMonitorViewModel: ObservableObject {
     @Published var scannedDevices: [ZKBrainDevice] = []
     @Published var dfuDevices: [ZKBrainDevice] = []
     @Published var connectedDeviceObj: ZKBrainDevice? = nil
-    @Published var showDfuSheet: Bool = false
-    @Published var showCloudSheet: Bool = false
     @Published var selectedDfuDevice: ZKBrainDevice? = nil
     @Published var selectedFirmwarePath: String? = nil
     @Published var selectedFirmwareName: String = "No firmware selected (.zip / .bin)"
@@ -191,7 +194,7 @@ class BrainMonitorViewModel: ObservableObject {
             addLog("[Permission] iOS Bluetooth permission denied. Please enable in Settings.")
             return
         }
-        showScanSheet = true
+        activeSheet = .scan
         isScanning = true
         ZKBrainManager.shared.startScan(timeoutMillis: 10000, isContinuous: false)
     }
@@ -199,7 +202,7 @@ class BrainMonitorViewModel: ObservableObject {
     func connectDevice(_ device: ZKBrainDevice) {
         ZKBrainManager.shared.stopScan()
         isScanning = false
-        showScanSheet = false
+        activeSheet = nil
         ZKBrainManager.shared.connect(device: device)
         connectedName = device.name.isEmpty ? "ZKBrain Device" : device.name
         connectedMac = device.address
@@ -227,7 +230,7 @@ class BrainMonitorViewModel: ObservableObject {
         ZKBrainManager.shared.startScanDfu(timeoutMillis: 15000, targetSn: cleanSn, deviceKey: nil)
         otaMessage = "Scanning for DFU bootloader devices..."
         addLog("[DFU] Scanning DFU devices (targetSn=\(cleanSn ?? "ANY"))")
-        showDfuSheet = true
+        activeSheet = .dfu
     }
 
     func stopDfuScan() {
@@ -457,7 +460,7 @@ struct ContentView: View {
                         }
                     }
                     Button(action: {
-                        vm.showDfuSheet = true
+                        vm.activeSheet = .dfu
                     }) {
                         HStack(spacing: 3) {
                             Image(systemName: "arrow.triangle.2.circlepath")
@@ -465,7 +468,7 @@ struct ContentView: View {
                         }
                     }
                     Button(action: {
-                        vm.showCloudSheet = true
+                        vm.activeSheet = .cloud
                     }) {
                         HStack(spacing: 3) {
                             Image(systemName: "icloud.and.arrow.up")
@@ -478,19 +481,16 @@ struct ContentView: View {
             .onAppear {
                 vm.startListeningData()
             }
-            .sheet(isPresented: $vm.showScanSheet) {
-                BleScanSheet(vm: vm)
-            }
-            .background(
-                EmptyView().sheet(isPresented: $vm.showDfuSheet) {
+            .sheet(item: $vm.activeSheet) { sheet in
+                switch sheet {
+                case .scan:
+                    BleScanSheet(vm: vm)
+                case .dfu:
                     DfuUpgradeSheet(vm: vm)
-                }
-            )
-            .background(
-                EmptyView().sheet(isPresented: $vm.showCloudSheet) {
+                case .cloud:
                     CloudRecordView(vm: vm)
                 }
-            )
+            }
             .alert(i18n.t("需要蓝牙权限", "Bluetooth Permission Required"), isPresented: $vm.showBluetoothPermissionAlert) {
                 Button(i18n.t("前往设置", "Settings")) {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
@@ -1023,7 +1023,7 @@ struct BleScanSheet: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(i18n.t("取消", "Cancel")) {
-                        vm.showScanSheet = false
+                        vm.activeSheet = nil
                     }
                 }
                 ToolbarItem(placement: .navigationBarTrailing) {
@@ -1197,7 +1197,7 @@ struct DfuUpgradeSheet: View {
                     Button(i18n.t("关闭", "Close")) {
                         if !isOtaBusy {
                             vm.stopDfuScan()
-                            vm.showDfuSheet = false
+                            vm.activeSheet = nil
                         }
                     }
                 }
