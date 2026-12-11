@@ -582,208 +582,19 @@ struct CloudRecordView: View {
 
     // MARK: - 4. Step 3 Capture & Upload Card (60s/90s Countdown + Progress + Echo)
     private var step3CaptureCard: some View {
-        let remaining = max(0, taskTargetSec - sessionElapsedSec)
-        let reached = sessionElapsedSec >= taskTargetSec
-
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             stepHeader(
                 number: 3,
                 title: i18n.t("采集任务与云端上传", "EEG Capture & Cloud Upload"),
                 apiTag: "fileSignature ➔ POST /session/init ➔ Upload",
                 done: step3Done
             )
-
-            // Cloud baseline reuse hint bar
-            Text(
-                step2Done
-                    ? i18n.t(
-                        "✅ 云端已有用户基线，本次任务免重复采基线（目标 ≥60s 达标）",
-                        "✅ Cloud baseline detected: skip baseline capture (Task target ≥60s)"
-                    )
-                    : i18n.t(
-                        "ℹ️ 暂未检测到启用基线，完整采集建议 ≥90s 达标（含 30s 基线 + 60s 任务）",
-                        "ℹ️ No active baseline detected: full capture target ≥90s (30s baseline + 60s task)"
-                    )
-            )
-            .font(.system(size: 11, weight: .medium))
-            .foregroundColor(step2Done ? Color(red: 0.02, green: 0.47, blue: 0.34) : Color(red: 0.71, green: 0.33, blue: 0.04))
-            .padding(8)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(step2Done ? Color.green.opacity(0.10) : Color.orange.opacity(0.10))
-            .cornerRadius(8)
-
+            step3BaselineHintBar
             if isSessionRec {
-                Text(
-                    reached
-                        ? i18n.t(
-                            "✅ 采集已达标! 已采集 \(sessionElapsedSec)s / 倒计时剩余 0s · Raw 采样 \(sessionRawCount) pts（可停止并上传）",
-                            "✅ Target reached! Recorded \(sessionElapsedSec)s / Remaining 0s · Raw \(sessionRawCount) pts (Ready to upload)"
-                        )
-                        : i18n.t(
-                            "🔴 正在采集脑电数据: 已采集 \(sessionElapsedSec)s / 倒计时剩余 \(remaining)s（目标 ≥\(taskTargetSec)s）· Raw 采样 \(sessionRawCount) pts",
-                            "🔴 Capturing EEG: Recorded \(sessionElapsedSec)s / Remaining \(remaining)s (Target ≥\(taskTargetSec)s) · Raw \(sessionRawCount) pts"
-                        )
-                )
-                .font(.system(size: 11, weight: .bold))
-                .foregroundColor(reached ? Color(red: 0.08, green: 0.50, blue: 0.24) : Color(red: 0.72, green: 0.11, blue: 0.11))
-                .padding(9)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(reached ? Color.green.opacity(0.10) : Color.red.opacity(0.08))
-                .cornerRadius(8)
+                step3CountdownBanner
             }
-
-            HStack(spacing: 6) {
-                Button(action: {
-                    Task {
-                        do {
-                            ensureConfigured()
-                            sessionElapsedSec = 0
-                            sessionRawCount = 0
-                            uploadPct = 0.0
-                            let params = CloudRecordStartParams(
-                                userId: userId.trimmingCharacters(in: .whitespaces),
-                                sn: effectiveSn,
-                                scene: "focus",
-                                taskType: "freestyle",
-                                fileName: nil,
-                                sampleRate: 256,
-                                autoRegisterDevice: false,
-                                allowOfflineStart: false,
-                                reusedBaseline: nil,
-                                assignedBaselineId: nil,
-                                useExistingBaseline: false,
-                                recalibrateBaseline: false,
-                                forceRestart: true,
-                                qualityConfig: nil,
-                                requireDeviceConnected: true,
-                                deferSessionInit: true,
-                                uploadBaselineToCloud: false,
-                                baselineOnly: false,
-                                deviceModel: effectiveModel,
-                                sdkVersion: "1.2.1"
-                            )
-                            _ = try await cloudMgr.startRecording(params: params)
-                            sessionStartDate = Date()
-                            isSessionRec = true
-                            startRawCounter(forBaseline: false)
-                            appendLog("🔴 [Step 3] \(i18n.t("开始脑环采集", "Capture started")) (SN=\(effectiveSn), target=\(taskTargetSec)s)...")
-                        } catch {
-                            appendLog("❌ [Step 3] \(i18n.t("开启采集失败", "Start Failed")): \(error.localizedDescription)")
-                        }
-                    }
-                }) {
-                    Text(i18n.t("🔴 开始脑环采集", "🔴 Start Capture"))
-                        .font(.system(size: 11, weight: .bold))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.red)
-                .disabled(!isConnected || isBusy || isSessionRec || isBaselineRec || userId.isEmpty)
-
-                Button(action: {
-                    Task {
-                        isBusy = true
-                        uploadPct = 0.0
-                        defer { isBusy = false }
-                        do {
-                            let res = try await cloudMgr.finishRecordingAndUpload(
-                                autoUpload: true,
-                                startProcess: false,
-                                pollResult: false,
-                                language: reportLang,
-                                pollIntervalMs: 3000,
-                                pollMaxWaitMs: 120000,
-                                skipQualityCheck: false,
-                                onUploadProgress: { _, _, pct in
-                                    Task { @MainActor in
-                                        uploadPct = Double(pct.floatValue)
-                                    }
-                                },
-                                onPollProgress: nil
-                            )
-                            stopRawCounter()
-                            isSessionRec = false
-                            sessionStartDate = nil
-                            sessionId = res.sessionId
-                            fileSignature = res.fileSignature
-                            step3Done = true
-                            appendLog("✅ [Step 3] \(i18n.t("封包并上传完成", "Uploaded"))! sessionId=\(res.sessionId), \(res.fileSizeBytes / 1024)KB")
-                        } catch {
-                            if !cloudMgr.isRecording {
-                                stopRawCounter()
-                                isSessionRec = false
-                                sessionStartDate = nil
-                            }
-                            appendLog("❌ [Step 3] \(i18n.t("上传失败", "Upload Failed")): \(error.localizedDescription)")
-                        }
-                    }
-                }) {
-                    Text(i18n.t("⏹️ 停止并上传", "⏹️ Stop & Upload"))
-                        .font(.system(size: 11, weight: .bold))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.green)
-                .disabled(isBusy || !isSessionRec)
-
-                if isSessionRec {
-                    Button(action: {
-                        Task {
-                            do {
-                                try await cloudMgr.cancelRecording()
-                                stopRawCounter()
-                                isSessionRec = false
-                                sessionStartDate = nil
-                                appendLog("🛑 [Step 3] \(i18n.t("已强制终止任务采集", "Capture force-stopped"))")
-                            } catch {
-                                appendLog("❌ [Step 3] \(error.localizedDescription)")
-                            }
-                        }
-                    }) {
-                        Text(i18n.t("🛑 终止", "🛑 Stop"))
-                            .font(.system(size: 11, weight: .bold))
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.red)
-                    .disabled(isBusy)
-                }
-            }
-
-            if isBusy && uploadPct > 0.0 && uploadPct < 1.0 {
-                VStack(alignment: .leading, spacing: 2) {
-                    ProgressView(value: uploadPct)
-                    Text("\(i18n.t("上传进度", "Upload Progress")): \(Int(uploadPct * 100))%")
-                        .font(.system(size: 10))
-                        .foregroundColor(.secondary)
-                }
-            }
-
-            if !sessionId.isEmpty {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Session ID: \(sessionId)")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundColor(Color(red: 0.08, green: 0.40, blue: 0.20))
-                        if !fileSignature.isEmpty {
-                            Text("fileSignature: \(fileSignature)")
-                                .font(.system(size: 10, design: .monospaced))
-                                .foregroundColor(.secondary)
-                                .lineLimit(1)
-                        }
-                    }
-                    Spacer()
-                    if !fileSignature.isEmpty {
-                        Button(i18n.t("复制签名", "Copy Sig")) {
-                            UIPasteboard.general.string = fileSignature
-                            appendLog("📋 \(i18n.t("已复制 fileSignature", "Copied fileSignature"))")
-                        }
-                        .font(.caption)
-                    }
-                }
-                .padding(9)
-                .background(Color.green.opacity(0.08))
-                .cornerRadius(8)
-            }
+            step3ActionButtons
+            step3UploadProgressAndResult
         }
         .padding(14)
         .background(Color(.systemBackground))
@@ -792,6 +603,212 @@ struct CloudRecordView: View {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(step3Done ? Color.green.opacity(0.5) : Color.gray.opacity(0.2), lineWidth: 1)
         )
+    }
+
+    @ViewBuilder
+    private var step3BaselineHintBar: some View {
+        let hintText = step2Done
+            ? i18n.t(
+                "✅ 云端已有用户基线，本次任务免重复采基线（目标 ≥60s 达标）",
+                "✅ Cloud baseline detected: skip baseline capture (Task target ≥60s)"
+            )
+            : i18n.t(
+                "ℹ️ 暂未检测到启用基线，完整采集建议 ≥90s 达标（含 30s 基线 + 60s 任务）",
+                "ℹ️ No active baseline detected: full capture target ≥90s (30s baseline + 60s task)"
+            )
+        Text(hintText)
+            .font(.system(size: 11, weight: .medium))
+            .foregroundColor(step2Done ? Color(red: 0.02, green: 0.47, blue: 0.34) : Color(red: 0.71, green: 0.33, blue: 0.04))
+            .padding(8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(step2Done ? Color.green.opacity(0.10) : Color.orange.opacity(0.10))
+            .cornerRadius(8)
+    }
+
+    @ViewBuilder
+    private var step3CountdownBanner: some View {
+        let remaining = max(0, taskTargetSec - sessionElapsedSec)
+        let reached = sessionElapsedSec >= taskTargetSec
+        let bannerText = reached
+            ? i18n.t(
+                "✅ 采集已达标! 已采集 \(sessionElapsedSec)s / 倒计时剩余 0s · Raw 采样 \(sessionRawCount) pts（可停止并上传）",
+                "✅ Target reached! Recorded \(sessionElapsedSec)s / Remaining 0s · Raw \(sessionRawCount) pts (Ready to upload)"
+            )
+            : i18n.t(
+                "🔴 正在采集脑电数据: 已采集 \(sessionElapsedSec)s / 倒计时剩余 \(remaining)s（目标 ≥\(taskTargetSec)s）· Raw 采样 \(sessionRawCount) pts",
+                "🔴 Capturing EEG: Recorded \(sessionElapsedSec)s / Remaining \(remaining)s (Target ≥\(taskTargetSec)s) · Raw \(sessionRawCount) pts"
+            )
+        Text(bannerText)
+            .font(.system(size: 11, weight: .bold))
+            .foregroundColor(reached ? Color(red: 0.08, green: 0.50, blue: 0.24) : Color(red: 0.72, green: 0.11, blue: 0.11))
+            .padding(9)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(reached ? Color.green.opacity(0.10) : Color.red.opacity(0.08))
+            .cornerRadius(8)
+    }
+
+    private var step3ActionButtons: some View {
+        HStack(spacing: 6) {
+            Button(action: startSessionCapture) {
+                Text(i18n.t("🔴 开始脑环采集", "🔴 Start Capture"))
+                    .font(.system(size: 11, weight: .bold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.red)
+            .disabled(!isConnected || isBusy || isSessionRec || isBaselineRec || userId.isEmpty)
+
+            Button(action: stopAndUploadSessionCapture) {
+                Text(i18n.t("⏹️ 停止并上传", "⏹️ Stop & Upload"))
+                    .font(.system(size: 11, weight: .bold))
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.green)
+            .disabled(isBusy || !isSessionRec)
+
+            if isSessionRec {
+                Button(action: cancelSessionCapture) {
+                    Text(i18n.t("🛑 终止", "🛑 Stop"))
+                        .font(.system(size: 11, weight: .bold))
+                }
+                .buttonStyle(.bordered)
+                .tint(.red)
+                .disabled(isBusy)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var step3UploadProgressAndResult: some View {
+        if isBusy && uploadPct > 0.0 && uploadPct < 1.0 {
+            VStack(alignment: .leading, spacing: 2) {
+                ProgressView(value: uploadPct)
+                Text("\(i18n.t("上传进度", "Upload Progress")): \(Int(uploadPct * 100))%")
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+            }
+        }
+
+        if !sessionId.isEmpty {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Session ID: \(sessionId)")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(Color(red: 0.08, green: 0.40, blue: 0.20))
+                    if !fileSignature.isEmpty {
+                        Text("fileSignature: \(fileSignature)")
+                            .font(.system(size: 10, design: .monospaced))
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer()
+                if !fileSignature.isEmpty {
+                    Button(i18n.t("复制签名", "Copy Sig")) {
+                        UIPasteboard.general.string = fileSignature
+                        appendLog("📋 \(i18n.t("已复制 fileSignature", "Copied fileSignature"))")
+                    }
+                    .font(.caption)
+                }
+            }
+            .padding(9)
+            .background(Color.green.opacity(0.08))
+            .cornerRadius(8)
+        }
+    }
+
+    private func startSessionCapture() {
+        Task {
+            do {
+                ensureConfigured()
+                sessionElapsedSec = 0
+                sessionRawCount = 0
+                uploadPct = 0.0
+                let params = CloudRecordStartParams(
+                    userId: userId.trimmingCharacters(in: .whitespaces),
+                    sn: effectiveSn,
+                    scene: "focus",
+                    taskType: "freestyle",
+                    fileName: nil,
+                    sampleRate: 256,
+                    autoRegisterDevice: false,
+                    allowOfflineStart: false,
+                    reusedBaseline: nil,
+                    assignedBaselineId: nil,
+                    useExistingBaseline: false,
+                    recalibrateBaseline: false,
+                    forceRestart: true,
+                    qualityConfig: nil,
+                    requireDeviceConnected: true,
+                    deferSessionInit: true,
+                    uploadBaselineToCloud: false,
+                    baselineOnly: false,
+                    deviceModel: effectiveModel,
+                    sdkVersion: "1.2.1"
+                )
+                _ = try await cloudMgr.startRecording(params: params)
+                sessionStartDate = Date()
+                isSessionRec = true
+                startRawCounter(forBaseline: false)
+                appendLog("🔴 [Step 3] \(i18n.t("开始脑环采集", "Capture started")) (SN=\(effectiveSn), target=\(taskTargetSec)s)...")
+            } catch {
+                appendLog("❌ [Step 3] \(i18n.t("开启采集失败", "Start Failed")): \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func stopAndUploadSessionCapture() {
+        Task {
+            isBusy = true
+            uploadPct = 0.0
+            defer { isBusy = false }
+            do {
+                let res = try await cloudMgr.finishRecordingAndUpload(
+                    autoUpload: true,
+                    startProcess: false,
+                    pollResult: false,
+                    language: reportLang,
+                    pollIntervalMs: 3000,
+                    pollMaxWaitMs: 120000,
+                    skipQualityCheck: false,
+                    onUploadProgress: { _, _, pct in
+                        Task { @MainActor in
+                            uploadPct = Double(pct.floatValue)
+                        }
+                    },
+                    onPollProgress: nil
+                )
+                stopRawCounter()
+                isSessionRec = false
+                sessionStartDate = nil
+                sessionId = res.sessionId
+                fileSignature = res.fileSignature
+                step3Done = true
+                appendLog("✅ [Step 3] \(i18n.t("封包并上传完成", "Uploaded"))! sessionId=\(res.sessionId), \(res.fileSizeBytes / 1024)KB")
+            } catch {
+                if !cloudMgr.isRecording {
+                    stopRawCounter()
+                    isSessionRec = false
+                    sessionStartDate = nil
+                }
+                appendLog("❌ [Step 3] \(i18n.t("上传失败", "Upload Failed")): \(error.localizedDescription)")
+            }
+        }
+    }
+
+    private func cancelSessionCapture() {
+        Task {
+            do {
+                try await cloudMgr.cancelRecording()
+                stopRawCounter()
+                isSessionRec = false
+                sessionStartDate = nil
+                appendLog("🛑 [Step 3] \(i18n.t("已强制终止任务采集", "Capture force-stopped"))")
+            } catch {
+                appendLog("❌ [Step 3] \(error.localizedDescription)")
+            }
+        }
     }
 
     // MARK: - 5. Step 4 Analysis & Session History Card
