@@ -634,10 +634,32 @@ Page({
     this.setData({ isBusy: true, pollHint: this.data.lang === 'en' ? 'Triggering...' : '触发分析中...' });
     try {
       const mgr = this.ensureConfigured();
-      await mgr.startCloudSessionAnalysis(sid, this.data.reportLang);
-      this.appendLog(`🚀 [Step 4] Analysis triggered (lang=${this.data.reportLang}), polling...`);
-      this.setData({ pollHint: this.data.lang === 'en' ? 'Polling report...' : '轮询报告中...' });
-      const report = await mgr.pollReportPresignUntilComplete(sid);
+      try {
+        await mgr.startCloudSessionAnalysis(sid, this.data.reportLang);
+        this.appendLog(`🚀 [Step 4] Analysis triggered (lang=${this.data.reportLang}), polling...`);
+      } catch (startErr: any) {
+        const msg = String(startErr?.message || startErr || '');
+        if (msg.includes('BRSE1002') || msg.includes('already started')) {
+          this.appendLog('ℹ️ [Step 4] Session already started (BRSE1002), polling status...');
+        } else {
+          throw startErr;
+        }
+      }
+      let lastLoggedStatus: number | null = null;
+      const report = await mgr.pollReportPresignUntilComplete(sid, {
+        intervalMs: 3000,
+        maxWaitMs: 120000,
+        onProgress: (round: number, status: number) => {
+          const hint = this.data.lang === 'en'
+            ? `Polling #${round} (status=${status})...`
+            : `轮询第 ${round} 轮 (status=${status})...`;
+          this.setData({ pollHint: hint });
+          if (round === 1 || status !== lastLoggedStatus) {
+            lastLoggedStatus = status;
+            this.appendLog(`⏳ [Step 4] Poll #${round} -> status=${status}`);
+          }
+        },
+      });
       this.applyDetailResult(report);
       this.appendLog(`🎉 [Step 4] Done! report=${report?.reportDownloadUrl || '--'}`);
     } catch (e: any) {
