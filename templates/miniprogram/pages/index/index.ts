@@ -169,7 +169,7 @@ Page({
     this.applyLang(getLang());
 
     if (sdk && typeof sdk.init === 'function') {
-      sdk.init();
+      sdk.init({ autoEnableRawWave: true });
     }
 
     // Listen to real-time EEG data (Official SDK event: brainData)
@@ -468,22 +468,38 @@ Page({
   // NeuroSky XMW protocol actions
   handleRawOn() {
     this.appendLog('[TX >> XMW] Raw ON (0x15)');
-    sdk?.sendAsciiCommand?.('0x15')?.catch?.(() => {});
+    if (typeof sdk?.enableRawWave === 'function') {
+      sdk.enableRawWave(true).catch(() => {});
+    } else {
+      sdk?.sendAsciiCommand?.('0x15')?.catch?.(() => {});
+    }
   },
 
   handleRawOff() {
     this.appendLog('[TX >> XMW] Raw OFF (0x16)');
-    sdk?.sendAsciiCommand?.('0x16')?.catch?.(() => {});
+    if (typeof sdk?.enableRawWave === 'function') {
+      sdk.enableRawWave(false).catch(() => {});
+    } else {
+      sdk?.sendAsciiCommand?.('0x16')?.catch?.(() => {});
+    }
   },
 
   handleBandXmwOn() {
     this.appendLog('[TX >> XMW] Band ON (0x17)');
-    sdk?.sendAsciiCommand?.('0x17')?.catch?.(() => {});
+    if (typeof sdk?.enableBandPower === 'function') {
+      sdk.enableBandPower(true).catch(() => {});
+    } else {
+      sdk?.sendAsciiCommand?.('0x17')?.catch?.(() => {});
+    }
   },
 
   handleBandXmwOff() {
     this.appendLog('[TX >> XMW] Band OFF (0x18)');
-    sdk?.sendAsciiCommand?.('0x18')?.catch?.(() => {});
+    if (typeof sdk?.enableBandPower === 'function') {
+      sdk.enableBandPower(false).catch(() => {});
+    } else {
+      sdk?.sendAsciiCommand?.('0x18')?.catch?.(() => {});
+    }
   },
 
   handleFilter50() {
