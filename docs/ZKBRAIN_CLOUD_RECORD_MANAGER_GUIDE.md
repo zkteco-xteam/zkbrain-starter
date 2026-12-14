@@ -429,7 +429,88 @@ const pkg = recorder.finishRecording();
 
 ---
 
-## 4. 常见错误码与排查指南
+## 4. 全量方法速查表与跨平台支持矩阵
+
+下表以核心 KMP `ZKBrainCloudRecordManager` 为基准，列出全部公开方法及各平台支持情况：
+
+> 图例：**✅ 完整支持**（原生/完整实现） · **🔸 桥接子集**（当前仅透传核心开录/停录/补传） · **➖ 暂不适用**
+
+### 4.1 初始化与鉴权配置
+
+| 方法名 | 核心参数与说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app | Windows (C#/Py) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `configClient` / `configClientWithId` | `(baseUrl, clientKey, clientSecret)` 应用凭证直连 | ✅ | ✅ | ✅ | ➖ | ✅ (`InitApiClient`) |
+| `configClientWithToken` | `(baseUrl, token, signatureSecret, expiresInSeconds, tokenProvider)` 生产代理令牌 + 自动续期 | ✅ | ✅ | ✅ | ➖ | ➖ |
+| `setExternalToken` | `(token, signatureSecret, expiresInSeconds, baseUrl)` 运行期刷新外部令牌 | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `setPresignedUploadProxy` | `(proxyBaseUrl, rewriter)` 预签名上传代理重定向 | ✅ | ➖ | ➖ | ➖ | ➖ |
+| `setApiClient` / `getApiClient` | 注入或获取底层 `BrainscapeApiClient` | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `setFileSigningPrivateKey` | `(privateKeyPem)` 注入文件数字签名私钥 | ✅ | ➖ | ➖ | ➖ | ✅ (`SetSigningKeyPem`) |
+| `login` | 主动触发认证并缓存访问令牌 | ✅ | ✅ | ➖ | ➖ | ✅ (`LoginAsync`) |
+
+### 4.2 全局状态与质量监控
+
+| 方法 / 属性 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `isRecordingFlow` | 实时录制状态流（`Boolean`） | ✅ | ➖ | ➖ | ➖ |
+| `operationStateFlow` / `onOperationStateChange` | 云端操作状态反馈（`Idle` / `Loading` / `Success` / `Error`） | ✅ | ✅ | ➖ | ➖ |
+| `resetOperationState` | 重置操作状态为空闲 | ✅ | ➖ | ➖ | ➖ |
+| `currentSignal` / `isSignalGood` | 实时佩戴信号质量（`0` 表示良好） | ✅ | ➖ | ➖ | ➖ |
+| `realtimeEffectiveSeconds` | 当前会话实时有效采集秒数 | ✅ | ➖ | ➖ | ➖ |
+| `configureQualityThresholds` | 自定义基线/任务最短有效时长门槛 | ✅ | ➖ | ➖ | ➖ |
+| `validateRecordQuality` | 校验当前缓冲区是否满足质量门槛 | ✅ | ➖ | ➖ | ➖ |
+| `getActiveSessionInfo` / `getEventsCount` / `getEventsSnapshot` | 查询当前活动会话信息与事件快照 | ✅ | ➖ | ➖ | ➖ |
+
+### 4.3 基线校准、复用与查询
+
+| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: |
+| `hasCloudBaseline` | 查询用户在云端是否已有可用基线 | ✅ | ➖ | ➖ |
+| `clearCloudBaselineCache` | 清除本地云端基线状态缓存 | ✅ | ➖ | ➖ |
+| `startBaselineRecording` | 启动纯基线采集会话 | ✅ | ✅ | ✅ |
+| `finishBaselineRecordingAndUpload` | 结束基线采集、自适应裁剪并提交云端 | ✅ | ✅ | ✅ |
+| `retryUploadLastBaseline` | 重试上传最近一次导出的基线包 | ✅ | ✅ | ➖ |
+| `uploadBaselineBundle` | 上传本地 `BaselineBundle` 数据包 | ✅ | ✅ | ➖ |
+| `attachBaseline` / `attachBaselineFromJson` / `detachBaseline` | 附加或解绑本地复用基线 | ✅ | ✅ | ➖ |
+| `getAttachedBaseline` / `getLastExportedBaselineBundle` | 获取当前附加或最近导出的基线 | ✅ | ✅ | ➖ |
+| `initBaseline` / `uploadBaselineFile` / `submitBaseline` | 基线三步原子上传接口 | ✅ | ✅ | ➖ |
+| `fetchUserBaselines` / `fetchBaselineDetail` | 查询用户基线列表与基线详情 | ✅ | ✅ | ✅ (`fetchUserBaselines`) |
+
+### 4.4 正式会话录制与事件打标
+
+| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app | Windows (C#) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `startRecording` | 启动云端会话录制（支持在线/离线降级） | ✅ | ✅ | ✅ | 🔸 (`cloudStart`) | ✅ (`StartRecord`) |
+| `finishRecordingAndUpload` | 停录、封包加密、直传并可选轮询分析结果 | ✅ | ✅ | ✅ | 🔸 (`cloudFinishAndUpload`) | ✅ (`FinishRecordAsync`) |
+| `cancelRecording` / `resetRecording` | 取消并清理当前录制会话 | ✅ | ✅ | ✅ | ➖ | ➖ |
+| `startBaseline` / `stopBaseline` | 在会话内标记基线起止事件 | ✅ | ✅ | ➖ | ➖ | ✅ (`RecordBaselineStart/End`) |
+| `startTask` / `stopTask` | 在会话内标记任务起止事件 | ✅ | ✅ | ➖ | ➖ | ✅ (`RecordTaskStart/End`) |
+| `markEvent` / `addSelfReport` | 插入自定义事件标记 / 主观量表自评 | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `computeFileSignature` | 计算归档包数字签名 | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `initCloudSession` / `uploadSessionFile` / `startCloudSessionAnalysis` | 会话初始化、直传、启动分析原子接口 | ✅ | ✅ | ✅ (`startCloudSessionAnalysis`) | ➖ | ✅ |
+
+### 4.5 离线未决队列自愈（会话 & 基线）
+
+| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `listPendingSessions` | 列出本地待补传离线会话 | ✅ | ✅ | ➖ | 🔸 (`cloudListPending`) |
+| `retryUploadPendingSession` | 重试单条离线会话（自动转正补建） | ✅ | ✅ | ➖ | ➖ |
+| `syncAllPendingSessions` | 批量顺序补传全部离线会话 | ✅ | ✅ | ✅ | 🔸 (`cloudSyncAllPending`) |
+| `deletePendingSession` | 删除指定待补传会话及密文 | ✅ | ✅ | ➖ | ➖ |
+| `listPendingBaselines` / `retryUploadPendingBaseline` / `syncAllPendingBaselines` / `deletePendingBaseline` | 纯基线离线队列查询、重试、批量同步与删除 | ✅ | ➖ | ➖ | ➖ |
+
+### 4.6 历史会话、分析报告与设备管理
+
+| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: |
+| `fetchUserSessionHistory` / `fetchSessionHistory` / `fetchCurrentDeviceSessionHistory` | 分页/按用户/按设备查询历史会话 | ✅ | ✅ | ✅ |
+| `fetchSessionDetail` | 获取指定会话分析详情 | ✅ | ✅ | ✅ |
+| `fetchReportPresign` | 获取分析报告预签名下载链接（PDF / Metrics） | ✅ | ✅ | ✅ |
+| `pollReportPresignUntilComplete` | 轮询等待分析完成并获取报告链接 | ✅ | ✅ | ✅ |
+| `fetchDeviceList` / `fetchDevicesByUserId` / `fetchDeviceBySn` / `registerDevice` / `updateDevice` | 硬件设备登记、查询与更新 | ✅ | ✅ | ➖ |
+
+---
+
+## 5. 常见错误码与排查指南
 
 | 错误码 | 含义 | 处理建议 |
 | :--- | :--- | :--- |
@@ -444,7 +525,7 @@ const pkg = recorder.finishRecording();
 
 ---
 
-## 5. 生产上线检查清单
+## 6. 生产上线检查清单
 
 - [ ] **鉴权隔离**：生产环境客户端优先使用 `configClientWithToken` + `BrainscapeTokenProvider` 动态续期，避免在终端明文硬编码 `clientSecret`。
 - [ ] **双体系隔离**：确认全链路统一使用 `ZKBrainCloudRecordManager`，未与 `ZKBrainRecordManager` 混用。
