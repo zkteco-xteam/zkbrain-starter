@@ -30,8 +30,10 @@ export interface I18nDict {
   // NeuroSky Console
   neuroSkyTitle: string;
   neuroSkySubtitle: string;
-  btnIgnition: string;
-  btnStopXmw: string;
+  btnRawOn: string;
+  btnRawOff: string;
+  btnBandXmwOn: string;
+  btnBandXmwOff: string;
   btnNotch50: string;
   btnNotch60: string;
   btnBatterySky: string;
@@ -190,8 +192,10 @@ const ZH_DICT: I18nDict = {
   chartSettings: '图表显示设置',
   neuroSkyTitle: 'NeuroSky / MindWave 协议控制台',
   neuroSkySubtitle: '支持 20 字节二进制点火帧、陷波滤波与电量遥测',
-  btnIgnition: '🚀 点火 (0x15/17)',
-  btnStopXmw: '🛑 停止 (0x16/18)',
+  btnRawOn: '开启 Raw (0x15)',
+  btnRawOff: '关闭 Raw (0x16)',
+  btnBandXmwOn: '开启 Band (0x17)',
+  btnBandXmwOff: '关闭 Band (0x18)',
   btnNotch50: '50Hz 陷波 (0x1B)',
   btnNotch60: '60Hz 陷波 (0x1C)',
   btnBatterySky: '电量查询 (0x06)',
@@ -341,8 +345,10 @@ const EN_DICT: I18nDict = {
   chartSettings: 'Chart Display Settings',
   neuroSkyTitle: 'NeuroSky / MindWave Protocol Console',
   neuroSkySubtitle: 'Supports 20-byte binary ignition frame, notch filter, and battery telemetry',
-  btnIgnition: '🚀 Ignition (0x15/17)',
-  btnStopXmw: '🛑 Stop (0x16/18)',
+  btnRawOn: 'Raw ON (0x15)',
+  btnRawOff: 'Raw OFF (0x16)',
+  btnBandXmwOn: 'Band ON (0x17)',
+  btnBandXmwOff: 'Band OFF (0x18)',
   btnNotch50: '50Hz Notch (0x1B)',
   btnNotch60: '60Hz Notch (0x1C)',
   btnBatterySky: 'Battery (0x06)',

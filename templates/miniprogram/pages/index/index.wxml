@@ -88,8 +88,10 @@
     <view class="card-subtitle">{{i18n.neuroSkySubtitle}}</view>
     
     <view class="btn-grid">
-      <button class="action-btn btn-green" bindtap="handleIgnition">{{i18n.btnIgnition}}</button>
-      <button class="action-btn btn-red" bindtap="handleStopXmw">{{i18n.btnStopXmw}}</button>
+      <button class="action-btn btn-green" bindtap="handleRawOn">{{i18n.btnRawOn}}</button>
+      <button class="action-btn btn-red" bindtap="handleRawOff">{{i18n.btnRawOff}}</button>
+      <button class="action-btn btn-green" bindtap="handleBandXmwOn">{{i18n.btnBandXmwOn}}</button>
+      <button class="action-btn btn-red" bindtap="handleBandXmwOff">{{i18n.btnBandXmwOff}}</button>
       <button class="action-btn btn-gray" bindtap="handleFilter50">{{i18n.btnNotch50}}</button>
       <button class="action-btn btn-gray" bindtap="handleFilter60">{{i18n.btnNotch60}}</button>
     </view>

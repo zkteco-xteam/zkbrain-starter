@@ -466,28 +466,34 @@ Page({
   },
 
   // NeuroSky XMW protocol actions
-  handleIgnition() {
-    this.appendLog('[TX >> XMW] Ignition command sent: 0x15 (Raw) + 0x17 (Band)');
-    if (sdk) {
-      if (typeof sdk.enableRawWave === 'function') {
-        sdk.enableRawWave(true).catch(() => {});
-      }
-      if (typeof sdk.enableBandPower === 'function') {
-        sdk.enableBandPower(true).catch(() => {});
-      }
-    }
+  handleRawOn() {
+    this.appendLog('[TX >> XMW] Raw ON (0x15)');
+    sdk?.sendAsciiCommand?.('0x15')?.catch?.(() => {});
   },
 
-  handleStopXmw() {
-    this.appendLog('[TX >> XMW] Transmission stopped: 0x16 + 0x18');
+  handleRawOff() {
+    this.appendLog('[TX >> XMW] Raw OFF (0x16)');
+    sdk?.sendAsciiCommand?.('0x16')?.catch?.(() => {});
+  },
+
+  handleBandXmwOn() {
+    this.appendLog('[TX >> XMW] Band ON (0x17)');
+    sdk?.sendAsciiCommand?.('0x17')?.catch?.(() => {});
+  },
+
+  handleBandXmwOff() {
+    this.appendLog('[TX >> XMW] Band OFF (0x18)');
+    sdk?.sendAsciiCommand?.('0x18')?.catch?.(() => {});
   },
 
   handleFilter50() {
     this.appendLog('[TX >> XMW] Notch filter set to 50Hz (0x1B)');
+    sdk?.sendAsciiCommand?.('0x1B')?.catch?.(() => {});
   },
 
   handleFilter60() {
     this.appendLog('[TX >> XMW] Notch filter set to 60Hz (0x1C)');
+    sdk?.sendAsciiCommand?.('0x1C')?.catch?.(() => {});
   },
 
   // ZKBrain proprietary device console actions
