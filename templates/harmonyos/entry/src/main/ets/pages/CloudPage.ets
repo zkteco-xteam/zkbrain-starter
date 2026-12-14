@@ -8,16 +8,23 @@ import {
 } from '@zkteco/zkbrain-sdk';
 import { t, toggleAppLang } from '../utils/I18n';
 
+PersistentStorage.persistProp('zk_cloud_base_url', 'https://brainscape.zktecoiot.com');
+PersistentStorage.persistProp('zk_cloud_client_id', '');
+PersistentStorage.persistProp('zk_cloud_client_secret', '');
+PersistentStorage.persistProp('zk_cloud_user_id', 'harmony_user_01');
+PersistentStorage.persistProp('zk_cloud_session_id', '');
+PersistentStorage.persistProp('zk_cloud_report_lang', 'cn');
+
 @Entry
 @Component
 struct CloudPage {
   @StorageLink('appLang') lang: string = 'en';
 
   // Step 1: Auth
-  @State baseUrl: string = 'https://brainscape.zktecoiot.com';
-  @State clientId: string = '';
-  @State clientSecret: string = '';
-  @State userId: string = 'harmony_user_01';
+  @StorageLink('zk_cloud_base_url') baseUrl: string = 'https://brainscape.zktecoiot.com';
+  @StorageLink('zk_cloud_client_id') clientId: string = '';
+  @StorageLink('zk_cloud_client_secret') clientSecret: string = '';
+  @StorageLink('zk_cloud_user_id') userId: string = 'harmony_user_01';
   @State tokenPreview: string = '';
   @State tokenExpiresIn: number = 0;
 
@@ -42,11 +49,11 @@ struct CloudPage {
   @State sessionRawCount: number = 0;
   @State uploadProgress: number = 0;
   @State isUploading: boolean = false;
-  @State sessionId: string = '';
+  @StorageLink('zk_cloud_session_id') sessionId: string = '';
   @State fileSignature: string = '';
 
   // Step 4: Analysis & History
-  @State reportLang: string = 'cn';
+  @StorageLink('zk_cloud_report_lang') reportLang: string = 'cn';
   @State pollStatusText: string = '';
   @State detailStatus: string = '';
   @State detailEffectiveLen: number = 0;

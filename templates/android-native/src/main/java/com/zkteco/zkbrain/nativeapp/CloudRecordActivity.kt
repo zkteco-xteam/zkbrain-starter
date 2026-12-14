@@ -10,10 +10,13 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
 import android.text.TextUtils
+import android.text.TextWatcher
 import android.text.method.ScrollingMovementMethod
 import android.view.Gravity
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -68,16 +71,40 @@ class CloudRecordActivity : AppCompatActivity() {
     private var cachedBaselines: List<UserBaselineResponseData> = emptyList()
     private var cachedHistory: List<SessionDetailResponseData> = emptyList()
 
+    private val prefs by lazy {
+        getSharedPreferences("zkbrain_cloud_prefs", Context.MODE_PRIVATE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityCloudRecordBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.tvCloudLogs.movementMethod = ScrollingMovementMethod()
 
+        restorePersistedInputs()
         observeConnectionState()
         bindListeners()
         applyLanguage()
         refreshWizardUi()
+    }
+
+    private fun restorePersistedInputs() {
+        prefs.getString("baseUrl", null)?.let { binding.etBaseUrl.setText(it) }
+        prefs.getString("clientId", null)?.let { binding.etClientId.setText(it) }
+        prefs.getString("clientSecret", null)?.let { binding.etClientSecret.setText(it) }
+        prefs.getString("userId", null)?.let { binding.etUserId.setText(it) }
+        prefs.getString("sessionId", null)?.let { binding.etSessionId.setText(it) }
+        reportLang = prefs.getString("reportLang", "cn") ?: "cn"
+    }
+
+    private fun EditText.persistOnChanged(key: String) {
+        addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                prefs.edit().putString(key, s?.toString() ?: "").apply()
+            }
+        })
     }
 
     override fun onResume() {
@@ -113,6 +140,12 @@ class CloudRecordActivity : AppCompatActivity() {
     }
 
     private fun bindListeners() {
+        binding.etBaseUrl.persistOnChanged("baseUrl")
+        binding.etClientId.persistOnChanged("clientId")
+        binding.etClientSecret.persistOnChanged("clientSecret")
+        binding.etUserId.persistOnChanged("userId")
+        binding.etSessionId.persistOnChanged("sessionId")
+
         binding.btnBack.setOnClickListener { finish() }
         binding.btnLangToggle.setOnClickListener {
             NativeI18n.toggle()
@@ -326,10 +359,12 @@ class CloudRecordActivity : AppCompatActivity() {
         // Step 4: Lang Toggle / Run Analysis / Detail / Presign / History
         binding.btnLangCn.setOnClickListener {
             reportLang = "cn"
+            prefs.edit().putString("reportLang", reportLang).apply()
             updateReportLangButtons()
         }
         binding.btnLangEn.setOnClickListener {
             reportLang = "en"
+            prefs.edit().putString("reportLang", reportLang).apply()
             updateReportLangButtons()
         }
 

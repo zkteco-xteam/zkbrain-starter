@@ -14,7 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import android.content.Context
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
@@ -60,11 +62,18 @@ fun CloudRecordScreen(onClose: () -> Unit) {
     val effectiveSn = activeDevice?.sn?.ifBlank { activeDevice?.rawSn }?.ifBlank { "ZK_DEMO_001" } ?: "ZK_DEMO_001"
     val effectiveModel = activeDevice?.model?.ifBlank { activeDevice?.name }?.ifBlank { "XM20" } ?: "XM20"
 
+    val context = LocalContext.current
+    val prefs = remember(context) {
+        context.getSharedPreferences("zkbrain_cloud_prefs", Context.MODE_PRIVATE)
+    }
+
     // Step 1 state
-    var baseUrl by remember { mutableStateOf("https://brainscape.zktecoiot.com") }
-    var clientId by remember { mutableStateOf("") }
-    var clientSecret by remember { mutableStateOf("") }
-    var userId by remember { mutableStateOf("user-789") }
+    var baseUrl by remember {
+        mutableStateOf(prefs.getString("baseUrl", "https://brainscape.zktecoiot.com") ?: "https://brainscape.zktecoiot.com")
+    }
+    var clientId by remember { mutableStateOf(prefs.getString("clientId", "") ?: "") }
+    var clientSecret by remember { mutableStateOf(prefs.getString("clientSecret", "") ?: "") }
+    var userId by remember { mutableStateOf(prefs.getString("userId", "user-789") ?: "user-789") }
     var showSecret by remember { mutableStateOf(false) }
     var tokenInfo by remember { mutableStateOf<TokenResponseData?>(null) }
 
@@ -82,12 +91,12 @@ fun CloudRecordScreen(onClose: () -> Unit) {
     var sessionElapsedSec by remember { mutableLongStateOf(0L) }
     var sessionRawCount by remember { mutableLongStateOf(0L) }
     var uploadPct by remember { mutableFloatStateOf(0f) }
-    var sessionId by remember { mutableStateOf("") }
+    var sessionId by remember { mutableStateOf(prefs.getString("sessionId", "") ?: "") }
     var fileSignature by remember { mutableStateOf("") }
 
     // Step 4 state
     var step4Done by remember { mutableStateOf(false) }
-    var reportLang by remember { mutableStateOf("cn") }
+    var reportLang by remember { mutableStateOf(prefs.getString("reportLang", "cn") ?: "cn") }
     var pollHint by remember { mutableStateOf("") }
     var detailResult by remember { mutableStateOf<SessionDetailResponseData?>(null) }
     var reportPresign by remember { mutableStateOf<ReportPresignResponseData?>(null) }
@@ -95,6 +104,17 @@ fun CloudRecordScreen(onClose: () -> Unit) {
 
     var isBusy by remember { mutableStateOf(false) }
     val logs = remember { mutableStateListOf<String>() }
+
+    LaunchedEffect(baseUrl, clientId, clientSecret, userId, sessionId, reportLang) {
+        prefs.edit()
+            .putString("baseUrl", baseUrl)
+            .putString("clientId", clientId)
+            .putString("clientSecret", clientSecret)
+            .putString("userId", userId)
+            .putString("sessionId", sessionId)
+            .putString("reportLang", reportLang)
+            .apply()
+    }
 
     fun addLog(msg: String) {
         val ts = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())

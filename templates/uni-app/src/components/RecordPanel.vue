@@ -211,7 +211,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue';
+import { computed, onUnmounted, ref, watch } from 'vue';
 import { t } from '../utils/i18n';
 
 interface BaselineItem {
@@ -323,6 +323,41 @@ const clientId = ref('');
 const clientSecret = ref('');
 const showSecret = ref(false);
 const userId = ref('user-789');
+
+const CLOUD_FORM_KEY = 'zk_cloud_form';
+
+function restoreCloudForm() {
+  try {
+    const uniApi = (globalThis as any).uni;
+    if (!uniApi || typeof uniApi.getStorageSync !== 'function') return;
+    const saved = uniApi.getStorageSync(CLOUD_FORM_KEY);
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.baseUrl === 'string') baseUrl.value = saved.baseUrl;
+      if (typeof saved.clientId === 'string') clientId.value = saved.clientId;
+      if (typeof saved.clientSecret === 'string') clientSecret.value = saved.clientSecret;
+      if (typeof saved.userId === 'string') userId.value = saved.userId;
+    }
+  } catch (_e) {
+    // ignore storage read error
+  }
+}
+
+restoreCloudForm();
+
+watch([baseUrl, clientId, clientSecret, userId], () => {
+  try {
+    const uniApi = (globalThis as any).uni;
+    if (!uniApi || typeof uniApi.setStorageSync !== 'function') return;
+    uniApi.setStorageSync(CLOUD_FORM_KEY, {
+      baseUrl: baseUrl.value,
+      clientId: clientId.value,
+      clientSecret: clientSecret.value,
+      userId: userId.value,
+    });
+  } catch (_e) {
+    // ignore storage write error
+  }
+});
 const authBusy = ref(false);
 const apiToken = ref('');
 const sigSecret = ref('');

@@ -24,10 +24,10 @@ struct CloudRecordView: View {
     @Environment(\.openURL) private var openURL
 
     // Step 1: Auth
-    @State private var baseUrl: String = "https://brainscape.zktecoiot.com"
-    @State private var clientId: String = ""
-    @State private var clientSecret: String = ""
-    @State private var userId: String = "user-789"
+    @AppStorage("zk_cloud_base_url") private var baseUrl: String = "https://brainscape.zktecoiot.com"
+    @AppStorage("zk_cloud_client_id") private var clientId: String = ""
+    @AppStorage("zk_cloud_client_secret") private var clientSecret: String = ""
+    @AppStorage("zk_cloud_user_id") private var userId: String = "user-789"
     @State private var showSecret: Bool = false
     @State private var tokenInfo: TokenResponseData? = nil
 
@@ -47,12 +47,12 @@ struct CloudRecordView: View {
     @State private var sessionElapsedSec: Int = 0
     @State private var sessionRawCount: Int = 0
     @State private var uploadPct: Double = 0.0
-    @State private var sessionId: String = ""
+    @AppStorage("zk_cloud_session_id") private var sessionId: String = ""
     @State private var fileSignature: String = ""
 
     // Step 4: Analysis & History
     @State private var step4Done: Bool = false
-    @State private var reportLang: String = "cn"
+    @AppStorage("zk_cloud_report_lang") private var reportLang: String = "cn"
     @State private var pollHint: String = ""
     @State private var detailResult: SessionDetailResponseData? = nil
     @State private var reportPresign: ReportPresignResponseData? = nil

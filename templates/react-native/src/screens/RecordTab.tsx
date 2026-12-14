@@ -103,15 +103,62 @@ function hmacSha256Hex(secret: string, message: string): string {
   return outer.map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+const CLOUD_FORM_KEY = 'zk_cloud_form';
+
+interface CloudFormCache {
+  baseUrl?: string;
+  clientId?: string;
+  clientSecret?: string;
+  userId?: string;
+}
+
+let memoryCloudFormCache: CloudFormCache | null = null;
+
+function loadCloudForm(): CloudFormCache {
+  try {
+    const ls = (globalThis as any).localStorage;
+    if (ls && typeof ls.getItem === 'function') {
+      const raw = ls.getItem(CLOUD_FORM_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          memoryCloudFormCache = parsed;
+          return parsed;
+        }
+      }
+    }
+  } catch (_e) {
+    // ignore storage read error
+  }
+  return memoryCloudFormCache || {};
+}
+
+function saveCloudForm(data: CloudFormCache): void {
+  memoryCloudFormCache = data;
+  try {
+    const ls = (globalThis as any).localStorage;
+    if (ls && typeof ls.setItem === 'function') {
+      ls.setItem(CLOUD_FORM_KEY, JSON.stringify(data));
+    }
+  } catch (_e) {
+    // ignore storage write error
+  }
+}
+
 export function RecordTab(p: Props) {
   const { t } = useI18n();
+  const initialCloud = loadCloudForm();
 
   // Step 1: Auth
-  const [baseUrl, setBaseUrl] = useState('https://brainscape.zktecoiot.com');
-  const [clientId, setClientId] = useState('');
-  const [clientSecret, setClientSecret] = useState('');
+  const [baseUrl, setBaseUrl] = useState(
+    typeof initialCloud.baseUrl === 'string' ? initialCloud.baseUrl : 'https://brainscape.zktecoiot.com',
+  );
+  const [clientId, setClientId] = useState(typeof initialCloud.clientId === 'string' ? initialCloud.clientId : '');
+  const [clientSecret, setClientSecret] = useState(
+    typeof initialCloud.clientSecret === 'string' ? initialCloud.clientSecret : '',
+  );
   const [showSecret, setShowSecret] = useState(false);
-  const [userId, setUserId] = useState('user-789');
+  const [userId, setUserId] = useState(typeof initialCloud.userId === 'string' ? initialCloud.userId : 'user-789');
   const [authBusy, setAuthBusy] = useState(false);
   const [apiToken, setApiToken] = useState('');
   const [sigSecret, setSigSecret] = useState('');
@@ -153,6 +200,10 @@ export function RecordTab(p: Props) {
 
   // Logs
   const [logs, setLogs] = useState<string[]>([]);
+
+  useEffect(() => {
+    saveCloudForm({ baseUrl, clientId, clientSecret, userId });
+  }, [baseUrl, clientId, clientSecret, userId]);
 
   useEffect(() => {
     return () => {

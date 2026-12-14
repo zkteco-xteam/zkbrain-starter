@@ -111,9 +111,28 @@ Page({
   },
 
   onLoad() {
+    this.restoreCloudForm();
     this.applyLang(getLang());
     this.refreshDeviceStatus();
     this.attachRawCounter();
+  },
+
+  restoreCloudForm() {
+    try {
+      const saved = wx.getStorageSync('zk_cloud_form');
+      if (saved && typeof saved === 'object') {
+        const patch: Record<string, string> = {};
+        if (typeof saved.baseUrl === 'string') patch.baseUrl = saved.baseUrl;
+        if (typeof saved.clientId === 'string') patch.clientId = saved.clientId;
+        if (typeof saved.clientSecret === 'string') patch.clientSecret = saved.clientSecret;
+        if (typeof saved.userId === 'string') patch.userId = saved.userId;
+        if (Object.keys(patch).length > 0) {
+          this.setData(patch);
+        }
+      }
+    } catch (_e) {
+      // ignore storage read error
+    }
   },
 
   onShow() {
@@ -225,7 +244,20 @@ Page({
 
   onInput(e: any) {
     const field = e.currentTarget.dataset.field;
-    this.setData({ [field]: e.detail.value });
+    const value = e.detail.value;
+    this.setData({ [field]: value });
+    if (field === 'baseUrl' || field === 'clientId' || field === 'clientSecret' || field === 'userId') {
+      try {
+        wx.setStorageSync('zk_cloud_form', {
+          baseUrl: field === 'baseUrl' ? value : this.data.baseUrl,
+          clientId: field === 'clientId' ? value : this.data.clientId,
+          clientSecret: field === 'clientSecret' ? value : this.data.clientSecret,
+          userId: field === 'userId' ? value : this.data.userId,
+        });
+      } catch (_e) {
+        // ignore storage write error
+      }
+    }
   },
 
   onSelectReportLang(e: any) {

@@ -154,6 +154,59 @@ class _RecordTabState extends State<RecordTab> {
 
   // Logs
   final List<String> _logs = [];
+  static const String _cloudPrefsFileName = 'zkbrain_cloud_prefs.json';
+  bool _isRestoringPrefs = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _restoreCloudPrefs();
+    _baseUrlCtrl.addListener(_saveCloudPrefs);
+    _clientIdCtrl.addListener(_saveCloudPrefs);
+    _clientSecretCtrl.addListener(_saveCloudPrefs);
+    _userIdCtrl.addListener(_saveCloudPrefs);
+  }
+
+  File _cloudPrefsFile() {
+    final sep = Platform.pathSeparator;
+    final dir = Directory.systemTemp.path;
+    return File(dir.endsWith(sep) ? '$dir$_cloudPrefsFileName' : '$dir$sep$_cloudPrefsFileName');
+  }
+
+  void _restoreCloudPrefs() {
+    try {
+      final file = _cloudPrefsFile();
+      if (!file.existsSync()) return;
+      final raw = file.readAsStringSync();
+      final decoded = jsonDecode(raw);
+      if (decoded is Map<String, dynamic>) {
+        _isRestoringPrefs = true;
+        if (decoded['baseUrl'] is String) _baseUrlCtrl.text = decoded['baseUrl'] as String;
+        if (decoded['clientId'] is String) _clientIdCtrl.text = decoded['clientId'] as String;
+        if (decoded['clientSecret'] is String) _clientSecretCtrl.text = decoded['clientSecret'] as String;
+        if (decoded['userId'] is String) _userIdCtrl.text = decoded['userId'] as String;
+      }
+    } catch (_) {
+      // Graceful fallback on Web or sandboxed storage
+    } finally {
+      _isRestoringPrefs = false;
+    }
+  }
+
+  void _saveCloudPrefs() {
+    if (_isRestoringPrefs) return;
+    try {
+      final payload = jsonEncode({
+        'baseUrl': _baseUrlCtrl.text,
+        'clientId': _clientIdCtrl.text,
+        'clientSecret': _clientSecretCtrl.text,
+        'userId': _userIdCtrl.text,
+      });
+      _cloudPrefsFile().writeAsStringSync(payload);
+    } catch (_) {
+      // Graceful fallback on Web or read-only storage
+    }
+  }
 
   @override
   void dispose() {
