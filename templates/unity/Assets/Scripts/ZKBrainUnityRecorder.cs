@@ -7,7 +7,7 @@ using UnityEngine;
 namespace ZKBrain.Unity
 {
     /// <summary>
-    /// Unity 3-Table Session Recorder & Cognitive SNR Helper (aligned with SSOT events.csv + meta.json).
+    /// Unity 3-Table Session Recorder & Cognitive SNR Helper (aligned with events.csv + meta.json).
     /// </summary>
     public class ZKBrainUnityRecorder : MonoBehaviour
     {

@@ -1,6 +1,6 @@
 /**
  * Brainscape REST API v1 数据类型契约
- * 严格对齐 API_DOCUMENTATION.zh-CN_dev_guide.md 规范与 KMP 端 BrainscapeModels.kt
+ * ZKBrain 云端业务接口请求与响应模型定义
  */
 /** 标准统一响应结构 */
 export interface BrainscapeApiResponse<T = any> {

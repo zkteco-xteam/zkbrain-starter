@@ -83,13 +83,10 @@ export interface CloudRecordResult {
  * ZKBrain 微信小程序专属【云端一体化】脑机数据录制与分析管理器
  *
  * 核心特性：
- * 1. 深度对齐 Brainscape REST API v1 架构与生命周期：
- *    - 初始化云端会话 (POST /api/v1/session/init) 自动获取 sessionId、S3 上传凭据及 sdkSecret
- * 2. 100% 对齐 Python 端侧安全加密模块 标准 端侧安全加密 加密规范：
- *    - 封包格式严格采用 [IV(12B)] + [Ciphertext] + [Tag(16B)]
- *    - 彻底告别繁琐的数字信封，使用专属 sdkSecret 进行可认证加密
- * 3. 预签名 S3 物理直传 + 自动启动算法处理任务 + 智能轮询报告下载
- * 4. 本地高频 256Hz/512Hz 批量抗抖写入 + events/bands/raw/meta/signature 标准归档
+ * 1. 云端会话全生命周期管理（登录、会话初始化、基线标定与复用）
+ * 2. 端侧安全加密封包与防伪签名
+ * 3. 安全云端直传、自动分析触发与报告轮询下载
+ * 4. 高频 256Hz/512Hz 脑电数据采集与离线自愈补传队列
  */
 export declare class ZKBrainCloudRecordManager {
     /** 是否正处于录制状态 */

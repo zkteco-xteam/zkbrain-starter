@@ -5,7 +5,7 @@ ZKBrain Windows Desktop Cloud Recording & 3-Table Digital Envelope Module
 Technical Support: ZKTeco Brain-Computer Interface Division
 
 Features:
-1. 100% strict alignment with ZKBrain KMP SSOT (Single Source of Truth) architecture:
+1. Standard ZKBrain Cloud Record specification:
    - 3-Table physical alignment: eeg_raw.csv, eeg_bands.csv, events.csv
    - 0ms container start anchor: recording_start (code 1) at 0ms, recording_end (code 9) at tail
    - Baseline stitching: resting_start (code 51) at 0ms, resting_end (code 52) at 30000ms,
@@ -190,7 +190,7 @@ class AESGCMCipher:
 
 class EcdsaSigner:
     """
-    NIST P-256 (secp256r1) ECDSA 数字防伪签名器
+    端侧数字防伪签名器
     输出与 Android / iOS / Web 互通的标准 ASN.1 DER Base64 签名
     """
     @staticmethod
@@ -509,7 +509,7 @@ class ZKBrainCloudRecordManager:
         self.start_timestamp_ms = int(time.time() * 1000)
         self.is_recording = True
 
-        # SSOT 0ms recording_start 容器锚定
+        # 0ms recording_start 容器锚定
         self.events.append({
             "timestampMs": 0,
             "eventType": "recording_start",
@@ -794,7 +794,7 @@ class ZKBrainCloudRecordManager:
         session_duration_ms = int(time.time() * 1000) - self.start_timestamp_ms
         self.is_recording = False
 
-        # SSOT 尾部 recording_end 容器封闭
+        # 尾部 recording_end 容器封闭
         self.events.append({
             "timestampMs": session_duration_ms,
             "eventType": "recording_end",
@@ -805,7 +805,7 @@ class ZKBrainCloudRecordManager:
 
         session_id = self.active_session_info.get("sessionId")
 
-        # 基线缝合与时间轴平移 (严格对齐 KMP RecordStitchEngine SSOT)
+        # 基线缝合与时间轴平移
         baseline_duration_ms = 0
         has_baseline = False
         is_baseline_reused = False
@@ -918,7 +918,7 @@ class ZKBrainCloudRecordManager:
                 events_lines.append(f"{ev['timestampMs']},{ev['eventType']},{ev['eventName']},{ev['eventCode']},{ev['extra']}")
             events_csv = "\n".join(events_lines)
 
-        # 构造 meta.json (SSOT: end_time - start_time == duration_seconds)
+        # 构造 meta.json (end_time - start_time == duration_seconds)
         now_utc = datetime.now(timezone.utc)
         start_utc = datetime.fromtimestamp(now_utc.timestamp() - total_duration_secs, tz=timezone.utc)
 
@@ -952,7 +952,7 @@ class ZKBrainCloudRecordManager:
         }
         meta_json_str = json.dumps(meta, indent=2)
 
-        # 计算核心四文件 SHA256 与 package_digest (对齐 KMP SSOT)
+        # 计算核心文件 SHA256 与 package_digest
         raw_hash = hashlib.sha256(eeg_raw_csv.encode('utf-8')).hexdigest()
         bands_hash = hashlib.sha256(eeg_bands_csv.encode('utf-8')).hexdigest()
         events_hash = hashlib.sha256(events_csv.encode('utf-8')).hexdigest()

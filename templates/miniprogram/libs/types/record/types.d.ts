@@ -1,7 +1,7 @@
 import { BrainscapePresignedInfo } from '../api/types';
 /**
  * ZKBrain 微信小程序脑机数据录制与落盘模块类型定义
- * 严格对齐 ZKBrain 移动端 (KMP) 架构规范与数据格式
+ * ZKBrain 数据采集与录制类型定义
  */
 /**
  * 完整基线数据结构 (用于外部注入、宿主缓存回放，确保 raw、bands、events 三表数据完全对应)
@@ -159,9 +159,9 @@ export interface RecordResult {
     sizeBytes?: number;
     /** 是否已启用数字信封高强度加密 */
     isEncrypted?: boolean;
-    /** 经服务端 RSA-2048 公钥加密的 32 字节 AES 密钥 (Base64 编码，交由云端解密) */
+    /** 加密封包密钥数据 (Base64 编码) */
     encryptedAesKeyBase64?: string;
-    /** 动态 16 字节 AES 初始向量 IV (Base64 编码) */
+    /** 加密封包参数 (Base64 编码) */
     ivBase64?: string;
     /** 🌟 本次数据包内是否包含或沿用了基线 (通过类似 startBaseline 方式打包在 events.csv 与 meta.json 中) */
     hasBaseline?: boolean;
@@ -230,7 +230,7 @@ export interface PendingCloudSession {
     needSessionInit?: boolean;
 }
 /**
- * 基线缝合与提取处理结果模型 (对齐 KMP BaselineStitchOutcome)
+ * 基线缝合与提取处理结果模型
  */
 export interface BaselineStitchOutcome {
     hasBaseline: boolean;

@@ -650,7 +650,16 @@ Page({
 
     try {
       if (sdk && typeof sdk.connect === 'function') {
-        await sdk.connect(item.mac);
+        await sdk.connect({
+          name: item.name,
+          deviceId: item.mac,
+          rssi: item.rssi ?? -60,
+          advertisServiceUUIDs: [],
+          isValid: true,
+          deviceType: 'headband',
+          sn: item.sn || undefined,
+          model: item.model || undefined,
+        });
       } else {
         // Fallback direct WeChat BLE connection
         await new Promise<void>((resolve, reject) => {

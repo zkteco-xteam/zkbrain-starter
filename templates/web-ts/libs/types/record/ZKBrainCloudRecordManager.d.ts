@@ -34,7 +34,7 @@ export interface CloudRecordUploadResult {
     savedPending?: boolean;
 }
 /**
- * Web / H5 端云端一体化脑机数据录制与分析管理器 (对齐 KMP SSOT)
+ * Web / H5 端云端一体化脑机数据录制与分析管理器
  */
 export declare class ZKBrainCloudRecordManager {
     private static instance;

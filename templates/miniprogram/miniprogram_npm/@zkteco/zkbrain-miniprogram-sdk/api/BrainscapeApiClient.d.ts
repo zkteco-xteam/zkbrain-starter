@@ -1,7 +1,7 @@
 import { BrainscapeClientConfig, BrainscapeTokenData, BrainscapeTokenProvider, BrainscapeDeviceRequest, BrainscapeDeviceResponse, PaginatedDeviceResponse, BrainscapeInitSessionRequest, BrainscapeInitSessionResponse, BrainscapePresignedInfo, BrainscapeStartSessionResponse, BrainscapeSessionDetailResponse, BrainscapeSessionStatus, BrainscapeBaselineRequest, BrainscapeBaselineResponse } from './types';
 /**
  * 脑机云端分析服务 (Brainscape) 官方 REST API 客户端
- * 100% 覆盖 API_DOCUMENTATION.zh-CN_dev_guide.md 规范接口体系与 KMP 端架构
+ * 完整覆盖 ZKBrain 云端业务接口体系
  * - 内置 Token 自动换发与生命周期缓存
  * - 完整支持“客户服务端代理令牌模式 (Proxy Token Mode)”与动态外部令牌提供者 (BrainscapeTokenProvider)
  * - 自动化防重放与 HMAC-SHA256 签名体系 (x-nonce, x-timestamp, x-signature)

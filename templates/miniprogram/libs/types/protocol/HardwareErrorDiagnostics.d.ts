@@ -11,7 +11,7 @@ export type EerParseResult = {
     raw: string;
 };
 /**
- * 统一硬件错误标志 (eer:? / eer:0 / eer:101 / eer:102 / eer:103) 解析与无数据诊断追踪器 (对齐 zkbrain SSOT)
+ * 统一硬件错误标志解析与无数据诊断追踪器
  */
 export declare class HardwareErrorTracker {
     static readonly CMD_QUERY_ERROR_STATUS = "eer:?";

@@ -10,7 +10,7 @@ from typing import Dict, List
 
 
 class ResearchThreeTableRecorder:
-    """对齐 SSOT 三表时间轴规范 (recording_start=0ms -> resting_start=0ms -> resting_end=30000ms -> recording_end)"""
+    """对齐标准三表时间轴规范 (recording_start=0ms -> resting_start=0ms -> resting_end=30000ms -> recording_end)"""
 
     def __init__(self, out_dir: str = "."):
         self.out_dir = out_dir

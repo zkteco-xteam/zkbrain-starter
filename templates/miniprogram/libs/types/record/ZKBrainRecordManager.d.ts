@@ -3,23 +3,15 @@ import { RecordContextParams, BaselineOptions, TaskOptions, EventOptions, Report
  * ZKBrain 微信小程序专属脑机数据录制与落盘管理器
  * - 纯 TS 实现，深度适配微信小程序 FileSystemManager 沙箱机制
  * - 高频 256Hz/512Hz 原始脑电波内存批量缓冲刷盘，彻底规避单线程 I/O 拥塞
- * - 原生 fs.zip 高效压缩归档 + SHA256 防篡改数字签名体系
- * - 🌟 数字信封加密：使用服务端 RSA-2048 公钥 + 动态 AES-256-CBC 对 ZIP 物理包进行高强度安全加密 (100% 对齐 KMP)
- * - 100% 严格对齐 ZKBrain 移动端 (KMP) 录制文件标准与业务打标契约
+ * - 原生 fs.zip 高效压缩归档 + 防篡改数字签名体系
+ * - 🌟 端侧安全加密封包：对采集数据包进行数字信封安全加密 (100% 对齐 KMP)
+ * - 严格对齐 ZKBrain 云端录制文件标准与业务打标契约
  */
 export declare class ZKBrainRecordManager {
     /** 是否正处于录制状态 */
     isRecording: boolean;
     /** 动态采样率 (默认 256Hz，支持 512Hz) */
     currentSampleRate: number;
-    /** 最近一次加密封包生成的动态 AES 密钥 (由服务端 RSA 公钥加密，Base64 格式，交由云端解密) */
-    lastEncryptedAesKeyBase64: string;
-    /** 最近一次加密封包使用的动态 AES IV (Base64 格式) */
-    lastIvBase64: string;
-    /** 服务端 RSA 公钥 PEM (默认内置官方云端公钥，用于数字信封加密，可动态配置) */
-    serverPublicKeyPem: string;
-    /** SDK 签名私钥 PEM (默认内置官方 ECDSA 私钥，用于 signature.json 数字防伪签名，可动态配置) */
-    sdkPrivateKeyPem: string;
     /** API 基础 URL / 服务器域名（默认 https://20.243.10.144/api/v1，支持配置与定制私有云/测试环境） */
     baseUrl: string;
     /** 开发者 ClientKey / ClientId */
@@ -36,11 +28,11 @@ export declare class ZKBrainRecordManager {
      */
     setBaseUrl(url: string): void;
     /**
-     * 动态设置服务端 RSA 公钥 (用于数字信封加密)
+     * 动态设置云端加密公钥 (可选，用于定制私有云环境)
      */
     setServerPublicKey(pem: string): void;
     /**
-     * 动态设置 SDK ECDSA 私钥 PEM (用于 signature.json 数字防伪签名)
+     * 动态设置端侧防篡改签名密钥 (可选，用于定制私有云环境)
      */
     setSdkPrivateKey(pem: string): void;
     /**

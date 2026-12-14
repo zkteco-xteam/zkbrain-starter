@@ -169,7 +169,7 @@ export interface ZKBrainEvents {
     bluetoothAdapterStateChange: (available: boolean) => void;
 }
 /**
- * 脑电硬件故障与链路诊断错误类型 (对齐 zkbrain SSOT)
+ * 脑电硬件故障与链路诊断错误类型
  */
 export type ZKBrainHardwareErrorType = 'EEG_MODULE_DISCONNECTED' | 'EEG_COMM_UNSTABLE' | 'BLE_COMM_UNSTABLE' | 'NO_DATA_TIMEOUT' | 'UNKNOWN_HARDWARE_ERROR';
 /**

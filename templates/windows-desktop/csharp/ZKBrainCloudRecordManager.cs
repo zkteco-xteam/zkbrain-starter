@@ -128,7 +128,7 @@ namespace ZKBrain.Windows.Record
     }
 
     /// <summary>
-    /// 基线数据包模型 (严格对齐 KMP SSOT BaselineBundle)
+    /// 基线数据包模型
     /// </summary>
     public class BaselineBundle
     {
@@ -422,7 +422,7 @@ namespace ZKBrain.Windows.Record
 
     /// <summary>
     /// ZKBrain Windows Desktop 云端一体化录制与分析管理器 (C#)
-    /// 严格对齐 KMP SSOT 母本规范 (三表表头、基线缝合引擎、真 ECDSA P-256 签名与数字信封加密)
+    /// 统一云端录制与安全封包管理器
     /// </summary>
     public class ZKBrainCloudRecordManager
     {
@@ -514,14 +514,14 @@ namespace ZKBrain.Windows.Record
             _selfReports.Clear();
             _sampleIndex = 0;
 
-            // KMP SSOT 标准三表表头
+            // 标准三表表头
             _rawLines.Add("timestamp_ms,sample_index,Fp1");
             _bandsLines.Add("timestamp_ms,channel,Delta,Theta,LowAlpha,HighAlpha,LowBeta,HighBeta,LowGamma,MidGamma,attention_score,relaxation_score,signal_quality,contact_quality,artifact_flag,artifact_type");
 
             _startTimestampMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             IsRecording = true;
 
-            // SSOT 0ms recording_start 容器起始
+            // 0ms recording_start 容器起始
             _events.Add((0, "recording_start", "recording", 1, ""));
         }
 
@@ -795,7 +795,7 @@ namespace ZKBrain.Windows.Record
         }
 
         /// <summary>
-        /// 终结录制，完成三表缝合、真 ECDSA 签名、纯内存 ZIP 封包及数字信封加密
+        /// 终结录制，完成三表缝合、防伪签名、纯内存 ZIP 封包及数字信封加密
         /// </summary>
         public async Task<byte[]> FinishRecordAsync(string? saveFilePath = null, string? sdkSecret = null)
         {
@@ -950,7 +950,7 @@ namespace ZKBrain.Windows.Record
                 eventsCsv = eventsSb.ToString();
             }
 
-            // 构建 meta.json (SSOT: end_time - start_time == duration_seconds)
+            // 构建 meta.json (end_time - start_time == duration_seconds)
             var endUtc = DateTime.UtcNow;
             var startUtc = endUtc.AddSeconds(-totalDurationSeconds);
 
@@ -992,7 +992,7 @@ namespace ZKBrain.Windows.Record
             var eventsHash = Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(eventsCsv))).ToLowerInvariant();
             var metaHash = Convert.ToHexString(sha.ComputeHash(Encoding.UTF8.GetBytes(metaJson))).ToLowerInvariant();
 
-            // 字母序排序键名拼接 Hex 计算 packageDigest (对齐 KMP SSOT)
+            // 字母序排序键名拼接 Hex 计算 packageDigest
             var contentHashMap = new SortedDictionary<string, string>
             {
                 ["eeg_bands.csv"] = bandsHash,
