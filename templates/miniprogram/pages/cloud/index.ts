@@ -528,7 +528,7 @@ Page({
         userId: this.data.userId.trim(),
         sn,
         autoRegisterDevice: false,
-        deferSessionInit: true,
+        deferSessionInit: false,
         requireDeviceConnected: true,
       });
       this.setData({
