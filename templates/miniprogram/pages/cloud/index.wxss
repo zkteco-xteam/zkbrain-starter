@@ -416,3 +416,81 @@
   line-height: 1.5;
   word-break: break-all;
 }
+
+/* Step Help Button & Modal */
+.step-help-btn {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 50%;
+  background: #eff6ff;
+  border: 1rpx solid #93c5fd;
+  color: #2563eb;
+  font-size: 22rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.help-modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.55);
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+.help-modal-card {
+  width: 100%;
+  max-width: 660rpx;
+  background: #ffffff;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-sizing: border-box;
+  box-shadow: 0 12rpx 32rpx rgba(15, 23, 42, 0.25);
+}
+.help-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+.help-modal-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #0f172a;
+}
+.help-modal-close {
+  font-size: 28rpx;
+  color: #64748b;
+  padding: 4rpx 12rpx;
+}
+.help-modal-section {
+  margin-bottom: 18rpx;
+}
+.help-modal-label {
+  display: block;
+  font-size: 22rpx;
+  font-weight: bold;
+  color: #334155;
+  margin-bottom: 8rpx;
+}
+.help-modal-code-box {
+  background: #0f172a;
+  border-radius: 10rpx;
+  padding: 16rpx;
+}
+.help-modal-code {
+  font-family: monospace;
+  font-size: 21rpx;
+  color: #e2e8f0;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-all;
+}

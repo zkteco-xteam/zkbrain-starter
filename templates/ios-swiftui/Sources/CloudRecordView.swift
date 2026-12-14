@@ -59,6 +59,7 @@ struct CloudRecordView: View {
     @State private var historyList: [SessionDetailResponseData] = []
 
     @State private var isBusy: Bool = false
+    @State private var helpStep: Int? = nil
     @State private var rawCounterTask: Task<Void, Never>? = nil
     @State private var logs: [String] = []
 
@@ -177,6 +178,85 @@ struct CloudRecordView: View {
                     Task { try? await cloudMgr.cancelRecording() }
                 }
             }
+            .alert(
+                stepHelpTitle(helpStep ?? 1),
+                isPresented: Binding(
+                    get: { helpStep != nil },
+                    set: { if !$0 { helpStep = nil } }
+                )
+            ) {
+                Button(i18n.t("知道了", "Got it"), role: .cancel) { helpStep = nil }
+            } message: {
+                Text(stepHelpMessage(helpStep ?? 1))
+            }
+        }
+    }
+
+    private func stepHelpTitle(_ step: Int) -> String {
+        switch step {
+        case 1: return i18n.t("Step 1 · 配置与登录鉴权", "Step 1 · Config & Auth")
+        case 2: return i18n.t("Step 2 · 用户基线标定与查询", "Step 2 · User Baseline")
+        case 3: return i18n.t("Step 3 · 采集任务与上传", "Step 3 · Capture & Upload")
+        default: return i18n.t("Step 4 · 算法分析与历史查询", "Step 4 · Analysis & History")
+        }
+    }
+
+    private func stepHelpMessage(_ step: Int) -> String {
+        let mLabel = i18n.t("【调用 SDK 方法】", "[SDK Methods]")
+        let hLabel = i18n.t("【调用 HTTP 接口】", "[HTTP Endpoints]")
+        switch step {
+        case 1:
+            return """
+            \(mLabel)
+            cloudMgr.configClient(...)
+            cloudMgr.login()
+
+            \(hLabel)
+            POST /api/v1/auth/token
+            """
+        case 2:
+            return """
+            \(mLabel)
+            cloudMgr.startBaselineRecording(...)
+            cloudMgr.finishBaselineRecordingAndUpload(...)
+            cloudMgr.cancelRecording()
+            cloudMgr.fetchUserBaselines(...)
+
+            \(hLabel)
+            POST /api/v1/baseline/init
+            POST <Cloud Storage Upload URL>
+            POST /api/v1/baseline
+            GET /api/v1/baseline/user/{userId}
+            """
+        case 3:
+            return """
+            \(mLabel)
+            cloudMgr.startRecording(...)
+            cloudMgr.finishRecordingAndUpload(...)
+            cloudMgr.cancelRecording()
+            cloudMgr.syncAllPendingSessions()
+
+            \(hLabel)
+            POST /api/v1/session/init
+            POST <Cloud Storage Upload URL>
+            """
+        default:
+            return """
+            \(mLabel)
+            cloudMgr.startCloudSessionAnalysis(...)
+            cloudMgr.pollReportPresignUntilComplete(...)
+            cloudMgr.getApiClient()?.getSession(...)
+            cloudMgr.fetchReportPresign(...)
+            cloudMgr.fetchUserSessionHistory(...)
+            cloudMgr.fetchSessionHistory(...)
+
+            \(hLabel)
+            POST /api/v1/session/{sessionId}
+            GET /api/v1/session/{sessionId}
+            GET /api/v1/session/{sessionId}/report-presign
+            GET /api/v1/session/user/{userId}
+            GET /api/v1/session/list
+            """
         }
     }
 
@@ -253,6 +333,17 @@ struct CloudRecordView: View {
                     .lineLimit(1)
             }
             Spacer()
+            Button {
+                helpStep = number
+            } label: {
+                Text("?")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundColor(.blue)
+                    .frame(width: 22, height: 22)
+                    .background(Color.blue.opacity(0.1))
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(Color.blue.opacity(0.35), lineWidth: 1))
+            }
             Text(done ? i18n.t("已完成", "Done") : i18n.t("待执行", "Pending"))
                 .font(.system(size: 10, weight: .bold))
                 .foregroundColor(done ? Color(red: 0.08, green: 0.50, blue: 0.24) : .secondary)

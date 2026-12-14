@@ -24,6 +24,7 @@
           <text class="title">{{ t('开发者登录与签名凭证', 'Developer Login & API Token') }}</text>
           <text class="api-tag">POST /api/v1/auth/token</text>
         </view>
+        <view class="help-btn" @tap="showStepHelp(1)"><text class="help-btn-txt">?</text></view>
       </view>
       <input v-model="baseUrl" class="input" placeholder="Base URL" />
       <view class="row">
@@ -50,6 +51,7 @@
           <text class="title">{{ t('采集与上传用户基线', 'User Baseline Calibration') }}</text>
           <text class="api-tag">POST /baseline/init ➔ Upload ➔ POST /baseline</text>
         </view>
+        <view class="help-btn" @tap="showStepHelp(2)"><text class="help-btn-txt">?</text></view>
       </view>
       <view class="row">
         <input v-model="deviceModel" class="input flex1" :placeholder="t('型号', 'Model')" />
@@ -95,6 +97,7 @@
           <text class="title">{{ t('采集任务与上传文件', 'Session Capture & Upload') }}</text>
           <text class="api-tag">fileSignature ➔ POST /session/init ➔ Upload</text>
         </view>
+        <view class="help-btn" @tap="showStepHelp(3)"><text class="help-btn-txt">?</text></view>
       </view>
       <input v-model="sessionFile" class="input" placeholder="training_001.zip" />
       <view :class="['hint-box', step2Done ? 'status-green' : 'status-blue']">
@@ -141,6 +144,7 @@
           <text class="title">{{ t('算法分析与会话历史', 'Algorithm Analysis & History') }}</text>
           <text class="api-tag">POST /session/{id} ➔ GET /session/{id} & /report-presign</text>
         </view>
+        <view class="help-btn" @tap="showStepHelp(4)"><text class="help-btn-txt">?</text></view>
       </view>
       <view class="row">
         <input v-model="sessionId" class="input flex1" placeholder="Session ID" />
@@ -731,6 +735,48 @@ function openOrCopyUrl(url: string, tag: string) {
   }
   addLog(`📋 [${tag}] ${url}`);
 }
+
+function showStepHelp(step: number) {
+  const map: Record<number, { titleZh: string; titleEn: string; methods: string; http: string }> = {
+    1: {
+      titleZh: 'Step 1 · 配置与登录鉴权',
+      titleEn: 'Step 1 · Config & Auth',
+      methods: 'utsCloudConfigClient(...) / login',
+      http: 'POST /api/v1/auth/token',
+    },
+    2: {
+      titleZh: 'Step 2 · 用户基线标定与查询',
+      titleEn: 'Step 2 · User Baseline',
+      methods: 'utsCloudStartBaseline(...)\nutsCloudFinishBaselineAndUpload(...)\nutsCloudCancel()\nutsCloudFetchUserBaselines(userId)',
+      http: 'POST /api/v1/baseline/init\nPOST <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}',
+    },
+    3: {
+      titleZh: 'Step 3 · 采集任务与上传',
+      titleEn: 'Step 3 · Capture & Upload',
+      methods: 'utsCloudStart(...)\nutsCloudFinishAndUpload(...)\nutsCloudCancel()\nutsCloudRetryPending(...)',
+      http: 'POST /api/v1/session/init\nPOST <Cloud Storage Upload URL>',
+    },
+    4: {
+      titleZh: 'Step 4 · 算法分析与历史查询',
+      titleEn: 'Step 4 · Analysis & History',
+      methods: 'utsCloudStartAnalysis(sessionId, lang)\nutsCloudPollReportPresign(sessionId)\nutsCloudFetchSessionDetail(sessionId)\nutsCloudFetchReportPresign(sessionId)\nutsCloudFetchUserSessionHistory(userId)\nutsCloudFetchSessionHistory(...)',
+      http: 'POST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list',
+    },
+  };
+  const info = map[step] || map[1];
+  const g = globalThis as any;
+  const content = `${t('【调用 SDK 方法】', '[SDK Methods]')}\n${info.methods}\n\n${t('【调用 HTTP 接口】', '[HTTP Endpoints]')}\n${info.http}`;
+  if (typeof g.uni !== 'undefined' && typeof g.uni.showModal === 'function') {
+    g.uni.showModal({
+      title: t(info.titleZh, info.titleEn),
+      content,
+      showCancel: false,
+      confirmText: t('知道了', 'Got it'),
+    });
+  } else {
+    addLog(`ℹ️ ${t(info.titleZh, info.titleEn)}\n${content}`);
+  }
+}
 </script>
 
 <style scoped>
@@ -756,6 +802,8 @@ function openOrCopyUrl(url: string, tag: string) {
 .step-dot { width: 24px; height: 24px; border-radius: 12px; background: #2563eb; display: flex; align-items: center; justify-content: center; }
 .step-dot-done { background: #16a34a; }
 .dot-txt { color: #fff; font-size: 11px; font-weight: 700; }
+.help-btn { width: 22px; height: 22px; border-radius: 11px; background: #1e3a8a; border: 1px solid #60a5fa; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.help-btn-txt { color: #93c5fd; font-size: 12px; font-weight: 700; line-height: 1; }
 .title { color: #f8fafc; font-size: 14px; font-weight: 700; display: block; }
 .sub-title { color: #e2e8f0; font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px; }
 .api-tag { color: #38bdf8; font-size: 10px; display: block; }

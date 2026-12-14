@@ -29,6 +29,7 @@
         <text class="step-title">{{i18n.cloudStep1Title}}</text>
         <text class="step-api">POST /api/v1/auth/token</text>
       </view>
+      <view class="step-help-btn" data-step="1" catchtap="showStepHelp">?</view>
       <view class="step-tag {{step1Done ? 'step-tag-done' : ''}}">{{step1Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
     </view>
     <input class="input-box" placeholder-style="color: #64748b;" placeholder="{{i18n.cloudBaseUrlPlaceholder}}" value="{{baseUrl}}" data-field="baseUrl" bindinput="onInput" />
@@ -51,6 +52,7 @@
         <text class="step-title">{{i18n.cloudStep2Title}}</text>
         <text class="step-api">POST /baseline/init -> Upload -> POST /baseline</text>
       </view>
+      <view class="step-help-btn" data-step="2" catchtap="showStepHelp">?</view>
       <view class="step-tag {{step2Done ? 'step-tag-done' : ''}}">{{step2Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
     </view>
 
@@ -84,6 +86,7 @@
         <text class="step-title">{{i18n.cloudStep3Title}}</text>
         <text class="step-api">fileSignature -> POST /session/init -> Upload</text>
       </view>
+      <view class="step-help-btn" data-step="3" catchtap="showStepHelp">?</view>
       <view class="step-tag {{step3Done ? 'step-tag-done' : ''}}">{{step3Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
     </view>
 
@@ -127,6 +130,7 @@
         <text class="step-title">{{i18n.cloudStep4Title}}</text>
         <text class="step-api">POST /session/{id} -> GET /report-presign</text>
       </view>
+      <view class="step-help-btn" data-step="4" catchtap="showStepHelp">?</view>
       <view class="step-tag {{step4Done ? 'step-tag-done' : ''}}">{{step4Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
     </view>
 
@@ -187,5 +191,28 @@
       <text class="terminal-clear" bindtap="handleClearLogs">{{i18n.btnClear}}</text>
     </view>
     <text class="terminal-text">{{logText || i18n.cloudLogWaiting}}</text>
+  </view>
+
+  <!-- Step 方法与 HTTP 详情弹窗 -->
+  <view class="help-modal-mask" wx:if="{{helpModalVisible}}" bindtap="closeStepHelp">
+    <view class="help-modal-card" catchtap="noop">
+      <view class="help-modal-header">
+        <text class="help-modal-title">{{helpModalTitle}}</text>
+        <view class="help-modal-close" bindtap="closeStepHelp">✕</view>
+      </view>
+      <view class="help-modal-section">
+        <text class="help-modal-label">{{lang === 'en' ? 'SDK Methods' : '调用 SDK 方法'}}</text>
+        <view class="help-modal-code-box">
+          <text class="help-modal-code">{{helpModalMethods}}</text>
+        </view>
+      </view>
+      <view class="help-modal-section">
+        <text class="help-modal-label">{{lang === 'en' ? 'HTTP Endpoints' : '调用 HTTP 接口'}}</text>
+        <view class="help-modal-code-box">
+          <text class="help-modal-code">{{helpModalHttp}}</text>
+        </view>
+      </view>
+      <button class="btn-primary mt-12" bindtap="closeStepHelp">{{lang === 'en' ? 'Got it' : '知道了'}}</button>
+    </view>
   </view>
 </view>

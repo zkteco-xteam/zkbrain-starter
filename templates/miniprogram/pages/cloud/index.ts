@@ -80,6 +80,12 @@ Page({
     isBusy: false,
     logs: ['[Ready] Cloud Record Center initialized.'] as string[],
     logText: '[Ready] Cloud Record Center initialized.',
+
+    // Step Help Modal
+    helpModalVisible: false,
+    helpModalTitle: '',
+    helpModalMethods: '',
+    helpModalHttp: '',
   },
 
   _timerId: null as any,
@@ -108,6 +114,50 @@ Page({
   toggleLanguage() {
     const next = toggleLang(this.data.lang);
     this.applyLang(next);
+  },
+
+  noop() {},
+
+  showStepHelp(e: any) {
+    const step = String(e?.currentTarget?.dataset?.step || '1');
+    const isEn = this.data.lang === 'en';
+    const helpMap: Record<string, { titleZh: string; titleEn: string; methods: string; http: string }> = {
+      '1': {
+        titleZh: 'Step 1 · 配置与登录鉴权',
+        titleEn: 'Step 1 · Config & Auth',
+        methods: 'ZKBrainCloudRecordManager.getInstance()\n  .configClient({ baseUrl, clientKey, clientSecret })\n  .login()',
+        http: 'POST /api/v1/auth/token',
+      },
+      '2': {
+        titleZh: 'Step 2 · 用户基线标定与查询',
+        titleEn: 'Step 2 · User Baseline',
+        methods: 'mgr.startBaselineRecording({ userId, sn })\nmgr.finishBaselineRecordingAndUpload({ skipQualityCheck, onUploadProgress })\nmgr.cancelRecording()\nmgr.fetchUserBaselines(userId)',
+        http: 'POST /api/v1/baseline/init\nPOST <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}',
+      },
+      '3': {
+        titleZh: 'Step 3 · 采集任务与上传',
+        titleEn: 'Step 3 · Capture & Upload',
+        methods: 'mgr.startRecording({ userId, sn, autoRegisterDevice, deferSessionInit, requireDeviceConnected })\nmgr.finishRecordingAndUpload({ skipQualityCheck, onUploadProgress })\nmgr.cancelRecording()\nmgr.syncAllPendingSessions()',
+        http: 'POST /api/v1/session/init\nPOST <Cloud Storage Upload URL>',
+      },
+      '4': {
+        titleZh: 'Step 4 · 算法分析与历史查询',
+        titleEn: 'Step 4 · Analysis & History',
+        methods: 'mgr.startCloudSessionAnalysis(sessionId, reportLang)\nmgr.pollReportPresignUntilComplete(sessionId)\nmgr.getApiClient().getSession(sessionId)\nmgr.fetchReportPresign(sessionId)\nmgr.fetchUserSessionHistory(userId, 10)\nmgr.getApiClient().getSessionList(limit, offset)',
+        http: 'POST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list',
+      },
+    };
+    const info = helpMap[step] || helpMap['1'];
+    this.setData({
+      helpModalVisible: true,
+      helpModalTitle: isEn ? info.titleEn : info.titleZh,
+      helpModalMethods: info.methods,
+      helpModalHttp: info.http,
+    });
+  },
+
+  closeStepHelp() {
+    this.setData({ helpModalVisible: false });
   },
 
   onLoad() {

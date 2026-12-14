@@ -103,6 +103,7 @@ fun CloudRecordScreen(onClose: () -> Unit) {
     var historyList by remember { mutableStateOf<List<SessionDetailResponseData>>(emptyList()) }
 
     var isBusy by remember { mutableStateOf(false) }
+    var helpStep by remember { mutableStateOf<Int?>(null) }
     val logs = remember { mutableStateListOf<String>() }
 
     LaunchedEffect(baseUrl, clientId, clientSecret, userId, sessionId, reportLang) {
@@ -250,7 +251,8 @@ fun CloudRecordScreen(onClose: () -> Unit) {
                 stepNumber = 1,
                 title = t("开发者登录与鉴权", "Developer Auth & Token"),
                 apiTag = "POST /api/v1/auth/token",
-                isDone = tokenInfo != null
+                isDone = tokenInfo != null,
+                onHelpClick = { helpStep = 1 }
             ) {
                 OutlinedTextField(
                     value = baseUrl,
@@ -339,7 +341,8 @@ fun CloudRecordScreen(onClose: () -> Unit) {
                 stepNumber = 2,
                 title = t("采集与上传用户基线", "User Baseline Calibration"),
                 apiTag = "POST /baseline/init ➔ Upload ➔ POST /baseline",
-                isDone = step2Done
+                isDone = step2Done,
+                onHelpClick = { helpStep = 2 }
             ) {
                 if (isBaselineRec) {
                     val remaining = (30L - baselineElapsedSec).coerceAtLeast(0L)
@@ -508,7 +511,8 @@ fun CloudRecordScreen(onClose: () -> Unit) {
                 stepNumber = 3,
                 title = t("采集任务与云端上传", "EEG Capture & Cloud Upload"),
                 apiTag = "fileSignature ➔ POST /session/init ➔ Upload",
-                isDone = step3Done
+                isDone = step3Done,
+                onHelpClick = { helpStep = 3 }
             ) {
                 // Cloud baseline reuse hint bar
                 Surface(
@@ -726,7 +730,8 @@ fun CloudRecordScreen(onClose: () -> Unit) {
                 stepNumber = 4,
                 title = t("算法分析与历史报告", "Analysis & Session History"),
                 apiTag = "POST /session/{id} ➔ GET /session/{id} & /report-presign",
-                isDone = step4Done
+                isDone = step4Done,
+                onHelpClick = { helpStep = 4 }
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1020,6 +1025,54 @@ fun CloudRecordScreen(onClose: () -> Unit) {
                 }
             }
         }
+
+        helpStep?.let { step ->
+            val (titleZh, titleEn, methods, http) = when (step) {
+                1 -> listOf(
+                    "Step 1 · 配置与登录鉴权",
+                    "Step 1 · Config & Auth",
+                    "ZKBrainCloudRecordManager.shared.configClient(...)\nZKBrainCloudRecordManager.shared.login()",
+                    "POST /api/v1/auth/token"
+                )
+                2 -> listOf(
+                    "Step 2 · 用户基线标定与查询",
+                    "Step 2 · User Baseline",
+                    "ZKBrainCloudRecordManager.shared.startBaselineRecording(...)\nZKBrainCloudRecordManager.shared.finishBaselineRecordingAndUpload(...)\nZKBrainCloudRecordManager.shared.cancelRecording()\nZKBrainCloudRecordManager.shared.fetchUserBaselines(userId)",
+                    "POST /api/v1/baseline/init\nPOST <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}"
+                )
+                3 -> listOf(
+                    "Step 3 · 采集任务与上传",
+                    "Step 3 · Capture & Upload",
+                    "ZKBrainCloudRecordManager.shared.startRecording(...)\nZKBrainCloudRecordManager.shared.finishRecordingAndUpload(...)\nZKBrainCloudRecordManager.shared.cancelRecording()\nZKBrainCloudRecordManager.shared.syncAllPendingSessions()",
+                    "POST /api/v1/session/init\nPOST <Cloud Storage Upload URL>"
+                )
+                else -> listOf(
+                    "Step 4 · 算法分析与历史查询",
+                    "Step 4 · Analysis & History",
+                    "ZKBrainCloudRecordManager.shared.startCloudSessionAnalysis(sessionId, lang)\nZKBrainCloudRecordManager.shared.pollReportPresignUntilComplete(sessionId)\nZKBrainCloudRecordManager.shared.getApiClient()?.getSession(sessionId)\nZKBrainCloudRecordManager.shared.fetchReportPresign(sessionId)\nZKBrainCloudRecordManager.shared.fetchUserSessionHistory(userId)\nZKBrainCloudRecordManager.shared.fetchSessionHistory(...)",
+                    "POST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list"
+                )
+            }
+            AlertDialog(
+                onDismissRequest = { helpStep = null },
+                title = { Text(t(titleZh, titleEn), fontSize = 15.sp, fontWeight = FontWeight.Bold) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(t("调用 SDK 方法", "SDK Methods"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF334155))
+                        Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Text(methods, fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFE2E8F0), modifier = Modifier.padding(10.dp))
+                        }
+                        Text(t("调用 HTTP 接口", "HTTP Endpoints"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF334155))
+                        Surface(color = Color(0xFF0F172A), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Text(http, fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF86EFAC), modifier = Modifier.padding(10.dp))
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = { helpStep = null }) { Text(t("知道了", "Got it")) }
+                }
+            )
+        }
     }
 }
 
@@ -1099,6 +1152,7 @@ private fun StepCardContainer(
     title: String,
     apiTag: String,
     isDone: Boolean,
+    onHelpClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -1131,6 +1185,18 @@ private fun StepCardContainer(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFF0F172A))
                     Text(apiTag, fontSize = 10.sp, fontFamily = FontFamily.Monospace, color = Color(0xFF3B82F6), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = Color(0xFFEFF6FF),
+                    border = BorderStroke(1.dp, Color(0xFF93C5FD)),
+                    modifier = Modifier
+                        .size(22.dp)
+                        .clickable { onHelpClick() }
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("?", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color(0xFF2563EB))
+                    }
                 }
                 Surface(
                     color = if (isDone) Color(0xFFDCFCE7) else Color(0xFFF1F5F9),

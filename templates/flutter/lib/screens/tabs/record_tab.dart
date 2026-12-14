@@ -771,6 +771,69 @@ class _RecordTabState extends State<RecordTab> {
     );
   }
 
+  void _showStepHelp(int step) {
+    final isStep = step.clamp(1, 4);
+    late final String title;
+    late final String methods;
+    late final String http;
+    switch (isStep) {
+      case 1:
+        title = AppI18n.t('Step 1 · 配置与登录鉴权', 'Step 1 · Config & Auth');
+        methods = 'ZKBrainSdk.cloudConfigClient(baseUrl, clientKey, clientSecret)\nZKBrainSdk.cloudFetchToken()';
+        http = 'POST /api/v1/auth/token';
+        break;
+      case 2:
+        title = AppI18n.t('Step 2 · 用户基线标定与查询', 'Step 2 · User Baseline');
+        methods = 'ZKBrainSdk.cloudStartBaseline(...)\nZKBrainSdk.cloudFinishBaselineAndUpload(...)\nZKBrainSdk.cloudCancel()\nZKBrainSdk.cloudFetchUserBaselines(userId)';
+        http = 'POST /api/v1/baseline/init\nPOST <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}';
+        break;
+      case 3:
+        title = AppI18n.t('Step 3 · 采集任务与上传', 'Step 3 · Capture & Upload');
+        methods = 'ZKBrainSdk.cloudStart(...)\nZKBrainSdk.cloudFinishAndUpload(...)\nZKBrainSdk.cloudCancel()\nZKBrainSdk.cloudRetryPending(...)';
+        http = 'POST /api/v1/session/init\nPOST <Cloud Storage Upload URL>';
+        break;
+      default:
+        title = AppI18n.t('Step 4 · 算法分析与历史查询', 'Step 4 · Analysis & History');
+        methods = 'ZKBrainSdk.cloudStartAnalysis(sessionId, lang)\nZKBrainSdk.cloudPollReportPresign(sessionId)\nZKBrainSdk.cloudFetchSessionDetail(sessionId)\nZKBrainSdk.cloudFetchReportPresign(sessionId)\nZKBrainSdk.cloudFetchUserSessionHistory(userId)\nZKBrainSdk.cloudFetchSessionHistory(...)';
+        http = 'POST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list';
+    }
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1E293B),
+        title: Text(title, style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(AppI18n.t('调用 SDK 方法', 'SDK Methods'), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(8)),
+                child: Text(methods, style: const TextStyle(color: Color(0xFFE2E8F0), fontSize: 10, fontFamily: 'monospace')),
+              ),
+              const SizedBox(height: 12),
+              Text(AppI18n.t('调用 HTTP 接口', 'HTTP Endpoints'), style: const TextStyle(color: Color(0xFF94A3B8), fontSize: 12, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 6),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: const Color(0xFF0F172A), borderRadius: BorderRadius.circular(8)),
+                child: Text(http, style: const TextStyle(color: Color(0xFF86EFAC), fontSize: 10, fontFamily: 'monospace')),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text(AppI18n.t('知道了', 'Got it'))),
+        ],
+      ),
+    );
+  }
+
   Widget _stepCard({
     required int step,
     required String title,
@@ -808,6 +871,22 @@ class _RecordTabState extends State<RecordTab> {
                       Text(title, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white)),
                       Text(apiTag, style: const TextStyle(fontSize: 10, color: Color(0xFF38BDF8), fontFamily: 'monospace')),
                     ],
+                  ),
+                ),
+                InkWell(
+                  onTap: () => _showStepHelp(step),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    margin: const EdgeInsets.only(right: 6),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1E3A8A),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF60A5FA)),
+                    ),
+                    child: const Text('?', style: TextStyle(color: Color(0xFF93C5FD), fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ),
                 Container(

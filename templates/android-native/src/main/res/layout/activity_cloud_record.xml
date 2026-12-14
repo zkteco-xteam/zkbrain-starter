@@ -217,6 +217,18 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/btnStep1Help"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="#EFF6FF"
+                        android:gravity="center"
+                        android:text="?"
+                        android:textColor="#2563EB"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <TextView
                         android:id="@+id/tvStep1Status"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -331,6 +343,18 @@
                         android:text="Step 2. User Baseline"
                         android:textColor="#0F172A"
                         android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnStep2Help"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="#EFF6FF"
+                        android:gravity="center"
+                        android:text="?"
+                        android:textColor="#2563EB"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -477,6 +501,18 @@
                         android:text="Step 3. EEG Capture &amp; Cloud Upload"
                         android:textColor="#0F172A"
                         android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnStep3Help"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="#EFF6FF"
+                        android:gravity="center"
+                        android:text="?"
+                        android:textColor="#2563EB"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -665,6 +701,18 @@
                         android:text="Step 4. Analysis &amp; Report"
                         android:textColor="#0F172A"
                         android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/btnStep4Help"
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="#EFF6FF"
+                        android:gravity="center"
+                        android:text="?"
+                        android:textColor="#2563EB"
+                        android:textSize="12sp"
                         android:textStyle="bold" />
 
                     <TextView

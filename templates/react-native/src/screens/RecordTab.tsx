@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { useI18n } from '../utils/i18n';
 
 interface Props {
@@ -564,6 +564,17 @@ export function RecordTab(p: Props) {
             <Text style={s.title}>{t('开发者登录与签名凭证', 'Developer Login & Token')}</Text>
             <Text style={s.apiTag}>POST /api/v1/auth/token</Text>
           </View>
+          <TouchableOpacity
+            style={s.helpBtn}
+            onPress={() =>
+              Alert.alert(
+                t('Step 1 · 配置与登录鉴权', 'Step 1 · Config & Auth'),
+                `${t('【调用 SDK 方法】', '[SDK Methods]')}\napiCall('POST', '/api/v1/auth/token')\n(ZKBrainSDK.cloudConfigClient)\n\n${t('【调用 HTTP 接口】', '[HTTP Endpoints]')}\nPOST /api/v1/auth/token`
+              )
+            }
+          >
+            <Text style={s.helpBtnTxt}>?</Text>
+          </TouchableOpacity>
         </View>
         <TextInput style={s.input} value={baseUrl} onChangeText={setBaseUrl} placeholder="Base URL" placeholderTextColor="#64748b" />
         <View style={s.row}>
@@ -607,6 +618,17 @@ export function RecordTab(p: Props) {
             <Text style={s.title}>{t('采集与上传用户基线', 'User Baseline Calibration')}</Text>
             <Text style={s.apiTag}>POST /baseline/init ➔ Upload ➔ POST /baseline</Text>
           </View>
+          <TouchableOpacity
+            style={s.helpBtn}
+            onPress={() =>
+              Alert.alert(
+                t('Step 2 · 用户基线标定与查询', 'Step 2 · User Baseline'),
+                `${t('【调用 SDK 方法】', '[SDK Methods]')}\nZKBrainSDK.cloudStartBaseline(...)\nZKBrainSDK.cloudFinishBaselineAndUpload(...)\nZKBrainSDK.cloudCancel()\nZKBrainSDK.cloudFetchUserBaselines(userId)\n\n${t('【调用 HTTP 接口】', '[HTTP Endpoints]')}\nPOST /api/v1/baseline/init\nPOST <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}`
+              )
+            }
+          >
+            <Text style={s.helpBtnTxt}>?</Text>
+          </TouchableOpacity>
         </View>
         <View style={s.row}>
           <TextInput style={[s.input, s.flex1]} value={deviceModel} onChangeText={setDeviceModel} placeholder={t('型号', 'Model')} placeholderTextColor="#64748b" />
@@ -668,6 +690,17 @@ export function RecordTab(p: Props) {
             <Text style={s.title}>{t('采集任务与上传文件', 'Session Capture & Upload')}</Text>
             <Text style={s.apiTag}>fileSignature ➔ POST /session/init ➔ Upload</Text>
           </View>
+          <TouchableOpacity
+            style={s.helpBtn}
+            onPress={() =>
+              Alert.alert(
+                t('Step 3 · 采集任务与上传', 'Step 3 · Capture & Upload'),
+                `${t('【调用 SDK 方法】', '[SDK Methods]')}\nZKBrainSDK.cloudStart(...)\nZKBrainSDK.cloudFinishAndUpload(...)\nZKBrainSDK.cloudCancel()\nZKBrainSDK.cloudRetryPending(...)\n\n${t('【调用 HTTP 接口】', '[HTTP Endpoints]')}\nPOST /api/v1/session/init\nPOST <Cloud Storage Upload URL>`
+              )
+            }
+          >
+            <Text style={s.helpBtnTxt}>?</Text>
+          </TouchableOpacity>
         </View>
         <TextInput style={s.input} value={sessionFile} onChangeText={setSessionFile} placeholder="training_001.zip" placeholderTextColor="#64748b" />
         <View style={[s.hintBox, step2Done ? s.statusGreen : s.statusBlue]}>
@@ -726,6 +759,17 @@ export function RecordTab(p: Props) {
             <Text style={s.title}>{t('算法分析与会话历史', 'Algorithm Analysis & History')}</Text>
             <Text style={s.apiTag}>POST /session/{'{id}'} ➔ GET /session/{'{id}'} & /report-presign</Text>
           </View>
+          <TouchableOpacity
+            style={s.helpBtn}
+            onPress={() =>
+              Alert.alert(
+                t('Step 4 · 算法分析与历史查询', 'Step 4 · Analysis & History'),
+                `${t('【调用 SDK 方法】', '[SDK Methods]')}\nZKBrainSDK.cloudStartAnalysis(sessionId, lang)\nZKBrainSDK.cloudPollReportPresign(sessionId)\nZKBrainSDK.cloudFetchSessionDetail(sessionId)\nZKBrainSDK.cloudFetchReportPresign(sessionId)\nZKBrainSDK.cloudFetchUserSessionHistory(userId)\nZKBrainSDK.cloudFetchSessionHistory(...)\n\n${t('【调用 HTTP 接口】', '[HTTP Endpoints]')}\nPOST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list`
+              )
+            }
+          >
+            <Text style={s.helpBtnTxt}>?</Text>
+          </TouchableOpacity>
         </View>
         <View style={s.row}>
           <TextInput style={[s.input, s.flex1]} value={sessionId} onChangeText={setSessionId} placeholder="Session ID" placeholderTextColor="#64748b" />
@@ -855,6 +899,8 @@ const s = StyleSheet.create({
   stepDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: '#2563eb', alignItems: 'center', justifyContent: 'center' },
   stepDotDone: { backgroundColor: '#16a34a' },
   stepDotTxt: { color: '#fff', fontSize: 12, fontWeight: '700' },
+  helpBtn: { width: 22, height: 22, borderRadius: 11, backgroundColor: '#1e3a8a', borderWidth: 1, borderColor: '#60a5fa', alignItems: 'center', justifyContent: 'center' },
+  helpBtnTxt: { color: '#93c5fd', fontSize: 12, fontWeight: '700' },
   title: { color: '#f8fafc', fontSize: 14, fontWeight: '700' },
   subTitle: { color: '#e2e8f0', fontSize: 12, fontWeight: '700', marginBottom: 6 },
   apiTag: { color: '#38bdf8', fontSize: 10, marginTop: 1 },

@@ -65,6 +65,8 @@ struct CloudPage {
 
   // Shared UI & Logs
   @State isBusy: boolean = false;
+  @State helpModalVisible: boolean = false;
+  @State helpStepNum: number = 1;
   @State logLines: string[] = ['[Ready] Cloud Record Center initialized.'];
 
   private timerId: number = -1;
@@ -497,6 +499,21 @@ struct CloudPage {
       .alignItems(HorizontalAlign.Start)
       .layoutWeight(1)
 
+      Text('?')
+        .width(22)
+        .height(22)
+        .textAlign(TextAlign.Center)
+        .fontSize(12)
+        .fontWeight(FontWeight.Bold)
+        .fontColor('#2563EB')
+        .backgroundColor('#EFF6FF')
+        .border({ width: 1, color: '#93C5FD' })
+        .borderRadius(11)
+        .onClick(() => {
+          this.helpStepNum = stepNum;
+          this.helpModalVisible = true;
+        })
+
       Text(done ? t(this.lang, '已完成', 'Done') : t(this.lang, '待执行', 'Pending'))
         .fontSize(10)
         .fontWeight(FontWeight.Bold)
@@ -509,7 +526,35 @@ struct CloudPage {
     .alignItems(VerticalAlign.Center)
   }
 
+  private getHelpTitle(): string {
+    if (this.helpStepNum === 1) return t(this.lang, 'Step 1 · 配置与登录鉴权', 'Step 1 · Config & Auth');
+    if (this.helpStepNum === 2) return t(this.lang, 'Step 2 · 用户基线标定与查询', 'Step 2 · User Baseline');
+    if (this.helpStepNum === 3) return t(this.lang, 'Step 3 · 采集任务与上传', 'Step 3 · Capture & Upload');
+    return t(this.lang, 'Step 4 · 算法分析与历史查询', 'Step 4 · Analysis & History');
+  }
+
+  private getHelpMethods(): string {
+    if (this.helpStepNum === 1) {
+      return 'ZKBrainManager.shared.cloudRecordManager\n  .configClient(baseUrl, clientKey, clientSecret)\n  .login()';
+    }
+    if (this.helpStepNum === 2) {
+      return 'cloudRecordManager.startBaselineRecording(userId, sn)\ncloudRecordManager.finishBaselineRecordingAndUpload(cacheDir, false)\ncloudRecordManager.cancelRecording()\ncloudRecordManager.fetchUserBaselines(userId)';
+    }
+    if (this.helpStepNum === 3) {
+      return 'cloudRecordManager.startRecording(userId, sn, ...)\ncloudRecordManager.finishRecordingAndUpload(cacheDir, false)\ncloudRecordManager.cancelRecording()\ncloudRecordManager.syncAllPendingSessions()';
+    }
+    return 'cloudRecordManager.startCloudSessionAnalysis(sessionId, reportLang)\ncloudRecordManager.pollReportPresignUntilComplete(sessionId)\ncloudRecordManager.fetchSessionDetail(sessionId)\ncloudRecordManager.fetchReportPresign(sessionId)\ncloudRecordManager.fetchUserSessionHistory(userId)\ncloudRecordManager.fetchSessionHistory(...)';
+  }
+
+  private getHelpHttp(): string {
+    if (this.helpStepNum === 1) return 'POST /api/v1/auth/token';
+    if (this.helpStepNum === 2) return 'POST /api/v1/baseline/init\nPUT <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}';
+    if (this.helpStepNum === 3) return 'POST /api/v1/session/init\nPUT <Cloud Storage Upload URL>';
+    return 'POST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list';
+  }
+
   build() {
+    Stack() {
     Column() {
       // Top Navigation Bar
       Row() {
@@ -929,5 +974,52 @@ struct CloudPage {
     .width('100%')
     .height('100%')
     .backgroundColor('#F8FAFC')
+
+    if (this.helpModalVisible) {
+      Column() {
+        Column({ space: 10 }) {
+          Row() {
+            Text(this.getHelpTitle())
+              .fontSize(15)
+              .fontWeight(FontWeight.Bold)
+              .fontColor('#0F172A')
+            Blank()
+            Text('✕')
+              .fontSize(15)
+              .fontColor('#64748B')
+              .padding({ left: 8, right: 4 })
+              .onClick(() => { this.helpModalVisible = false; })
+          }.width('100%')
+
+          Text(t(this.lang, '调用 SDK 方法', 'SDK Methods'))
+            .fontSize(12).fontWeight(FontWeight.Bold).fontColor('#334155').width('100%')
+          Text(this.getHelpMethods())
+            .fontSize(10).fontFamily('monospace').fontColor('#E2E8F0')
+            .width('100%').padding(10).backgroundColor('#0F172A').borderRadius(8)
+
+          Text(t(this.lang, '调用 HTTP 接口', 'HTTP Endpoints'))
+            .fontSize(12).fontWeight(FontWeight.Bold).fontColor('#334155').width('100%')
+          Text(this.getHelpHttp())
+            .fontSize(10).fontFamily('monospace').fontColor('#86EFAC')
+            .width('100%').padding(10).backgroundColor('#0F172A').borderRadius(8)
+
+          Button(t(this.lang, '知道了', 'Got it'))
+            .width('100%').height(38).fontSize(13).backgroundColor('#2563EB')
+            .onClick(() => { this.helpModalVisible = false; })
+        }
+        .width('88%')
+        .padding(16)
+        .backgroundColor('#FFFFFF')
+        .borderRadius(12)
+      }
+      .width('100%')
+      .height('100%')
+      .backgroundColor('#880F172A')
+      .justifyContent(FlexAlign.Center)
+      .onClick(() => { this.helpModalVisible = false; })
+    }
+    }
+    .width('100%')
+    .height('100%')
   }
 }

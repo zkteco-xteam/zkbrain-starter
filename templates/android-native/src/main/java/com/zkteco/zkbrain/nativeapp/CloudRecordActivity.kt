@@ -147,6 +147,10 @@ class CloudRecordActivity : AppCompatActivity() {
         binding.etSessionId.persistOnChanged("sessionId")
 
         binding.btnBack.setOnClickListener { finish() }
+        binding.btnStep1Help.setOnClickListener { showStepHelp(1) }
+        binding.btnStep2Help.setOnClickListener { showStepHelp(2) }
+        binding.btnStep3Help.setOnClickListener { showStepHelp(3) }
+        binding.btnStep4Help.setOnClickListener { showStepHelp(4) }
         binding.btnLangToggle.setOnClickListener {
             NativeI18n.toggle()
             applyLanguage()
@@ -953,6 +957,41 @@ class CloudRecordActivity : AppCompatActivity() {
         logs.addLast("[$ts] $msg")
         binding.tvCloudLogs.text = logs.joinToString("\n")
         updateLogHeader()
+    }
+
+    private fun showStepHelp(step: Int) {
+        val (titleZh, titleEn, methods, http) = when (step) {
+            1 -> listOf(
+                "Step 1 · 配置与登录鉴权",
+                "Step 1 · Config & Auth",
+                "ZKBrainCloudRecordManager.shared.configClient(...)\nZKBrainCloudRecordManager.shared.login()",
+                "POST /api/v1/auth/token"
+            )
+            2 -> listOf(
+                "Step 2 · 用户基线标定与查询",
+                "Step 2 · User Baseline",
+                "ZKBrainCloudRecordManager.shared.startBaselineRecording(...)\nZKBrainCloudRecordManager.shared.finishBaselineRecordingAndUpload(...)\nZKBrainCloudRecordManager.shared.cancelRecording()\nZKBrainCloudRecordManager.shared.fetchUserBaselines(userId)",
+                "POST /api/v1/baseline/init\nPOST <Cloud Storage Upload URL>\nPOST /api/v1/baseline\nGET /api/v1/baseline/user/{userId}"
+            )
+            3 -> listOf(
+                "Step 3 · 采集任务与上传",
+                "Step 3 · Capture & Upload",
+                "ZKBrainCloudRecordManager.shared.startRecording(...)\nZKBrainCloudRecordManager.shared.finishRecordingAndUpload(...)\nZKBrainCloudRecordManager.shared.cancelRecording()\nZKBrainCloudRecordManager.shared.syncAllPendingSessions()",
+                "POST /api/v1/session/init\nPOST <Cloud Storage Upload URL>"
+            )
+            else -> listOf(
+                "Step 4 · 算法分析与历史查询",
+                "Step 4 · Analysis & History",
+                "ZKBrainCloudRecordManager.shared.startCloudSessionAnalysis(sessionId, lang)\nZKBrainCloudRecordManager.shared.pollReportPresignUntilComplete(sessionId)\nZKBrainCloudRecordManager.shared.getApiClient()?.getSession(sessionId)\nZKBrainCloudRecordManager.shared.fetchReportPresign(sessionId)\nZKBrainCloudRecordManager.shared.fetchUserSessionHistory(userId)\nZKBrainCloudRecordManager.shared.fetchSessionHistory(...)",
+                "POST /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}\nGET /api/v1/session/{sessionId}/report-presign\nGET /api/v1/session/user/{userId}\nGET /api/v1/session/list"
+            )
+        }
+        val msg = "${t("【调用 SDK 方法】", "[SDK Methods]")}\n$methods\n\n${t("【调用 HTTP 接口】", "[HTTP Endpoints]")}\n$http"
+        android.app.AlertDialog.Builder(this)
+            .setTitle(t(titleZh, titleEn))
+            .setMessage(msg)
+            .setPositiveButton(t("知道了", "Got it"), null)
+            .show()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
