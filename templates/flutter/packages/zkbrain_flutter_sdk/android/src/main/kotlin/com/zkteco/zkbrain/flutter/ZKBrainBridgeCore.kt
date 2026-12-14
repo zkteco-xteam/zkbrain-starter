@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import com.zkteco.zkbrain.ZKBrainManager
+import com.zkteco.zkbrain.api.DeviceRequest
 import com.zkteco.zkbrain.config.ZKBrainConfig
 import com.zkteco.zkbrain.record.BaselineOptions
 import com.zkteco.zkbrain.record.CloudRecordStartParams
@@ -263,49 +264,182 @@ class ZKBrainBridgeCore(private val appContext: Context) {
     }
 
     // --- 体系 B: ZKBrainCloudRecordManager (S3 存储直传与离线队列体系) ---
-    fun cloudStart(userId: String, scene: String, taskType: String, onComplete: (Result<String>) -> Unit) {
+    private fun <T> launchCloud(onComplete: (Result<T>) -> Unit, block: suspend () -> T) {
         scope.launch {
-            val res = runCatching {
-                val initResp = ZKBrainCloudRecordManager.shared.startRecording(
-                    CloudRecordStartParams(
-                        userId = userId,
-                        scene = scene,
-                        taskType = taskType,
-                        allowOfflineStart = true
-                    )
-                )
-                initResp.sessionId
-            }
+            val res = runCatching { block() }
             mainHandler.post { onComplete(res) }
         }
     }
 
-    fun cloudFinishAndUpload(onComplete: (Result<Map<String, Any?>>) -> Unit) {
-        scope.launch {
-            val res = runCatching {
-                val r = ZKBrainCloudRecordManager.shared.finishRecordingAndUpload()
-                ZKBrainBridgeSerializer.cloudResultToMap(r)
-            }
-            mainHandler.post { onComplete(res) }
-        }
+    fun cloudConfigClient(baseUrl: String, clientKey: String, clientSecret: String) {
+        ZKBrainCloudRecordManager.shared.configClient(
+            baseUrl = baseUrl,
+            clientKey = clientKey,
+            clientSecret = clientSecret
+        )
     }
 
-    fun cloudListPending(onComplete: (Result<List<Map<String, Any?>>>) -> Unit) {
-        scope.launch {
-            val res = runCatching {
-                ZKBrainCloudRecordManager.shared.listPendingSessions().map(ZKBrainBridgeSerializer::pendingToMap)
-            }
-            mainHandler.post { onComplete(res) }
-        }
+    fun cloudConfigClientWithToken(
+        baseUrl: String,
+        token: String,
+        signatureSecret: String,
+        expiresInSeconds: Int = 7200
+    ) {
+        ZKBrainCloudRecordManager.shared.configClientWithToken(
+            baseUrl = baseUrl,
+            token = token,
+            signatureSecret = signatureSecret,
+            expiresInSeconds = expiresInSeconds
+        )
     }
 
-    fun cloudSyncAllPending(onComplete: (Result<Int>) -> Unit) {
-        scope.launch {
-            val res = runCatching {
-                val synced = ZKBrainCloudRecordManager.shared.syncAllPendingSessions()
-                synced.size
-            }
-            mainHandler.post { onComplete(res) }
+    fun cloudSetExternalToken(
+        token: String,
+        signatureSecret: String,
+        expiresInSeconds: Int = 7200,
+        baseUrl: String = "https://brainscape.zktecoiot.com"
+    ) {
+        ZKBrainCloudRecordManager.shared.setExternalToken(
+            token = token,
+            signatureSecret = signatureSecret,
+            expiresInSeconds = expiresInSeconds,
+            baseUrl = baseUrl
+        )
+    }
+
+    fun cloudHasBaseline(userId: String, onComplete: (Result<Boolean>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.hasCloudBaseline(userId)
+    }
+
+    fun cloudStartBaseline(userId: String, sn: String?, onComplete: (Result<String>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.startBaselineRecording(userId = userId, sn = sn).sessionId
+    }
+
+    fun cloudFinishBaselineAndUpload(pollUntilEnabled: Boolean = false, onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.finishBaselineRecordingAndUpload(pollUntilEnabled = pollUntilEnabled)
+            ZKBrainBridgeSerializer.baselineUploadResultToMap(r)
         }
+
+    fun cloudFetchUserBaselines(userId: String, limit: Int = 100, offset: Int = 0, onComplete: (Result<List<Map<String, Any?>>>) -> Unit) =
+        launchCloud(onComplete) {
+            ZKBrainCloudRecordManager.shared.fetchUserBaselines(userId, limit, offset)
+                .map(ZKBrainBridgeSerializer::userBaselineToMap)
+        }
+
+    @JvmOverloads
+    fun cloudStart(
+        userId: String,
+        scene: String,
+        taskType: String,
+        sn: String? = null,
+        sampleRate: Int = 256,
+        onComplete: (Result<String>) -> Unit
+    ) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.startRecording(
+            CloudRecordStartParams(
+                userId = userId,
+                sn = sn,
+                scene = scene,
+                taskType = taskType,
+                sampleRate = sampleRate,
+                allowOfflineStart = true
+            )
+        ).sessionId
+    }
+
+    @JvmOverloads
+    fun cloudFinishAndUpload(
+        language: String = "cn",
+        pollResult: Boolean = false,
+        onComplete: (Result<Map<String, Any?>>) -> Unit
+    ) = launchCloud(onComplete) {
+        val r = ZKBrainCloudRecordManager.shared.finishRecordingAndUpload(
+            language = language,
+            pollResult = pollResult
+        )
+        ZKBrainBridgeSerializer.cloudResultToMap(r)
+    }
+
+    fun cloudCancel(onComplete: (Result<Unit>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.cancelRecording()
+    }
+
+    fun cloudMarkEvent(eventName: String, eventCode: Int) {
+        ZKBrainCloudRecordManager.shared.markEvent(EventOptions(eventName = eventName, eventCode = eventCode))
+    }
+
+    fun cloudStartAnalysis(sessionId: String, language: String = "cn", onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.startCloudSessionAnalysis(sessionId, language)
+            ZKBrainBridgeSerializer.startSessionToMap(r)
+        }
+
+    fun cloudFetchSessionHistory(page: Int = 1, pageSize: Int = 20, onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.fetchSessionHistory(page = page, pageSize = pageSize)
+            ZKBrainBridgeSerializer.paginatedSessionToMap(r)
+        }
+
+    fun cloudFetchUserSessionHistory(userId: String, limit: Int = 100, offset: Int = 0, onComplete: (Result<List<Map<String, Any?>>>) -> Unit) =
+        launchCloud(onComplete) {
+            ZKBrainCloudRecordManager.shared.fetchUserSessionHistory(userId, limit, offset)
+                .map(ZKBrainBridgeSerializer::sessionDetailToMap)
+        }
+
+    fun cloudFetchSessionDetail(sessionId: String, onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.fetchSessionDetail(sessionId)
+            ZKBrainBridgeSerializer.sessionDetailToMap(r)
+        }
+
+    fun cloudFetchReportPresign(sessionId: String, onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.fetchReportPresign(sessionId)
+            ZKBrainBridgeSerializer.reportPresignToMap(r)
+        }
+
+    fun cloudPollReportPresign(sessionId: String, onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.pollReportPresignUntilComplete(sessionId)
+            ZKBrainBridgeSerializer.reportPresignToMap(r)
+        }
+
+    fun cloudListPending(onComplete: (Result<List<Map<String, Any?>>>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.listPendingSessions().map(ZKBrainBridgeSerializer::pendingToMap)
+    }
+
+    fun cloudSyncAllPending(onComplete: (Result<Int>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.syncAllPendingSessions().size
+    }
+
+    fun cloudRetryPending(sessionId: String, onComplete: (Result<Map<String, Any?>>) -> Unit) = launchCloud(onComplete) {
+        val r = ZKBrainCloudRecordManager.shared.retryUploadPendingSession(sessionId)
+        ZKBrainBridgeSerializer.cloudResultToMap(r)
+    }
+
+    fun cloudDeletePending(sessionId: String, onComplete: (Result<Unit>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.deletePendingSession(sessionId)
+    }
+
+    fun cloudListPendingBaselines(onComplete: (Result<List<Map<String, Any?>>>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.listPendingBaselines().map(ZKBrainBridgeSerializer::pendingBaselineToMap)
+    }
+
+    fun cloudSyncAllPendingBaselines(onComplete: (Result<Int>) -> Unit) = launchCloud(onComplete) {
+        ZKBrainCloudRecordManager.shared.syncAllPendingBaselines().size
+    }
+
+    fun cloudRegisterDevice(sn: String, name: String?, userId: String, onComplete: (Result<Map<String, Any?>>) -> Unit) =
+        launchCloud(onComplete) {
+            val r = ZKBrainCloudRecordManager.shared.registerDevice(
+                DeviceRequest(sn = sn, userId = userId, name = name)
+            )
+            ZKBrainBridgeSerializer.deviceResponseToMap(r)
+        }
+
+    fun cloudFetchDeviceBySn(sn: String, onComplete: (Result<Map<String, Any?>>) -> Unit) = launchCloud(onComplete) {
+        val r = ZKBrainCloudRecordManager.shared.fetchDeviceBySn(sn)
+        ZKBrainBridgeSerializer.deviceResponseToMap(r)
     }
 }

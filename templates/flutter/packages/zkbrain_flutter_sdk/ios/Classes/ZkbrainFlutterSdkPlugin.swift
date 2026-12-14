@@ -111,6 +111,237 @@ public class ZkbrainFlutterSdkPlugin: NSObject, FlutterPlugin {
       result(ZKBrainManager.shared.exportDiagnosticReport())
     case "exportDiagnosticArchive":
       result(ZKBrainManager.shared.exportDiagnosticArchive(outputPath: args["outputPath"] as? String))
+    case "cloudConfigClient":
+      cloudMgr.configClient(
+        baseUrl: (args["baseUrl"] as? String) ?? "https://brainscape.zktecoiot.com",
+        clientKey: (args["clientKey"] as? String) ?? "",
+        clientSecret: (args["clientSecret"] as? String) ?? "",
+        presignedUploadProxyBaseUrl: nil,
+        presignedUrlRewriter: nil
+      )
+      result(nil)
+    case "cloudConfigClientWithToken":
+      cloudMgr.configClientWithToken(
+        baseUrl: (args["baseUrl"] as? String) ?? "https://brainscape.zktecoiot.com",
+        token: (args["token"] as? String) ?? "",
+        signatureSecret: (args["signatureSecret"] as? String) ?? "",
+        expiresInSeconds: (args["expiresInSeconds"] as? NSNumber)?.int32Value ?? 7200,
+        tokenProvider: nil,
+        presignedUploadProxyBaseUrl: nil,
+        presignedUrlRewriter: nil
+      )
+      result(nil)
+    case "cloudSetExternalToken":
+      cloudMgr.setExternalToken(
+        token: (args["token"] as? String) ?? "",
+        signatureSecret: (args["signatureSecret"] as? String) ?? "",
+        expiresInSeconds: (args["expiresInSeconds"] as? NSNumber)?.int32Value ?? 7200,
+        baseUrl: (args["baseUrl"] as? String) ?? "https://brainscape.zktecoiot.com"
+      )
+      result(nil)
+    case "cloudHasBaseline":
+      let userId = (args["userId"] as? String) ?? ""
+      runCloudTask(result) { try await self.cloudMgr.hasCloudBaseline(userId: userId, deviceModel: nil, sdkVersion: nil).boolValue }
+    case "cloudStartBaseline":
+      let userId = (args["userId"] as? String) ?? ""
+      let sn = args["sn"] as? String
+      runCloudTask(result) {
+        let resp = try await self.cloudMgr.startBaselineRecording(
+          userId: userId,
+          sn: sn,
+          deviceModel: nil,
+          sdkVersion: self.cloudMgr.resolveSdkVersion(explicitVersion: nil),
+          fileName: "baseline_raw.zip",
+          qualityConfig: nil,
+          requireDeviceConnected: true,
+          forceRestart: true
+        )
+        return resp.sessionId
+      }
+    case "cloudFinishBaselineAndUpload":
+      let pollUntilEnabled = (args["pollUntilEnabled"] as? Bool) ?? false
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.finishBaselineRecordingAndUpload(
+          minUploadBytes: 0,
+          pollUntilEnabled: pollUntilEnabled,
+          skipQualityCheck: false,
+          pollIntervalMs: 2000,
+          pollMaxWaitMs: 60000,
+          onUploadProgress: nil
+        )
+        return self.baselineUploadResultToMap(r)
+      }
+    case "cloudFetchUserBaselines":
+      let userId = (args["userId"] as? String) ?? ""
+      let limit = (args["limit"] as? NSNumber)?.int32Value ?? 100
+      let offset = (args["offset"] as? NSNumber)?.int32Value ?? 0
+      runCloudTask(result) {
+        let list = try await self.cloudMgr.fetchUserBaselines(userId: userId, limit: limit, offset: offset)
+        return list.map { self.userBaselineToMap($0) }
+      }
+    case "cloudStart":
+      let userId = (args["userId"] as? String) ?? "demo_user"
+      let scene = (args["scene"] as? String) ?? "focus"
+      let taskType = (args["taskType"] as? String) ?? "freestyle"
+      let sn = args["sn"] as? String
+      let sampleRate = (args["sampleRate"] as? NSNumber)?.int32Value ?? 256
+      runCloudTask(result) {
+        let params = CloudRecordStartParams(
+          userId: userId,
+          sn: sn,
+          scene: scene,
+          taskType: taskType,
+          fileName: nil,
+          filename: nil,
+          sampleRate: sampleRate,
+          autoRegisterDevice: false,
+          qualityConfig: nil,
+          forceRestart: true,
+          requireDeviceConnected: true,
+          attachedBaseline: nil,
+          clearAttachedBaselineAfterFinish: false,
+          allowOfflineStart: true,
+          deferSessionInit: true,
+          uploadBaselineToCloud: false,
+          baselineOnly: false,
+          deviceModel: nil,
+          sdkVersion: self.cloudMgr.resolveSdkVersion(explicitVersion: nil),
+          hasCloudBaseline: nil,
+          autoCheckCloudBaseline: false,
+          minSessionUploadBytes: 307_200
+        )
+        let resp = try await self.cloudMgr.startRecording(params: params)
+        return resp.sessionId
+      }
+    case "cloudFinishAndUpload":
+      let language = (args["language"] as? String) ?? "cn"
+      let pollResult = (args["pollResult"] as? Bool) ?? false
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.finishRecordingAndUpload(
+          autoUpload: true,
+          startProcess: true,
+          pollResult: pollResult,
+          language: language,
+          pollIntervalMs: 3000,
+          pollMaxWaitMs: 120000,
+          skipQualityCheck: false,
+          onUploadProgress: nil,
+          onPollProgress: nil
+        )
+        return self.cloudResultToMap(r)
+      }
+    case "cloudCancel":
+      runCloudTask(result) {
+        try await self.cloudMgr.cancelRecording()
+        return nil
+      }
+    case "cloudMarkEvent":
+      let eventName = (args["eventName"] as? String) ?? "event"
+      let eventCode = (args["eventCode"] as? NSNumber)?.int32Value ?? 0
+      cloudMgr.markEvent(event: EventOptions(eventName: eventName, eventCode: eventCode, extra: nil))
+      result(nil)
+    case "cloudStartAnalysis":
+      let sessionId = (args["sessionId"] as? String) ?? ""
+      let language = (args["language"] as? String) ?? "cn"
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.startCloudSessionAnalysis(sessionId: sessionId, language: language)
+        return ["id": r.id, "status": r.status]
+      }
+    case "cloudFetchSessionHistory":
+      let page = (args["page"] as? NSNumber)?.int32Value ?? 1
+      let pageSize = (args["pageSize"] as? NSNumber)?.int32Value ?? 20
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.fetchSessionHistory(
+          page: page, pageSize: pageSize, snFilter: nil, status: nil, startTime: nil, endTime: nil, keyword: nil
+        )
+        return [
+          "total": r.total,
+          "page": r.page,
+          "pageSize": r.pageSize,
+          "data": r.data.map { self.sessionDetailToMap($0) }
+        ]
+      }
+    case "cloudFetchUserSessionHistory":
+      let userId = (args["userId"] as? String) ?? ""
+      let limit = (args["limit"] as? NSNumber)?.int32Value ?? 100
+      let offset = (args["offset"] as? NSNumber)?.int32Value ?? 0
+      runCloudTask(result) {
+        let list = try await self.cloudMgr.fetchUserSessionHistory(userId: userId, limit: limit, offset: offset)
+        return list.map { self.sessionDetailToMap($0) }
+      }
+    case "cloudFetchSessionDetail":
+      let sessionId = (args["sessionId"] as? String) ?? ""
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.fetchSessionDetail(sessionId: sessionId)
+        return self.sessionDetailToMap(r)
+      }
+    case "cloudFetchReportPresign":
+      let sessionId = (args["sessionId"] as? String) ?? ""
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.fetchReportPresign(sessionId: sessionId)
+        return self.reportPresignToMap(r)
+      }
+    case "cloudPollReportPresign":
+      let sessionId = (args["sessionId"] as? String) ?? ""
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.pollReportPresignUntilComplete(
+          sessionId: sessionId, intervalMs: 3000, maxWaitMs: 120000, onProgress: nil
+        )
+        return self.reportPresignToMap(r)
+      }
+    case "cloudListPending":
+      runCloudTask(result) {
+        let list = try await self.cloudMgr.listPendingSessions()
+        return list.map { self.pendingToMap($0) }
+      }
+    case "cloudSyncAllPending":
+      runCloudTask(result) {
+        let synced = try await self.cloudMgr.syncAllPendingSessions(language: "cn", pollResult: false, onItemProgress: nil)
+        return synced.count
+      }
+    case "cloudRetryPending":
+      let sessionId = (args["sessionId"] as? String) ?? ""
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.retryUploadPendingSession(
+          sessionId: sessionId, language: "cn", pollResult: true,
+          pollIntervalMs: 3000, pollMaxWaitMs: 120000, onUploadProgress: nil, onPollProgress: nil
+        )
+        return self.cloudResultToMap(r)
+      }
+    case "cloudDeletePending":
+      let sessionId = (args["sessionId"] as? String) ?? ""
+      runCloudTask(result) {
+        try await self.cloudMgr.deletePendingSession(sessionId: sessionId, deleteLocalFile: true)
+        return nil
+      }
+    case "cloudListPendingBaselines":
+      runCloudTask(result) {
+        let list = try await self.cloudMgr.listPendingBaselines()
+        return list.map { self.pendingBaselineToMap($0) }
+      }
+    case "cloudSyncAllPendingBaselines":
+      runCloudTask(result) {
+        let synced = try await self.cloudMgr.syncAllPendingBaselines(pollUntilEnabled: false, onItemProgress: nil)
+        return synced.count
+      }
+    case "cloudRegisterDevice":
+      let sn = (args["sn"] as? String) ?? ""
+      let name = args["name"] as? String
+      let userId = (args["userId"] as? String) ?? ""
+      runCloudTask(result) {
+        let req = DeviceRequest(
+          id: nil, macAddress: nil, name: name, type: nil, firmwareVersion: nil,
+          deviceModel: nil, sn: sn, userId: userId, pairTime: nil, upgradeTime: nil, updateTime: nil
+        )
+        let r = try await self.cloudMgr.registerDevice(device: req)
+        return self.deviceResponseToMap(r)
+      }
+    case "cloudFetchDeviceBySn":
+      let sn = (args["sn"] as? String) ?? ""
+      runCloudTask(result) {
+        let r = try await self.cloudMgr.fetchDeviceBySn(sn: sn)
+        return self.deviceResponseToMap(r)
+      }
     default:
       result(FlutterMethodNotImplemented)
     }
@@ -120,6 +351,142 @@ public class ZkbrainFlutterSdkPlugin: NSObject, FlutterPlugin {
   }
 
   #if canImport(ZKBrainSDK) || canImport(zkbrain_parser)
+  private var cloudMgr: ZKBrainCloudRecordManager {
+    guard let mgr = ZKBrainCloudRecordManager.companion.value(forKey: "shared") as? ZKBrainCloudRecordManager else {
+      fatalError("Failed to resolve ZKBrainCloudRecordManager.shared")
+    }
+    return mgr
+  }
+
+  private func runCloudTask(_ result: @escaping FlutterResult, _ work: @escaping () async throws -> Any?) {
+    Task {
+      do {
+        let value = try await work()
+        DispatchQueue.main.async { result(value) }
+      } catch {
+        DispatchQueue.main.async {
+          result(FlutterError(code: "CLOUD_ERR", message: error.localizedDescription, details: nil))
+        }
+      }
+    }
+  }
+
+  private func cloudResultToMap(_ r: CloudRecordExecutionResult) -> [String: Any?] {
+    [
+      "sessionId": r.sessionId,
+      "userId": r.userId,
+      "sn": r.sn,
+      "encryptedFilePath": r.encryptedFilePath,
+      "fileSizeBytes": r.fileSizeBytes,
+      "uploadSuccess": r.uploadSuccess,
+      "sessionStarted": r.sessionStarted,
+      "hasBaseline": r.hasBaseline,
+      "isBaselineReused": r.isBaselineReused,
+      "baselineDurationSeconds": r.baselineDurationSeconds,
+      "isOfflineSession": r.isOfflineSession
+    ]
+  }
+
+  private func pendingToMap(_ p: PendingCloudSession) -> [String: Any?] {
+    [
+      "sessionId": p.sessionId,
+      "userId": p.userId,
+      "sn": p.sn,
+      "scene": p.scene,
+      "taskType": p.taskType,
+      "sampleRate": p.sampleRate,
+      "fileSizeBytes": p.fileSizeBytes,
+      "createdAt": p.createdAt,
+      "retryCount": p.retryCount,
+      "lastError": p.lastError
+    ]
+  }
+
+  private func pendingBaselineToMap(_ p: PendingCloudBaseline) -> [String: Any?] {
+    [
+      "baselineId": p.baselineId,
+      "userId": p.userId,
+      "deviceModel": p.deviceModel,
+      "sdkVersion": p.sdkVersion,
+      "fileName": p.fileName,
+      "minUploadBytes": p.minUploadBytes,
+      "createdAt": p.createdAt,
+      "retryCount": p.retryCount,
+      "lastError": p.lastError
+    ]
+  }
+
+  private func userBaselineToMap(_ b: UserBaselineResponseData) -> [String: Any?] {
+    [
+      "id": b.id,
+      "userId": b.userId,
+      "deviceModel": b.deviceModel,
+      "createdAt": b.createdAt,
+      "updatedAt": b.updatedAt,
+      "fileKey": b.fileKey,
+      "sdkVersion": b.sdkVersion,
+      "status": b.status
+    ]
+  }
+
+  private func baselineUploadResultToMap(_ r: CloudBaselineUploadResult) -> [String: Any?] {
+    [
+      "userId": r.userId,
+      "fileKey": r.fileKey,
+      "deviceModel": r.deviceModel,
+      "sdkVersion": r.sdkVersion,
+      "acceptedStatus": r.acceptedStatus,
+      "userBaseline": r.userBaseline.map { userBaselineToMap($0) }
+    ]
+  }
+
+  private func sessionDetailToMap(_ s: SessionDetailResponseData) -> [String: Any?] {
+    [
+      "id": s.id,
+      "sessionId": s.displaySessionId,
+      "userId": s.userId,
+      "sn": s.sn,
+      "scene": s.scene,
+      "taskType": s.taskType,
+      "status": s.status,
+      "sessionLen": s.sessionLen?.intValue,
+      "effectiveLen": s.effectiveLen?.intValue,
+      "startTime": s.startTime,
+      "endTime": s.endTime,
+      "createTime": s.createTime,
+      "metricsDownloadUrl": s.metricsDownloadUrl,
+      "reportDownloadUrl": s.reportDownloadUrl,
+      "error": s.error
+    ]
+  }
+
+  private func reportPresignToMap(_ r: ReportPresignResponseData) -> [String: Any?] {
+    [
+      "sessionId": r.sessionId,
+      "status": r.status,
+      "metricsDownloadUrl": r.metricsDownloadUrl,
+      "reportDownloadUrl": r.reportDownloadUrl
+    ]
+  }
+
+  private func deviceResponseToMap(_ d: DeviceResponseData) -> [String: Any?] {
+    [
+      "id": d.id,
+      "sn": d.sn,
+      "name": d.name,
+      "userId": d.userId,
+      "deviceModel": d.deviceModel,
+      "macAddress": d.macAddress,
+      "firmwareVersion": d.firmwareVersion,
+      "type": d.type?.intValue,
+      "pairTime": d.pairTime,
+      "upgradeTime": d.upgradeTime,
+      "updateTime": d.updateTime,
+      "sdkSecret": d.sdkSecret,
+      "tenantId": d.tenantId
+    ]
+  }
+
   private func startCollectors() {
     guard collectorTasks.isEmpty else { return }
     collectorTasks.append(Task { [weak self] in

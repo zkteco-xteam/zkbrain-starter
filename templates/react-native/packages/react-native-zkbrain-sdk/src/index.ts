@@ -116,20 +116,145 @@ export class ZKBrainRnSdk {
     return nativeMod?.recordFinish() ?? {};
   }
 
-  static async cloudStart(userId: string, scene = 'focus'): Promise<string> {
-    return nativeMod?.cloudStart(userId, scene) ?? '';
+  static cloudConfigClient(
+    baseUrl = 'https://brainscape.zktecoiot.com',
+    clientKey: string,
+    clientSecret: string,
+  ): void {
+    nativeMod?.cloudConfigClient(baseUrl, clientKey, clientSecret);
   }
 
-  static async cloudFinishAndUpload(): Promise<Record<string, any>> {
-    return nativeMod?.cloudFinishAndUpload() ?? {};
+  static cloudConfigClientWithToken(
+    baseUrl = 'https://brainscape.zktecoiot.com',
+    token: string,
+    signatureSecret: string,
+    expiresInSeconds = 7200,
+  ): void {
+    nativeMod?.cloudConfigClientWithToken(baseUrl, token, signatureSecret, expiresInSeconds);
+  }
+
+  static cloudSetExternalToken(
+    token: string,
+    signatureSecret: string,
+    expiresInSeconds = 7200,
+    baseUrl = 'https://brainscape.zktecoiot.com',
+  ): void {
+    nativeMod?.cloudSetExternalToken(token, signatureSecret, expiresInSeconds, baseUrl);
+  }
+
+  static async cloudHasBaseline(userId: string): Promise<boolean> {
+    return (await nativeMod?.cloudHasBaseline(userId)) ?? false;
+  }
+
+  static async cloudStartBaseline(userId: string, sn?: string): Promise<string> {
+    return (await nativeMod?.cloudStartBaseline(userId, sn ?? null)) ?? '';
+  }
+
+  static async cloudFinishBaselineAndUpload(pollUntilEnabled = false): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudFinishBaselineAndUpload(pollUntilEnabled)) ?? {};
+  }
+
+  static async cloudFetchUserBaselines(
+    userId: string,
+    limit = 100,
+    offset = 0,
+  ): Promise<Array<Record<string, any>>> {
+    return (await nativeMod?.cloudFetchUserBaselines(userId, limit, offset)) ?? [];
+  }
+
+  static async cloudStart(
+    userId: string,
+    scene = 'focus',
+    taskType = 'freestyle',
+    sn?: string,
+    sampleRate = 256,
+  ): Promise<string> {
+    return (await nativeMod?.cloudStart(userId, scene, taskType, sn ?? null, sampleRate)) ?? '';
+  }
+
+  static async cloudFinishAndUpload(
+    language = 'cn',
+    pollResult = false,
+  ): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudFinishAndUpload(language, pollResult)) ?? {};
+  }
+
+  static async cloudCancel(): Promise<void> {
+    await nativeMod?.cloudCancel();
+  }
+
+  static cloudMarkEvent(eventName: string, eventCode: number): void {
+    nativeMod?.cloudMarkEvent(eventName, eventCode);
+  }
+
+  static async cloudStartAnalysis(
+    sessionId: string,
+    language = 'cn',
+  ): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudStartAnalysis(sessionId, language)) ?? {};
+  }
+
+  static async cloudFetchSessionHistory(
+    page = 1,
+    pageSize = 20,
+  ): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudFetchSessionHistory(page, pageSize)) ?? {};
+  }
+
+  static async cloudFetchUserSessionHistory(
+    userId: string,
+    limit = 100,
+    offset = 0,
+  ): Promise<Array<Record<string, any>>> {
+    return (await nativeMod?.cloudFetchUserSessionHistory(userId, limit, offset)) ?? [];
+  }
+
+  static async cloudFetchSessionDetail(sessionId: string): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudFetchSessionDetail(sessionId)) ?? {};
+  }
+
+  static async cloudFetchReportPresign(sessionId: string): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudFetchReportPresign(sessionId)) ?? {};
+  }
+
+  static async cloudPollReportPresign(sessionId: string): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudPollReportPresign(sessionId)) ?? {};
   }
 
   static async cloudListPending(): Promise<Array<Record<string, any>>> {
-    return nativeMod?.cloudListPending() ?? [];
+    return (await nativeMod?.cloudListPending()) ?? [];
   }
 
   static async cloudSyncAllPending(): Promise<number> {
-    return nativeMod?.cloudSyncAllPending() ?? 0;
+    return (await nativeMod?.cloudSyncAllPending()) ?? 0;
+  }
+
+  static async cloudRetryPending(sessionId: string): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudRetryPending(sessionId)) ?? {};
+  }
+
+  static async cloudDeletePending(sessionId: string): Promise<void> {
+    await nativeMod?.cloudDeletePending(sessionId);
+  }
+
+  static async cloudListPendingBaselines(): Promise<Array<Record<string, any>>> {
+    return (await nativeMod?.cloudListPendingBaselines()) ?? [];
+  }
+
+  static async cloudSyncAllPendingBaselines(): Promise<number> {
+    return (await nativeMod?.cloudSyncAllPendingBaselines()) ?? 0;
+  }
+
+  static async cloudRegisterDevice(
+    sn: string,
+    name?: string,
+    userId = '',
+  ): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudRegisterDevice(sn, name ?? null, userId)) ?? {};
+  }
+
+  static async cloudFetchDeviceBySn(sn: string): Promise<Record<string, any>> {
+    return (await nativeMod?.cloudFetchDeviceBySn(sn)) ?? {};
   }
 
   static onState(cb: (ev: Record<string, any>) => void): EmitterSubscription | undefined {

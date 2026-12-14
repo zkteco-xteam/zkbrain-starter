@@ -142,6 +142,21 @@ namespace ZKBrain.Windows.Record
     }
 
     /// <summary>
+    /// 云端待上传离线会话元数据
+    /// </summary>
+    public class PendingCloudSession
+    {
+        public string SessionId { get; set; } = "";
+        public string UserId { get; set; } = "";
+        public string Sn { get; set; } = "";
+        public string FileName { get; set; } = "";
+        public string PayloadPath { get; set; } = "";
+        public int DurationSeconds { get; set; }
+        public long FileSizeBytes { get; set; }
+        public string CreatedAt { get; set; } = "";
+    }
+
+    /// <summary>
     /// Brainscape REST API v1 官方客户端 (Windows C# 端)
     /// </summary>
     public class BrainscapeApiClient
@@ -154,6 +169,7 @@ namespace ZKBrain.Windows.Record
         private string? _currentToken;
         private string? _signatureSecret;
         private long _tokenExpiresAtMs;
+        private bool _externalTokenMode;
 
         public BrainscapeApiClient(string baseUrl = "https://brainscape.zktecoiot.com", string clientKey = "", string clientSecret = "", int timeoutSeconds = 15)
         {
@@ -163,8 +179,19 @@ namespace ZKBrain.Windows.Record
             _httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(timeoutSeconds) };
         }
 
+        public void SetExternalToken(string token, string signatureSecret, int expiresInSeconds = 7200)
+        {
+            _currentToken = token?.Trim();
+            _signatureSecret = signatureSecret?.Trim();
+            _tokenExpiresAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + Math.Max(60, expiresInSeconds - 60) * 1000L;
+            _externalTokenMode = true;
+        }
+
         public async Task<string> LoginAsync()
         {
+            if (string.IsNullOrEmpty(_clientKey) || string.IsNullOrEmpty(_clientSecret))
+                throw new InvalidOperationException("缺少开发者凭据 clientKey 或 clientSecret");
+
             var url = $"{_baseUrl}/api/v1/auth/token";
             using var request = new HttpRequestMessage(HttpMethod.Post, url);
             request.Headers.Add("x-client-id", _clientKey);
@@ -183,6 +210,7 @@ namespace ZKBrain.Windows.Record
             _signatureSecret = data.GetProperty("signatureSecret").GetString();
             var ttl = data.TryGetProperty("expiresIn", out var exp) ? exp.GetInt32() : 7200;
             _tokenExpiresAtMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + Math.Max(60, ttl - 60) * 1000L;
+            _externalTokenMode = false;
 
             return _currentToken!;
         }
@@ -191,88 +219,153 @@ namespace ZKBrain.Windows.Record
         {
             if (string.IsNullOrEmpty(_currentToken) || string.IsNullOrEmpty(_signatureSecret) || DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() >= _tokenExpiresAtMs)
             {
-                await LoginAsync();
+                if (_externalTokenMode && (string.IsNullOrEmpty(_clientKey) || string.IsNullOrEmpty(_clientSecret)))
+                {
+                    if (string.IsNullOrEmpty(_currentToken) || string.IsNullOrEmpty(_signatureSecret))
+                        throw new InvalidOperationException("外部代理 Token 未设置或已过期，请重新调用 SetExternalToken");
+                }
+                else
+                {
+                    await LoginAsync();
+                }
             }
             return (_currentToken!, _signatureSecret!);
         }
 
-        public async Task<JsonElement> InitSessionAsync(string userId, string filename, string sn)
+        private async Task<JsonElement?> AuthedRequestAsync(
+            HttpMethod method,
+            string path,
+            object? payload = null,
+            Dictionary<string, string>? extraHeaders = null,
+            bool allowNotFoundNull = false)
         {
             var (token, secret) = await EnsureTokenAsync();
             var nonce = Guid.NewGuid().ToString("N")[..12];
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             var baseString = $"nonce={nonce}&timestamp={timestamp}";
-
             var sig = NativeCloudBlackbox.HmacSign(secret, baseString);
 
-            var url = $"{_baseUrl}/api/v1/session/init";
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
+            var url = $"{_baseUrl}/{path.TrimStart('/')}";
+            using var request = new HttpRequestMessage(method, url);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             request.Headers.Add("x-nonce", nonce);
             request.Headers.Add("x-timestamp", timestamp);
             request.Headers.Add("x-signature", sig);
-
-            var payload = new { userId, fileName = filename, filename, sn };
-            request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-            var response = await _httpClient.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.GetProperty("data").Clone();
-        }
-
-        public async Task<JsonElement> StartSessionAsync(string sessionId)
-        {
-            var (token, secret) = await EnsureTokenAsync();
-            var nonce = Guid.NewGuid().ToString("N")[..12];
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-            var baseString = $"nonce={nonce}&timestamp={timestamp}";
-
-            var sig = NativeCloudBlackbox.HmacSign(secret, baseString);
-
-            // 对齐个人版/商业版会话启动路由: POST /api/v1/session/{id}，回退 /api/v1/session/start
-            var url = $"{_baseUrl}/api/v1/session/{sessionId}";
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            request.Headers.Add("x-nonce", nonce);
-            request.Headers.Add("x-timestamp", timestamp);
-            request.Headers.Add("x-signature", sig);
-
-            var payload = new { sessionId };
-            request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-
-            var response = await _httpClient.SendAsync(request);
-            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            if (extraHeaders != null)
             {
-                var fallbackUrl = $"{_baseUrl}/api/v1/session/start";
-                using var fallbackReq = new HttpRequestMessage(HttpMethod.Post, fallbackUrl);
-                fallbackReq.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                fallbackReq.Headers.Add("x-nonce", nonce);
-                fallbackReq.Headers.Add("x-timestamp", timestamp);
-                fallbackReq.Headers.Add("x-signature", sig);
-                fallbackReq.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
-                response = await _httpClient.SendAsync(fallbackReq);
+                foreach (var kv in extraHeaders) request.Headers.TryAddWithoutValidation(kv.Key, kv.Value);
+            }
+            if (payload != null)
+            {
+                request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            }
+
+            var response = await _httpClient.SendAsync(request);
+            if (allowNotFoundNull && response.StatusCode == System.Net.HttpStatusCode.NotFound)
+            {
+                return null;
             }
             response.EnsureSuccessStatusCode();
             var json = await response.Content.ReadAsStringAsync();
             using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.GetProperty("data").Clone();
+            var root = doc.RootElement;
+            if (root.TryGetProperty("code", out var codeEl))
+            {
+                var code = codeEl.GetString() ?? "";
+                if (allowNotFoundNull && code == "BASELINE_NOT_FOUND") return null;
+                if (!string.IsNullOrEmpty(code) && code != "BRSI0000")
+                {
+                    var msg = root.TryGetProperty("message", out var m) ? m.GetString() : code;
+                    throw new InvalidOperationException($"API 业务调用失败 [{code}]: {msg}");
+                }
+            }
+            return root.TryGetProperty("data", out var dataEl) ? dataEl.Clone() : root.Clone();
         }
+
+        public async Task<JsonElement> InitSessionAsync(string userId, string filename, string sn, string? fileSignature = null)
+        {
+            var payload = string.IsNullOrWhiteSpace(fileSignature)
+                ? (object)new { userId, fileName = filename, filename, sn }
+                : new { userId, fileName = filename, filename, sn, fileSignature };
+            return (await AuthedRequestAsync(HttpMethod.Post, "/api/v1/session/init", payload))!.Value;
+        }
+
+        public async Task<JsonElement> StartSessionAsync(string sessionId, string language = "cn")
+        {
+            var headers = new Dictionary<string, string> { ["Accept-Language"] = language };
+            try
+            {
+                return (await AuthedRequestAsync(HttpMethod.Post, $"/api/v1/session/{Uri.EscapeDataString(sessionId.Trim())}", new { sessionId }, headers))!.Value;
+            }
+            catch (HttpRequestException)
+            {
+                return (await AuthedRequestAsync(HttpMethod.Post, "/api/v1/session/start", new { sessionId }, headers))!.Value;
+            }
+        }
+
+        public async Task<JsonElement> GetSessionAsync(string sessionId)
+            => (await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/session/{Uri.EscapeDataString(sessionId.Trim())}"))!.Value;
 
         public async Task<JsonElement> GetSessionStatusAsync(string sessionId)
-        {
-            var (token, _) = await EnsureTokenAsync();
-            var url = $"{_baseUrl}/api/v1/session/{sessionId}/status";
-            using var request = new HttpRequestMessage(HttpMethod.Get, url);
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            => (await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/session/{Uri.EscapeDataString(sessionId.Trim())}/status"))!.Value;
 
-            var response = await _httpClient.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync();
-            using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.GetProperty("data").Clone();
+        public async Task<JsonElement> GetUserSessionsAsync(string userId, int limit = 100, int offset = 0)
+            => (await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/session/user/{Uri.EscapeDataString(userId.Trim())}?limit={limit}&offset={offset}"))!.Value;
+
+        public async Task<JsonElement> ListSessionsAsync(int page = 1, int pageSize = 20, int? status = null, string? keyword = null, string? startTime = null, string? endTime = null)
+        {
+            var qp = new List<string> { $"page={page}", $"pageSize={pageSize}" };
+            if (status.HasValue) qp.Add($"status={status.Value}");
+            if (!string.IsNullOrWhiteSpace(startTime)) qp.Add($"startTime={Uri.EscapeDataString(startTime.Trim())}");
+            if (!string.IsNullOrWhiteSpace(endTime)) qp.Add($"endTime={Uri.EscapeDataString(endTime.Trim())}");
+            if (!string.IsNullOrWhiteSpace(keyword)) qp.Add($"keyword={Uri.EscapeDataString(keyword.Trim())}");
+            return (await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/session/list?{string.Join("&", qp)}"))!.Value;
         }
+
+        public async Task<JsonElement> GetReportPresignAsync(string sessionId)
+            => (await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/session/{Uri.EscapeDataString(sessionId.Trim())}/report-presign"))!.Value;
+
+        public async Task<JsonElement> PollReportPresignUntilCompleteAsync(string sessionId, int intervalMs = 3000, int maxWaitMs = 120000)
+        {
+            var deadline = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + maxWaitMs;
+            while (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < deadline)
+            {
+                var data = await GetReportPresignAsync(sessionId);
+                var status = data.TryGetProperty("status", out var s) && s.ValueKind == JsonValueKind.Number ? s.GetInt32() : 0;
+                if (status == 2 || (data.TryGetProperty("reportUrl", out var ru) && !string.IsNullOrEmpty(ru.GetString())))
+                    return data;
+                if (status == 3)
+                    throw new InvalidOperationException($"云端报告生成失败 (sessionId={sessionId})");
+                await Task.Delay(intervalMs);
+            }
+            throw new TimeoutException($"报告预签名轮询超时 ({maxWaitMs}ms)");
+        }
+
+        public async Task<JsonElement> InitBaselineAsync(string userId, string deviceModel = "Windows-PC", string sdkVersion = "1.0.1", string fileName = "baseline_raw.zip")
+            => (await AuthedRequestAsync(HttpMethod.Post, "/api/v1/baseline/init", new { userId, deviceModel, sdkVersion, fileName }))!.Value;
+
+        public async Task<JsonElement> SubmitBaselineAsync(string userId, string? fileKey = null, string deviceModel = "Windows-PC", string sdkVersion = "1.0.1")
+            => (await AuthedRequestAsync(HttpMethod.Post, "/api/v1/baseline", new { userId, fileKey, deviceModel, sdkVersion }))!.Value;
+
+        public async Task<JsonElement?> GetUserBaselineAsync(string userId, string deviceModel = "Windows-PC", string sdkVersion = "1.0.1")
+            => await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/baseline/{Uri.EscapeDataString(userId.Trim())}/{Uri.EscapeDataString(deviceModel.Trim())}/{Uri.EscapeDataString(sdkVersion.Trim())}", allowNotFoundNull: true);
+
+        public async Task<JsonElement> GetUserBaselinesAsync(string userId, int limit = 100, int offset = 0)
+        {
+            var res = await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/baseline/user/{Uri.EscapeDataString(userId.Trim())}?limit={limit}&offset={offset}", allowNotFoundNull: true);
+            if (res == null)
+            {
+                using var emptyDoc = JsonDocument.Parse("[]");
+                return emptyDoc.RootElement.Clone();
+            }
+            return res.Value;
+        }
+
+        public async Task<JsonElement> AddDeviceAsync(object device)
+            => (await AuthedRequestAsync(HttpMethod.Post, "/api/v1/device", device))!.Value;
+
+        public async Task<JsonElement> GetDeviceBySnAsync(string sn)
+            => (await AuthedRequestAsync(HttpMethod.Get, $"/api/v1/device/sn/{Uri.EscapeDataString(sn.Trim())}"))!.Value;
 
         public async Task UploadToPresignedUrlAsync(string url, Dictionary<string, string>? fields, byte[] fileBytes, string filename = "training.zip")
         {
@@ -357,15 +450,44 @@ namespace ZKBrain.Windows.Record
         private readonly List<string> _rawLines = new();
         private readonly List<string> _bandsLines = new();
         private readonly List<(long timestampMs, string type, string name, int code, string extra)> _events = new();
+        private readonly List<string> _selfReports = new();
         private int _sampleIndex;
+        private string _baselineDeviceModel = "Windows-PC";
+        private string _baselineSdkVersion = "1.0.1";
+        private string _pendingDir = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "ZKBrain", "pending_sessions");
 
         // 挂载的外部基线数据包
         private BaselineBundle? _attachedBaseline;
 
-        public void InitApiClient(string baseUrl, string clientKey, string clientSecret)
+        public void SetPendingDirectory(string dir)
+        {
+            if (!string.IsNullOrWhiteSpace(dir)) _pendingDir = dir;
+        }
+
+        public void ConfigClient(string baseUrl = "https://brainscape.zktecoiot.com", string clientKey = "", string clientSecret = "")
         {
             _apiClient = new BrainscapeApiClient(baseUrl, clientKey, clientSecret);
         }
+
+        public void ConfigClientWithToken(string baseUrl = "https://brainscape.zktecoiot.com", string token = "", string signatureSecret = "", int expiresInSeconds = 7200)
+        {
+            _apiClient = new BrainscapeApiClient(baseUrl);
+            _apiClient.SetExternalToken(token, signatureSecret, expiresInSeconds);
+        }
+
+        public void SetExternalToken(string token, string signatureSecret, int expiresInSeconds = 7200, string baseUrl = "https://brainscape.zktecoiot.com")
+        {
+            _apiClient ??= new BrainscapeApiClient(baseUrl);
+            _apiClient.SetExternalToken(token, signatureSecret, expiresInSeconds);
+        }
+
+        public void InitApiClient(string baseUrl, string clientKey, string clientSecret)
+            => ConfigClient(baseUrl, clientKey, clientSecret);
+
+        private BrainscapeApiClient RequireApiClient()
+            => _apiClient ?? throw new InvalidOperationException("请先调用 ConfigClient / ConfigClientWithToken / InitApiClient 配置 API 客户端");
 
         /// <summary>
         /// 挂载外部预先标定的基线数据包，在录制结束时执行三表时间轴智能缝合
@@ -389,6 +511,7 @@ namespace ZKBrain.Windows.Record
             _rawLines.Clear();
             _bandsLines.Clear();
             _events.Clear();
+            _selfReports.Clear();
             _sampleIndex = 0;
 
             // KMP SSOT 标准三表表头
@@ -439,6 +562,236 @@ namespace ZKBrain.Windows.Record
         {
             var elapsed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - _startTimestampMs;
             _events.Add((elapsed, "task", $"{taskName}_end", 299, ""));
+        }
+
+        public void MarkEvent(string eventName, int eventCode, string extra = "", string eventType = "marker")
+        {
+            if (!IsRecording) return;
+            var elapsed = Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - _startTimestampMs);
+            _events.Add((elapsed, eventType, eventName, eventCode, extra));
+        }
+
+        public void AddSelfReport(string scaleName, string itemName, double score, double scoreMin = 0, double scoreMax = 100)
+        {
+            if (!IsRecording) return;
+            var elapsed = Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - _startTimestampMs);
+            _selfReports.Add($"{elapsed},{scaleName},{itemName},{score},{scoreMin},{scoreMax}");
+        }
+
+        public int GetEventsCount() => _events.Count;
+
+        public IReadOnlyList<(long timestampMs, string type, string name, int code, string extra)> GetEventsSnapshot()
+            => _events.ToList();
+
+        public void CancelRecording()
+        {
+            IsRecording = false;
+            _rawLines.Clear();
+            _bandsLines.Clear();
+            _events.Clear();
+            _selfReports.Clear();
+            _sampleIndex = 0;
+        }
+
+        public async Task<bool> HasCloudBaselineAsync(string userId, string? deviceModel = null, string? sdkVersion = null)
+        {
+            var client = RequireApiClient();
+            var uid = userId.Trim();
+            if (string.IsNullOrEmpty(uid)) return false;
+            var model = string.IsNullOrWhiteSpace(deviceModel) ? "Windows-PC" : deviceModel.Trim();
+            var sdk = string.IsNullOrWhiteSpace(sdkVersion) ? "1.0.1" : sdkVersion.Trim();
+            try
+            {
+                var direct = await client.GetUserBaselineAsync(uid, model, sdk);
+                if (direct.HasValue && direct.Value.TryGetProperty("status", out var st) && st.GetInt32() == 2)
+                    return true;
+            }
+            catch { }
+
+            var list = await client.GetUserBaselinesAsync(uid, 50, 0);
+            if (list.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var item in list.EnumerateArray())
+                {
+                    var st = item.TryGetProperty("status", out var s) && s.ValueKind == JsonValueKind.Number ? s.GetInt32() : 0;
+                    if (st != 2) continue;
+                    var mOk = string.IsNullOrWhiteSpace(deviceModel) || (item.TryGetProperty("deviceModel", out var dm) && string.Equals(dm.GetString(), deviceModel.Trim(), StringComparison.OrdinalIgnoreCase));
+                    var sOk = string.IsNullOrWhiteSpace(sdkVersion) || (item.TryGetProperty("sdkVersion", out var sv) && string.Equals(sv.GetString(), sdkVersion.Trim(), StringComparison.OrdinalIgnoreCase));
+                    if (mOk && sOk) return true;
+                }
+            }
+            return false;
+        }
+
+        public void StartBaselineRecording(string userId, string sn = "", string deviceModel = "Windows-PC", string sdkVersion = "1.0.1", int sampleRate = 256)
+        {
+            _baselineDeviceModel = string.IsNullOrWhiteSpace(deviceModel) ? "Windows-PC" : deviceModel.Trim();
+            _baselineSdkVersion = string.IsNullOrWhiteSpace(sdkVersion) ? "1.0.1" : sdkVersion.Trim();
+            StartRecord(userId, sn, scene: "baseline", taskType: "resting", sampleRate: sampleRate, baseline: null);
+            _events.Add((0, "resting_start", "resting_baseline", 51, "condition=eyes_closed"));
+        }
+
+        public async Task<JsonElement> FinishBaselineRecordingAndUploadAsync(
+            bool pollUntilEnabled = false,
+            int pollIntervalMs = 2000,
+            int pollMaxWaitMs = 60000,
+            string? saveFilePath = null,
+            string? sdkSecret = null)
+        {
+            var client = RequireApiClient();
+            var payloadBytes = await FinishRecordAsync(saveFilePath, sdkSecret);
+            var initRes = await client.InitBaselineAsync(_userId, _baselineDeviceModel, _baselineSdkVersion, $"baseline_{_userId}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.zip");
+            var fileKey = initRes.TryGetProperty("fileKey", out var fk) ? fk.GetString() : null;
+            if (initRes.TryGetProperty("presignedInfo", out var presigned) && presigned.ValueKind == JsonValueKind.Object)
+            {
+                var uploadUrl = presigned.TryGetProperty("url", out var u) ? u.GetString() ?? "" : "";
+                Dictionary<string, string>? fields = null;
+                if (presigned.TryGetProperty("fields", out var f) && f.ValueKind == JsonValueKind.Object)
+                {
+                    fields = new Dictionary<string, string>();
+                    foreach (var prop in f.EnumerateObject()) fields[prop.Name] = prop.Value.GetString() ?? "";
+                }
+                if (!string.IsNullOrEmpty(uploadUrl))
+                    await client.UploadToPresignedUrlAsync(uploadUrl, fields, payloadBytes, "baseline_raw.zip");
+            }
+            var submitRes = await client.SubmitBaselineAsync(_userId, fileKey, _baselineDeviceModel, _baselineSdkVersion);
+            if (!pollUntilEnabled) return submitRes;
+
+            var deadline = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + pollMaxWaitMs;
+            while (DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() < deadline)
+            {
+                var detail = await client.GetUserBaselineAsync(_userId, _baselineDeviceModel, _baselineSdkVersion);
+                if (detail.HasValue)
+                {
+                    var st = detail.Value.TryGetProperty("status", out var s) && s.ValueKind == JsonValueKind.Number ? s.GetInt32() : 0;
+                    if (st == 2) return detail.Value;
+                    if (st == 3) throw new InvalidOperationException("云端基线处理失败");
+                }
+                await Task.Delay(pollIntervalMs);
+            }
+            return submitRes;
+        }
+
+        public Task<JsonElement> FetchUserBaselinesAsync(string userId, int limit = 100, int offset = 0)
+            => RequireApiClient().GetUserBaselinesAsync(userId, limit, offset);
+
+        public Task<JsonElement?> FetchBaselineDetailAsync(string userId, string deviceModel = "Windows-PC", string sdkVersion = "1.0.1")
+            => RequireApiClient().GetUserBaselineAsync(userId, deviceModel, sdkVersion);
+
+        public Task<JsonElement> StartCloudSessionAnalysisAsync(string sessionId, string language = "cn")
+            => RequireApiClient().StartSessionAsync(sessionId, language);
+
+        public Task<JsonElement> FetchUserSessionHistoryAsync(string userId, int limit = 100, int offset = 0)
+            => RequireApiClient().GetUserSessionsAsync(userId, limit, offset);
+
+        public Task<JsonElement> FetchSessionHistoryAsync(int page = 1, int pageSize = 20, string? snFilter = null, int? status = null, string? startTime = null, string? endTime = null, string? keyword = null)
+            => RequireApiClient().ListSessionsAsync(page, pageSize, status, keyword ?? snFilter, startTime, endTime);
+
+        public Task<JsonElement> FetchSessionDetailAsync(string sessionId)
+            => RequireApiClient().GetSessionAsync(sessionId);
+
+        public Task<JsonElement> FetchReportPresignAsync(string sessionId)
+            => RequireApiClient().GetReportPresignAsync(sessionId);
+
+        public Task<JsonElement> PollReportPresignUntilCompleteAsync(string sessionId, int intervalMs = 3000, int maxWaitMs = 120000)
+            => RequireApiClient().PollReportPresignUntilCompleteAsync(sessionId, intervalMs, maxWaitMs);
+
+        public Task<JsonElement> RegisterDeviceAsync(object device)
+            => RequireApiClient().AddDeviceAsync(device);
+
+        public Task<JsonElement> FetchDeviceBySnAsync(string sn)
+            => RequireApiClient().GetDeviceBySnAsync(sn);
+
+        public void SavePendingSession(string sessionId, byte[] payloadBytes, int durationSeconds = 0, string? fileName = null)
+        {
+            Directory.CreateDirectory(_pendingDir);
+            var safeId = string.Concat(sessionId.Select(c => char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_'));
+            var binPath = Path.Combine(_pendingDir, $"{safeId}.bin");
+            var metaPath = Path.Combine(_pendingDir, $"{safeId}.json");
+            File.WriteAllBytes(binPath, payloadBytes);
+            var item = new PendingCloudSession
+            {
+                SessionId = sessionId,
+                UserId = _userId,
+                Sn = _sn,
+                FileName = fileName ?? $"{safeId}.zip",
+                PayloadPath = binPath,
+                DurationSeconds = durationSeconds,
+                FileSizeBytes = payloadBytes.Length,
+                CreatedAt = DateTime.UtcNow.ToString("o")
+            };
+            File.WriteAllText(metaPath, JsonSerializer.Serialize(item, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        public List<PendingCloudSession> ListPendingSessions()
+        {
+            var result = new List<PendingCloudSession>();
+            if (!Directory.Exists(_pendingDir)) return result;
+            foreach (var file in Directory.GetFiles(_pendingDir, "*.json"))
+            {
+                try
+                {
+                    var item = JsonSerializer.Deserialize<PendingCloudSession>(File.ReadAllText(file));
+                    if (item != null && !string.IsNullOrEmpty(item.SessionId)) result.Add(item);
+                }
+                catch { }
+            }
+            return result;
+        }
+
+        public void DeletePendingSession(string sessionId, bool deleteLocalFile = true)
+        {
+            var safeId = string.Concat(sessionId.Select(c => char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_'));
+            var metaPath = Path.Combine(_pendingDir, $"{safeId}.json");
+            var binPath = Path.Combine(_pendingDir, $"{safeId}.bin");
+            if (File.Exists(metaPath)) File.Delete(metaPath);
+            if (deleteLocalFile && File.Exists(binPath)) File.Delete(binPath);
+        }
+
+        public async Task<JsonElement> RetryUploadPendingSessionAsync(string sessionId, string language = "cn")
+        {
+            var client = RequireApiClient();
+            var pending = ListPendingSessions().FirstOrDefault(p => p.SessionId == sessionId)
+                ?? throw new FileNotFoundException($"未找到离线待传会话: {sessionId}");
+            if (!File.Exists(pending.PayloadPath))
+                throw new FileNotFoundException($"离线数据包不存在: {pending.PayloadPath}");
+
+            var bytes = await File.ReadAllBytesAsync(pending.PayloadPath);
+            var initRes = await client.InitSessionAsync(pending.UserId, pending.FileName, pending.Sn);
+            var cloudSessionId = initRes.TryGetProperty("sessionId", out var sid) ? sid.GetString() ?? sessionId : sessionId;
+            if (initRes.TryGetProperty("presignedInfo", out var presigned) && presigned.ValueKind == JsonValueKind.Object)
+            {
+                var uploadUrl = presigned.TryGetProperty("url", out var u) ? u.GetString() ?? "" : "";
+                Dictionary<string, string>? fields = null;
+                if (presigned.TryGetProperty("fields", out var f) && f.ValueKind == JsonValueKind.Object)
+                {
+                    fields = new Dictionary<string, string>();
+                    foreach (var prop in f.EnumerateObject()) fields[prop.Name] = prop.Value.GetString() ?? "";
+                }
+                if (!string.IsNullOrEmpty(uploadUrl))
+                    await client.UploadToPresignedUrlAsync(uploadUrl, fields, bytes, pending.FileName);
+            }
+            var startRes = await client.StartSessionAsync(cloudSessionId, language);
+            DeletePendingSession(sessionId, deleteLocalFile: true);
+            return startRes;
+        }
+
+        public async Task<List<(string SessionId, bool Success, string? Error)>> SyncAllPendingSessionsAsync(string language = "cn")
+        {
+            var results = new List<(string, bool, string?)>();
+            foreach (var item in ListPendingSessions())
+            {
+                try
+                {
+                    await RetryUploadPendingSessionAsync(item.SessionId, language);
+                    results.Add((item.SessionId, true, null));
+                }
+                catch (Exception ex)
+                {
+                    results.Add((item.SessionId, false, ex.Message));
+                }
+            }
+            return results;
         }
 
         /// <summary>
@@ -695,10 +1048,12 @@ namespace ZKBrain.Windows.Record
             };
             var sigJson = JsonSerializer.Serialize(sig, new JsonSerializerOptions { WriteIndented = true });
 
+            var selfReportCsv = "timestamp_ms,scale_name,item_name,score,score_min,score_max\n" +
+                (_selfReports.Count > 0 ? string.Join("\n", _selfReports) + "\n" : "");
             // 通过 zkbrain_sec.dll 原生黑盒引擎一步完成三表归档与端侧安全加密封包
             byte[] outputBytes = NativeCloudBlackbox.SealZip(
                 metaJson, eegRawCsv, eegBandsCsv, eventsCsv,
-                "timestamp_ms,scale_name,item_name,score,score_min,score_max\n",
+                selfReportCsv,
                 sigJson,
                 string.IsNullOrEmpty(sdkSecret) ? null : sdkSecret);
 

@@ -90,11 +90,152 @@ class ZKBrainFlutterSdk {
       await _methods.invokeMapMethod<String, dynamic>('recordFinish') ?? {};
 
   // 体系 B: S3 存储桶直传与离线自愈队列
-  Future<String> cloudStart({required String userId, String scene = 'focus', String taskType = 'freestyle'}) async =>
-      await _methods.invokeMethod<String>('cloudStart', {'userId': userId, 'scene': scene, 'taskType': taskType}) ?? '';
+  Future<void> cloudConfigClient({
+    String baseUrl = 'https://brainscape.zktecoiot.com',
+    required String clientKey,
+    required String clientSecret,
+  }) =>
+      _methods.invokeMethod('cloudConfigClient', {
+        'baseUrl': baseUrl,
+        'clientKey': clientKey,
+        'clientSecret': clientSecret,
+      });
 
-  Future<Map<String, dynamic>> cloudFinishAndUpload() async =>
-      await _methods.invokeMapMethod<String, dynamic>('cloudFinishAndUpload') ?? {};
+  Future<void> cloudConfigClientWithToken({
+    String baseUrl = 'https://brainscape.zktecoiot.com',
+    required String token,
+    required String signatureSecret,
+    int expiresInSeconds = 7200,
+  }) =>
+      _methods.invokeMethod('cloudConfigClientWithToken', {
+        'baseUrl': baseUrl,
+        'token': token,
+        'signatureSecret': signatureSecret,
+        'expiresInSeconds': expiresInSeconds,
+      });
+
+  Future<void> cloudSetExternalToken({
+    required String token,
+    required String signatureSecret,
+    int expiresInSeconds = 7200,
+    String baseUrl = 'https://brainscape.zktecoiot.com',
+  }) =>
+      _methods.invokeMethod('cloudSetExternalToken', {
+        'token': token,
+        'signatureSecret': signatureSecret,
+        'expiresInSeconds': expiresInSeconds,
+        'baseUrl': baseUrl,
+      });
+
+  Future<bool> cloudHasBaseline({required String userId}) async =>
+      await _methods.invokeMethod<bool>('cloudHasBaseline', {'userId': userId}) ?? false;
+
+  Future<String> cloudStartBaseline({required String userId, String? sn}) async =>
+      await _methods.invokeMethod<String>('cloudStartBaseline', {'userId': userId, 'sn': sn}) ?? '';
+
+  Future<Map<String, dynamic>> cloudFinishBaselineAndUpload({bool pollUntilEnabled = false}) async =>
+      await _methods.invokeMapMethod<String, dynamic>(
+        'cloudFinishBaselineAndUpload',
+        {'pollUntilEnabled': pollUntilEnabled},
+      ) ??
+      {};
+
+  Future<List<Map<String, dynamic>>> cloudFetchUserBaselines({
+    required String userId,
+    int limit = 100,
+    int offset = 0,
+  }) async {
+    final raw = await _methods.invokeListMethod<dynamic>('cloudFetchUserBaselines', {
+          'userId': userId,
+          'limit': limit,
+          'offset': offset,
+        }) ??
+        [];
+    return raw.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<String> cloudStart({
+    required String userId,
+    String scene = 'focus',
+    String taskType = 'freestyle',
+    String? sn,
+    int sampleRate = 256,
+  }) async =>
+      await _methods.invokeMethod<String>('cloudStart', {
+        'userId': userId,
+        'scene': scene,
+        'taskType': taskType,
+        'sn': sn,
+        'sampleRate': sampleRate,
+      }) ??
+      '';
+
+  Future<Map<String, dynamic>> cloudFinishAndUpload({
+    String language = 'cn',
+    bool pollResult = false,
+  }) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudFinishAndUpload', {
+        'language': language,
+        'pollResult': pollResult,
+      }) ??
+      {};
+
+  Future<void> cloudCancel() => _methods.invokeMethod('cloudCancel');
+
+  Future<void> cloudMarkEvent({required String eventName, required int eventCode}) =>
+      _methods.invokeMethod('cloudMarkEvent', {'eventName': eventName, 'eventCode': eventCode});
+
+  Future<Map<String, dynamic>> cloudStartAnalysis({
+    required String sessionId,
+    String language = 'cn',
+  }) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudStartAnalysis', {
+        'sessionId': sessionId,
+        'language': language,
+      }) ??
+      {};
+
+  Future<Map<String, dynamic>> cloudFetchSessionHistory({
+    int page = 1,
+    int pageSize = 20,
+  }) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudFetchSessionHistory', {
+        'page': page,
+        'pageSize': pageSize,
+      }) ??
+      {};
+
+  Future<List<Map<String, dynamic>>> cloudFetchUserSessionHistory({
+    required String userId,
+    int limit = 100,
+    int offset = 0,
+  }) async {
+    final raw = await _methods.invokeListMethod<dynamic>('cloudFetchUserSessionHistory', {
+          'userId': userId,
+          'limit': limit,
+          'offset': offset,
+        }) ??
+        [];
+    return raw.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<Map<String, dynamic>> cloudFetchSessionDetail({required String sessionId}) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudFetchSessionDetail', {
+        'sessionId': sessionId,
+      }) ??
+      {};
+
+  Future<Map<String, dynamic>> cloudFetchReportPresign({required String sessionId}) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudFetchReportPresign', {
+        'sessionId': sessionId,
+      }) ??
+      {};
+
+  Future<Map<String, dynamic>> cloudPollReportPresign({required String sessionId}) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudPollReportPresign', {
+        'sessionId': sessionId,
+      }) ??
+      {};
 
   Future<List<Map<String, dynamic>>> cloudListPending() async {
     final raw = await _methods.invokeListMethod<dynamic>('cloudListPending') ?? [];
@@ -103,4 +244,36 @@ class ZKBrainFlutterSdk {
 
   Future<int> cloudSyncAllPending() async =>
       await _methods.invokeMethod<int>('cloudSyncAllPending') ?? 0;
+
+  Future<Map<String, dynamic>> cloudRetryPending({required String sessionId}) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudRetryPending', {
+        'sessionId': sessionId,
+      }) ??
+      {};
+
+  Future<void> cloudDeletePending({required String sessionId}) =>
+      _methods.invokeMethod('cloudDeletePending', {'sessionId': sessionId});
+
+  Future<List<Map<String, dynamic>>> cloudListPendingBaselines() async {
+    final raw = await _methods.invokeListMethod<dynamic>('cloudListPendingBaselines') ?? [];
+    return raw.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  Future<int> cloudSyncAllPendingBaselines() async =>
+      await _methods.invokeMethod<int>('cloudSyncAllPendingBaselines') ?? 0;
+
+  Future<Map<String, dynamic>> cloudRegisterDevice({
+    required String sn,
+    String? name,
+    String userId = '',
+  }) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudRegisterDevice', {
+        'sn': sn,
+        'name': name,
+        'userId': userId,
+      }) ??
+      {};
+
+  Future<Map<String, dynamic>> cloudFetchDeviceBySn({required String sn}) async =>
+      await _methods.invokeMapMethod<String, dynamic>('cloudFetchDeviceBySn', {'sn': sn}) ?? {};
 }

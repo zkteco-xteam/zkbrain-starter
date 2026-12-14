@@ -23,6 +23,7 @@ import json
 import ctypes
 import hashlib
 import base64
+from urllib.parse import quote, urlencode
 from datetime import datetime, timezone
 
 # 依赖库动态检测 (标准库优先，优雅降级)
@@ -215,6 +216,13 @@ class BrainscapeApiClient:
         self.current_token = None
         self.signature_secret = None
         self.token_expires_at = 0
+        self._external_token_mode = False
+
+    def set_external_token(self, token, signature_secret, expires_in_seconds=7200):
+        self.current_token = (token or "").strip()
+        self.signature_secret = (signature_secret or "").strip()
+        self.token_expires_at = time.time() + max(60, int(expires_in_seconds) - 60)
+        self._external_token_mode = True
 
     def login(self):
         if not self.client_key or not self.client_secret:
@@ -234,14 +242,19 @@ class BrainscapeApiClient:
         self.signature_secret = token_data.get("signatureSecret")
         ttl = token_data.get("expiresIn", 7200)
         self.token_expires_at = time.time() + max(60, ttl - 60)
+        self._external_token_mode = False
         return token_data
 
     def ensure_token(self):
         if not self.current_token or not self.signature_secret or time.time() >= self.token_expires_at:
-            self.login()
+            if self._external_token_mode and (not self.client_key or not self.client_secret):
+                if not self.current_token or not self.signature_secret:
+                    raise RuntimeError("外部代理 Token 未设置或已过期，请重新调用 set_external_token")
+            else:
+                self.login()
         return self.current_token, self.signature_secret
 
-    def _authed_request(self, path, method="GET", json_body=None, extra_headers=None):
+    def _authed_request(self, path, method="GET", json_body=None, extra_headers=None, allow_not_found_null=False):
         token, sig_secret = self.ensure_token()
         nonce = os.urandom(8).hex()
         timestamp = str(int(time.time()))
@@ -261,9 +274,14 @@ class BrainscapeApiClient:
 
         url = f"{self.base_url}/{path.lstrip('/')}"
         res = requests.request(method, url, headers=headers, json=json_body, timeout=self.timeout)
+        if allow_not_found_null and res.status_code == 404:
+            return None
         data = res.json()
-        if data.get("code") != "BRSI0000":
-            raise RuntimeError(f"API 业务调用失败 [{data.get('code')}]: {data.get('message') or data.get('detail')}")
+        code = data.get("code")
+        if allow_not_found_null and code == "BASELINE_NOT_FOUND":
+            return None
+        if code != "BRSI0000":
+            raise RuntimeError(f"API 业务调用失败 [{code}]: {data.get('message') or data.get('detail')}")
         return data.get("data")
 
     def init_session(self, user_id, filename, sn):
@@ -313,7 +331,75 @@ class BrainscapeApiClient:
             )
 
     def get_session(self, session_id):
-        return self._authed_request(f"/api/v1/session/{session_id}", method="GET")
+        return self._authed_request(f"/api/v1/session/{quote(str(session_id).strip(), safe='')}", method="GET")
+
+    def get_user_sessions(self, user_id, limit=100, offset=0):
+        return self._authed_request(f"/api/v1/session/user/{quote(str(user_id).strip(), safe='')}?limit={limit}&offset={offset}", method="GET")
+
+    def list_sessions(self, page=1, page_size=20, status=None, keyword=None, start_time=None, end_time=None):
+        params = {"page": page, "pageSize": page_size}
+        if status is not None:
+            params["status"] = status
+        if start_time:
+            params["startTime"] = start_time
+        if end_time:
+            params["endTime"] = end_time
+        if keyword:
+            params["keyword"] = keyword
+        return self._authed_request(f"/api/v1/session/list?{urlencode(params)}", method="GET")
+
+    def get_report_presign(self, session_id):
+        return self._authed_request(f"/api/v1/session/{quote(str(session_id).strip(), safe='')}/report-presign", method="GET")
+
+    def poll_report_presign_until_complete(self, session_id, interval=3, max_wait=120, progress_cb=None):
+        deadline = time.time() + max_wait
+        round_count = 1
+        while time.time() < deadline:
+            detail = self.get_report_presign(session_id)
+            status = detail.get("status") if isinstance(detail, dict) else 0
+            if progress_cb:
+                progress_cb(round_count, status)
+            if status == 2 or (isinstance(detail, dict) and detail.get("reportUrl")):
+                return detail
+            if status == 3:
+                raise RuntimeError(f"云端报告生成失败 (sessionId={session_id})")
+            round_count += 1
+            time.sleep(interval)
+        raise TimeoutError(f"报告预签名轮询超时 ({max_wait}秒)")
+
+    def init_baseline(self, user_id, device_model="Windows-PC", sdk_version="1.0.1", file_name="baseline_raw.zip"):
+        return self._authed_request("/api/v1/baseline/init", method="POST", json_body={
+            "userId": user_id,
+            "deviceModel": device_model,
+            "sdkVersion": sdk_version,
+            "fileName": file_name,
+        })
+
+    def submit_baseline(self, user_id, file_key=None, device_model="Windows-PC", sdk_version="1.0.1"):
+        return self._authed_request("/api/v1/baseline", method="POST", json_body={
+            "userId": user_id,
+            "fileKey": file_key,
+            "deviceModel": device_model,
+            "sdkVersion": sdk_version,
+        })
+
+    def get_user_baseline(self, user_id, device_model="Windows-PC", sdk_version="1.0.1"):
+        path = (
+            f"/api/v1/baseline/{quote(str(user_id).strip(), safe='')}/"
+            f"{quote(str(device_model).strip(), safe='')}/{quote(str(sdk_version).strip(), safe='')}"
+        )
+        return self._authed_request(path, method="GET", allow_not_found_null=True)
+
+    def get_user_baselines(self, user_id, limit=100, offset=0):
+        path = f"/api/v1/baseline/user/{quote(str(user_id).strip(), safe='')}?limit={limit}&offset={offset}"
+        res = self._authed_request(path, method="GET", allow_not_found_null=True)
+        return res if res is not None else []
+
+    def add_device(self, device):
+        return self._authed_request("/api/v1/device", method="POST", json_body=device)
+
+    def get_device_by_sn(self, sn):
+        return self._authed_request(f"/api/v1/device/sn/{quote(str(sn).strip(), safe='')}", method="GET")
 
     def poll_session_until_complete(self, session_id, interval=3, max_wait=120, progress_cb=None):
         deadline = time.time() + max_wait
@@ -339,7 +425,7 @@ class ZKBrainCloudRecordManager:
     """
     ZKBrain Windows Desktop 云端一体化录制与分析管理器
     """
-    def __init__(self, api_client=None):
+    def __init__(self, api_client=None, pending_dir=None):
         self.api_client = api_client
         self.is_recording = False
         self.sample_rate = 256
@@ -352,11 +438,34 @@ class ZKBrainCloudRecordManager:
         self.raw_lines = []
         self.bands_lines = []
         self.events = []
+        self.self_reports = []
         self.sample_index = 0
 
         self.active_session_info = None
         self.attached_baseline = None
         self.baseline_id = None
+        self._baseline_device_model = "Windows-PC"
+        self._baseline_sdk_version = "1.0.1"
+        self.pending_dir = pending_dir or os.path.join(os.path.expanduser("~"), ".zkbrain", "pending_sessions")
+
+    def _require_api_client(self):
+        if not self.api_client:
+            raise RuntimeError("请先调用 config_client / config_client_with_token 配置 API 客户端")
+        return self.api_client
+
+    def config_client(self, base_url="https://brainscape.zktecoiot.com", client_key="", client_secret=""):
+        self.api_client = BrainscapeApiClient(base_url=base_url, client_key=client_key, client_secret=client_secret)
+        return self.api_client
+
+    def config_client_with_token(self, base_url="https://brainscape.zktecoiot.com", token="", signature_secret="", expires_in_seconds=7200):
+        self.api_client = BrainscapeApiClient(base_url=base_url)
+        self.api_client.set_external_token(token, signature_secret, expires_in_seconds)
+        return self.api_client
+
+    def set_external_token(self, token, signature_secret, expires_in_seconds=7200, base_url="https://brainscape.zktecoiot.com"):
+        if not self.api_client:
+            self.api_client = BrainscapeApiClient(base_url=base_url)
+        self.api_client.set_external_token(token, signature_secret, expires_in_seconds)
 
     def start_record(self, user_id, sn, scene="focus", task_type="freestyle",
                      sample_rate=256, baseline_data=None, baseline_id=None,
@@ -375,6 +484,7 @@ class ZKBrainCloudRecordManager:
         self.raw_lines = ["timestamp_ms,sample_index,Fp1"]
         self.bands_lines = ["timestamp_ms,channel,Delta,Theta,LowAlpha,HighAlpha,LowBeta,HighBeta,LowGamma,MidGamma,attention_score,relaxation_score,signal_quality,contact_quality,artifact_flag,artifact_type"]
         self.events = []
+        self.self_reports = []
         self.sample_index = 0
 
         # 初始化云端会话
@@ -469,6 +579,213 @@ class ZKBrainCloudRecordManager:
             "eventCode": 299,
             "extra": ""
         })
+
+    def mark_event(self, event_name, event_code, extra="", event_type="marker"):
+        if not self.is_recording:
+            return
+        elapsed = max(0, int(time.time() * 1000) - self.start_timestamp_ms)
+        self.events.append({
+            "timestampMs": elapsed,
+            "eventType": event_type,
+            "eventName": event_name,
+            "eventCode": event_code,
+            "extra": extra
+        })
+
+    def add_self_report(self, scale_name, item_name, score, score_min=0, score_max=100):
+        if not self.is_recording:
+            return
+        elapsed = max(0, int(time.time() * 1000) - self.start_timestamp_ms)
+        self.self_reports.append(f"{elapsed},{scale_name},{item_name},{score},{score_min},{score_max}")
+
+    def get_events_count(self):
+        return len(self.events)
+
+    def get_events_snapshot(self):
+        return list(self.events)
+
+    def cancel_recording(self):
+        self.is_recording = False
+        self.raw_lines = []
+        self.bands_lines = []
+        self.events = []
+        self.self_reports = []
+        self.sample_index = 0
+        self.active_session_info = None
+
+    def has_cloud_baseline(self, user_id, device_model=None, sdk_version=None):
+        client = self._require_api_client()
+        uid = (user_id or "").strip()
+        if not uid:
+            return False
+        model = (device_model or "Windows-PC").strip()
+        sdk = (sdk_version or "1.0.1").strip()
+        try:
+            direct = client.get_user_baseline(uid, model, sdk)
+            if isinstance(direct, dict) and direct.get("status") == 2:
+                return True
+        except Exception:
+            pass
+        items = client.get_user_baselines(uid, limit=50, offset=0) or []
+        for item in items:
+            if item.get("status") != 2:
+                continue
+            m_ok = not device_model or str(item.get("deviceModel", "")).lower() == model.lower()
+            s_ok = not sdk_version or str(item.get("sdkVersion", "")).lower() == sdk.lower()
+            if m_ok and s_ok:
+                return True
+        return False
+
+    def start_baseline_recording(self, user_id, sn="", device_model="Windows-PC", sdk_version="1.0.1", sample_rate=256):
+        self._baseline_device_model = (device_model or "Windows-PC").strip()
+        self._baseline_sdk_version = (sdk_version or "1.0.1").strip()
+        res = self.start_record(user_id=user_id, sn=sn, scene="baseline", task_type="resting", sample_rate=sample_rate, allow_offline=True)
+        self.events.append({
+            "timestampMs": 0,
+            "eventType": "resting_start",
+            "eventName": "resting_baseline",
+            "eventCode": 51,
+            "extra": "condition=eyes_closed"
+        })
+        return res
+
+    def finish_baseline_recording_and_upload(self, poll_until_enabled=False, poll_interval=2, poll_max_wait=60, output_path=None):
+        client = self._require_api_client()
+        res = self.finish_record(output_path=output_path, auto_upload=False)
+        payload_bytes = res.get("encryptedBytes") or res.get("zipBytes")
+        init_res = client.init_baseline(
+            self.user_id,
+            self._baseline_device_model,
+            self._baseline_sdk_version,
+            f"baseline_{self.user_id}_{int(time.time())}.zip"
+        )
+        presigned = init_res.get("presignedInfo") if isinstance(init_res, dict) else None
+        if presigned and presigned.get("url"):
+            client.upload_to_presigned_url(presigned, payload_bytes, "baseline_raw.zip")
+        file_key = init_res.get("fileKey") if isinstance(init_res, dict) else None
+        submit_res = client.submit_baseline(self.user_id, file_key, self._baseline_device_model, self._baseline_sdk_version)
+        if not poll_until_enabled:
+            return submit_res
+        deadline = time.time() + poll_max_wait
+        while time.time() < deadline:
+            detail = client.get_user_baseline(self.user_id, self._baseline_device_model, self._baseline_sdk_version)
+            if isinstance(detail, dict):
+                if detail.get("status") == 2:
+                    return detail
+                if detail.get("status") == 3:
+                    raise RuntimeError("云端基线处理失败")
+            time.sleep(poll_interval)
+        return submit_res
+
+    def fetch_user_baselines(self, user_id, limit=100, offset=0):
+        return self._require_api_client().get_user_baselines(user_id, limit, offset)
+
+    def fetch_baseline_detail(self, user_id, device_model="Windows-PC", sdk_version="1.0.1"):
+        return self._require_api_client().get_user_baseline(user_id, device_model, sdk_version)
+
+    def start_cloud_session_analysis(self, session_id, language="cn"):
+        return self._require_api_client().start_session(session_id, language=language)
+
+    def fetch_user_session_history(self, user_id, limit=100, offset=0):
+        return self._require_api_client().get_user_sessions(user_id, limit=limit, offset=offset)
+
+    def fetch_session_history(self, page=1, page_size=20, sn_filter=None, status=None, start_time=None, end_time=None, keyword=None):
+        return self._require_api_client().list_sessions(page=page, page_size=page_size, status=status, keyword=keyword or sn_filter, start_time=start_time, end_time=end_time)
+
+    def fetch_session_detail(self, session_id):
+        return self._require_api_client().get_session(session_id)
+
+    def fetch_report_presign(self, session_id):
+        return self._require_api_client().get_report_presign(session_id)
+
+    def poll_report_presign_until_complete(self, session_id, interval=3, max_wait=120, progress_cb=None):
+        return self._require_api_client().poll_report_presign_until_complete(session_id, interval=interval, max_wait=max_wait, progress_cb=progress_cb)
+
+    def register_device(self, device):
+        return self._require_api_client().add_device(device)
+
+    def fetch_device_by_sn(self, sn):
+        return self._require_api_client().get_device_by_sn(sn)
+
+    def _safe_id(self, session_id):
+        return "".join(c if (c.isalnum() or c in "_-") else "_" for c in str(session_id))
+
+    def save_pending_session(self, session_id, payload_bytes, duration_seconds=0, file_name=None):
+        os.makedirs(self.pending_dir, exist_ok=True)
+        sid = self._safe_id(session_id)
+        bin_path = os.path.join(self.pending_dir, f"{sid}.bin")
+        meta_path = os.path.join(self.pending_dir, f"{sid}.json")
+        with open(bin_path, "wb") as f:
+            f.write(payload_bytes)
+        meta = {
+            "sessionId": session_id,
+            "userId": self.user_id,
+            "sn": self.sn,
+            "fileName": file_name or f"{sid}.zip",
+            "payloadPath": bin_path,
+            "durationSeconds": duration_seconds,
+            "fileSizeBytes": len(payload_bytes),
+            "createdAt": datetime.now(timezone.utc).isoformat(),
+        }
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2, ensure_ascii=False)
+        return meta
+
+    def list_pending_sessions(self):
+        if not os.path.isdir(self.pending_dir):
+            return []
+        items = []
+        for name in os.listdir(self.pending_dir):
+            if name.endswith(".json"):
+                try:
+                    with open(os.path.join(self.pending_dir, name), "r", encoding="utf-8") as f:
+                        data = json.load(f)
+                        if isinstance(data, dict) and data.get("sessionId"):
+                            items.append(data)
+                except Exception:
+                    pass
+        return items
+
+    def delete_pending_session(self, session_id, delete_local_file=True):
+        sid = self._safe_id(session_id)
+        meta_path = os.path.join(self.pending_dir, f"{sid}.json")
+        bin_path = os.path.join(self.pending_dir, f"{sid}.bin")
+        if os.path.exists(meta_path):
+            os.remove(meta_path)
+        if delete_local_file and os.path.exists(bin_path):
+            os.remove(bin_path)
+
+    def retry_upload_pending_session(self, session_id, language="cn", poll_result=False):
+        client = self._require_api_client()
+        pending = next((p for p in self.list_pending_sessions() if p.get("sessionId") == session_id), None)
+        if not pending:
+            raise FileNotFoundError(f"未找到离线待传会话: {session_id}")
+        bin_path = pending.get("payloadPath") or os.path.join(self.pending_dir, f"{self._safe_id(session_id)}.bin")
+        if not os.path.exists(bin_path):
+            raise FileNotFoundError(f"离线数据包不存在: {bin_path}")
+        with open(bin_path, "rb") as f:
+            payload_bytes = f.read()
+        init_res = client.init_session(pending.get("userId", ""), pending.get("fileName", f"{session_id}.zip"), pending.get("sn", ""))
+        cloud_sid = init_res.get("sessionId") or session_id
+        presigned = init_res.get("presignedInfo")
+        if presigned and presigned.get("url"):
+            client.upload_to_presigned_url(presigned, payload_bytes, pending.get("fileName", f"{session_id}.zip"))
+        start_res = client.start_session(cloud_sid, language=language)
+        self.delete_pending_session(session_id, delete_local_file=True)
+        if poll_result:
+            return client.poll_session_until_complete(cloud_sid)
+        return start_res
+
+    def sync_all_pending_sessions(self, language="cn", poll_result=False):
+        results = []
+        for item in self.list_pending_sessions():
+            sid = item["sessionId"]
+            try:
+                res = self.retry_upload_pending_session(sid, language=language, poll_result=poll_result)
+                results.append({"sessionId": sid, "success": True, "result": res})
+            except Exception as e:
+                results.append({"sessionId": sid, "success": False, "error": str(e)})
+        return results
 
     def finish_record(self, output_path=None, auto_upload=True, poll_result=False, skip_quality_check=False):
         if not self.is_recording:
@@ -680,6 +997,9 @@ class ZKBrainCloudRecordManager:
         }
         sig_json_str = json.dumps(record_signature, indent=2)
 
+        self_report_csv = "timestamp_ms,scale_name,item_name,score,score_min,score_max\n" + (
+            "\n".join(self.self_reports) + "\n" if self.self_reports else ""
+        )
         # 通过 zkbrain_sec.dll 原生黑盒引擎一步完成三表归档与端侧安全加密封包
         sdk_secret = self.active_session_info.get("sdkSecret")
         zip_bytes = NativeCloudBlackbox.seal_zip(
@@ -687,7 +1007,7 @@ class ZKBrainCloudRecordManager:
             raw_csv=eeg_raw_csv,
             bands_csv=eeg_bands_csv,
             events_csv=events_csv,
-            self_report_csv="timestamp_ms,scale_name,item_name,score,score_min,score_max\n",
+            self_report_csv=self_report_csv,
             signature_json=sig_json_str,
             sdk_secret=None,
         )
@@ -713,8 +1033,10 @@ class ZKBrainCloudRecordManager:
                     self.api_client.start_session(session_id)
                     if poll_result:
                         analysis_result = self.api_client.poll_session_until_complete(session_id)
-                except Exception as e:
-                    pass
+                except Exception:
+                    self.save_pending_session(session_id, payload_bytes, total_duration_secs, f"{session_id}.zip")
+            else:
+                self.save_pending_session(session_id, payload_bytes, total_duration_secs, f"{session_id}.zip")
 
         return {
             "sessionId": session_id,

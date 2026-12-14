@@ -1,5 +1,11 @@
 package com.zkteco.zkbrain.flutter
 
+import com.zkteco.zkbrain.api.DeviceResponseData
+import com.zkteco.zkbrain.api.PaginatedSessionResponseData
+import com.zkteco.zkbrain.api.ReportPresignResponseData
+import com.zkteco.zkbrain.api.SessionDetailResponseData
+import com.zkteco.zkbrain.api.StartSessionResponseData
+import com.zkteco.zkbrain.api.UserBaselineResponseData
 import com.zkteco.zkbrain.bean.Gravity
 import com.zkteco.zkbrain.bean.MultiBrainEeg
 import com.zkteco.zkbrain.bean.Quaternion
@@ -8,7 +14,9 @@ import com.zkteco.zkbrain.bean.ZKBrainDisconnectEvent
 import com.zkteco.zkbrain.bean.ZKBrainHardwareErrorEvent
 import com.zkteco.zkbrain.bean.ZKBrainSelfCheckReport
 import com.zkteco.zkbrain.ota.OtaProgress
+import com.zkteco.zkbrain.record.CloudBaselineUploadResult
 import com.zkteco.zkbrain.record.CloudRecordExecutionResult
+import com.zkteco.zkbrain.record.PendingCloudBaseline
 import com.zkteco.zkbrain.record.PendingCloudSession
 import com.zkteco.zkbrain.record.RecordResult
 
@@ -136,5 +144,90 @@ internal object ZKBrainBridgeSerializer {
         "createdAt" to p.createdAt,
         "retryCount" to p.retryCount,
         "lastError" to p.lastError
+    )
+
+    fun pendingBaselineToMap(p: PendingCloudBaseline): Map<String, Any?> = mapOf(
+        "baselineId" to p.baselineId,
+        "userId" to p.userId,
+        "deviceModel" to p.deviceModel,
+        "sdkVersion" to p.sdkVersion,
+        "fileName" to p.fileName,
+        "minUploadBytes" to p.minUploadBytes,
+        "createdAt" to p.createdAt,
+        "retryCount" to p.retryCount,
+        "lastError" to p.lastError
+    )
+
+    fun userBaselineToMap(b: UserBaselineResponseData): Map<String, Any?> = mapOf(
+        "id" to b.id,
+        "userId" to b.userId,
+        "deviceModel" to b.deviceModel,
+        "createdAt" to b.createdAt,
+        "updatedAt" to b.updatedAt,
+        "fileKey" to b.fileKey,
+        "sdkVersion" to b.sdkVersion,
+        "status" to b.status
+    )
+
+    fun baselineUploadResultToMap(r: CloudBaselineUploadResult): Map<String, Any?> = mapOf(
+        "userId" to r.userId,
+        "fileKey" to r.fileKey,
+        "deviceModel" to r.deviceModel,
+        "sdkVersion" to r.sdkVersion,
+        "acceptedStatus" to r.acceptedStatus,
+        "userBaseline" to r.userBaseline?.let(::userBaselineToMap)
+    )
+
+    fun startSessionToMap(s: StartSessionResponseData): Map<String, Any?> = mapOf(
+        "id" to s.id,
+        "status" to s.status
+    )
+
+    fun sessionDetailToMap(s: SessionDetailResponseData): Map<String, Any?> = mapOf(
+        "id" to s.id,
+        "sessionId" to s.displaySessionId,
+        "userId" to s.userId,
+        "sn" to s.sn,
+        "scene" to s.scene,
+        "taskType" to s.taskType,
+        "status" to s.status,
+        "sessionLen" to s.sessionLen,
+        "effectiveLen" to s.effectiveLen,
+        "startTime" to s.startTime,
+        "endTime" to s.endTime,
+        "createTime" to s.createTime,
+        "metricsDownloadUrl" to s.metricsDownloadUrl,
+        "reportDownloadUrl" to s.reportDownloadUrl,
+        "error" to s.error
+    )
+
+    fun paginatedSessionToMap(p: PaginatedSessionResponseData): Map<String, Any?> = mapOf(
+        "total" to p.total,
+        "page" to p.page,
+        "pageSize" to p.pageSize,
+        "data" to p.data.map(::sessionDetailToMap)
+    )
+
+    fun reportPresignToMap(r: ReportPresignResponseData): Map<String, Any?> = mapOf(
+        "sessionId" to r.sessionId,
+        "status" to r.status,
+        "metricsDownloadUrl" to r.metricsDownloadUrl,
+        "reportDownloadUrl" to r.reportDownloadUrl
+    )
+
+    fun deviceResponseToMap(d: DeviceResponseData): Map<String, Any?> = mapOf(
+        "id" to d.id,
+        "sn" to d.sn,
+        "name" to d.name,
+        "userId" to d.userId,
+        "deviceModel" to d.deviceModel,
+        "macAddress" to d.macAddress,
+        "firmwareVersion" to d.firmwareVersion,
+        "type" to d.type,
+        "pairTime" to d.pairTime,
+        "upgradeTime" to d.upgradeTime,
+        "updateTime" to d.updateTime,
+        "sdkSecret" to d.sdkSecret,
+        "tenantId" to d.tenantId
     )
 }

@@ -85,12 +85,92 @@ class ZKBrainRnModule(private val reactCtx: ReactApplicationContext) :
         core.recordFinish { r -> r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("RECORD_ERR", it) } }
 
     @ReactMethod
-    fun cloudStart(userId: String, scene: String, promise: Promise) =
-        core.cloudStart(userId, scene) { r -> r.onSuccess { promise.resolve(it) }.onFailure { promise.reject("CLOUD_ERR", it) } }
+    fun cloudConfigClient(baseUrl: String, clientKey: String, clientSecret: String) =
+        core.cloudConfigClient(baseUrl, clientKey, clientSecret)
 
     @ReactMethod
-    fun cloudFinishAndUpload(promise: Promise) =
-        core.cloudFinishAndUpload { r -> r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) } }
+    fun cloudConfigClientWithToken(baseUrl: String, token: String, signatureSecret: String, expiresInSeconds: Double) =
+        core.cloudConfigClientWithToken(baseUrl, token, signatureSecret, expiresInSeconds.toInt())
+
+    @ReactMethod
+    fun cloudSetExternalToken(token: String, signatureSecret: String, expiresInSeconds: Double, baseUrl: String) =
+        core.cloudSetExternalToken(token, signatureSecret, expiresInSeconds.toInt(), baseUrl)
+
+    @ReactMethod
+    fun cloudHasBaseline(userId: String, promise: Promise) =
+        core.cloudHasBaseline(userId) { r -> r.onSuccess { promise.resolve(it) }.onFailure { promise.reject("CLOUD_ERR", it) } }
+
+    @ReactMethod
+    fun cloudStartBaseline(userId: String, sn: String?, promise: Promise) =
+        core.cloudStartBaseline(userId, sn) { r -> r.onSuccess { promise.resolve(it) }.onFailure { promise.reject("CLOUD_ERR", it) } }
+
+    @ReactMethod
+    fun cloudFinishBaselineAndUpload(pollUntilEnabled: Boolean, promise: Promise) =
+        core.cloudFinishBaselineAndUpload(pollUntilEnabled) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFetchUserBaselines(userId: String, limit: Double, offset: Double, promise: Promise) =
+        core.cloudFetchUserBaselines(userId, limit.toInt(), offset.toInt()) { r ->
+            r.onSuccess { promise.resolve(toWritableArray(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudStart(userId: String, scene: String, taskType: String, sn: String?, sampleRate: Double, promise: Promise) =
+        core.cloudStart(userId, scene, taskType, sn, sampleRate.toInt()) { r ->
+            r.onSuccess { promise.resolve(it) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFinishAndUpload(language: String, pollResult: Boolean, promise: Promise) =
+        core.cloudFinishAndUpload(language, pollResult) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudCancel(promise: Promise) =
+        core.cloudCancel { r -> r.onSuccess { promise.resolve(null) }.onFailure { promise.reject("CLOUD_ERR", it) } }
+
+    @ReactMethod
+    fun cloudMarkEvent(eventName: String, eventCode: Int) =
+        core.cloudMarkEvent(eventName, eventCode)
+
+    @ReactMethod
+    fun cloudStartAnalysis(sessionId: String, language: String, promise: Promise) =
+        core.cloudStartAnalysis(sessionId, language) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFetchSessionHistory(page: Double, pageSize: Double, promise: Promise) =
+        core.cloudFetchSessionHistory(page.toInt(), pageSize.toInt()) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFetchUserSessionHistory(userId: String, limit: Double, offset: Double, promise: Promise) =
+        core.cloudFetchUserSessionHistory(userId, limit.toInt(), offset.toInt()) { r ->
+            r.onSuccess { promise.resolve(toWritableArray(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFetchSessionDetail(sessionId: String, promise: Promise) =
+        core.cloudFetchSessionDetail(sessionId) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFetchReportPresign(sessionId: String, promise: Promise) =
+        core.cloudFetchReportPresign(sessionId) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudPollReportPresign(sessionId: String, promise: Promise) =
+        core.cloudPollReportPresign(sessionId) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
 
     @ReactMethod
     fun cloudListPending(promise: Promise) =
@@ -99,6 +179,42 @@ class ZKBrainRnModule(private val reactCtx: ReactApplicationContext) :
     @ReactMethod
     fun cloudSyncAllPending(promise: Promise) =
         core.cloudSyncAllPending { r -> r.onSuccess { promise.resolve(it) }.onFailure { promise.reject("CLOUD_ERR", it) } }
+
+    @ReactMethod
+    fun cloudRetryPending(sessionId: String, promise: Promise) =
+        core.cloudRetryPending(sessionId) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudDeletePending(sessionId: String, promise: Promise) =
+        core.cloudDeletePending(sessionId) { r ->
+            r.onSuccess { promise.resolve(null) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudListPendingBaselines(promise: Promise) =
+        core.cloudListPendingBaselines { r ->
+            r.onSuccess { promise.resolve(toWritableArray(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudSyncAllPendingBaselines(promise: Promise) =
+        core.cloudSyncAllPendingBaselines { r ->
+            r.onSuccess { promise.resolve(it) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudRegisterDevice(sn: String, name: String?, userId: String, promise: Promise) =
+        core.cloudRegisterDevice(sn, name, userId) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
+
+    @ReactMethod
+    fun cloudFetchDeviceBySn(sn: String, promise: Promise) =
+        core.cloudFetchDeviceBySn(sn) { r ->
+            r.onSuccess { promise.resolve(toWritableMap(it)) }.onFailure { promise.reject("CLOUD_ERR", it) }
+        }
 
     private fun toWritableMap(map: Map<String, Any?>): WritableMap = Arguments.createMap().apply {
         for ((k, v) in map) {

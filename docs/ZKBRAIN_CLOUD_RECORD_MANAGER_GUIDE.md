@@ -271,24 +271,42 @@ const syncedCount = await cloudMgr.syncAllPendingSessions();
 
 ### 3.4 Flutter（Dart）
 
-Flutter 插件 `zkbrain_flutter_sdk` 通过原生通道（Android AAR + iOS XCFramework）桥接核心能力：
+Flutter 插件 `zkbrain_flutter_sdk` 通过原生通道（Android AAR + iOS XCFramework）完整暴露统一云端录制方法：
 
 ```dart
 import 'package:zkbrain_flutter_sdk/zkbrain_flutter_sdk.dart';
 
 final sdk = ZKBrainSdk.instance;
 
-// 1. 开启云端录制（返回 sessionId）
+// 1. 初始化云端客户端（或使用 cloudConfigClientWithToken）
+await sdk.cloudConfigClient(
+  baseUrl: 'https://brainscape.zktecoiot.com',
+  clientKey: '<your_client_key>',
+  clientSecret: '<your_client_secret>',
+);
+
+// 2. 基线检测与纯基线校准
+final hasBaseline = await sdk.cloudHasBaseline('user_001');
+if (!hasBaseline) {
+  await sdk.cloudStartBaseline(userId: 'user_001', sn: deviceSn);
+  // 采集 ≥ 30s 后上传
+  await sdk.cloudFinishBaselineAndUpload(pollUntilEnabled: true);
+}
+
+// 3. 开启云端录制、打标与停录直传
 final sessionId = await sdk.cloudStart(
   userId: 'user_001',
   scene: 'focus',
   taskType: 'freestyle',
+  sn: deviceSn,
+  sampleRate: 256,
 );
+await sdk.cloudMarkEvent(eventName: 'stimulus_start', eventCode: 101);
+final result = await sdk.cloudFinishAndUpload(language: 'cn', pollResult: true);
 
-// 2. 停录并加密直传云端（返回 uploadSuccess、sessionId、fileSizeBytes 等）
-final result = await sdk.cloudFinishAndUpload();
-
-// 3. 查询与一键补传离线未决队列
+// 4. 历史会话、报告轮询与离线未决队列补传
+final history = await sdk.cloudFetchSessionHistory(page: 1, pageSize: 20);
+final report = await sdk.cloudPollReportPresign(sessionId);
 final pendingList = await sdk.cloudListPending();
 final syncedCount = await sdk.cloudSyncAllPending();
 ```
@@ -297,18 +315,32 @@ final syncedCount = await sdk.cloudSyncAllPending();
 
 ### 3.5 React Native（TypeScript）
 
-React Native 模块 `react-native-zkbrain-sdk` 提供与 Flutter 对齐的异步 Promise 接口：
+React Native 模块 `react-native-zkbrain-sdk` 提供与 KMP/Flutter 对齐的完整异步 Promise 接口：
 
 ```typescript
 import { ZKBrainSdk } from 'react-native-zkbrain-sdk';
 
-// 1. 开启云端录制
-const sessionId = await ZKBrainSdk.cloudStart('user_001', 'focus');
+// 1. 初始化客户端
+await ZKBrainSdk.cloudConfigClient(
+  'https://brainscape.zktecoiot.com',
+  '<your_client_key>',
+  '<your_client_secret>',
+);
 
-// 2. 停录并直传云端
-const result = await ZKBrainSdk.cloudFinishAndUpload();
+// 2. 基线检查与校准
+const hasBl = await ZKBrainSdk.cloudHasBaseline('user_001');
+if (!hasBl) {
+  await ZKBrainSdk.cloudStartBaseline('user_001', deviceSn);
+  await ZKBrainSdk.cloudFinishBaselineAndUpload(true);
+}
 
-// 3. 查询与同步离线队列
+// 3. 开启录制、事件打标与停录直传
+const sessionId = await ZKBrainSdk.cloudStart('user_001', 'focus', 'freestyle', deviceSn, 256);
+await ZKBrainSdk.cloudMarkEvent('stimulus_start', 101);
+const result = await ZKBrainSdk.cloudFinishAndUpload('cn', true);
+
+// 4. 报告轮询与离线队列自愈
+const report = await ZKBrainSdk.cloudPollReportPresign(sessionId);
 const pending = await ZKBrainSdk.cloudListPending();
 const syncedCount = await ZKBrainSdk.cloudSyncAllPending();
 ```
@@ -317,21 +349,35 @@ const syncedCount = await ZKBrainSdk.cloudSyncAllPending();
 
 ### 3.6 uni-app（Vue 3 + TypeScript / UTS）
 
-uni-app 工程通过 UTS 原生插件（App-Android / App-iOS）及小程序端 JS SDK（MP-Weixin）双路适配：
+uni-app 工程通过 UTS 原生插件（App-Android / App-iOS）与小程序端 `zkbrain-mp-sdk.js` 双路完整对齐：
 
 ```typescript
-// App 端（uni_modules/zkbrain-sdk/utssdk）
-import { startCloudRecord, finishCloudRecord, syncAllPendingCloud } from '@/uni_modules/zkbrain-sdk';
+import {
+  cloudConfigClient,
+  cloudHasBaseline,
+  cloudStartBaseline,
+  cloudFinishBaselineAndUpload,
+  startCloudRecord,
+  cloudMarkEvent,
+  finishCloudRecord,
+  cloudPollReportPresign,
+  syncAllPendingCloud,
+} from '@/uni_modules/zkbrain-sdk';
+
+cloudConfigClient('https://brainscape.zktecoiot.com', '<client_key>', '<client_secret>', () => {});
+cloudStartBaseline('user_001', deviceSn, (sid) => {});
+cloudFinishBaselineAndUpload(true, (resJson) => {});
 
 startCloudRecord('user_001', (sessionId) => {
   console.log('Cloud session started:', sessionId);
 });
+cloudMarkEvent('stimulus_start', 101);
 
-// 结束录制并上传
 finishCloudRecord((resultJson) => {
   const res = JSON.parse(resultJson);
-  console.log('Upload result:', res);
+  cloudPollReportPresign(res.sessionId, (reportJson) => console.log(reportJson));
 });
+syncAllPendingCloud((count) => console.log('Synced:', count));
 ```
 
 ---
@@ -411,102 +457,104 @@ await cloudMgr.StartSessionAsync(sessionId);
 
 ### 3.9 Web（TypeScript / Web Bluetooth）
 
-Web 浏览器受限于 W3C Web Bluetooth 安全沙盒与跨域策略，`@zkteco/zkbrain-web-sdk` 提供 `ZKBrainWebRecordManager` 负责**端侧三表（`eeg_raw.csv`、`eeg_bands.csv`、`events.csv`）与 EDF+ 标准格式采集封包**，导出后可交由企业自有后端或预签名通道上传：
+`@zkteco/zkbrain-web-sdk` 同时提供面向纯本地导出的 `ZKBrainWebRecordManager` 与面向云端全链路的 `ZKBrainCloudRecordManager`（基于浏览器 `fetch` 与 `localStorage` 离线队列）：
 
 ```typescript
-import { ZKBrainWebRecordManager } from '@zkteco/zkbrain-web-sdk';
+import { ZKBrainCloudRecordManager } from '@zkteco/zkbrain-web-sdk';
 
-const recorder = new ZKBrainWebRecordManager();
-recorder.startRecording({ userId: 'user_001', scene: 'focus', sampleRate: 256, includeBaseline: true });
+const cloudMgr = ZKBrainCloudRecordManager.getInstance();
 
-// 在 SDK 事件中喂入数据
-sdk.on('rawWave', (raw) => recorder.pushRawSample(raw));
-sdk.on('brainData', (data) => recorder.pushBrainData(data));
+// 1. 配置客户端（支持 configClient / configClientWithToken）
+cloudMgr.configClient({
+  baseUrl: 'https://brainscape.zktecoiot.com',
+  clientKey: '<your_client_key>',
+  clientSecret: '<your_client_secret>',
+});
 
-// 结束录制并导出标准采集包（含 CSV 与 EDF+ 二进制）
-const pkg = recorder.finishRecording();
+// 2. 基线检测、校准与会话录制
+const hasBl = await cloudMgr.hasCloudBaseline('user_001');
+await cloudMgr.startRecording({ userId: 'user_001', sn: deviceSn, scene: 'focus' });
+
+sdk.on('rawWave', (raw) => cloudMgr.pushRawSample(raw));
+sdk.on('brainData', (data) => cloudMgr.pushBrainData(data));
+
+// 3. 停录直传与报告轮询（断网自动入 localStorage 队列，支持 syncAllPendingSessions）
+const res = await cloudMgr.finishRecordingAndUpload({ language: 'cn', pollResult: true });
+const report = await cloudMgr.pollReportPresignUntilComplete(res.sessionId);
 ```
 
 ---
 
 ## 4. 全量方法速查表与跨平台支持矩阵
 
-下表以核心 KMP `ZKBrainCloudRecordManager` 为基准，列出全部公开方法及各平台支持情况：
+下表以核心 KMP `ZKBrainCloudRecordManager` 为唯一基准，列出全平台公开方法支持情况（Flutter / React Native / uni-app 通过 `cloud*` 桥接方法与原生 1:1 对齐；Windows C#/Python 命名遵循各自语言驼峰/下划线规范）：
 
-> 图例：**✅ 完整支持**（原生/完整实现） · **🔸 桥接子集**（当前仅透传核心开录/停录/补传） · **➖ 暂不适用**
+> 图例：**✅ 完整支持** · **🔸 部分支持 / 特定形态** · **➖ 暂不适用**
 
 ### 4.1 初始化与鉴权配置
 
-| 方法名 | 核心参数与说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app | Windows (C#/Py) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `configClient` / `configClientWithId` | `(baseUrl, clientKey, clientSecret)` 应用凭证直连 | ✅ | ✅ | ✅ | ➖ | ✅ (`InitApiClient`) |
-| `configClientWithToken` | `(baseUrl, token, signatureSecret, expiresInSeconds, tokenProvider)` 生产代理令牌 + 自动续期 | ✅ | ✅ | ✅ | ➖ | ➖ |
-| `setExternalToken` | `(token, signatureSecret, expiresInSeconds, baseUrl)` 运行期刷新外部令牌 | ✅ | ✅ | ➖ | ➖ | ➖ |
-| `setPresignedUploadProxy` | `(proxyBaseUrl, rewriter)` 预签名上传代理重定向 | ✅ | ➖ | ➖ | ➖ | ➖ |
-| `setApiClient` / `getApiClient` | 注入或获取底层 `BrainscapeApiClient` | ✅ | ✅ | ➖ | ➖ | ➖ |
-| `setFileSigningPrivateKey` | `(privateKeyPem)` 注入文件数字签名私钥 | ✅ | ➖ | ➖ | ➖ | ✅ (`SetSigningKeyPem`) |
-| `login` | 主动触发认证并缓存访问令牌 | ✅ | ✅ | ➖ | ➖ | ✅ (`LoginAsync`) |
+| 方法名 | 核心参数与说明 | Android / iOS | Flutter / RN / uni-app | 微信小程序 | Web | Windows (C#/Py) | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `configClient` / `configClientWithId` | 应用凭证直连配置 | ✅ | ✅ (`cloudConfigClient`) | ✅ | ✅ | ✅ | ✅ |
+| `configClientWithToken` | 生产代理令牌 + 自动续期 | ✅ | ✅ (`cloudConfigClientWithToken`) | ✅ | ✅ | ✅ | ✅ |
+| `setExternalToken` | 运行期刷新外部令牌 | ✅ | ✅ (`cloudSetExternalToken`) | ✅ | ✅ | ✅ | ➖ |
+| `setPresignedUploadProxy` | 预签名上传代理重定向 | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| `setApiClient` / `getApiClient` | 注入或获取底层客户端 | ✅ | ➖ | ✅ | ➖ | ➖ | ➖ |
+| `setFileSigningPrivateKey` | 注入文件数字签名私钥 | ✅ | ➖ | ➖ | ➖ | ✅ | ➖ |
+| `login` | 主动认证并缓存访问令牌 | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ |
 
 ### 4.2 全局状态与质量监控
 
-| 方法 / 属性 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| `isRecordingFlow` | 实时录制状态流（`Boolean`） | ✅ | ➖ | ➖ | ➖ |
-| `operationStateFlow` / `onOperationStateChange` | 云端操作状态反馈（`Idle` / `Loading` / `Success` / `Error`） | ✅ | ✅ | ➖ | ➖ |
-| `resetOperationState` | 重置操作状态为空闲 | ✅ | ➖ | ➖ | ➖ |
-| `currentSignal` / `isSignalGood` | 实时佩戴信号质量（`0` 表示良好） | ✅ | ➖ | ➖ | ➖ |
-| `realtimeEffectiveSeconds` | 当前会话实时有效采集秒数 | ✅ | ➖ | ➖ | ➖ |
-| `configureQualityThresholds` | 自定义基线/任务最短有效时长门槛 | ✅ | ➖ | ➖ | ➖ |
-| `validateRecordQuality` | 校验当前缓冲区是否满足质量门槛 | ✅ | ➖ | ➖ | ➖ |
-| `getActiveSessionInfo` / `getEventsCount` / `getEventsSnapshot` | 查询当前活动会话信息与事件快照 | ✅ | ➖ | ➖ | ➖ |
+| 方法 / 属性 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Windows | Web |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `isRecordingFlow` | 实时录制状态流 | ✅ | ➖ | ➖ | ✅ (`IsRecording`) | ➖ |
+| `operationStateFlow` / `onOperationStateChange` | 云端操作统一状态反馈 | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `resetOperationState` | 重置操作状态为空闲 | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `currentSignal` / `isSignalGood` | 实时佩戴信号质量（`0` 良好） | ✅ | ➖ | ➖ | ➖ | ➖ |
+| `configureQualityThresholds` / `validateRecordQuality` | 自定义质量门槛与缓冲区校验 | ✅ | ✅ | ➖ | ➖ | ➖ |
+| `getActiveSessionInfo` / `getEventsCount` / `getEventsSnapshot` | 查询活动会话与事件快照 | ✅ | ✅ | ➖ | ✅ | ✅ |
 
 ### 4.3 基线校准、复用与查询
 
-| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS |
-| :--- | :--- | :---: | :---: | :---: |
-| `hasCloudBaseline` | 查询用户在云端是否已有可用基线 | ✅ | ➖ | ➖ |
-| `clearCloudBaselineCache` | 清除本地云端基线状态缓存 | ✅ | ➖ | ➖ |
-| `startBaselineRecording` | 启动纯基线采集会话 | ✅ | ✅ | ✅ |
-| `finishBaselineRecordingAndUpload` | 结束基线采集、自适应裁剪并提交云端 | ✅ | ✅ | ✅ |
-| `retryUploadLastBaseline` | 重试上传最近一次导出的基线包 | ✅ | ✅ | ➖ |
-| `uploadBaselineBundle` | 上传本地 `BaselineBundle` 数据包 | ✅ | ✅ | ➖ |
-| `attachBaseline` / `attachBaselineFromJson` / `detachBaseline` | 附加或解绑本地复用基线 | ✅ | ✅ | ➖ |
-| `getAttachedBaseline` / `getLastExportedBaselineBundle` | 获取当前附加或最近导出的基线 | ✅ | ✅ | ➖ |
-| `initBaseline` / `uploadBaselineFile` / `submitBaseline` | 基线三步原子上传接口 | ✅ | ✅ | ➖ |
-| `fetchUserBaselines` / `fetchBaselineDetail` | 查询用户基线列表与基线详情 | ✅ | ✅ | ✅ (`fetchUserBaselines`) |
+| 方法名 | 说明 | Android / iOS | Flutter / RN / uni-app | 微信小程序 | Web | Windows (C#/Py) | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `hasCloudBaseline` | 查询云端是否已有可用基线 | ✅ | ✅ (`cloudHasBaseline`) | ✅ | ✅ | ✅ | ➖ |
+| `clearCloudBaselineCache` | 清除本地云端基线缓存 | ✅ | ➖ | ✅ | ➖ | ➖ | ➖ |
+| `startBaselineRecording` | 启动纯基线采集会话 | ✅ | ✅ (`cloudStartBaseline`) | ✅ | ✅ | ✅ | ✅ |
+| `finishBaselineRecordingAndUpload` | 结束基线采集并提交云端 | ✅ | ✅ (`cloudFinishBaselineAndUpload`) | ✅ | ✅ | ✅ | ✅ |
+| `retryUploadLastBaseline` / `uploadBaselineBundle` | 重试/上传本地基线包 | ✅ | ➖ | ✅ | ➖ | ➖ | ➖ |
+| `attachBaseline` / `attachBaselineFromJson` / `detachBaseline` / `getAttachedBaseline` | 附加、查询或解绑复用基线 | ✅ | ➖ | ✅ | ➖ | ✅ | ➖ |
+| `fetchUserBaselines` / `fetchBaselineDetail` | 查询用户基线列表与详情 | ✅ | ✅ (`cloudFetchUserBaselines`) | ✅ | ✅ | ✅ | ✅ |
 
 ### 4.4 正式会话录制与事件打标
 
-| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app | Windows (C#) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| `startRecording` | 启动云端会话录制（支持在线/离线降级） | ✅ | ✅ | ✅ | 🔸 (`cloudStart`) | ✅ (`StartRecord`) |
-| `finishRecordingAndUpload` | 停录、封包加密、直传并可选轮询分析结果 | ✅ | ✅ | ✅ | 🔸 (`cloudFinishAndUpload`) | ✅ (`FinishRecordAsync`) |
-| `cancelRecording` / `resetRecording` | 取消并清理当前录制会话 | ✅ | ✅ | ✅ | ➖ | ➖ |
-| `startBaseline` / `stopBaseline` | 在会话内标记基线起止事件 | ✅ | ✅ | ➖ | ➖ | ✅ (`RecordBaselineStart/End`) |
-| `startTask` / `stopTask` | 在会话内标记任务起止事件 | ✅ | ✅ | ➖ | ➖ | ✅ (`RecordTaskStart/End`) |
-| `markEvent` / `addSelfReport` | 插入自定义事件标记 / 主观量表自评 | ✅ | ✅ | ➖ | ➖ | ➖ |
-| `computeFileSignature` | 计算归档包数字签名 | ✅ | ✅ | ➖ | ➖ | ➖ |
-| `initCloudSession` / `uploadSessionFile` / `startCloudSessionAnalysis` | 会话初始化、直传、启动分析原子接口 | ✅ | ✅ | ✅ (`startCloudSessionAnalysis`) | ➖ | ✅ |
+| 方法名 | 说明 | Android / iOS | Flutter / RN / uni-app | 微信小程序 | Web | Windows (C#/Py) | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `startRecording` | 启动云端会话录制 | ✅ | ✅ (`cloudStart` / `startCloudRecord`) | ✅ | ✅ | ✅ | ✅ |
+| `finishRecordingAndUpload` | 停录、加密封包、直传并轮询 | ✅ | ✅ (`cloudFinishAndUpload` / `finishCloudRecord`) | ✅ | ✅ | ✅ | ✅ |
+| `cancelRecording` / `resetRecording` | 取消并清理当前录制会话 | ✅ | ✅ (`cloudCancel`) | ✅ | ✅ | ✅ | ✅ |
+| `startBaseline` / `stopBaseline` / `startTask` / `stopTask` | 会话内基线与任务区间标记 | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ |
+| `markEvent` / `addSelfReport` | 自定义事件打标 / 主观自评 | ✅ | ✅ (`cloudMarkEvent`) | ✅ | ✅ | ✅ | ➖ |
+| `startCloudSessionAnalysis` | 手动启动云端算法分析 | ✅ | ✅ (`cloudStartAnalysis`) | ✅ | ✅ | ✅ | ✅ |
 
 ### 4.5 离线未决队列自愈（会话 & 基线）
 
-| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS | Flutter / RN / uni-app |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| `listPendingSessions` | 列出本地待补传离线会话 | ✅ | ✅ | ➖ | 🔸 (`cloudListPending`) |
-| `retryUploadPendingSession` | 重试单条离线会话（自动转正补建） | ✅ | ✅ | ➖ | ➖ |
-| `syncAllPendingSessions` | 批量顺序补传全部离线会话 | ✅ | ✅ | ✅ | 🔸 (`cloudSyncAllPending`) |
-| `deletePendingSession` | 删除指定待补传会话及密文 | ✅ | ✅ | ➖ | ➖ |
-| `listPendingBaselines` / `retryUploadPendingBaseline` / `syncAllPendingBaselines` / `deletePendingBaseline` | 纯基线离线队列查询、重试、批量同步与删除 | ✅ | ➖ | ➖ | ➖ |
+| 方法名 | 说明 | Android / iOS | Flutter / RN / uni-app | 微信小程序 | Web | Windows (C#/Py) | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `listPendingSessions` | 列出待补传离线会话 | ✅ | ✅ (`cloudListPending`) | ✅ | ✅ | ✅ | ➖ |
+| `retryUploadPendingSession` | 重试单条离线会话 | ✅ | ✅ (`cloudRetryPending`) | ✅ | ✅ | ✅ | ➖ |
+| `syncAllPendingSessions` | 批量顺序补传全部离线会话 | ✅ | ✅ (`cloudSyncAllPending` / `syncAllPendingCloud`) | ✅ | ✅ | ✅ | ✅ |
+| `deletePendingSession` | 删除指定待补传会话 | ✅ | ✅ (`cloudDeletePending`) | ✅ | ✅ | ✅ | ➖ |
+| `listPendingBaselines` / `retryUploadPendingBaseline` / `syncAllPendingBaselines` / `deletePendingBaseline` | 纯基线离线队列查询、重试与同步 | ✅ | ✅ (`cloudListPendingBaselines` / `cloudSyncAllPendingBaselines`) | ✅ | ➖ | ➖ | ➖ |
 
 ### 4.6 历史会话、分析报告与设备管理
 
-| 方法名 | 说明 | Android / iOS | 微信小程序 | HarmonyOS |
-| :--- | :--- | :---: | :---: | :---: |
-| `fetchUserSessionHistory` / `fetchSessionHistory` / `fetchCurrentDeviceSessionHistory` | 分页/按用户/按设备查询历史会话 | ✅ | ✅ | ✅ |
-| `fetchSessionDetail` | 获取指定会话分析详情 | ✅ | ✅ | ✅ |
-| `fetchReportPresign` | 获取分析报告预签名下载链接（PDF / Metrics） | ✅ | ✅ | ✅ |
-| `pollReportPresignUntilComplete` | 轮询等待分析完成并获取报告链接 | ✅ | ✅ | ✅ |
-| `fetchDeviceList` / `fetchDevicesByUserId` / `fetchDeviceBySn` / `registerDevice` / `updateDevice` | 硬件设备登记、查询与更新 | ✅ | ✅ | ➖ |
+| 方法名 | 说明 | Android / iOS | Flutter / RN / uni-app | 微信小程序 | Web | Windows (C#/Py) | HarmonyOS |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `fetchUserSessionHistory` / `fetchSessionHistory` / `fetchCurrentDeviceSessionHistory` | 分页/按用户/按设备查询历史会话 | ✅ | ✅ (`cloudFetchSessionHistory` / `cloudFetchUserSessionHistory`) | ✅ | ✅ | ✅ | ✅ |
+| `fetchSessionDetail` | 获取会话分析详情 | ✅ | ✅ (`cloudFetchSessionDetail`) | ✅ | ✅ | ✅ | ✅ |
+| `fetchReportPresign` / `pollReportPresignUntilComplete` | 获取或轮询分析报告预签名链接 | ✅ | ✅ (`cloudFetchReportPresign` / `cloudPollReportPresign`) | ✅ | ✅ | ✅ | ✅ |
+| `registerDevice` / `fetchDeviceBySn` / `fetchDeviceList` / `fetchDevicesByUserId` / `updateDevice` | 硬件设备登记、查询与更新 | ✅ | ✅ (`cloudRegisterDevice` / `cloudFetchDeviceBySn`) | ✅ | ✅ | ✅ | ➖ |
 
 ---
 
