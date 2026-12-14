@@ -31,12 +31,12 @@
       </view>
       <view class="step-tag {{step1Done ? 'step-tag-done' : ''}}">{{step1Done ? i18n.cloudStatusDone : i18n.cloudStatusPending}}</view>
     </view>
-    <input class="input-box" placeholder="{{i18n.cloudBaseUrlPlaceholder}}" value="{{baseUrl}}" data-field="baseUrl" bindinput="onInput" />
+    <input class="input-box" placeholder-style="color: #64748b;" placeholder="{{i18n.cloudBaseUrlPlaceholder}}" value="{{baseUrl}}" data-field="baseUrl" bindinput="onInput" />
     <view class="input-row">
-      <input class="input-box flex1" placeholder="X-Client-Id" value="{{clientId}}" data-field="clientId" bindinput="onInput" />
-      <input class="input-box flex1" password placeholder="X-Client-Secret" value="{{clientSecret}}" data-field="clientSecret" bindinput="onInput" />
+      <input class="input-box flex1" placeholder-style="color: #64748b;" placeholder="X-Client-Id" value="{{clientId}}" data-field="clientId" bindinput="onInput" />
+      <input class="input-box flex1" password placeholder-style="color: #64748b;" placeholder="X-Client-Secret" value="{{clientSecret}}" data-field="clientSecret" bindinput="onInput" />
     </view>
-    <input class="input-box" placeholder="{{i18n.cloudUserIdPlaceholder}}" value="{{userId}}" data-field="userId" bindinput="onInput" />
+    <input class="input-box" placeholder-style="color: #64748b;" placeholder="{{i18n.cloudUserIdPlaceholder}}" value="{{userId}}" data-field="userId" bindinput="onInput" />
     <button class="btn-primary" bindtap="handleLogin" disabled="{{isBusy}}">{{i18n.cloudBtnLogin}}</button>
     <view class="success-banner" wx:if="{{tokenPreview}}">
       <text class="mono-sm">Token: {{tokenPreview}} ({{tokenExpiresIn}}s)</text>
@@ -131,7 +131,7 @@
     </view>
 
     <view class="input-row align-center">
-      <input class="input-box flex1 no-mb" placeholder="{{i18n.cloudSessionIdPlaceholder}}" value="{{sessionId}}" data-field="sessionId" bindinput="onInput" />
+      <input class="input-box flex1 no-mb" placeholder-style="color: #64748b;" placeholder="{{i18n.cloudSessionIdPlaceholder}}" value="{{sessionId}}" data-field="sessionId" bindinput="onInput" />
       <view class="lang-chip {{reportLang === 'cn' ? 'lang-chip-active' : ''}}" data-lang="cn" bindtap="onSelectReportLang">cn</view>
       <view class="lang-chip {{reportLang === 'en' ? 'lang-chip-active' : ''}}" data-lang="en" bindtap="onSelectReportLang">en</view>
     </view>
@@ -155,7 +155,7 @@
 
     <view class="divider"></view>
     <view class="section-subtitle">{{i18n.cloudHistorySectionTitle}}</view>
-    <input class="input-box" placeholder="{{i18n.cloudHistoryKeywordPlaceholder}}" value="{{historyKeyword}}" data-field="historyKeyword" bindinput="onInput" />
+    <input class="input-box" placeholder-style="color: #64748b;" placeholder="{{i18n.cloudHistoryKeywordPlaceholder}}" value="{{historyKeyword}}" data-field="historyKeyword" bindinput="onInput" />
     <view class="btn-row">
       <button class="btn-outline flex1" bindtap="handleUserHistory" disabled="{{isBusy}}">{{i18n.cloudBtnUserHistory}}</button>
       <button class="btn-outline flex1" bindtap="handlePagedHistory" disabled="{{isBusy}}">{{i18n.cloudBtnPagedHistory}}</button>

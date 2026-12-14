@@ -151,6 +151,7 @@
 /* Inputs & Buttons */
 .input-box {
   background: #f1f5f9;
+  color: #0f172a;
   border-radius: 10rpx;
   padding: 14rpx 18rpx;
   font-size: 24rpx;
