@@ -640,7 +640,8 @@ namespace ZKBrain.Windows.Record
         {
             var client = RequireApiClient();
             var payloadBytes = await FinishRecordAsync(saveFilePath, sdkSecret);
-            var initRes = await client.InitBaselineAsync(_userId, _baselineDeviceModel, _baselineSdkVersion, $"baseline_{_userId}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.zip");
+            var baselineFileName = $"baseline_{_userId}_{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}.zip";
+            var initRes = await client.InitBaselineAsync(_userId, _baselineDeviceModel, _baselineSdkVersion, baselineFileName);
             var fileKey = initRes.TryGetProperty("fileKey", out var fk) ? fk.GetString() : null;
             if (initRes.TryGetProperty("presignedInfo", out var presigned) && presigned.ValueKind == JsonValueKind.Object)
             {
@@ -652,7 +653,7 @@ namespace ZKBrain.Windows.Record
                     foreach (var prop in f.EnumerateObject()) fields[prop.Name] = prop.Value.GetString() ?? "";
                 }
                 if (!string.IsNullOrEmpty(uploadUrl))
-                    await client.UploadToPresignedUrlAsync(uploadUrl, fields, payloadBytes, "baseline_raw.zip");
+                    await client.UploadToPresignedUrlAsync(uploadUrl, fields, payloadBytes, baselineFileName);
             }
             var submitRes = await client.SubmitBaselineAsync(_userId, fileKey, _baselineDeviceModel, _baselineSdkVersion);
             if (!pollUntilEnabled) return submitRes;

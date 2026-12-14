@@ -653,15 +653,16 @@ class ZKBrainCloudRecordManager:
         client = self._require_api_client()
         res = self.finish_record(output_path=output_path, auto_upload=False)
         payload_bytes = res.get("encryptedBytes") or res.get("zipBytes")
+        baseline_filename = f"baseline_{self.user_id}_{int(time.time())}.zip"
         init_res = client.init_baseline(
             self.user_id,
             self._baseline_device_model,
             self._baseline_sdk_version,
-            f"baseline_{self.user_id}_{int(time.time())}.zip"
+            baseline_filename
         )
         presigned = init_res.get("presignedInfo") if isinstance(init_res, dict) else None
         if presigned and presigned.get("url"):
-            client.upload_to_presigned_url(presigned, payload_bytes, "baseline_raw.zip")
+            client.upload_to_presigned_url(presigned, payload_bytes, baseline_filename)
         file_key = init_res.get("fileKey") if isinstance(init_res, dict) else None
         submit_res = client.submit_baseline(self.user_id, file_key, self._baseline_device_model, self._baseline_sdk_version)
         if not poll_until_enabled:
