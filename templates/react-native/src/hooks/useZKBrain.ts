@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PermissionsAndroid, Platform } from 'react-native';
 import {
   ZKBrainRnSdk,
   ZKBrainDeviceDto,
@@ -71,17 +72,39 @@ export function useZKBrain() {
   const [mems, setMems] = useState({ gx: 0, gy: 0, gz: 0, q0: 1, q1: 0, q2: 0, q3: 0 });
   const [ota, setOta] = useState<OtaProgressDto>({ state: 'IDLE', percent: 0, message: '', speed: 0 });
   const [isLocalRec, setIsLocalRec] = useState(false);
-  const [isCloudRec, setIsCloudRec] = useState(false);
-  const [pendingCount, setPendingCount] = useState(0);
   const [selfCheck, setSelfCheck] = useState<SelfCheckReportDto | null>(null);
   const [stressStatus, setStressStatus] = useState({ running: false, round: 0, total: 5, pass: 0, fail: 0 });
   const [logs, setLogs] = useState<string[]>(['[System] ZKBrain RN 1:1 Native SDK initialized.']);
 
   const rawCounter = useRef(0);
   const stressAbort = useRef(false);
+  const connStateRef = useRef(connState);
+
+  useEffect(() => {
+    connStateRef.current = connState;
+  }, [connState]);
 
   const appendLog = (line: string) =>
     setLogs((prev) => [line, ...prev].slice(0, 60));
+
+  const ensureBlePermissions = async (): Promise<boolean> => {
+    if (Platform.OS !== 'android') return true;
+    const apiLevel = typeof Platform.Version === 'number' ? Platform.Version : parseInt(String(Platform.Version), 10) || 0;
+    const perms =
+      apiLevel >= 31
+        ? [
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          ]
+        : [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
+    const results = await PermissionsAndroid.requestMultiple(perms);
+    const allGranted = perms.every((p) => results[p] === PermissionsAndroid.RESULTS.GRANTED);
+    if (!allGranted) {
+      appendLog('[Permission] Bluetooth/Location permissions denied.');
+    }
+    return allGranted;
+  };
 
   useEffect(() => {
     const subs = [
@@ -145,12 +168,12 @@ export function useZKBrain() {
     for (let r = 1; r <= rounds && !stressAbort.current; r++) {
       appendLog(`[Stress] Round ${r}/${rounds} connecting ${addr}...`);
       ZKBrainRnSdk.connect(addr);
-      await new Promise((res) => setTimeout(res, 6000));
-      if (connState === 'READY' || connState === 'CONNECTED') pass++;
+      await new Promise<void>((res) => setTimeout(() => res(), 6000));
+      if (connStateRef.current === 'READY' || connStateRef.current === 'CONNECTED') pass++;
       else fail++;
       setStressStatus({ running: true, round: r, total: rounds, pass, fail });
       ZKBrainRnSdk.disconnect();
-      await new Promise((res) => setTimeout(res, 2000));
+      await new Promise<void>((res) => setTimeout(() => res(), 2000));
     }
     setStressStatus((s) => ({ ...s, running: false }));
   };
@@ -175,44 +198,35 @@ export function useZKBrain() {
     mems,
     ota,
     isLocalRec,
-    isCloudRec,
-    pendingCount,
     selfCheck,
     stressStatus,
     logs,
     appendLog,
-    startScan: () => { setDevices([]); ZKBrainRnSdk.startScan(10000, false); },
+    startScan: async () => {
+      const ok = await ensureBlePermissions();
+      if (!ok) return;
+      setDevices([]);
+      ZKBrainRnSdk.startScan(10000, false);
+    },
     stopScan: () => ZKBrainRnSdk.stopScan(),
     connect: (addr: string) => ZKBrainRnSdk.connect(addr),
     disconnect: () => ZKBrainRnSdk.disconnect(),
     writeAscii: (cmd: string) => { appendLog(`[TX >>] ${cmd}`); ZKBrainRnSdk.writeAscii(cmd); },
     toggleLocalRec: async () => {
-      if (!isLocalRec) {
-        await ZKBrainRnSdk.recordStart('eyes_open');
-        setIsLocalRec(true);
-        appendLog('[RecordManager] Started local recording');
-      } else {
-        const res = await ZKBrainRnSdk.recordFinish();
+      try {
+        if (!isLocalRec) {
+          await ZKBrainRnSdk.recordStart('eyes_open');
+          setIsLocalRec(true);
+          appendLog('[RecordManager] Started local recording');
+        } else {
+          const res = await ZKBrainRnSdk.recordFinish();
+          setIsLocalRec(false);
+          appendLog(`[RecordManager] Finished ZIP=${res.zipPath ?? 'N/A'}`);
+        }
+      } catch (e) {
         setIsLocalRec(false);
-        appendLog(`[RecordManager] Finished ZIP=${res.zipPath ?? 'N/A'}`);
+        appendLog(`[RecordManager] Error: ${String(e)}`);
       }
-    },
-    toggleCloudRec: async (userId: string) => {
-      if (!isCloudRec) {
-        const sid = await ZKBrainRnSdk.cloudStart(userId, 'focus');
-        setIsCloudRec(true);
-        appendLog(`[CloudRecord] Started session=${sid}`);
-      } else {
-        const res = await ZKBrainRnSdk.cloudFinishAndUpload();
-        setIsCloudRec(false);
-        appendLog(`[CloudRecord] Upload=${res.uploadSuccess} offline=${res.isOfflineSession}`);
-      }
-    },
-    syncPending: async () => {
-      const list = await ZKBrainRnSdk.cloudListPending();
-      setPendingCount(list.length);
-      const synced = await ZKBrainRnSdk.cloudSyncAllPending();
-      appendLog(`[CloudRecord] Pending=${list.length}, Synced=${synced}`);
     },
     startOta: (addr: string, path: string) => ZKBrainRnSdk.startOtaUpgrade(addr, path),
     abortOta: () => ZKBrainRnSdk.abortOta(),

@@ -1046,7 +1046,7 @@ class DeviceScreenApp(tk.Tk):
                 if self.write_char:
                     try:
                         use_resp = "write" in self.write_char.properties
-                        if is_neurosky or name.lower().startswith(("mindwave", "mw", "tgam", "brainlink", "xpain")):
+                        if is_neurosky or name.lower().startswith(("mindwave", "mw", "tgam", "xpain")):
                             raw_pkt = make_xmw_packet(0x15)
                             await self.ble_client.write_gatt_char(self.write_char.uuid, raw_pkt, response=use_resp)
                             await asyncio.sleep(0.15)

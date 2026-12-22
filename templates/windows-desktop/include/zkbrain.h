@@ -240,69 +240,6 @@ ZK_API void zkbrain_parser_set_callbacks(
     void* userData
 );
 
-/* ========================================================================= */
-/* 🌟 4. 云端录制黑盒安全封包与请求签名接口 (Blackbox Cloud Sealing)          */
-/* ========================================================================= */
-
-/**
- * @brief 释放由 zkbrain_cloud_* 接口分配的原生输出缓冲区
- */
-ZK_API void zkbrain_cloud_free(uint8_t* ptr);
-
-/**
- * @brief 计算云端业务请求的鉴权摘要签名 (64 字节小写十六进制字符串)
- * @return 成功返回 64，失败返回负数错误码
- */
-ZK_API int zkbrain_cloud_hmac_sign(
-    const char* secret,
-    const char* message,
-    char* out_hex,
-    int out_hex_cap
-);
-
-/**
- * @brief 对原始字节流执行端侧黑盒安全加密封包
- * @return 0 成功，负数失败；调用方使用完毕需调用 zkbrain_cloud_free(*out_data)
- */
-ZK_API int zkbrain_cloud_seal_bytes(
-    const uint8_t* plaintext,
-    int plaintext_len,
-    const char* sdk_secret,
-    const uint8_t* optional_iv,
-    int iv_len,
-    uint8_t** out_data,
-    int* out_len
-);
-
-/**
- * @brief 对端侧安全加密封包执行黑盒校验与解包
- * @return 0 成功，负数失败；调用方使用完毕需调用 zkbrain_cloud_free(*out_data)
- */
-ZK_API int zkbrain_cloud_unseal_bytes(
-    const uint8_t* sealed_data,
-    int sealed_len,
-    const char* sdk_secret,
-    uint8_t** out_data,
-    int* out_len
-);
-
-/**
- * @brief 全黑盒三表归档与端侧安全加密封包引擎
- * @param sdk_secret 传入 NULL 或空字符串时输出标准未加密归档包，非空时输出加密安全包
- * @return 0 成功，负数失败；调用方使用完毕需调用 zkbrain_cloud_free(*out_data)
- */
-ZK_API int zkbrain_cloud_seal_zip(
-    const char* meta_json,
-    const char* raw_csv,
-    const char* bands_csv,
-    const char* events_csv,
-    const char* self_report_csv,
-    const char* signature_json,
-    const char* sdk_secret,
-    uint8_t** out_data,
-    int* out_len
-);
-
 #ifdef __cplusplus
 }
 #endif

@@ -66,13 +66,9 @@ function AppContent() {
         {tab === 'record' && (
           <RecordTab
             isLocalRec={brain.isLocalRec}
-            isCloudRec={brain.isCloudRec}
-            pendingCount={brain.pendingCount}
             isConnected={brain.connState === 'READY' || brain.connState === 'CONNECTED'}
             deviceName={brain.connectedDevice?.name}
             onToggleLocal={brain.toggleLocalRec}
-            onToggleCloud={brain.toggleCloudRec}
-            onSyncPending={brain.syncPending}
           />
         )}
         {tab === 'ota' && (

@@ -4,6 +4,9 @@ import ZKBrainSDK
 #elseif canImport(zkbrain_parser)
 import zkbrain_parser
 #endif
+#if canImport(zkrecord)
+import zkrecord
+#endif
 
 /**
  * Independent Brainscape Cloud Recording & Analysis Page (SwiftUI)
@@ -95,13 +98,27 @@ struct CloudRecordView: View {
         let mgr = cloudMgr
         if mgr.getApiClient() == nil {
             mgr.configClient(
-                baseUrl: baseUrl.trimmingCharacters(in: .whitespaces),
                 clientKey: clientId.trimmingCharacters(in: .whitespaces),
                 clientSecret: clientSecret.trimmingCharacters(in: .whitespaces),
-                presignedUploadProxyBaseUrl: nil,
-                presignedUrlRewriter: nil
+                baseUrl: baseUrl.trimmingCharacters(in: .whitespaces)
             )
         }
+    }
+
+    private func syncDeviceToCloudRecord() {
+        let dev = ZKBrainManager.shared.connectedDevice.value
+        let state = ZKBrainManager.shared.connState.value
+        let connected = dev != null && (state == .ready || state == .connected)
+        cloudMgr.setDeviceInfo(
+            deviceInfo: CloudRecordDeviceInfo(
+                sn: dev?.sn ?? "",
+                mac: dev?.address ?? "unknown",
+                model: dev?.model ?? "XM20",
+                firmwareVersion: dev?.deviceVersion ?? "unknown",
+                deviceName: dev?.name ?? "",
+                isConnected: connected
+            )
+        )
     }
 
     private func startRawCounter(forBaseline: Bool) {
@@ -170,6 +187,29 @@ struct CloudRecordView: View {
                 }
                 if isSessionRec, let start = sessionStartDate {
                     sessionElapsedSec = max(0, Int(Date().timeIntervalSince(start)))
+                }
+            }
+            .task {
+                syncDeviceToCloudRecord()
+                await withTaskGroup(of: Void.self) { group in
+                    group.addTask {
+                        for await eeg in ZKBrainManager.shared.brainData {
+                            if Task.isCancelled { break }
+                            cloudMgr.pushBrainData(eeg: eeg)
+                        }
+                    }
+                    group.addTask {
+                        for await raw in ZKBrainManager.shared.rawdata {
+                            if Task.isCancelled { break }
+                            cloudMgr.pushRawSample(rawValue: raw.int32Value)
+                        }
+                    }
+                    group.addTask {
+                        for await _ in ZKBrainManager.shared.connState {
+                            if Task.isCancelled { break }
+                            await MainActor.run { syncDeviceToCloudRecord() }
+                        }
+                    }
                 }
             }
             .onDisappear {
@@ -403,11 +443,9 @@ struct CloudRecordView: View {
                     do {
                         let mgr = cloudMgr
                         mgr.configClient(
-                            baseUrl: baseUrl.trimmingCharacters(in: .whitespaces),
                             clientKey: clientId.trimmingCharacters(in: .whitespaces),
                             clientSecret: clientSecret.trimmingCharacters(in: .whitespaces),
-                            presignedUploadProxyBaseUrl: nil,
-                            presignedUrlRewriter: nil
+                            baseUrl: baseUrl.trimmingCharacters(in: .whitespaces)
                         )
                         let token = try await mgr.login()
                         tokenInfo = token
@@ -499,13 +537,7 @@ struct CloudRecordView: View {
                             baselineUploadPct = 0.0
                             _ = try await cloudMgr.startBaselineRecording(
                                 userId: userId.trimmingCharacters(in: .whitespaces),
-                                sn: effectiveSn,
-                                deviceModel: effectiveModel,
-                                sdkVersion: "1.2.1",
-                                fileName: "baseline_raw.zip",
-                                qualityConfig: nil,
-                                requireDeviceConnected: true,
-                                forceRestart: true
+                                sn: effectiveSn
                             )
                             baselineStartDate = Date()
                             isBaselineRec = true
@@ -531,11 +563,8 @@ struct CloudRecordView: View {
                         defer { isBusy = false }
                         do {
                             let res = try await cloudMgr.finishBaselineRecordingAndUpload(
-                                minUploadBytes: 0,
                                 pollUntilEnabled: false,
                                 skipQualityCheck: false,
-                                pollIntervalMs: 2000,
-                                pollMaxWaitMs: 60000,
                                 onUploadProgress: { _, _, pct in
                                     Task { @MainActor in
                                         baselineUploadPct = Double(pct.floatValue)
@@ -861,16 +890,12 @@ struct CloudRecordView: View {
                     autoUpload: true,
                     startProcess: false,
                     pollResult: false,
-                    language: reportLang,
-                    pollIntervalMs: 3000,
-                    pollMaxWaitMs: 120000,
                     skipQualityCheck: false,
                     onUploadProgress: { _, _, pct in
                         Task { @MainActor in
                             uploadPct = Double(pct.floatValue)
                         }
-                    },
-                    onPollProgress: nil
+                    }
                 )
                 stopRawCounter()
                 isSessionRec = false
@@ -1082,7 +1107,7 @@ struct CloudRecordView: View {
                         do {
                             ensureConfigured()
                             let pageRes = try await cloudMgr.fetchSessionHistory(
-                                page: 1, pageSize: 10, snFilter: nil, status: nil, startTime: nil, endTime: nil, keyword: nil
+                                page: 1, pageSize: 10, keyword: nil
                             )
                             historyList = pageRes.data
                             appendLog("📜 [Step 4] \(i18n.t("分页列表", "Paged List")): total=\(pageRes.total), page=\(pageRes.data.count)")

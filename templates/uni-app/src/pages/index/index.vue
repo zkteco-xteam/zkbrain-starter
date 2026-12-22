@@ -61,7 +61,7 @@
         :enabledChartMetrics="enabledChartMetrics"
         :metricHistory="metricHistory"
       />
-      <RecordPanel v-if="activeTab === 'Record'" :isLocalRec="isLocalRec" :isCloudRec="isCloudRec" :isConnected="connState === 'READY' || connState === 'CONNECTED'" :deviceName="connectedDevice?.name" @toggleLocal="toggleLocal" @toggleCloud="toggleCloud" @syncPending="syncPending" />
+      <RecordPanel v-if="activeTab === 'Record'" :isLocalRec="isLocalRec" :isConnected="connState === 'READY' || connState === 'CONNECTED'" :deviceName="connectedDevice?.name" @toggleLocal="toggleLocal" />
       <OtaStressPanel v-if="activeTab === 'OTA'" :otaState="ota.state" :otaPercent="ota.percent" :otaMessage="ota.message" :stressRunning="stress.running" :stressRound="stress.round" :stressPass="stress.pass" :stressFail="stress.fail" @startOta="startOta" @abortOta="abortOta" @toggleStress="toggleStress" />
 
       <view v-if="activeTab === 'Diag'">
@@ -138,7 +138,6 @@ const toggleChartMetric = (metric: ChartMetricKey) => {
 
 const cmdInput = ref('eeg_data_on:1,eeg_data_rate:2,mems_on:1');
 const isLocalRec = ref(false);
-const isCloudRec = ref(false);
 const ota = ref({ state: 'IDLE', percent: 0, message: '' });
 const stress = ref({ running: false, round: 0, pass: 0, fail: 0 });
 const logs = ref<string[]>([t('[系统] Uni-App 1:1 SDK 控制台已就绪。', '[System] Uni-App 1:1 SDK Console ready.')]);
@@ -184,8 +183,6 @@ const handleConnect = (addr: string) => zkBrainClient.connect(addr);
 const handleDisconnect = () => zkBrainClient.disconnect();
 const sendCmd = () => { log(`[TX >>] ${cmdInput.value}`); zkBrainClient.writeAscii(cmdInput.value); };
 const toggleLocal = () => { isLocalRec.value = !isLocalRec.value; log(`[RecordManager] active=${isLocalRec.value}`); };
-const toggleCloud = (uid: string) => { isCloudRec.value = !isCloudRec.value; log(`[CloudRecord] user=${uid} active=${isCloudRec.value}`); };
-const syncPending = () => log('[CloudRecord] Triggered pending queue retry.');
 const startOta = (p: string) => log(`[OTA] Start path=${p}`);
 const abortOta = () => log('[OTA] Aborted.');
 const toggleStress = () => { stress.value.running = !stress.value.running; log(`[Stress] running=${stress.value.running}`); };

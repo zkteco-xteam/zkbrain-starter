@@ -149,7 +149,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               destinations: [
                 NavigationDestination(icon: const Icon(Icons.memory_outlined), selectedIcon: const Icon(Icons.memory, color: Color(0xFF007AFF)), label: AppI18n.t('控制台', 'Console')),
                 NavigationDestination(icon: const Icon(Icons.show_chart_outlined), selectedIcon: const Icon(Icons.show_chart, color: Color(0xFF007AFF)), label: AppI18n.t('波形', 'Wave')),
-                NavigationDestination(icon: const Icon(Icons.cloud_upload_outlined), selectedIcon: const Icon(Icons.cloud_upload, color: Color(0xFF007AFF)), label: AppI18n.t('云录制', 'Cloud')),
+                NavigationDestination(icon: const Icon(Icons.fiber_manual_record_outlined), selectedIcon: const Icon(Icons.fiber_manual_record, color: Color(0xFF007AFF)), label: AppI18n.t('录制', 'Record')),
                 NavigationDestination(icon: const Icon(Icons.system_update_outlined), selectedIcon: const Icon(Icons.system_update, color: Color(0xFF007AFF)), label: AppI18n.t('OTA/压测', 'OTA')),
                 NavigationDestination(icon: const Icon(Icons.health_and_safety_outlined), selectedIcon: const Icon(Icons.health_and_safety, color: Color(0xFF007AFF)), label: AppI18n.t('诊断', 'Diag')),
               ],

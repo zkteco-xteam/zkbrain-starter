@@ -4,6 +4,26 @@ import { ZKBrainDevice, ZKBrainConfig, ZKBrainConnectionState, ZKBrainHardwareEr
  * 微信小程序 BLE 脑机设备全链路连接通道
  */
 export declare class ZKBrainConnection {
+    private config;
+    private parserFactory;
+    private connectionState;
+    private connectedDevice;
+    private currentServiceId;
+    private currentReadCharId;
+    private currentWriteCharId;
+    private notifyCharIds;
+    private batteryServiceId;
+    private batteryCharId;
+    private disServiceId;
+    private fwVersionCharId;
+    private snCharId;
+    private modelCharId;
+    private parser;
+    private connectTimer;
+    private snFallbackTimer;
+    private batteryPollTimer;
+    private dataHealthTimer;
+    private hardwareErrorTracker;
     onStateChange?: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
     onCommandResponse?: (response: string) => void;
     onHardwareError?: (event: ZKBrainHardwareErrorEvent) => void;
@@ -15,15 +35,22 @@ export declare class ZKBrainConnection {
     updateConfig(config: ZKBrainConfig): void;
     getState(): ZKBrainConnectionState;
     getConnectedDevice(): ZKBrainDevice | null;
+    private setState;
+    private resolveBluetoothDeviceName;
     /**
      * 发起连接设备
      */
     connect(target: ZKBrainDevice | string): Promise<void>;
     /**
+     * 执行 MindWave / NeuroSky 专属点火与 SN 读取时序
+     */
+    private performMindWaveIgnitionSequence;
+    /**
      * 主动下发 eer:? 查询固件错误状态标志（若连接未满 10s 则自动顺延至满 10s 时补发）
      */
     queryHardwareErrorStatus(): Promise<void>;
     getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
+    private startDataHealthWatchdog;
     /**
      * 下发 Key-Value 字典配置指令给 ZKTeco 自研设备 (如 { eeg_data_on: 1, eeg_data_rate: 2 })
      */
@@ -61,9 +88,13 @@ export declare class ZKBrainConnection {
      */
     queryVersion(): Promise<void>;
     /**
-     * 激活 ZKTeco / BrainLink 系列重力加速度传感器
+     * 主动查询设备硬件 SN
      */
-    activateBrainLinkGravity(): Promise<void>;
+    querySn(): Promise<void>;
+    /**
+     * 主动发送 0xFC 探测经典蓝牙 MAC 地址
+     */
+    queryClassicMac(): Promise<void>;
     /**
      * 写入控制指令到脑机设备 (支持 write 与 writeNoResponse 双模自动切换)
      */
@@ -73,7 +104,13 @@ export declare class ZKBrainConnection {
      */
     readBattery(): Promise<void>;
     /**
+     * 开启定时电量轮询 (每 30 秒轮询一次)
+     */
+    private startBatteryPolling;
+    /**
      * 断开当前连接
      */
     disconnect(): Promise<void>;
+    private handleCharacteristicValueChange;
+    private cleanup;
 }

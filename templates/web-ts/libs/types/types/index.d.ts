@@ -63,6 +63,7 @@ export interface Gravity {
 }
 /**
  * MEMS 3D 空间四元数旋转姿态数据实体 (Quaternion)
+ * q0, q1, q2, q3 已做 / 10000.0 归一化缩放处理
  */
 export interface Quaternion {
     q0: number;
@@ -101,7 +102,7 @@ export interface ZKBrainDevice {
 export interface ZKBrainConfig {
     /** 商用 License 授权许可密钥 */
     licenseKey?: string;
-    /** 允许连接的设备蓝牙名称前缀白名单，默认为 ['ZKBrain', 'XMind', 'XFocus', 'XSleep', 'BrainLink', 'MindWave', 'xpain', 'MW', 'TGAM'] */
+    /** 允许连接的设备蓝牙名称前缀白名单，默认为 ['ZKBrain', 'XMind', 'XFocus', 'XSleep', 'MindWave', 'xpain', 'MW', 'TGAM'] */
     whiteListPrefixes?: string[];
     /** 是否开启调试日志输出，默认 false */
     enableDebugLog?: boolean;
@@ -136,7 +137,7 @@ export interface ZKBrainEvents {
     }) => void;
 }
 /**
- * 脑电硬件故障与链路诊断错误类型
+ * 脑电硬件故障与链路诊断错误类型 
  */
 export type ZKBrainHardwareErrorType = 'EEG_MODULE_DISCONNECTED' | 'EEG_COMM_UNSTABLE' | 'BLE_COMM_UNSTABLE' | 'NO_DATA_TIMEOUT' | 'UNKNOWN_HARDWARE_ERROR';
 /**

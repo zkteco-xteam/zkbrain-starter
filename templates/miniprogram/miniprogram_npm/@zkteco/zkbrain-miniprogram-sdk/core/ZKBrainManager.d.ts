@@ -1,8 +1,17 @@
-import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent, ZKBrainSelfCheckReport, MultiBrainEeg } from '../types';
+import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZKBrainHardwareErrorEvent, ZKBrainSelfCheckReport, MultiBrainEeg, OtaProgress } from '../types';
 /**
  * ZKBrain 微信小程序脑机 SDK 统一门面单例管理器 (Blackbox Facade)
  */
 export declare class ZKBrainManager {
+    private static instance;
+    private emitter;
+    private scanner;
+    private connection;
+    private licenseManager;
+    private dfuManager;
+    private config;
+    private activeParser;
+    private constructor();
     /**
      * 获取 ZKBrainManager 单例
      */
@@ -97,9 +106,13 @@ export declare class ZKBrainManager {
      */
     setNotchFilter(frequency: 50 | 60): Promise<void>;
     /**
-     * 激活 ZKTeco / BrainLink 重力加速度传感器
+     * 主动发送 0xF4 或 sn:? 读取 SN
      */
-    activateBrainLinkGravity(): Promise<void>;
+    querySn(): Promise<void>;
+    /**
+     * 主动发送 0xFC 探测经典蓝牙 MAC
+     */
+    queryClassicMac(): Promise<void>;
     /**
      * 主动查询固件错误标志 (eer:?)
      */
@@ -121,6 +134,31 @@ export declare class ZKBrainManager {
      */
     getScannedDevices(): ZKBrainDevice[];
     /**
+     * 扫描处于 DFU Bootloader 模式的蓝牙设备
+     */
+    startScanDfu(timeoutMillis?: number, targetSn?: string): Promise<void>;
+    /**
+     * 停止 DFU 扫描
+     */
+    stopScanDfu(): Promise<void>;
+    /**
+     * 获取已发现的 DFU 设备列表
+     */
+    getDfuDevices(): ZKBrainDevice[];
+    /**
+     * 获取当前 OTA 升级进度
+     */
+    getOtaProgress(): OtaProgress;
+    /**
+     * 发起 Nordic Secure DFU 固件升级
+     * 若目标当前为正常脑机连接态，支持先发送 0xF6/dfu 指令切换或直接连接 DFU 设备刷写
+     */
+    startOtaUpgrade(deviceId: string, filePath: string, targetSn?: string): Promise<void>;
+    /**
+     * 中止当前 OTA 固件升级
+     */
+    abortOta(): void;
+    /**
      * 检查当前商用授权状态
      */
     isAuthorized(): boolean;
@@ -133,6 +171,7 @@ export declare class ZKBrainManager {
      * 销毁并释放所有资源
      */
     destroy(): void;
+    private bindInternalEvents;
 }
 /**
  * 默认单例便捷导出

@@ -58,11 +58,8 @@ class ZKBrainBleService extends ChangeNotifier {
     'MidGamma': [],
   };
 
-  // Dual Recording States (System A: RecordManager, System B: CloudRecordManager)
+  // Local Recording State (System A: RecordManager)
   bool isLocalRecording = false;
-  bool isCloudRecording = false;
-  String activeCloudSessionId = '';
-  List<Map<String, dynamic>> pendingCloudSessions = [];
 
   // Stability Cycle Stress Test State
   bool isCycleStressRunning = false;
@@ -303,32 +300,6 @@ class ZKBrainBleService extends ChangeNotifier {
       _log('[RecordManager] Finished ZIP=${r['zipPath']} dur=${r['durationSeconds']}s');
     }
     notifyListeners();
-  }
-
-  // System B: S3 CloudRecordManager + Offline Queue
-  Future<void> toggleCloudRecord(String userId) async {
-    if (!isCloudRecording) {
-      activeCloudSessionId = await _sdk.cloudStart(userId: userId);
-      isCloudRecording = true;
-      _log('[CloudRecord] Started session=$activeCloudSessionId');
-    } else {
-      final res = await _sdk.cloudFinishAndUpload();
-      isCloudRecording = false;
-      _log('[CloudRecord] Upload=${res['uploadSuccess']} offline=${res['isOfflineSession']}');
-      await refreshPendingCloud();
-    }
-    notifyListeners();
-  }
-
-  Future<void> refreshPendingCloud() async {
-    pendingCloudSessions = await _sdk.cloudListPending();
-    notifyListeners();
-  }
-
-  Future<void> syncPendingCloud() async {
-    final n = await _sdk.cloudSyncAllPending();
-    _log('[CloudRecord] Synced $n pending offline session(s).');
-    await refreshPendingCloud();
   }
 
   // Stability Stress Cycle Runner (aligned with BleCycleStressRunner)

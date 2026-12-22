@@ -1,7 +1,7 @@
 import { BrainscapePresignedInfo } from '../api/types';
 /**
  * ZKBrain 微信小程序脑机数据录制与落盘模块类型定义
- * ZKBrain 数据采集与录制类型定义
+ * 严格对齐 ZKBrain SDK 标准数据格式
  */
 /**
  * 完整基线数据结构 (用于外部注入、宿主缓存回放，确保 raw、bands、events 三表数据完全对应)
@@ -159,9 +159,9 @@ export interface RecordResult {
     sizeBytes?: number;
     /** 是否已启用数字信封高强度加密 */
     isEncrypted?: boolean;
-    /** 加密封包密钥数据 (Base64 编码) */
+    /** 经服务端 RSA-2048 公钥加密的 32 字节 AES 密钥 (Base64 编码，交由云端解密) */
     encryptedAesKeyBase64?: string;
-    /** 加密封包参数 (Base64 编码) */
+    /** 动态 16 字节 AES 初始向量 IV (Base64 编码) */
     ivBase64?: string;
     /** 🌟 本次数据包内是否包含或沿用了基线 (通过类似 startBaseline 方式打包在 events.csv 与 meta.json 中) */
     hasBaseline?: boolean;
@@ -170,15 +170,19 @@ export interface RecordResult {
     /** 🌟 若为基线录制会话，输出本次采集到的完整基线三表结构包，供宿主自控保存或直接塞入后续任务 */
     baselineBundle?: BaselineBundle;
 }
+/** 有效脑电信号质量上限（含，即 signal in 0..100 视为有效） */
+export declare const EFFECTIVE_SIGNAL_MAX_INCLUSIVE = 100;
+/** 判断信号质量是否在 100 及以内 (0..100 为有效数据，>100 为接触不良/脱落) */
+export declare function isEffectiveSignal(signal: number): boolean;
 /**
  * 脑机数据采集有效时长配置 (底线要求: 基线 >= 30s, 任务 >= 60s / 1分钟, 总有效 >= 90s)
  */
 export interface RecordQualityConfig {
-    /** 基线阶段最小有效时长（秒，要求 signal == 0），底线不低于 30 秒 */
+    /** 基线阶段最小有效时长（秒，要求 signal <= 100），底线不低于 30 秒 */
     minBaselineEffectiveSeconds?: number;
-    /** 任务阶段最小有效时长（秒，要求 signal == 0），底线不低于 60 秒 */
+    /** 任务阶段最小有效时长（秒，要求 signal <= 100），底线不低于 60 秒 */
     minTaskEffectiveSeconds?: number;
-    /** 会话总最小有效时长（秒，要求 signal == 0），默认 90 秒 */
+    /** 会话总最小有效时长（秒，要求 signal <= 100），默认 90 秒 */
     minTotalEffectiveSeconds?: number;
     /** 是否在封包时强制执行有效性与时长校验 (默认 true) */
     enforceValidation?: boolean;
@@ -226,7 +230,7 @@ export interface PendingCloudSession {
     needSessionInit?: boolean;
 }
 /**
- * 基线缝合与提取处理结果模型
+ * 基线缝合与提取处理结果模型 (对齐 KMP BaselineStitchOutcome)
  */
 export interface BaselineStitchOutcome {
     hasBaseline: boolean;

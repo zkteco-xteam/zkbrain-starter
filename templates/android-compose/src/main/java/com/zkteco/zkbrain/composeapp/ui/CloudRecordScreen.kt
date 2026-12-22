@@ -27,10 +27,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zkteco.zkbrain.ZKBrainManager
-import com.zkteco.zkbrain.api.ReportPresignResponseData
-import com.zkteco.zkbrain.api.SessionDetailResponseData
-import com.zkteco.zkbrain.api.TokenResponseData
-import com.zkteco.zkbrain.api.UserBaselineResponseData
+import com.zkteco.zkrecord.api.ReportPresignResponseData
+import com.zkteco.zkrecord.api.SessionDetailResponseData
+import com.zkteco.zkrecord.api.TokenResponseData
+import com.zkteco.zkrecord.api.UserBaselineResponseData
 import com.zkteco.zkbrain.bean.ZKBrainConnectionState
 import com.zkteco.zkbrain.record.CloudRecordStartParams
 import com.zkteco.zkbrain.record.ZKBrainCloudRecordManager
@@ -141,6 +141,51 @@ fun CloudRecordScreen(onClose: () -> Unit) {
             clipboard.setText(AnnotatedString(url))
             addLog("📋 ${t("已复制链接", "Copied URL")}: $tag")
         }
+    }
+
+    // Sync connected device state & EEG data to decoupled ZKBrainCloudRecordManager
+    LaunchedEffect(activeDevice, isConnected) {
+        val dev = activeDevice
+        ZKBrainCloudRecordManager.shared.setDeviceInfo(
+            com.zkteco.zkbrain.record.CloudRecordDeviceInfo(
+                sn = dev?.sn?.ifBlank { dev.rawSn } ?: "",
+                mac = dev?.address ?: "unknown",
+                model = dev?.model?.ifBlank { dev.name }?.ifBlank { "XM20" } ?: "XM20",
+                firmwareVersion = dev?.deviceVersion ?: "unknown",
+                deviceName = dev?.name ?: "",
+                isConnected = isConnected
+            )
+        )
+    }
+    LaunchedEffect(Unit) {
+        launch {
+            ZKBrainManager.brainData.collect { eeg ->
+                ZKBrainCloudRecordManager.shared.pushBrainData(
+                    com.zkteco.zkrecord.bean.MultiBrainEeg(
+                        brainWaves = com.zkteco.zkrecord.bean.BrainWaves(
+                            delta = eeg.brainWaves.delta,
+                            theta = eeg.brainWaves.theta,
+                            lowAlpha = eeg.brainWaves.lowAlpha,
+                            highAlpha = eeg.brainWaves.highAlpha,
+                            lowBeta = eeg.brainWaves.lowBeta,
+                            highBeta = eeg.brainWaves.highBeta,
+                            lowGamma = eeg.brainWaves.lowGamma,
+                            middleGamma = eeg.brainWaves.middleGamma
+                        ),
+                        signal = eeg.signal,
+                        attentionLevel = eeg.attentionLevel,
+                        meditationDepth = eeg.meditationDepth,
+                        batteryCapacity = eeg.batteryCapacity,
+                        heartRateBPM = eeg.heartRateBPM,
+                        temperature = eeg.temperature,
+                        userPreference = eeg.userPreference,
+                        hardwareversion = eeg.hardwareversion,
+                        grindIntensity = eeg.grindIntensity
+                    )
+                )
+            }
+        }
+        launch { ZKBrainManager.rawdata.collect { ZKBrainCloudRecordManager.shared.pushRawSample(it) } }
     }
 
     // Baseline 30s timer + raw sample counter
@@ -394,9 +439,7 @@ fun CloudRecordScreen(onClose: () -> Unit) {
                                     baselineUploadPct = 0f
                                     ZKBrainCloudRecordManager.shared.startBaselineRecording(
                                         userId = userId.trim(),
-                                        sn = effectiveSn,
-                                        deviceModel = effectiveModel,
-                                        requireDeviceConnected = true
+                                        sn = effectiveSn
                                     )
                                     isBaselineRec = true
                                     addLog("🧘 [Step 2] ${t("开始基线采集 (目标 ≥30s)...", "Baseline recording started (Target ≥30s)...")}")

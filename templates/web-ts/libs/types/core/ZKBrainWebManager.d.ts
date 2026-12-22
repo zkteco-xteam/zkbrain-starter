@@ -3,6 +3,13 @@ import { ZKBrainConfig, ZKBrainDevice, ZKBrainEvents, ZKBrainConnectionState, ZK
  * ZKBrain H5 / Web 脑机接口 SDK 统一门面单例管理器 (Blackbox Web Facade)
  */
 export declare class ZKBrainWebManager {
+    private static instance;
+    private emitter;
+    private connection;
+    private licenseManager;
+    private config;
+    private activeParser;
+    private constructor();
     /**
      * 获取 ZKBrainWebManager 单例
      */
@@ -80,6 +87,14 @@ export declare class ZKBrainWebManager {
      */
     setNotchFilter(frequency: 50 | 60): Promise<void>;
     /**
+     * 主动查询设备 SN
+     */
+    querySn(): Promise<void>;
+    /**
+     * 主动探测经典蓝牙 MAC
+     */
+    queryClassicMac(): Promise<void>;
+    /**
      * 主动查询固件错误标志 (eer:?)
      */
     queryHardwareErrorStatus(): Promise<void>;
@@ -108,6 +123,7 @@ export declare class ZKBrainWebManager {
      * 销毁并释放所有资源
      */
     destroy(): void;
+    private bindInternalEvents;
 }
 /**
  * 默认单例便捷导出

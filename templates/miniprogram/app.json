@@ -1,7 +1,6 @@
 {
   "pages": [
     "pages/index/index",
-    "pages/cloud/index",
     "pages/charts/index"
   ],
   "window": {

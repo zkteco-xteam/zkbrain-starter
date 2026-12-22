@@ -65,11 +65,11 @@
         {
           "name": "zkbrain-js-1.2.1.klib",
           "url": "core-js-1.2.1.klib",
-          "size": 1085474,
-          "sha512": "091d2f5e61fe17ce4d840d7e01471b56c2d054a1f70d3ef278889e537081e794ed1a51eb90a3b692d5e8408755a708f5b849a139e6b734cf3a7ebc9c4246fb4e",
-          "sha256": "5bcbaa49bd04c4790c3ceee88272205dfb517d4ec22953f6b98965016621abc9",
-          "sha1": "09dfe4cc4d2f35d69ef6d5ca89c63af7bb5db080",
-          "md5": "d790d8b71bbbb4b7dcca957af73cad16"
+          "size": 953014,
+          "sha512": "af5c5877d78b8557e23f575c6920092a8d13398abc1e4d1ae8ef56cadc259937738b4061e8cb7282051dc9c55657de4e7e356b5059d807a3a6ac28e621be8d0e",
+          "sha256": "b9dc82f8678c907295a27bf3fdea6dfb94a6f13e0d4328ea772404d6ee8fddad",
+          "sha1": "08523980708168a5fdc333ff42d77e89c76ef418",
+          "md5": "89960ae7c8196c4cd0cb6016574275df"
         }
       ]
     },
@@ -144,11 +144,34 @@
         {
           "name": "zkbrain-js-1.2.1.klib",
           "url": "core-js-1.2.1.klib",
-          "size": 1085474,
-          "sha512": "091d2f5e61fe17ce4d840d7e01471b56c2d054a1f70d3ef278889e537081e794ed1a51eb90a3b692d5e8408755a708f5b849a139e6b734cf3a7ebc9c4246fb4e",
-          "sha256": "5bcbaa49bd04c4790c3ceee88272205dfb517d4ec22953f6b98965016621abc9",
-          "sha1": "09dfe4cc4d2f35d69ef6d5ca89c63af7bb5db080",
-          "md5": "d790d8b71bbbb4b7dcca957af73cad16"
+          "size": 953014,
+          "sha512": "af5c5877d78b8557e23f575c6920092a8d13398abc1e4d1ae8ef56cadc259937738b4061e8cb7282051dc9c55657de4e7e356b5059d807a3a6ac28e621be8d0e",
+          "sha256": "b9dc82f8678c907295a27bf3fdea6dfb94a6f13e0d4328ea772404d6ee8fddad",
+          "sha1": "08523980708168a5fdc333ff42d77e89c76ef418",
+          "md5": "89960ae7c8196c4cd0cb6016574275df"
+        }
+      ]
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "files": [
+        {
+          "name": "zkbrain-js-1.2.1-sources.jar",
+          "url": "core-js-1.2.1-sources.jar",
+          "size": 184237,
+          "sha512": "c154c9bcfd185f9e2747b2ea3a2bcd572ef4dd5feb929f10d6dbc0feb51e9e95ace465501a332f8a83534b1bae5d0331653b010c0de786fca73079c2d9022022",
+          "sha256": "7da01b22e146ab41174472000eb26203315df68a862c45c90259bd7f78ad1edd",
+          "sha1": "2b03249e88d37c72da858f9c9bb8422bf21e1102",
+          "md5": "03760945040f1416178f5d9b38d7908a"
         }
       ]
     }

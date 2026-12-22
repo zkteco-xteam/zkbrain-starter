@@ -1,12 +1,17 @@
+def safeExtGet(prop, fallback) {
+    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+}
+
 apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
+apply plugin: 'org.jetbrains.kotlin.android'
 
 android {
     namespace 'com.zkteco.zkbrain.rn'
-    compileSdk 34
+    compileSdk safeExtGet('compileSdkVersion', 34)
 
     defaultConfig {
-        minSdk 26
+        minSdk safeExtGet('minSdkVersion', 26)
+        targetSdk safeExtGet('targetSdkVersion', 34)
     }
 
     compileOptions {
@@ -18,23 +23,35 @@ android {
         jvmTarget = '17'
         freeCompilerArgs += ['-Xskip-metadata-version-check']
     }
+
+    sourceSets {
+        main {
+            java.srcDirs += ['src/main/kotlin']
+        }
+    }
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.aar', '*.jar'])
+    // React Native Android core
     implementation 'com.facebook.react:react-android'
-    implementation 'androidx.core:core-ktx:1.13.1'
-    implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
-    implementation 'no.nordicsemi.android.kotlin.ble:scanner:1.0.1'
-    implementation 'no.nordicsemi.android.kotlin.ble:client:1.0.1'
-    implementation 'no.nordicsemi.android.kotlin.ble:client-android:1.0.1'
-    implementation 'no.nordicsemi.android.kotlin.ble:client-api:1.0.1'
-    implementation 'no.nordicsemi.android.kotlin.ble:core:1.0.1'
-    implementation 'no.nordicsemi.android:dfu:2.4.2'
-    implementation 'co.touchlab:kermit-android:2.0.4'
-    implementation 'com.squareup.okio:okio-jvm:3.17.0'
-    implementation 'org.korge:korlibs-io-android:6.1.0'
-    implementation 'org.korge:korlibs-crypto-android:6.1.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0'
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
+
+    // Local commercial ZKBrain AAR (compileOnly here to avoid AGP direct-local-aar warning;
+    // the host app module includes libs/zkbrain-android-1.2.1.aar via implementation)
+    compileOnly files('libs/zkbrain-android-1.2.1.aar')
+
+    // Transitive runtime dependencies required by zkbrain-android-1.2.1.aar
+    api 'androidx.core:core-ktx:1.13.1'
+    api 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
+    api 'no.nordicsemi.android.kotlin.ble:scanner:1.0.1'
+    api 'no.nordicsemi.android.kotlin.ble:client:1.0.1'
+    api 'no.nordicsemi.android.kotlin.ble:client-android:1.0.1'
+    api 'no.nordicsemi.android.kotlin.ble:client-api:1.0.1'
+    api 'no.nordicsemi.android.kotlin.ble:core:1.0.1'
+    api 'no.nordicsemi.android:dfu:2.4.2'
+    api 'co.touchlab:kermit-android:2.0.4'
+    api 'com.squareup.okio:okio:3.9.1'
+    api 'org.korge:korlibs-io-android:6.1.0'
+    api 'org.korge:korlibs-crypto-android:6.1.0'
+    api 'org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0'
+    api 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2'
 }

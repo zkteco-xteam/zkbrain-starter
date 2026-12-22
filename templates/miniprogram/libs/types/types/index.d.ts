@@ -111,7 +111,7 @@ export interface ZKBrainDevice {
 export interface ZKBrainConfig {
     /** 商用 License 授权许可密钥 */
     licenseKey?: string;
-    /** 允许连接的设备蓝牙名称前缀白名单，默认为 ['ZKBrain', 'XMind', 'XFocus', 'XSleep', 'BrainLink', 'MindWave', 'xpain', 'MW', 'TGAM'] */
+    /** 允许连接的设备蓝牙名称前缀白名单，默认为 ['ZKBrain', 'XMind', 'XFocus', 'XSleep', 'MindWave', 'xpain', 'MW', 'TGAM'] */
     whiteListPrefixes?: string[];
     /** 目标服务 UUID，默认为 6E400001-B5A3-F393-E0A9-E50E24DCCA9E */
     serviceUuid?: string;
@@ -167,9 +167,27 @@ export interface ZKBrainEvents {
     }) => void;
     /** 蓝牙适配器可用状态变更 */
     bluetoothAdapterStateChange: (available: boolean) => void;
+    /** DFU 模式设备发现列表更新 */
+    dfuDevices: (devices: ZKBrainDevice[]) => void;
+    /** OTA 固件升级实时进度 */
+    otaProgress: (progress: OtaProgress) => void;
 }
 /**
- * 脑电硬件故障与链路诊断错误类型
+ * OTA 固件升级阶段枚举 
+ */
+export type OtaState = 'IDLE' | 'PREPARING' | 'SCANNING' | 'CONNECTING' | 'STARTING' | 'UPLOADING' | 'COMPLETED' | 'ERROR';
+/**
+ * OTA 固件升级实时进度对象
+ */
+export interface OtaProgress {
+    state: OtaState;
+    percent: number;
+    message: string;
+    speed: number;
+    error?: string;
+}
+/**
+ * 脑电硬件故障与链路诊断错误类型 
  */
 export type ZKBrainHardwareErrorType = 'EEG_MODULE_DISCONNECTED' | 'EEG_COMM_UNSTABLE' | 'BLE_COMM_UNSTABLE' | 'NO_DATA_TIMEOUT' | 'UNKNOWN_HARDWARE_ERROR';
 /**

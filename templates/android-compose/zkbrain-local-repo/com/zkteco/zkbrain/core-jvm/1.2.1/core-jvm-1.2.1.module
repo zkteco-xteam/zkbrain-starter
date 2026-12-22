@@ -58,11 +58,11 @@
         {
           "name": "zkbrain-jvm-1.2.1.jar",
           "url": "core-jvm-1.2.1.jar",
-          "size": 1436081,
-          "sha512": "1c96038fb781276e240421ce02623149a66a4b344bc1a9123d1ce4f46338dcc0922e9a6877acfe500a880665d350e6dde684916995d6e538e905ca462f2d9854",
-          "sha256": "928e2ec789a29be11757eeded2628a94c8d9e11e9025405035dc0c0a7093a539",
-          "sha1": "432d44fda987c7dee3d4f77dc2cba6391f4cb74b",
-          "md5": "0c8ce3ec79f22b96e787f100f32fbac9"
+          "size": 1203999,
+          "sha512": "dead12fcd5165ee0a59f43df092ec8e99b88453d7c2a1fc23c27fe8bd74b6fcca67c7007f2bd2f381da86689b536d65e16a0f2854392825d942f0162cd342dbf",
+          "sha256": "07e76c24cd4a5fd1dbb91b35948516824b43d81d70bed04300a2cf7b716e76eb",
+          "sha1": "6edf80a4cd5a0cb9da0e10f73c17871425aa170b",
+          "md5": "79d8d7e309583ead2ce2521e49df2e42"
         }
       ]
     },
@@ -130,11 +130,34 @@
         {
           "name": "zkbrain-jvm-1.2.1.jar",
           "url": "core-jvm-1.2.1.jar",
-          "size": 1436081,
-          "sha512": "1c96038fb781276e240421ce02623149a66a4b344bc1a9123d1ce4f46338dcc0922e9a6877acfe500a880665d350e6dde684916995d6e538e905ca462f2d9854",
-          "sha256": "928e2ec789a29be11757eeded2628a94c8d9e11e9025405035dc0c0a7093a539",
-          "sha1": "432d44fda987c7dee3d4f77dc2cba6391f4cb74b",
-          "md5": "0c8ce3ec79f22b96e787f100f32fbac9"
+          "size": 1203999,
+          "sha512": "dead12fcd5165ee0a59f43df092ec8e99b88453d7c2a1fc23c27fe8bd74b6fcca67c7007f2bd2f381da86689b536d65e16a0f2854392825d942f0162cd342dbf",
+          "sha256": "07e76c24cd4a5fd1dbb91b35948516824b43d81d70bed04300a2cf7b716e76eb",
+          "sha1": "6edf80a4cd5a0cb9da0e10f73c17871425aa170b",
+          "md5": "79d8d7e309583ead2ce2521e49df2e42"
+        }
+      ]
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "files": [
+        {
+          "name": "zkbrain-jvm-1.2.1-sources.jar",
+          "url": "core-jvm-1.2.1-sources.jar",
+          "size": 188420,
+          "sha512": "2955330c48ffd857d4cf56070ed25dff009e987f21e146c0c891e1cf2526e95a3b595ce503f0b32bd5458084dac91c531004bf2536b27c479edb1a41e9d6c47d",
+          "sha256": "e1c630c373c2a8b2c7e91a0172e81a4854fab6f330b34e258636fbae6261fa57",
+          "sha1": "c39dc00622c566443e3356be36de6441511e6150",
+          "md5": "5ff8c2bca72b1bc71903ff89d9db25d2"
         }
       ]
     }

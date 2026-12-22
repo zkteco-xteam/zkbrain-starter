@@ -23,9 +23,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.zkteco.zkbrain.ZKBrainManager
-import com.zkteco.zkbrain.api.SessionDetailResponseData
-import com.zkteco.zkbrain.api.TokenResponseData
-import com.zkteco.zkbrain.api.UserBaselineResponseData
+import com.zkteco.zkrecord.api.SessionDetailResponseData
+import com.zkteco.zkrecord.api.TokenResponseData
+import com.zkteco.zkrecord.api.UserBaselineResponseData
 import com.zkteco.zkbrain.bean.ZKBrainConnectionState
 import com.zkteco.zkbrain.nativeapp.databinding.ActivityCloudRecordBinding
 import com.zkteco.zkbrain.record.CloudRecordStartParams
@@ -126,11 +126,65 @@ class CloudRecordActivity : AppCompatActivity() {
 
     private fun observeConnectionState() {
         lifecycleScope.launch {
-            ZKBrainManager.connState.collect { refreshDeviceBadge() }
+            ZKBrainManager.connState.collect {
+                refreshDeviceBadge()
+                syncDeviceToCloudRecord()
+            }
         }
         lifecycleScope.launch {
-            ZKBrainManager.connectedDevice.collect { refreshDeviceBadge() }
+            ZKBrainManager.connectedDevice.collect {
+                refreshDeviceBadge()
+                syncDeviceToCloudRecord()
+            }
         }
+        lifecycleScope.launch {
+            ZKBrainManager.brainData.collect { eeg ->
+                ZKBrainCloudRecordManager.shared.pushBrainData(
+                    com.zkteco.zkrecord.bean.MultiBrainEeg(
+                        brainWaves = com.zkteco.zkrecord.bean.BrainWaves(
+                            delta = eeg.brainWaves.delta,
+                            theta = eeg.brainWaves.theta,
+                            lowAlpha = eeg.brainWaves.lowAlpha,
+                            highAlpha = eeg.brainWaves.highAlpha,
+                            lowBeta = eeg.brainWaves.lowBeta,
+                            highBeta = eeg.brainWaves.highBeta,
+                            lowGamma = eeg.brainWaves.lowGamma,
+                            middleGamma = eeg.brainWaves.middleGamma
+                        ),
+                        signal = eeg.signal,
+                        attentionLevel = eeg.attentionLevel,
+                        meditationDepth = eeg.meditationDepth,
+                        batteryCapacity = eeg.batteryCapacity,
+                        heartRateBPM = eeg.heartRateBPM,
+                        temperature = eeg.temperature,
+                        userPreference = eeg.userPreference,
+                        hardwareversion = eeg.hardwareversion,
+                        grindIntensity = eeg.grindIntensity
+                    )
+                )
+            }
+        }
+        lifecycleScope.launch {
+            ZKBrainManager.rawdata.collect { raw ->
+                ZKBrainCloudRecordManager.shared.pushRawSample(raw)
+            }
+        }
+    }
+
+    private fun syncDeviceToCloudRecord() {
+        val dev = ZKBrainManager.connectedDevice.value
+        val state = ZKBrainManager.connState.value
+        val connected = dev != null && (state == ZKBrainConnectionState.READY || state == ZKBrainConnectionState.CONNECTED)
+        ZKBrainCloudRecordManager.shared.setDeviceInfo(
+            com.zkteco.zkbrain.record.CloudRecordDeviceInfo(
+                sn = dev?.sn?.ifBlank { dev.rawSn } ?: "",
+                mac = dev?.address ?: "unknown",
+                model = dev?.model?.ifBlank { dev.name }?.ifBlank { "XM20" } ?: "XM20",
+                firmwareVersion = dev?.deviceVersion ?: "unknown",
+                deviceName = dev?.name ?: "",
+                isConnected = connected
+            )
+        )
     }
 
     private fun isDeviceConnected(): Boolean {
@@ -190,13 +244,9 @@ class CloudRecordActivity : AppCompatActivity() {
             lifecycleScope.launch {
                 try {
                     ensureClient()
-                    val dev = ZKBrainManager.connectedDevice.value
-                    val model = dev?.model?.ifBlank { dev.name }?.ifBlank { "XM20" } ?: "XM20"
                     ZKBrainCloudRecordManager.shared.startBaselineRecording(
                         userId = binding.etUserId.text.toString().trim(),
-                        sn = resolveSn(),
-                        deviceModel = model,
-                        requireDeviceConnected = true
+                        sn = resolveSn()
                     )
                     isBaselineRecording = true
                     baselineElapsedSec = 0L

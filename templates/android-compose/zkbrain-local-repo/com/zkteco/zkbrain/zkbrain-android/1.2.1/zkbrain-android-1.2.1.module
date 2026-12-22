@@ -57,11 +57,11 @@
         {
           "name": "zkbrain-release.aar",
           "url": "zkbrain-android-1.2.1.aar",
-          "size": 2699180,
-          "sha512": "b222055f5452e2cfe09283d87e92896fa662a0100ba93b79d720784668dd7cdfcded475355e798af0fa479875a0832bddcb42331f96615dea016dcb2df53ab6a",
-          "sha256": "1be6d1d4796b1c10b6e0d46c0a39571d60069723162e173756d496c9d1a256fc",
-          "sha1": "cd679d74a1a3cd8f067af9a53e58ce7b4875bdfc",
-          "md5": "f54d4a0716a530d9c132338729b45488"
+          "size": 2872926,
+          "sha512": "5d3b3f3a49deffc4439709ad9d28187d87e8a9269c5e2dc0995496ac8c5f5ce6e8c88af3f096d0c488eba0a6ef4f6c886e1604c681c4f8fab0e782cbf42e283b",
+          "sha256": "ded5129cc76c10cce7f521f88c8e003724dca949442722c6a0237a7e843b6916",
+          "sha1": "432c6c1a50fb2e7f4d45b4e4c08924f9a9777917",
+          "md5": "371bb143323ad1304a6222eac89ad8b2"
         }
       ]
     },
@@ -373,11 +373,34 @@
         {
           "name": "zkbrain-release.aar",
           "url": "zkbrain-android-1.2.1.aar",
-          "size": 2699180,
-          "sha512": "b222055f5452e2cfe09283d87e92896fa662a0100ba93b79d720784668dd7cdfcded475355e798af0fa479875a0832bddcb42331f96615dea016dcb2df53ab6a",
-          "sha256": "1be6d1d4796b1c10b6e0d46c0a39571d60069723162e173756d496c9d1a256fc",
-          "sha1": "cd679d74a1a3cd8f067af9a53e58ce7b4875bdfc",
-          "md5": "f54d4a0716a530d9c132338729b45488"
+          "size": 2872926,
+          "sha512": "5d3b3f3a49deffc4439709ad9d28187d87e8a9269c5e2dc0995496ac8c5f5ce6e8c88af3f096d0c488eba0a6ef4f6c886e1604c681c4f8fab0e782cbf42e283b",
+          "sha256": "ded5129cc76c10cce7f521f88c8e003724dca949442722c6a0237a7e843b6916",
+          "sha1": "432c6c1a50fb2e7f4d45b4e4c08924f9a9777917",
+          "md5": "371bb143323ad1304a6222eac89ad8b2"
+        }
+      ]
+    },
+    {
+      "name": "releaseSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "files": [
+        {
+          "name": "zkbrain-android-1.2.1-sources.jar",
+          "url": "zkbrain-android-1.2.1-sources.jar",
+          "size": 282181,
+          "sha512": "48287443dfb873babb56fd1263f884c090b0010296e47f5e49d1d461630af86c29c914091f49b3d5ef7f4d1905056d0fcf0b795a9a35770251e8e229792266fa",
+          "sha256": "c5f0d873b959493721cbb55ab55659ccdb2e5cabe707a8c6b1219db493e7093d",
+          "sha1": "845c9b92636b430bcab9b7c9746a47fcb25a94a5",
+          "md5": "c4563622103b66c517ab4a509adbce59"
         }
       ]
     }

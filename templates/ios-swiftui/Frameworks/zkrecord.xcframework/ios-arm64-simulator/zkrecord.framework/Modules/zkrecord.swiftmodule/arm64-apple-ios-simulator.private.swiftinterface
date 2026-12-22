@@ -1,0 +1,1013 @@
+// swift-interface-format-version: 1.0
+// swift-compiler-version: Apple Swift version 6.3.3 effective-5.10 (swiftlang-6.3.3.1.3 clang-2100.1.1.101)
+// swift-module-flags: -target arm64-apple-ios14.0-simulator -enable-objc-interop -enable-library-evolution -swift-version 5 -Onone -module-name zkrecord
+// swift-module-flags-ignorable:  -formal-cxx-interoperability-mode=off -interface-compiler-version 6.3.3
+import Foundation
+import Swift
+import _Concurrency
+import _StringProcessing
+import _SwiftConcurrencyShims
+@_exported import zkrecord
+public enum Skie {
+  public enum RuntimeKotlin {
+    public enum SkieColdFlowIterator {
+      public typealias __Kotlin = zkrecord.SkieColdFlowIterator
+    }
+    public enum SkieKotlinFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinFlow
+    }
+    public enum SkieKotlinMutableSharedFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinMutableSharedFlow
+    }
+    public enum SkieKotlinMutableStateFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinMutableStateFlow
+    }
+    public enum SkieKotlinOptionalFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinOptionalFlow
+    }
+    public enum SkieKotlinOptionalMutableSharedFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinOptionalMutableSharedFlow
+    }
+    public enum SkieKotlinOptionalMutableStateFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinOptionalMutableStateFlow
+    }
+    public enum SkieKotlinOptionalSharedFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinOptionalSharedFlow
+    }
+    public enum SkieKotlinOptionalStateFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinOptionalStateFlow
+    }
+    public enum SkieKotlinSharedFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinSharedFlow
+    }
+    public enum SkieKotlinStateFlow {
+      public typealias __Kotlin = zkrecord.SkieKotlinStateFlow
+    }
+    public enum Skie_CancellationHandler {
+      public typealias __Kotlin = zkrecord.Skie_CancellationHandler
+    }
+    public enum Skie_DispatcherDelegate {
+      public typealias __Kotlin = zkrecord.Skie_DispatcherDelegate
+    }
+    public enum Skie_SuspendHandler {
+      public typealias __Kotlin = zkrecord.Skie_SuspendHandler
+    }
+    public enum Skie_SuspendResult {
+      public typealias __Kotlin = zkrecord.Skie_SuspendResult
+      public enum Success {
+        public typealias __Kotlin = zkrecord.Skie_SuspendResult.Success
+      }
+      public enum Error {
+        public typealias __Kotlin = zkrecord.Skie_SuspendResult.Error
+      }
+      public enum Canceled {
+        public typealias __Kotlin = zkrecord.Skie_SuspendResult.Canceled
+      }
+    }
+  }
+  public typealias co_touchlab_skie__runtime_kotlin = zkrecord.Skie.RuntimeKotlin
+  public enum KotlinxCoroutinesCore {
+    public enum Flow {
+      public typealias __Kotlin = zkrecord.Kotlinx_coroutines_coreFlow
+    }
+    public enum StateFlow {
+      public typealias __Kotlin = zkrecord.Kotlinx_coroutines_coreStateFlow
+    }
+    public enum SharedFlow {
+      public typealias __Kotlin = zkrecord.Kotlinx_coroutines_coreSharedFlow
+    }
+    public enum MutableSharedFlow {
+      public typealias __Kotlin = zkrecord.Kotlinx_coroutines_coreMutableSharedFlow
+    }
+    public enum MutableStateFlow {
+      public typealias __Kotlin = zkrecord.Kotlinx_coroutines_coreMutableStateFlow
+    }
+    public enum Runnable {
+      public typealias __Kotlin = zkrecord.Kotlinx_coroutines_coreRunnable
+    }
+  }
+  public typealias org_jetbrains_kotlinx__kotlinx_coroutines_core = zkrecord.Skie.KotlinxCoroutinesCore
+  public enum Zkrecord {
+    public enum CloudOperationState {
+    }
+  }
+  public typealias Kmpdemo__zkrecord = zkrecord.Skie.Zkrecord
+  public enum KotlinxSerializationCore {
+    public enum SerialKind {
+    }
+    public enum SerializersModule {
+    }
+    public enum PolymorphicKind {
+    }
+    public enum PrimitiveKind {
+    }
+    public enum StructureKind {
+    }
+  }
+  public typealias org_jetbrains_kotlinx__kotlinx_serialization_core = zkrecord.Skie.KotlinxSerializationCore
+}
+@_hasMissingDesignatedInitializers public class SkieSwiftFlowIterator<T> : _Concurrency.AsyncIteratorProtocol {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func next() async -> T?
+  @objc deinit
+  public typealias Element = T
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncIteratorProtocol, Failure) public typealias __AsyncIteratorProtocol_Failure = Swift.Never
+}
+public protocol SkieSwiftFlowProtocol<Element> : _Concurrency.AsyncSequence {
+  associatedtype Element
+  associatedtype Delegate : zkrecord.Kotlinx_coroutines_coreFlow
+  @_spi(SKIE) var delegate: Self.Delegate { get }
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreFlow
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreFlow
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinOptionalFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinOptionalFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftSharedFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreSharedFlow
+  final public var replayCache: [T] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalSharedFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreSharedFlow
+  final public var replayCache: [T?] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinOptionalSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinOptionalSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftMutableSharedFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreMutableSharedFlow
+  final public var subscriptionCount: zkrecord.SkieSwiftStateFlow<zkrecord.KotlinInt> {
+    get
+  }
+  final public var replayCache: [T] {
+    get
+  }
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T) async throws
+  final public func tryEmit(value: T) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinMutableSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftMutableSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinMutableSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftMutableSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinMutableSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinMutableSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinMutableSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreMutableSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalMutableSharedFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreMutableSharedFlow
+  final public var subscriptionCount: zkrecord.SkieSwiftStateFlow<zkrecord.KotlinInt> {
+    get
+  }
+  final public var replayCache: [T?] {
+    get
+  }
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T?) async throws
+  final public func tryEmit(value: T?) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalMutableSharedFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalMutableSharedFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinOptionalMutableSharedFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreMutableSharedFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftStateFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreStateFlow
+  final public var value: T {
+    get
+  }
+  final public var replayCache: [T] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalStateFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreStateFlow
+  final public var value: T? {
+    get
+  }
+  final public var replayCache: [T?] {
+    get
+  }
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinOptionalStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinOptionalStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftMutableStateFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreMutableStateFlow
+  final public var value: T {
+    get
+    set(value)
+  }
+  final public var replayCache: [T] {
+    get
+  }
+  final public var subscriptionCount: zkrecord.SkieSwiftStateFlow<zkrecord.KotlinInt> {
+    get
+  }
+  final public func compareAndSet(expect: T, update: T) -> Swift.Bool
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T) async throws
+  final public func tryEmit(value: T) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinMutableStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftMutableStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinMutableStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftMutableStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinMutableStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinMutableStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T>
+  public typealias Element = T
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinMutableStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreMutableStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+@_hasMissingDesignatedInitializers final public class SkieSwiftOptionalMutableStateFlow<T> : zkrecord.SkieSwiftFlowProtocol, Swift._ObjectiveCBridgeable {
+  @_spi(SKIE) final public let delegate: any zkrecord.Kotlinx_coroutines_coreMutableStateFlow
+  final public var value: T? {
+    get
+    set(value)
+  }
+  final public var replayCache: [T?] {
+    get
+  }
+  final public var subscriptionCount: zkrecord.SkieSwiftStateFlow<zkrecord.KotlinInt> {
+    get
+  }
+  final public func compareAndSet(expect: T?, update: T?) -> Swift.Bool
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  final public func emit(value: T?) async throws
+  final public func tryEmit(value: T?) -> Swift.Bool
+  final public func resetReplayCache()
+  public static func _forceBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalMutableStateFlow<T>?)
+  public static func _conditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>, result: inout zkrecord.SkieSwiftOptionalMutableStateFlow<T>?) -> Swift.Bool
+  public static func _unconditionallyBridgeFromObjectiveC(_ source: zkrecord.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>?) -> Self
+  final public func _bridgeToObjectiveC() -> zkrecord.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>
+  final public func makeAsyncIterator() -> zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias AsyncIterator = zkrecord.SkieSwiftFlowIterator<T?>
+  public typealias Element = T?
+  public typealias _ObjectiveCType = zkrecord.SkieKotlinOptionalMutableStateFlow<Swift.AnyObject>
+  public typealias Delegate = any zkrecord.Kotlinx_coroutines_coreMutableStateFlow
+  @available(iOS 18.0, tvOS 18.0, watchOS 11.0, visionOS 2.0, macOS 15.0, *)
+  @_implements(_Concurrency.AsyncSequence, Failure) public typealias __AsyncSequence_Failure = Swift.Never
+  @objc deinit
+}
+extension zkrecord.Skie.RuntimeKotlin.SkieColdFlowIterator {
+  public struct __Suspend<E> where E : AnyObject {
+    public let __kotlinObject: zkrecord.SkieColdFlowIterator<E>
+    public init(_ __kotlinObject: zkrecord.SkieColdFlowIterator<E>)
+  }
+}
+public func skie<E>(_ kotlinObject: zkrecord.SkieColdFlowIterator<E>) -> zkrecord.Skie.RuntimeKotlin.SkieColdFlowIterator.__Suspend<E> where E : AnyObject
+extension zkrecord.Skie.RuntimeKotlin.SkieColdFlowIterator.__Suspend {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func hasNext() async throws -> zkrecord.KotlinBoolean
+}
+extension zkrecord.Kotlinx_coroutines_coreFlow {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func collect(collector: any zkrecord.Kotlinx_coroutines_coreFlowCollector) async throws
+}
+extension zkrecord.Kotlinx_coroutines_coreFlowCollector {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func emit(value: Any?) async throws
+}
+extension zkrecord.ZKBrainCloudRecordManager {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func cancelRecording() async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func deletePendingBaseline(baselineId: Swift.String) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func deletePendingSession(sessionId: Swift.String, deleteLocalFile: Swift.Bool) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchBaselineDetail(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkrecord.ZkbrainUserBaselineResponseData?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  @available(*, deprecated, message: "Legacy query-by-ID API has been replaced by fetchBaselineDetail(userId, deviceModel, sdkVersion) per API spec 5.2.4")
+  public func fetchBaselineDetail(baselineId: Swift.Int64) async throws -> zkrecord.ZkbrainUserBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchCurrentDeviceSessionHistory(page: Swift.Int32, pageSize: Swift.Int32) async throws -> zkrecord.ZkbrainPaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchDeviceBySn(sn: Swift.String) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchDeviceList(page: Swift.Int32, pageSize: Swift.Int32, userId: Swift.String?, sn: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchDevicesByUserId(userId: Swift.String) async throws -> [zkrecord.ZkbrainDeviceResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchReportPresign(sessionId: Swift.String) async throws -> zkrecord.ZkbrainReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchSessionDetail(sessionId: Swift.String) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchSessionHistory(page: Swift.Int32, pageSize: Swift.Int32, keyword: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainUserBaselineResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchUserSessionHistory(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainSessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishBaselineRecordingAndUpload(pollUntilEnabled: Swift.Bool, skipQualityCheck: Swift.Bool, onUploadProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws -> zkrecord.ZkbrainCloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func finishRecordingAndUpload(autoUpload: Swift.Bool, startProcess: Swift.Bool, pollResult: Swift.Bool, skipQualityCheck: Swift.Bool, onUploadProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws -> zkrecord.ZkbrainCloudRecordExecutionResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func hasCloudBaseline(userId: Swift.String, deviceModel: Swift.String?, sdkVersion: Swift.String?) async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String, fileName: Swift.String) async throws -> zkrecord.ZkbrainBaselinePresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitCloudSession(userId: Swift.String, fileName: Swift.String, fileSignature: Swift.String?, sn: Swift.String?) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listPendingBaselines() async throws -> [zkrecord.PendingCloudBaseline]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listPendingSessions() async throws -> [zkrecord.ZkbrainPendingCloudSession]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login() async throws -> zkrecord.ZkbrainTokenResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollReportPresignUntilComplete(sessionId: Swift.String, onProgress: ((zkrecord.KotlinInt, zkrecord.KotlinInt) -> Swift.Void)?) async throws -> zkrecord.ZkbrainReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func registerDevice(device: zkrecord.ZkbrainDeviceRequest) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func resetRecording() async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func retryUploadLastBaseline(userId: Swift.String, pollUntilEnabled: Swift.Bool, onUploadProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws -> zkrecord.ZkbrainCloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func retryUploadPendingBaseline(baselineId: Swift.String, pollUntilEnabled: Swift.Bool, onUploadProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws -> zkrecord.ZkbrainCloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func retryUploadPendingSession(sessionId: Swift.String, pollResult: Swift.Bool, onUploadProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws -> zkrecord.ZkbrainCloudRecordExecutionResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startBaselineRecording(userId: Swift.String, sn: Swift.String?) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startCloudSessionAnalysis(sessionId: Swift.String, language: Swift.String) async throws -> zkrecord.ZkbrainStartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startRecording(userId: Swift.String, sn: Swift.String?, scene: Swift.String, taskType: Swift.String) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startRecording(params: zkrecord.CloudRecordStartParams) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func submitBaseline(userId: Swift.String, fileKey: Swift.String?, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkrecord.ZkbrainBaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncAllPendingBaselines(pollUntilEnabled: Swift.Bool, onItemProgress: ((zkrecord.KotlinInt, zkrecord.KotlinInt, Swift.String) -> Swift.Void)?) async throws -> [Any]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncAllPendingSessions(pollResult: Swift.Bool, onItemProgress: ((zkrecord.KotlinInt, zkrecord.KotlinInt, Swift.String) -> Swift.Void)?) async throws -> [Any]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkrecord.ZkbrainDeviceResponseData) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadBaselineBundle(userId: Swift.String, bundle: zkrecord.ZkbrainBaselineBundle, pollUntilEnabled: Swift.Bool, onUploadProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws -> zkrecord.ZkbrainCloudBaselineUploadResult
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadBaselineFile(presignedInfo: zkrecord.ZkbrainPresignedInfoData, fileBytes: zkrecord.KotlinByteArray, fileName: Swift.String, onProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadSessionFile(presignedInfo: zkrecord.ZkbrainPresignedInfoData, fileBytes: zkrecord.KotlinByteArray, fileName: Swift.String, onProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws
+}
+extension zkrecord.ZkbrainBrainscapeApiClient {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func addDevice(device: zkrecord.ZkbrainDeviceRequest) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func changePassword(currentPassword: Swift.String, newPassword: Swift.String) async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func createBaseline(req: zkrecord.ZkbrainBaselineRequest) async throws -> zkrecord.ZkbrainBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func ensureToken() async throws -> zkrecord.KotlinPair<Foundation.NSString, Foundation.NSString>
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAccountMe() async throws -> zkrecord.ZkbrainMobileUserAccount
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getBaseline(baselineId: Swift.Int64) async throws -> zkrecord.ZkbrainBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDevice(deviceId: Swift.String) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDeviceBySn(sn: Swift.String) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDevicesByClientKey(clientKey: Swift.String) async throws -> [zkrecord.ZkbrainDeviceResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDevicesByUserId(userId: Swift.String) async throws -> [zkrecord.ZkbrainDeviceResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getReportPresign(sessionId: Swift.String) async throws -> zkrecord.ZkbrainReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSession(sessionId: Swift.String, isRetry: Swift.Bool) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSessionsByUserId(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainSessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkrecord.ZkbrainUserBaselineResponseData?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(baselineId: Swift.Int64) async throws -> zkrecord.ZkbrainUserBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainUserBaselineResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(req: zkrecord.ZkbrainBaselinePresignRequest) async throws -> zkrecord.ZkbrainBaselinePresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitSession(req: zkrecord.ZkbrainInitSessionRequest) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listDevices(page: Swift.Int32, pageSize: Swift.Int32, userId: Swift.String?, sn: Swift.String?, createTimeStart: Swift.String?, createTimeEnd: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSessions(page: Swift.Int32, pageSize: Swift.Int32, status: zkrecord.KotlinInt?, keyword: Swift.String?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login() async throws -> zkrecord.ZkbrainTokenResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func loginMobile(req: zkrecord.ZkbrainMobileLoginRequest) async throws -> zkrecord.ZkbrainMobileLoginResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func logoutMobile() async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollSessionUntilComplete(sessionId: Swift.String, intervalMs: Swift.Int64, maxWaitMs: Swift.Int64, onProgress: ((zkrecord.KotlinInt, zkrecord.KotlinInt) -> Swift.Void)?) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func registerMobile(req: zkrecord.ZkbrainMobileRegisterRequest) async throws -> zkrecord.ZkbrainMobileRegisterResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startSession(sessionId: Swift.String, language: Swift.String) async throws -> zkrecord.ZkbrainStartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func submitBaseline(req: zkrecord.ZkbrainCreateBaselineRequest) async throws -> zkrecord.ZkbrainBaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncDevices() async throws -> zkrecord.ZkbrainDeviceSyncResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkrecord.ZkbrainDeviceRequest) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkrecord.ZkbrainDeviceResponseData) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateProfile(name: Swift.String) async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadToPresignedUrl(presignedInfo: zkrecord.ZkbrainPresignedInfoData, fileBytes: zkrecord.KotlinByteArray, fileName: Swift.String, onProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws
+}
+extension zkrecord.ZkbrainBrainscapeMobileApiClient {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func changePassword(currentPassword: Swift.String, newPassword: Swift.String) async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchReportHtml(sessionId: Swift.String, lang: Swift.String) async throws -> Swift.String
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getAccountMe() async throws -> zkrecord.ZkbrainMobileUserAccount
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSession(sessionId: Swift.String) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSessionsByUserId(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainSessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitSession(req: zkrecord.ZkbrainInitSessionRequest) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSessions(page: Swift.Int32, pageSize: Swift.Int32, status: zkrecord.KotlinInt?, keyword: Swift.String?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login(req: zkrecord.ZkbrainMobileLoginRequest) async throws -> zkrecord.ZkbrainMobileLoginResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func logout() async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollSessionUntilComplete(sessionId: Swift.String, maxRetries: Swift.Int32, delayMs: Swift.Int64, onProgress: ((zkrecord.KotlinInt, zkrecord.KotlinInt) -> Swift.Void)?) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func register(req: zkrecord.ZkbrainMobileRegisterRequest) async throws -> zkrecord.ZkbrainMobileRegisterResponse
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startSession(sessionId: Swift.String, language: Swift.String) async throws -> zkrecord.ZkbrainStartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateProfile(name: Swift.String) async throws -> zkrecord.KotlinBoolean
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadToPresignedUrl(presignedInfo: zkrecord.ZkbrainPresignedInfoData, fileBytes: zkrecord.KotlinByteArray, fileName: Swift.String, onProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong) -> Swift.Void)?) async throws -> zkrecord.KotlinBoolean
+}
+extension zkrecord.ZkbrainBrainscapeTokenProvider {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func fetchToken() async throws -> zkrecord.ZkbrainTokenResponseData
+}
+extension zkrecord.ZkbrainBrainscapeEnterpriseApiClient {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func addDevice(device: zkrecord.ZkbrainDeviceRequest) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func createBaseline(req: zkrecord.ZkbrainBaselineRequest) async throws -> zkrecord.ZkbrainBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func ensureToken() async throws -> zkrecord.KotlinPair<Foundation.NSString, Foundation.NSString>
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getBaseline(baselineId: Swift.Int64) async throws -> zkrecord.ZkbrainBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getDeviceBySn(sn: Swift.String) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getReportPresign(sessionId: Swift.String) async throws -> zkrecord.ZkbrainReportPresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getSession(sessionId: Swift.String) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(userId: Swift.String, deviceModel: Swift.String, sdkVersion: Swift.String) async throws -> zkrecord.ZkbrainUserBaselineResponseData?
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaseline(baselineId: Swift.Int64) async throws -> zkrecord.ZkbrainUserBaselineResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserBaselines(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainUserBaselineResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func getUserSessions(userId: Swift.String, limit: Swift.Int32, offset: Swift.Int32) async throws -> [zkrecord.ZkbrainSessionDetailResponseData]
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitBaseline(req: zkrecord.ZkbrainBaselinePresignRequest) async throws -> zkrecord.ZkbrainBaselinePresignResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func doInitSession(req: zkrecord.ZkbrainInitSessionRequest) async throws -> zkrecord.ZkbrainInitSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listDevices(page: Swift.Int32, pageSize: Swift.Int32, userId: Swift.String?, sn: Swift.String?, createTimeStart: Swift.String?, createTimeEnd: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func listSessions(page: Swift.Int32, pageSize: Swift.Int32, status: zkrecord.KotlinInt?, keyword: Swift.String?, startTime: Swift.String?, endTime: Swift.String?) async throws -> zkrecord.ZkbrainPaginatedSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func login() async throws -> zkrecord.ZkbrainTokenResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func pollSessionUntilComplete(sessionId: Swift.String, intervalMs: Swift.Int64, maxWaitMs: Swift.Int64, onProgress: ((zkrecord.KotlinInt, zkrecord.KotlinInt) -> Swift.Void)?) async throws -> zkrecord.ZkbrainSessionDetailResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func startSession(sessionId: Swift.String, language: Swift.String) async throws -> zkrecord.ZkbrainStartSessionResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func submitBaseline(req: zkrecord.ZkbrainCreateBaselineRequest) async throws -> zkrecord.ZkbrainBaselineAcceptedResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func syncDevices() async throws -> zkrecord.ZkbrainDeviceSyncResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkrecord.ZkbrainDeviceRequest) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func updateDevice(deviceId: Swift.String, device: zkrecord.ZkbrainDeviceResponseData) async throws -> zkrecord.ZkbrainDeviceResponseData
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func uploadToPresignedUrl(presignedInfo: zkrecord.ZkbrainPresignedInfoData, fileBytes: zkrecord.KotlinByteArray, fileName: Swift.String, onProgress: ((zkrecord.KotlinLong, zkrecord.KotlinLong, zkrecord.KotlinFloat) -> Swift.Void)?) async throws
+}
+extension zkrecord.ZkbrainRecordQualityTracker {
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func recordSample(timelineMs: Swift.Int64, signal: Swift.Int32) async throws
+  @available(iOS 13, macOS 10.15, watchOS 6, tvOS 13, *)
+  public func reset() async throws
+}
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftFlow<T>) -> zkrecord.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinFlow<T> where T : AnyObject
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftFlow<T>) -> zkrecord.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T> where T : AnyObject
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftOptionalFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftOptionalFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T> where T : AnyObject
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftOptionalSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftOptionalSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+public func SkieKotlinMutableSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinMutableSharedFlow<T> where T : AnyObject
+public func SkieKotlinMutableSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftMutableSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+}
+extension zkrecord.SkieSwiftMutableSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+}
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalMutableSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalMutableSharedFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalMutableSharedFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>) -> zkrecord.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftOptionalMutableSharedFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>)
+}
+extension zkrecord.SkieSwiftOptionalMutableSharedFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableSharedFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableSharedFlow<T>)
+}
+public func SkieKotlinStateFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinStateFlow<T> where T : AnyObject
+public func SkieKotlinStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinStateFlow<T> where T : AnyObject
+public func SkieKotlinStateFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalStateFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftOptionalStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftOptionalStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+public func SkieKotlinMutableStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinMutableStateFlow<T> where T : AnyObject
+public func SkieKotlinMutableStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftMutableStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftMutableStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+}
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalMutableStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalMutableStateFlow<T> where T : AnyObject
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+public func SkieKotlinOptionalMutableStateFlow<T>(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>) -> zkrecord.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType> where T : Swift._ObjectiveCBridgeable
+extension zkrecord.SkieSwiftOptionalMutableStateFlow where T : AnyObject {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkrecord.SkieSwiftOptionalMutableStateFlow where T : Swift._ObjectiveCBridgeable {
+  convenience public init(_ flow: zkrecord.SkieKotlinMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieKotlinOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T._ObjectiveCType>)
+  convenience public init(_ flow: zkrecord.SkieSwiftMutableStateFlow<T>)
+  convenience public init(_ flow: zkrecord.SkieSwiftOptionalMutableStateFlow<T>)
+}
+extension zkrecord.Skie.RuntimeKotlin.Skie_SuspendResult {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case canceled(zkrecord.Skie_SuspendResult.Canceled)
+    case error(zkrecord.Skie_SuspendResult.Error)
+    case success(zkrecord.Skie_SuspendResult.Success)
+    public static func == (a: zkrecord.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed, b: zkrecord.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed where __Sealed : zkrecord.Skie_SuspendResult
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.RuntimeKotlin.Skie_SuspendResult.__Sealed? where __Sealed : zkrecord.Skie_SuspendResult
+extension zkrecord.Skie.Zkrecord.CloudOperationState {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case error(zkrecord.CloudOperationState.Error)
+    case idle(zkrecord.CloudOperationState.Idle)
+    case loading(zkrecord.CloudOperationState.Loading)
+    case success(zkrecord.CloudOperationState.Success)
+    public static func == (a: zkrecord.Skie.Zkrecord.CloudOperationState.__Sealed, b: zkrecord.Skie.Zkrecord.CloudOperationState.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.Zkrecord.CloudOperationState.__Sealed where __Sealed : zkrecord.CloudOperationState
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.Zkrecord.CloudOperationState.__Sealed? where __Sealed : zkrecord.CloudOperationState
+extension zkrecord.Skie.KotlinxSerializationCore.SerialKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case polymorphicKind(zkrecord.Kotlinx_serialization_corePolymorphicKind)
+    case primitiveKind(zkrecord.Kotlinx_serialization_corePrimitiveKind)
+    case cONTEXTUAL(zkrecord.Kotlinx_serialization_coreSerialKind.CONTEXTUAL)
+    case eNUM(zkrecord.Kotlinx_serialization_coreSerialKind.ENUM)
+    case structureKind(zkrecord.Kotlinx_serialization_coreStructureKind)
+    public static func == (a: zkrecord.Skie.KotlinxSerializationCore.SerialKind.__Sealed, b: zkrecord.Skie.KotlinxSerializationCore.SerialKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.KotlinxSerializationCore.SerialKind.__Sealed where __Sealed : zkrecord.Kotlinx_serialization_coreSerialKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.KotlinxSerializationCore.SerialKind.__Sealed? where __Sealed : zkrecord.Kotlinx_serialization_coreSerialKind
+extension zkrecord.Skie.KotlinxSerializationCore.SerializersModule {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case `else`
+    public static func == (a: zkrecord.Skie.KotlinxSerializationCore.SerializersModule.__Sealed, b: zkrecord.Skie.KotlinxSerializationCore.SerializersModule.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.KotlinxSerializationCore.SerializersModule.__Sealed where __Sealed : zkrecord.Kotlinx_serialization_coreSerializersModule
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.KotlinxSerializationCore.SerializersModule.__Sealed? where __Sealed : zkrecord.Kotlinx_serialization_coreSerializersModule
+extension zkrecord.Skie.KotlinxSerializationCore.PolymorphicKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case oPEN(zkrecord.Kotlinx_serialization_corePolymorphicKind.OPEN)
+    case sEALED(zkrecord.Kotlinx_serialization_corePolymorphicKind.SEALED)
+    public static func == (a: zkrecord.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed, b: zkrecord.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed where __Sealed : zkrecord.Kotlinx_serialization_corePolymorphicKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.KotlinxSerializationCore.PolymorphicKind.__Sealed? where __Sealed : zkrecord.Kotlinx_serialization_corePolymorphicKind
+extension zkrecord.Skie.KotlinxSerializationCore.PrimitiveKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case bOOLEAN(zkrecord.Kotlinx_serialization_corePrimitiveKind.BOOLEAN)
+    case bYTE(zkrecord.Kotlinx_serialization_corePrimitiveKind.BYTE)
+    case cHAR(zkrecord.Kotlinx_serialization_corePrimitiveKind.CHAR)
+    case dOUBLE(zkrecord.Kotlinx_serialization_corePrimitiveKind.DOUBLE)
+    case fLOAT(zkrecord.Kotlinx_serialization_corePrimitiveKind.FLOAT)
+    case iNT(zkrecord.Kotlinx_serialization_corePrimitiveKind.INT)
+    case lONG(zkrecord.Kotlinx_serialization_corePrimitiveKind.LONG)
+    case sHORT(zkrecord.Kotlinx_serialization_corePrimitiveKind.SHORT)
+    case sTRING(zkrecord.Kotlinx_serialization_corePrimitiveKind.STRING)
+    public static func == (a: zkrecord.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed, b: zkrecord.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed where __Sealed : zkrecord.Kotlinx_serialization_corePrimitiveKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.KotlinxSerializationCore.PrimitiveKind.__Sealed? where __Sealed : zkrecord.Kotlinx_serialization_corePrimitiveKind
+extension zkrecord.Skie.KotlinxSerializationCore.StructureKind {
+  @frozen public enum __Sealed : Swift.Hashable {
+    case cLASS(zkrecord.Kotlinx_serialization_coreStructureKind.CLASS)
+    case lIST(zkrecord.Kotlinx_serialization_coreStructureKind.LIST)
+    case mAP(zkrecord.Kotlinx_serialization_coreStructureKind.MAP)
+    case oBJECT(zkrecord.Kotlinx_serialization_coreStructureKind.OBJECT)
+    public static func == (a: zkrecord.Skie.KotlinxSerializationCore.StructureKind.__Sealed, b: zkrecord.Skie.KotlinxSerializationCore.StructureKind.__Sealed) -> Swift.Bool
+    public func hash(into hasher: inout Swift.Hasher)
+    public var hashValue: Swift.Int {
+      get
+    }
+  }
+}
+public func onEnum<__Sealed>(of sealed: __Sealed) -> zkrecord.Skie.KotlinxSerializationCore.StructureKind.__Sealed where __Sealed : zkrecord.Kotlinx_serialization_coreStructureKind
+@_disfavoredOverload public func onEnum<__Sealed>(of sealed: __Sealed?) -> zkrecord.Skie.KotlinxSerializationCore.StructureKind.__Sealed? where __Sealed : zkrecord.Kotlinx_serialization_coreStructureKind
+extension zkrecord.Skie.KotlinxSerializationCore.SerializersModule.__Sealed : Swift.Sendable {}
+extension zkrecord.Skie.KotlinxSerializationCore.SerializersModule.__Sealed : Swift.BitwiseCopyable {}

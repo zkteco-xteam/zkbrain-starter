@@ -21,7 +21,7 @@ ZKBrain SDK 在底层通信层将支持的脑电设备划分为两大核心设�
 
 | 设备族标识 | 兼容设备类型 | 通信数据格式 | 物理传输通道 |
 | :--- | :--- | :--- | :--- |
-| **Sky (NeuroSky / XMW)** | MindWave Mobile、BrainLink、TGAM 模块、xpain 等 | 20 字节定长二进制帧（包头 `0xAA 0xAA` 或 `0x77`） | BLE / 经典蓝牙 SPP |
+| **Sky (NeuroSky / XMW)** | MindWave Mobile、TGAM 模块、xpain 等 | 20 字节定长二进制帧（包头 `0xAA 0xAA` 或 `0x77`） | BLE / 经典蓝牙 SPP |
 | **ZKTeco (自研脑电)** | ZKBrain EEG、XMind、XFocus、XSleep 系列 | 文本化 ASCII 字符串 / Key-Value 键值对（如 `eeg_data_on:1`） | BLE GATT Notify/Write |
 
 ---

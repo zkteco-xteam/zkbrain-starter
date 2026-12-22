@@ -351,13 +351,6 @@ struct Index {
                   .borderRadius(6)
                   .padding({ left: 8, right: 8, top: 6, bottom: 6 })
                   .onClick(() => { router.pushUrl({ url: 'pages/ChartsPage' }); })
-                Text(t(this.lang, '云录制', 'Cloud'))
-                  .fontSize(11)
-                  .fontColor('#FFFFFF')
-                  .backgroundColor('#2563EB')
-                  .borderRadius(6)
-                  .padding({ left: 8, right: 8, top: 6, bottom: 6 })
-                  .onClick(() => { router.pushUrl({ url: 'pages/CloudPage' }); })
               }
             }
             .width('100%')

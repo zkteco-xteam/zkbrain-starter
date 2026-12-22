@@ -20,6 +20,18 @@ export interface WebRecordPackage {
  * Web / H5 端三表合规会话录制与 EDF 导出管理器 (对齐 SSOT 三表时间轴铁律)
  */
 export declare class ZKBrainWebRecordManager {
+    private static instance;
+    private isRecording;
+    private startMs;
+    private sessionId;
+    private userId;
+    private scene;
+    private sampleRate;
+    private rawRows;
+    private bandRows;
+    private events;
+    private validBandSec;
+    private constructor();
     static getInstance(): ZKBrainWebRecordManager;
     startRecording(options?: {
         userId?: string;

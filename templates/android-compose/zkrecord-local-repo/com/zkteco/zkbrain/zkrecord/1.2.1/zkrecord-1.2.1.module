@@ -1,0 +1,543 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.zkteco.zkbrain",
+    "module": "zkrecord",
+    "version": "1.2.1",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "8.14.3"
+    }
+  },
+  "variants": [
+    {
+      "name": "metadataApiElements",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "dependencies": [
+        {
+          "group": "co.touchlab",
+          "module": "kermit",
+          "version": {
+            "requires": "2.0.4"
+          }
+        },
+        {
+          "group": "com.squareup.okio",
+          "module": "okio",
+          "version": {
+            "requires": "3.17.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-io",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.korge",
+          "module": "korlibs-crypto",
+          "version": {
+            "requires": "6.1.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.20"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.11.0"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "zkrecord-metadata-1.2.1.jar",
+          "url": "zkrecord-1.2.1.jar",
+          "size": 69411,
+          "sha512": "d3f5791a28c2a65fd5d29122d9df4aa6fb4ae06b9748727044885dc5cdda5429123e3f39ae6a4d04984eeae8fc50281d0f4a1147d3e94aebcee53b3e92030652",
+          "sha256": "96bca454e7deee361a17bdd12b23ea74e898edcfcdbca34fb05ee08c93e4503c",
+          "sha1": "93153dc989bbf275b3ea854ab5f1aa9151aa4fce",
+          "md5": "8bf299eefed95bab17f0655af57c209a"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "zkrecord-kotlin-1.2.1-sources.jar",
+          "url": "zkrecord-1.2.1-sources.jar",
+          "size": 148092,
+          "sha512": "7f355bf0cb0d0cde20069ea6e6606c581e2977dba280a1cc752371ea5a973eebd0271b9bccf714be83bc338c1081a3112c250be520504098f7dcb773565c8b72",
+          "sha256": "08f90de6f716b1fee513f7a47b0a50351e947b96c98b5e643507b123f9ac6a12",
+          "sha1": "65a204bb26144db1e41e87a4ba824db3b7fd25b3",
+          "md5": "fc18418827ebc9b8a1affff66bdde30f"
+        }
+      ]
+    },
+    {
+      "name": "releaseApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../zkrecord-android/1.2.1/zkrecord-android-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-android",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "releaseRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../zkrecord-android/1.2.1/zkrecord-android-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-android",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "releaseSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../zkrecord-android/1.2.1/zkrecord-android-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-android",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-iosarm64/1.2.1/zkrecord-iosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-iosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-iosarm64/1.2.1/zkrecord-iosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-iosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-iosarm64/1.2.1/zkrecord-iosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-iosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-iossimulatorarm64/1.2.1/zkrecord-iossimulatorarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-iossimulatorarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-iossimulatorarm64/1.2.1/zkrecord-iossimulatorarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-iossimulatorarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-iossimulatorarm64/1.2.1/zkrecord-iossimulatorarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-iossimulatorarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "jsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../zkrecord-js/1.2.1/zkrecord-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-js",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "jsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../zkrecord-js/1.2.1/zkrecord-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-js",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../zkrecord-js/1.2.1/zkrecord-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-js",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "jvmApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-api",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../zkrecord-jvm/1.2.1/zkrecord-jvm-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-jvm",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "jvmRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../zkrecord-jvm/1.2.1/zkrecord-jvm-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-jvm",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../zkrecord-jvm/1.2.1/zkrecord-jvm-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-jvm",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosArm64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-macosarm64/1.2.1/zkrecord-macosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-macosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-macosarm64/1.2.1/zkrecord-macosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-macosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosArm64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-macosarm64/1.2.1/zkrecord-macosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-macosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosX64ApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-macosx64/1.2.1/zkrecord-macosx64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-macosx64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosX64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-macosx64/1.2.1/zkrecord-macosx64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-macosx64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosX64MetadataElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-metadata",
+        "org.jetbrains.kotlin.native.target": "macos_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-macosx64/1.2.1/zkrecord-macosx64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkrecord-macosx64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "mingwApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "mingw_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-mingw/1.2.1/zkrecord-mingw-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-mingw",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "mingwSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "mingw_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkrecord-mingw/1.2.1/zkrecord-mingw-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-mingw",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "wasmJsApiElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../zkrecord-wasm-js/1.2.1/zkrecord-wasm-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-wasm-js",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "wasmJsRuntimeElements-published",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../zkrecord-wasm-js/1.2.1/zkrecord-wasm-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-wasm-js",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../zkrecord-wasm-js/1.2.1/zkrecord-wasm-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkrecord-wasm-js",
+        "version": "1.2.1"
+      }
+    }
+  ]
+}

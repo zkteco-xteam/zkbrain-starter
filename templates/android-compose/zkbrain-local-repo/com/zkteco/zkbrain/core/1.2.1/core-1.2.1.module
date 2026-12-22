@@ -77,11 +77,33 @@
         {
           "name": "zkbrain-metadata-1.2.1.jar",
           "url": "core-1.2.1.jar",
-          "size": 120700,
-          "sha512": "a41265ae2a527be1cc578c88ca9ce9b8f4345fc53a570d58ee2ad11c31adb214fb2042c5f88bb47a897d9d9a094dfd19c7c83070e013ef1056042949dd901b7b",
-          "sha256": "851c5d7c40f251e6a59e230735a37abc67bddef05fe15627c245d30290eaceb3",
-          "sha1": "82e235d02cf552c695ae98f6b63caae074855ef0",
-          "md5": "6a9c889162f18bc104a35cbd78b99c3b"
+          "size": 110500,
+          "sha512": "e0af6e0c4b69537cbd3b1b055b0074ee893dbd46ffbbc9e20536f460104b80945ac7596ce624b7478f1af9a6e25504a52c719019f8935c650ac4ed96dea7c027",
+          "sha256": "d7a7425775627bab3eee7d00c664238a87390166fa5e681c47fdba4c3936198e",
+          "sha1": "02619ced0a07778bfd95fd6974334a78fca90dc3",
+          "md5": "01334ff5134ec305697ee040c527f6d3"
+        }
+      ]
+    },
+    {
+      "name": "metadataSourcesElements",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "common"
+      },
+      "files": [
+        {
+          "name": "zkbrain-kotlin-1.2.1-sources.jar",
+          "url": "core-1.2.1-sources.jar",
+          "size": 261933,
+          "sha512": "f755868b48271370c456975d4065be9a6b6c3fa9672ead6da9596ad0e46a4bd4c80ce608bfa0af3bf203da4ccb525e2840c81236a8df4640621318237524a884",
+          "sha256": "c248eab6e729fad12df6eb2a539bdb69b207d2f2c370805a5058d41372099b5a",
+          "sha1": "f4a07c78c8d50924c38d5f9d38701e9bda9c0789",
+          "md5": "47e5bd996d8ee2f2667effd8c0f4936d"
         }
       ]
     },
@@ -116,11 +138,47 @@
       }
     },
     {
+      "name": "releaseSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "android",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "androidJvm"
+      },
+      "available-at": {
+        "url": "../../zkbrain-android/1.2.1/zkbrain-android-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "zkbrain-android",
+        "version": "1.2.1"
+      }
+    },
+    {
       "name": "iosArm64ApiElements-published",
       "attributes": {
         "org.gradle.category": "library",
         "org.gradle.jvm.environment": "non-jvm",
         "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkbrain-iosarm64/1.2.1/zkbrain-iosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkbrain-iosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
         "org.jetbrains.kotlin.native.target": "ios_arm64",
         "org.jetbrains.kotlin.platform.type": "native"
       },
@@ -153,6 +211,24 @@
         "org.gradle.category": "library",
         "org.gradle.jvm.environment": "non-jvm",
         "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkbrain-iossimulatorarm64/1.2.1/zkbrain-iossimulatorarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkbrain-iossimulatorarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "iosSimulatorArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
         "org.jetbrains.kotlin.native.target": "ios_simulator_arm64",
         "org.jetbrains.kotlin.platform.type": "native"
       },
@@ -212,6 +288,24 @@
       }
     },
     {
+      "name": "jsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.js.compiler": "ir",
+        "org.jetbrains.kotlin.platform.type": "js"
+      },
+      "available-at": {
+        "url": "../../core-js/1.2.1/core-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "core-js",
+        "version": "1.2.1"
+      }
+    },
+    {
       "name": "jvmApiElements-published",
       "attributes": {
         "org.gradle.category": "library",
@@ -244,11 +338,47 @@
       }
     },
     {
+      "name": "jvmSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "standard-jvm",
+        "org.gradle.libraryelements": "jar",
+        "org.gradle.usage": "java-runtime",
+        "org.jetbrains.kotlin.platform.type": "jvm"
+      },
+      "available-at": {
+        "url": "../../core-jvm/1.2.1/core-jvm-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "core-jvm",
+        "version": "1.2.1"
+      }
+    },
+    {
       "name": "macosArm64ApiElements-published",
       "attributes": {
         "org.gradle.category": "library",
         "org.gradle.jvm.environment": "non-jvm",
         "org.gradle.usage": "kotlin-api",
+        "org.jetbrains.kotlin.native.target": "macos_arm64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkbrain-macosarm64/1.2.1/zkbrain-macosarm64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkbrain-macosarm64",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "macosArm64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
         "org.jetbrains.kotlin.native.target": "macos_arm64",
         "org.jetbrains.kotlin.platform.type": "native"
       },
@@ -292,6 +422,24 @@
       }
     },
     {
+      "name": "macosX64SourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "macos_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../zkbrain-macosx64/1.2.1/zkbrain-macosx64-1.2.1.module",
+        "group": "Kmpdemo",
+        "module": "zkbrain-macosx64",
+        "version": "1.2.1"
+      }
+    },
+    {
       "name": "macosX64MetadataElements-published",
       "attributes": {
         "org.gradle.category": "library",
@@ -324,6 +472,24 @@
       }
     },
     {
+      "name": "mingwSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "mingw_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "available-at": {
+        "url": "../../core-mingw/1.2.1/core-mingw-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "core-mingw",
+        "version": "1.2.1"
+      }
+    },
+    {
       "name": "wasmJsApiElements-published",
       "attributes": {
         "org.gradle.category": "library",
@@ -343,6 +509,24 @@
       "name": "wasmJsRuntimeElements-published",
       "attributes": {
         "org.gradle.category": "library",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.platform.type": "wasm",
+        "org.jetbrains.kotlin.wasm.target": "js"
+      },
+      "available-at": {
+        "url": "../../core-wasm-js/1.2.1/core-wasm-js-1.2.1.module",
+        "group": "com.zkteco.zkbrain",
+        "module": "core-wasm-js",
+        "version": "1.2.1"
+      }
+    },
+    {
+      "name": "wasmJsSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
         "org.gradle.jvm.environment": "non-jvm",
         "org.gradle.usage": "kotlin-runtime",
         "org.jetbrains.kotlin.platform.type": "wasm",

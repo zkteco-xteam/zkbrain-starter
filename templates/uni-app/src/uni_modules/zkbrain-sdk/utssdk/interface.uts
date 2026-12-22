@@ -2,7 +2,6 @@ export type ZKBrainStateCallback = (event : string, payloadJson : string) => voi
 export type ZKBrainBrainCallback = (brainJson : string) => void;
 export type ZKBrainRawBatchCallback = (samples : number[]) => void;
 export type ZKBrainOtaCallback = (state : string, percent : number, message : string) => void;
-export type ZKBrainCloudResultCallback = (resultJson : string) => void;
 
 export interface ZKBrainUtsOptions {
   enableDebugLog ?: boolean;

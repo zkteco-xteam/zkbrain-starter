@@ -242,9 +242,9 @@ namespace ZKBrain.Unity
             Log("[BLE] Found device: MindWave Mobile (-68 dBm, Model: MW-02, SN: MW02001298)");
 
             yield return new WaitForSeconds(0.8f);
-            discoveredDevices.Add(new DiscoveredDevice("XMind-BrainLink", "F1:22:33:44:55:66", "NRF52832", -72, "XM20005566"));
+            discoveredDevices.Add(new DiscoveredDevice("XMind-Pro", "F1:22:33:44:55:66", "NRF52832", -72, "XM20005566"));
             OnDeviceDiscovered?.Invoke(discoveredDevices);
-            Log("[BLE] Found device: XMind-BrainLink (-72 dBm, Model: NRF52832, SN: XM20005566)");
+            Log("[BLE] Found device: XMind-Pro (-72 dBm, Model: NRF52832, SN: XM20005566)");
 
             yield return new WaitForSeconds(1.2f);
             isScanning = false;

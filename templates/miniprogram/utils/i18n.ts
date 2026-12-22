@@ -9,7 +9,6 @@ export interface I18nDict {
   pageTitle: string;
   btnSearch: string;
   btnDfuUpgrade: string;
-  btnCloud: string;
   btnCharts: string;
   badgeAuthorized: string;
   // Device Status Card
@@ -107,8 +106,6 @@ export interface I18nDict {
   toastConnected: string;
   toastConnectFailed: string;
   // Cloud Page
-  cloudPageTitle: string;
-  cloudWizardTitle: string;
   cloudDeviceConnectedPrefix: string;
   cloudDeviceDisconnected: string;
   cloudPillStep1: string;
@@ -175,7 +172,6 @@ const ZH_DICT: I18nDict = {
   pageTitle: '设备管理',
   btnSearch: '🔍 搜索',
   btnDfuUpgrade: '🚀 DFU 升级',
-  btnCloud: '☁️ 云录制',
   btnCharts: '📈 图表',
   badgeAuthorized: '已授权',
   statusConnected: '已连接',
@@ -263,8 +259,6 @@ const ZH_DICT: I18nDict = {
   loadingConnecting: '正在连接蓝牙...',
   toastConnected: '连接成功',
   toastConnectFailed: '连接失败',
-  cloudPageTitle: '云端采集与分析',
-  cloudWizardTitle: 'Brainscape 标准接入向导',
   cloudDeviceConnectedPrefix: '脑环已连: ',
   cloudDeviceDisconnected: '未连脑环',
   cloudPillStep1: '1. 登录鉴权',
@@ -328,7 +322,6 @@ const EN_DICT: I18nDict = {
   pageTitle: 'Device Management',
   btnSearch: '🔍 Search',
   btnDfuUpgrade: '🚀 DFU Upgrade',
-  btnCloud: '☁️ Cloud',
   btnCharts: '📈 Charts',
   badgeAuthorized: 'Authorized',
   statusConnected: 'CONNECTED',
@@ -416,8 +409,6 @@ const EN_DICT: I18nDict = {
   loadingConnecting: 'Connecting BLE...',
   toastConnected: 'Connected',
   toastConnectFailed: 'Connect Failed',
-  cloudPageTitle: 'Cloud Capture & Analysis',
-  cloudWizardTitle: 'Brainscape Cloud Wizard',
   cloudDeviceConnectedPrefix: 'Connected: ',
   cloudDeviceDisconnected: 'No Device',
   cloudPillStep1: '1. Auth',

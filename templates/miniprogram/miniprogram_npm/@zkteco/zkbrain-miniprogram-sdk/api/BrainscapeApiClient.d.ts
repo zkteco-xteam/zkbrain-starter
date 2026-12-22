@@ -1,7 +1,7 @@
-import { BrainscapeClientConfig, BrainscapeTokenData, BrainscapeTokenProvider, BrainscapeDeviceRequest, BrainscapeDeviceResponse, PaginatedDeviceResponse, BrainscapeInitSessionRequest, BrainscapeInitSessionResponse, BrainscapePresignedInfo, BrainscapeStartSessionResponse, BrainscapeSessionDetailResponse, BrainscapeSessionStatus, BrainscapeBaselineRequest, BrainscapeBaselineResponse } from './types';
+import { BrainscapeClientConfig, BrainscapeTokenData, BrainscapeTokenProvider, BrainscapeDeviceRequest, BrainscapeDeviceResponse, PaginatedDeviceResponse, BrainscapeInitSessionRequest, BrainscapeInitSessionResponse, BrainscapePresignedInfo, BrainscapeStartSessionResponse, BrainscapeSessionDetailResponse, BrainscapeSessionStatus, BrainscapeReportPresignResponse, BrainscapeBaselineRequest, BrainscapeBaselineResponse, BrainscapeBaselinePresignRequest, BrainscapeBaselinePresignResponse, BrainscapeCreateBaselineRequest, BrainscapeBaselineAcceptedResponse, BrainscapeUserBaselineResponse } from './types';
 /**
  * 脑机云端分析服务 (Brainscape) 官方 REST API 客户端
- * 完整覆盖 ZKBrain 云端业务接口体系
+ * 100% 覆盖 SDK API 规范接口体系
  * - 内置 Token 自动换发与生命周期缓存
  * - 完整支持“客户服务端代理令牌模式 (Proxy Token Mode)”与动态外部令牌提供者 (BrainscapeTokenProvider)
  * - 自动化防重放与 HMAC-SHA256 签名体系 (x-nonce, x-timestamp, x-signature)
@@ -10,7 +10,17 @@ import { BrainscapeClientConfig, BrainscapeTokenData, BrainscapeTokenProvider, B
  */
 export declare class BrainscapeApiClient {
     baseUrl: string;
+    private clientKey;
+    private clientSecret;
+    private timeoutMs;
+    private externalTokenProvider?;
+    private presignedUploadProxyBaseUrl?;
+    private presignedUrlRewriter?;
+    private currentToken;
+    private signatureSecret;
+    private tokenExpiresAt;
     constructor(config: BrainscapeClientConfig);
+    rewritePresignedUploadUrl(rawUrl: string): string;
     /**
      * 规范化拼接接口 URL：当 baseUrl 已包含 /api/v1 后缀时自动去重，避免拼出 /api/v1/api/v1/...
      */
@@ -116,25 +126,66 @@ export declare class BrainscapeApiClient {
         endTime?: string;
     }): Promise<any>;
     /**
-     * 5.4.1 创建/登记基线记录 (POST /api/v1/baseline)
+     * 5.3.7 获取分析报告预签名下载 URL (GET /api/v1/session/{session_id}/report-presign)
+     */
+    getReportPresign(sessionId: string): Promise<BrainscapeReportPresignResponse>;
+    /**
+     * 5.4.0 生成基线预签名上传信息 (POST /api/v1/baseline/init)
+     */
+    initBaseline(req: BrainscapeBaselinePresignRequest): Promise<BrainscapeBaselinePresignResponse>;
+    /**
+     * 5.4.1 创建/提交异步基线处理请求 (POST /api/v1/baseline)
+     */
+    submitBaseline(req: BrainscapeCreateBaselineRequest): Promise<BrainscapeBaselineAcceptedResponse>;
+    /**
+     * 5.4.1 (旧版兼容别名) 创建/登记基线记录 (POST /api/v1/baseline)
      */
     createBaseline(req: BrainscapeBaselineRequest): Promise<BrainscapeBaselineResponse>;
     /**
-     * 5.4.2 获取用户的基线列表 (GET /api/v1/baseline/user/{user_id})
+     * 5.2.4 按 (userId, deviceModel, sdkVersion) 三元组获取用户基线 (不存在 404 时返回 null)
      */
-    getUserBaselines(userId: string, limit?: number, offset?: number): Promise<BrainscapeBaselineResponse[]>;
+    getUserBaselineByKey(userId: string, deviceModel?: string, sdkVersion?: string): Promise<BrainscapeUserBaselineResponse | null>;
+    /**
+     * 5.2.5 获取用户的基线列表 (GET /api/v1/baseline/user/{user_id})
+     */
+    getUserBaselines(userId: string, limit?: number, offset?: number): Promise<BrainscapeUserBaselineResponse[]>;
     /**
      * 5.4.3 获取指定基线记录 (GET /api/v1/baseline/{baseline_id})
      */
-    getBaseline(baselineId: number | string): Promise<BrainscapeBaselineResponse>;
+    getUserBaseline(baselineId: number | string): Promise<BrainscapeUserBaselineResponse>;
+    /**
+     * 5.4.3 (旧版兼容别名) 获取指定基线记录
+     */
+    getBaseline(baselineId: number | string): Promise<BrainscapeUserBaselineResponse>;
     /**
      * 5.4.5 更新基线 (PUT /api/v1/baseline/{baseline_id})
      */
     updateBaseline(baselineId: number | string, data: Partial<BrainscapeBaselineRequest>): Promise<BrainscapeBaselineResponse>;
     /**
+     * 发起需要 Bearer Token 和 HMAC 防重放签名的业务请求 (内置 Token 失效自愈重试)
+     */
+    private authedRequest;
+    private authedRawResponse;
+    /**
      * 强制清除当前 Token 缓存
      */
     invalidateToken(): void;
+    /**
+     * 无需认证或自定义认证头的原始请求 (如 Baseline、Mobile 登录注册等)
+     */
+    private rawRequest;
+    /**
+     * 规范化 HTTP 响应，提取 code / message / detail 并兼容非标准报文
+     */
+    private normalizeResponse;
+    /**
+     * 跨平台 HTTP 传输适配层 (自动适配微信小程序 wx.request 与 Node/Fetch)
+     */
+    private rawHttp;
+    /**
+     * Node 环境下的 multipart/form-data 流式直传
+     */
+    private uploadMultipartNode;
     /**
      * 1. 个人版注册 (POST /api/v1/mobile/register)
      * 注册成功直接返回包含 access_token 的用户信息
@@ -168,4 +219,5 @@ export declare class BrainscapeApiClient {
      * 6. 退出登录 (POST /api/v1/account/logout)
      */
     logoutMobile(): Promise<boolean>;
+    private generateNonce;
 }

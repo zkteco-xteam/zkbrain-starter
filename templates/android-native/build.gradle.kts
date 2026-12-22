@@ -43,8 +43,9 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.6")
 
-    // Core BCI SDK via Offline Local Maven Repository (zkbrain-local-repo)
+    // Core BCI SDK & Cloud Record SDK via Offline Local Maven Repository (zkbrain-local-repo)
     implementation("com.zkteco.zkbrain:core:1.2.1")
+    implementation("com.zkteco.zkbrain:zkrecord:1.2.1")
     // Jieli OTA AAR dependency
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
 }

@@ -366,7 +366,7 @@ async def run_daemon(force_emulation: bool = False, max_loops: Optional[int] = N
             target = None
             for d in devices:
                 name = d.name or ""
-                if any(k in name for k in ["MindWave", "MW", "ZKBrain", "TGAM", "xpain", "BrainLink", "XMind"]):
+                if any(k in name for k in ["MindWave", "MW", "ZKBrain", "TGAM", "xpain", "XMind"]):
                     target = d
                     break
 

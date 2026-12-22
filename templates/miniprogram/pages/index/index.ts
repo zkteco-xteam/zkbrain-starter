@@ -297,10 +297,6 @@ Page({
     this.setData({ commandLogs: '' });
   },
 
-  openCloudPage() {
-    wx.navigateTo({ url: '/pages/cloud/index' });
-  },
-
   openChartsPage() {
     wx.navigateTo({ url: '/pages/charts/index' });
   },

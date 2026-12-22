@@ -18,10 +18,15 @@ let package = Package(
             name: "zkbrain_parser",
             path: "./Frameworks/zkbrain_parser.xcframework"
         ),
+        .binaryTarget(
+            name: "zkrecord",
+            path: "./Frameworks/zkrecord.xcframework"
+        ),
         .executableTarget(
             name: "BrainMonitorApp",
             dependencies: [
                 "zkbrain_parser",
+                "zkrecord",
                 .product(name: "NordicDFU", package: "IOS-DFU-Library")
             ],
             path: "Sources",

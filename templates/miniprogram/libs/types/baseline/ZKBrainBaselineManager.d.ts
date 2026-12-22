@@ -12,6 +12,9 @@ import { BaselineState, ActiveBaselineInfo } from './types';
  * 4. 录制归档时，由宿主将基线作为参数传入，SDK 封包完成并销毁沙盒明文后，内存引用立即归零。
  */
 export declare class ZKBrainBaselineManager {
+    private static instance;
+    private apiClient;
+    private constructor();
     static getInstance(): ZKBrainBaselineManager;
     /**
      * 绑定 API 客户端

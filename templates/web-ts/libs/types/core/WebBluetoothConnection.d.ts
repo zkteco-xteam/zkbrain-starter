@@ -4,6 +4,19 @@ import { ZKBrainConfig, ZKBrainDevice, ZKBrainConnectionState, ZKBrainHardwareEr
  * ZKBrain W3C Web Bluetooth (Web/H5) 蓝牙物理传输与协议管理层
  */
 export declare class WebBluetoothConnection {
+    private parserFactory;
+    private state;
+    private connectedDevice;
+    private bluetoothDevice;
+    private gattServer;
+    private dataService;
+    private batteryService;
+    private writeCharacteristic;
+    private notifyCharacteristics;
+    private parser;
+    private config;
+    private dataHealthTimer;
+    private hardwareErrorTracker;
     onStateChange?: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
     onCommandResponse?: (response: string) => void;
     onHardwareError?: (event: ZKBrainHardwareErrorEvent) => void;
@@ -37,6 +50,7 @@ export declare class WebBluetoothConnection {
      */
     queryHardwareErrorStatus(): Promise<void>;
     getCurrentHardwareError(): ZKBrainHardwareErrorEvent | null;
+    private startDataHealthWatchdog;
     /**
      * 下发 Key-Value 配置字典 (如 { eeg_data_on: 1, eeg_data_rate: 2 })
      */
@@ -73,4 +87,16 @@ export declare class WebBluetoothConnection {
      * 设置 50Hz / 60Hz 工频滤波
      */
     setNotchFilter(frequency: 50 | 60): Promise<void>;
+    /**
+     * 查询 SN
+     */
+    querySn(): Promise<void>;
+    /**
+     * 查询经典蓝牙 MAC
+     */
+    queryClassicMac(): Promise<void>;
+    private setupServicesAndCharacteristics;
+    private handleCharacteristicValueChange;
+    private handleDisconnected;
+    private setState;
 }

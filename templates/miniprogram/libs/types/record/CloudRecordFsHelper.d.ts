@@ -1,0 +1,14 @@
+export declare function getFileSystemManager(): any;
+export declare function getUserDataPath(): string;
+export declare function sanitizeFileName(raw: string): string;
+export declare function sanitizeErrorMessage(raw: string): string;
+export declare function ensureDirAsync(fs: any, dirPath: string): Promise<void>;
+export declare function writeFileAsync(fs: any, filePath: string, data: string): Promise<void>;
+export declare function writeFileBytesAsync(fs: any, filePath: string, data: Uint8Array): Promise<void>;
+export declare function appendFileAsync(fs: any, filePath: string, data: string): Promise<void>;
+export declare function readFileAsync(fs: any, filePath: string): Promise<Uint8Array>;
+export declare function readTextFileAsync(fs: any, filePath: string): Promise<string>;
+export declare function unlinkFileAsync(fs: any, filePath: string): Promise<void>;
+export declare function getFileInfoAsync(fs: any, filePath: string): Promise<any>;
+export declare function deleteDirRecursive(fs: any, dirPath: string): Promise<void>;
+export declare function zipDirectory(fs: any, sourceDir: string, targetZipPath: string, files: string[]): Promise<void>;

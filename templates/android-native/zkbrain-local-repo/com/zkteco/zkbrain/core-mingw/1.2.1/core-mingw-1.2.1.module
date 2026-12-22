@@ -79,11 +79,34 @@
         {
           "name": "zkbrain-mingwMain-1.2.1.klib",
           "url": "core-mingw-1.2.1.klib",
-          "size": 1126430,
-          "sha512": "70cdec6dd663d25a5fecf3bb90c2f7cac3dc8e3aa306d56127b02f6f6c383967494234260cea12241be1ac8d376d3d635b988386c25b7e09df9cf416fb6f09fd",
-          "sha256": "ff4187377f3989726ad608a91baa4d16ef1800b0c5b7586bb34fce6e2ff16fbe",
-          "sha1": "2617ac760b63ca6123486e382341c76a9a029875",
-          "md5": "1eab42fddf46aec8a3f74f1a1a0844b1"
+          "size": 993620,
+          "sha512": "7f5c8a208cd6d9914e6c36da8339cd8b1a0f1fc1aec92de292de5f2109e1739034916fffbb5401ae3d4abdbc5cd904a78b6c6ec18198fe3a38eb60311793ab46",
+          "sha256": "8870a7f988701072014cfae0aeae78f54c51156523058047771f390447d40b78",
+          "sha1": "5583792c868e61be13077c19afb31e17443ec94f",
+          "md5": "12179cd6d245c3ef6489bedf71c6b0f5"
+        }
+      ]
+    },
+    {
+      "name": "mingwSourcesElements-published",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.jvm.environment": "non-jvm",
+        "org.gradle.usage": "kotlin-runtime",
+        "org.jetbrains.kotlin.native.target": "mingw_x64",
+        "org.jetbrains.kotlin.platform.type": "native"
+      },
+      "files": [
+        {
+          "name": "zkbrain-mingw-1.2.1-sources.jar",
+          "url": "core-mingw-1.2.1-sources.jar",
+          "size": 186784,
+          "sha512": "16b1b5718849c8b449580f03beff53896fcfd32d8e8c8bb2ecc9b1a94f8992ad0755cabb4e1d915d3f821e98d871b350f2306bf21693955e03b35357670dd3a1",
+          "sha256": "4f57b709c66224efb8d2a81337c66990c6483c5d030ce29e0181435d05c28324",
+          "sha1": "bb113c2b7a2775b069738467f4a88a3d7ed52895",
+          "md5": "2b3854ed001ab3d1d7733a5c6bebb42a"
         }
       ]
     }
