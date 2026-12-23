@@ -131,7 +131,7 @@ Discovered: 6
 #### 3. BLE 扫描与建连通信握手协议全流程审计
 1. **权限初始化**：在 `DashboardScreen.kt:103-136` 中实现严密的运行时动态权限检测。精准区分 Android 12+ (API 31+) 所需的 `BLUETOOTH_SCAN`、`BLUETOOTH_CONNECT` 与旧版所需的 `ACCESS_FINE_LOCATION`。
 2. **扫描过滤与外设发现**：调用 `ZKBrainManager.startScan(timeoutMillis = 10000L)`。底层 `AndroidScanner` 统一根据白名单前缀（`whiteListPrefixes`）过滤脑电头带、智能眼镜与手表设备；UI 响应式订阅 `ZKBrainManager.scannedDevices.collectAsState()`，弹窗展示 RSSI 与 MAC 地址。
-3. **建连握手与 GATT 发现**：用户在弹窗列表中点击指定设备，触发第 1295 行 `ZKBrainManager.stopScan()` 与 `ZKBrainManager.connect(dev)`。底层通过 `AndroidConnection` 建立物理 GATT 链路，自动枚举 Nordic UART (`6E400001`)、Standard-EEG (`0000FFF0`) 与电池服务。
+3. **建连握手与 GATT 发现**：用户在弹窗列表中点击指定设备，触发第 1295 行 `ZKBrainManager.stopScan()` 与 `ZKBrainManager.connect(dev)`。底层通过 `AndroidConnection` 建立物理 GATT 链路，自动枚举标准 BLE UART (`6E400001`)、Standard-EEG (`0000FFF0`) 与电池服务。
 4. **硬件协议路由与点火机制**：底层驱动自动识别 Standard-EEG 设备，在 GATT 连接建立后立即下发 `0x15` Raw + `0x17` Band 双点火包；针对自研脑电则下发 ASCII 握手指令。
 5. **协议闭环与数据解包**：底层通过 `ZKBrainParserCore.cpp` JNI 双模解析器无锁解包，1Hz 生理指标（注意力、放松度、8 频段功率谱）与 512Hz 原始脑波通过 StateFlow 持续推送，UI 渲染完全实时。
 6. **掉线检测与看门狗自愈**：底层维护 `isSilentReconnecting` 看门狗静默自愈隔离机制，在重试过程中屏蔽向 UI 抛出伪掉线抖动，符合 `AGENTS.md` 核心准则。
@@ -485,7 +485,7 @@ async def on_eeg_packet(sender, data: bytearray):
     pass
 
 async with BleakClient(target.address) as client:
-    # 订阅已知 Nordic UART TX 或 Standard-EEG 0xFFF4 通道
+    # 订阅已知 BLE UART TX 或 Standard-EEG 0xFFF4 通道
     await client.start_notify("6e400003-b5a3-f393-e0a9-e50e24dcca9e", on_eeg_packet)
     # 下发 Standard-EEG 点火包
     await client.write_gatt_char("6e400002-b5a3-f393-e0a9-e50e24dcca9e", bytearray([0x02, 0x15, 0x17]))
@@ -737,7 +737,7 @@ uni.startBluetoothDevicesDiscovery({
      官方导出的核心类为 `ZKBrainWebManager`。但模板 `src/main.ts` 第 1 行却写了 `import { ZKBrainWebSdk } from '@zkteco/zkbrain-web-sdk';`，符号完全不匹配！
 
 #### 3. BLE 扫描与通信协议审计
-1. **底层 SDK 就绪度**：官方 SDK 的 `WebBluetoothConnection.ts` 完整配置了 `0xFFF0`、Nordic UART 与电池 UUID，W3C 标准秒连。
+1. **底层 SDK 就绪度**：官方 SDK 的 `WebBluetoothConnection.ts` 完整配置了 `0xFFF0`、标准 BLE UART 与电池 UUID，W3C 标准秒连。
 2. **⚠️ 模板与 SDK 事件名错拼**：
    - `main.ts:191` 监听的是 `sdk.on('brain_data', ...)`。
    - 而官方 SDK `ZKBrainWebManager.ts` 抛出的标准事件名为小驼峰 **`brainData`**！导致即便建连成功，前端回调也永远无法收到数据包。

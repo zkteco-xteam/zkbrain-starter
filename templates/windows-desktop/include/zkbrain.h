@@ -32,9 +32,9 @@ extern "C" {
 /* ========================================================================= */
 
 /**
- * @brief License 安全鉴权返回状态码定义 (zkbrain_sec_init 返回值)
- * @note v1.2.0 起已开放免授权码直通模式：调用 zkbrain_sec_init(NULL) 即可返回 1024 并全功能解锁，
- *       下列负值错误码仅作历史版本 ABI 兼容枚举保留，不再触发阻断。
+ * @brief SDK 运行时初始化返回状态码定义 (zkbrain_sec_init 返回值)
+ * @note 调用 zkbrain_sec_init(NULL) 即可完成运行时初始化并返回 1024；
+ *       下列负值错误码仅作历史版本 ABI 兼容枚举保留。
  */
 typedef enum {
     ZKBRAIN_AUTH_SUCCESS               = 1024,  /**< 初始化/放行成功，全部算法功能全开 */
@@ -155,10 +155,9 @@ typedef void (*QuaternionCallback)(float q0, float q1, float q2, float q3, void*
 
 /**
  * @brief 初始化 SDK 运行时环境与崩溃保护 (推荐程序启动时优先调用)
- * @note Windows SDK 现已启用免授权码模式，不再强求 license.lic；传入 NULL 或空字符串即可。
- *       调用本接口可注册底层异常处理护盾并统一返回 1024。
+ * @note 传入 NULL 或空字符串即可完成初始化，注册底层异常处理护盾并返回 1024。
  * 
- * @param license_json_str 可选参数（兼容旧版 License JSON 字符串，免授权接入可直接传 NULL）
+ * @param license_json_str 可选配置参数（可直接传 NULL）
  * @return int 固定返回 1024 (ZKBRAIN_AUTH_SUCCESS)
  */
 ZK_API int zkbrain_sec_init(const char* license_json_str);
@@ -170,7 +169,7 @@ ZK_API int zkbrain_sec_init(const char* license_json_str);
 ZK_API const char* zkbrain_get_app_id();
 
 /**
- * @brief 查询指定功能特性是否可用 (免授权模式下全部返回 true)
+ * @brief 查询指定功能特性是否可用
  * 
  * @param feature_name 功能名称，如 "raw_eeg"、"attention"、"meditation"、"eeg_power" 等
  * @return true 功能已就绪
@@ -190,7 +189,7 @@ ZK_API const char* zkbrain_sec_get_authorized_devices();
 
 /**
  * @brief 创建脑电解析器实例
- * @note 免授权模式下可直接创建；建议启动时先执行一次 zkbrain_sec_init(NULL) 以开启崩溃保护。
+ * @note 建议启动时先执行一次 zkbrain_sec_init(NULL) 以开启运行时崩溃保护。
  * 
  * @return void* 解析器实例句柄
  */
