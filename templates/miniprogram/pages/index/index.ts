@@ -461,7 +461,7 @@ Page({
     this.appendLog(`[Chart] Toggle display for: ${key}`);
   },
 
-  // NeuroSky XMW protocol actions
+  // Standard XMW protocol actions
   handleRawOn() {
     this.appendLog('[TX >> XMW] Raw ON (0x15)');
     if (typeof sdk?.enableRawWave === 'function') {
@@ -682,7 +682,7 @@ Page({
       wx.showToast({ title: t(this.data.lang, 'toastConnected'), icon: 'success' });
       this.appendLog(`[BLE] Connected successfully to physical device: ${item.name} (${item.mac})`);
 
-      // Auto-send ignition packet for NeuroSky / MindWave series upon connection
+      // Auto-send ignition packet for Standard 20B EEG series upon connection
       if (item.name.includes('MindWave') || item.name.includes('MW') || item.name.includes('TGAM')) {
         this.handleIgnition();
       }

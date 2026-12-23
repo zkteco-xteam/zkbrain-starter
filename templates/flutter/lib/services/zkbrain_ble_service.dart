@@ -220,7 +220,7 @@ class ZKBrainBleService extends ChangeNotifier {
     await _sdk.writeBytes(bytes);
   }
 
-  /// NeuroSky 20-byte XMW standard ignition (0x15 Raw + 0x17 Band)
+  /// Standard 20-byte XMW standard ignition (0x15 Raw + 0x17 Band)
   Future<void> igniteXmw20b() async {
     await sendRawBytes([0x15, 0x01], label: 'Raw ON');
     await Future.delayed(const Duration(milliseconds: 120));

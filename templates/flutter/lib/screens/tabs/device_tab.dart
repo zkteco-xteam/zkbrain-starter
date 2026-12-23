@@ -58,7 +58,7 @@ class _DeviceTabState extends State<DeviceTab> {
         _buildTriColorTable(ble, isConnected),
         const SizedBox(height: 12),
 
-        // 3. NeuroSky 20B XMW Protocol Console
+        // 3. Standard 20B XMW Protocol Console
         _buildXmwConsoleCard(ble, isConnected),
         const SizedBox(height: 12),
 
@@ -338,7 +338,7 @@ class _DeviceTabState extends State<DeviceTab> {
                 const Icon(Icons.bolt, size: 18, color: Color(0xFF007AFF)),
                 const SizedBox(width: 6),
                 Text(
-                  AppI18n.t('NeuroSky 20B XMW 协议控制台', 'NeuroSky 20B XMW Protocol Console'),
+                  AppI18n.t('Standard 20B XMW 协议控制台', 'Standard 20B XMW Protocol Console'),
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF111827)),
                 ),
               ],

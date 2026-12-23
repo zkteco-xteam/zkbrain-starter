@@ -1,7 +1,7 @@
 # Helper package for ZKBrain Starter Templates E2E Test Suite
 """
 ZKBrain Starter Templates E2E Test Helpers:
-- protocol_oracle: 20-byte ignition validator & builder, ThinkGear/XMW parser, 4x3 table matrix verifier
+- protocol_oracle: 20-byte ignition validator & builder, Standard-EEG/XMW parser, 4x3 table matrix verifier
 - mock_bci_peripheral: Simulated BCI peripheral generating standard 20B/TGAM streams and fault injection
 - ast_template_auditor: Cross-platform AST/regex code auditor across all 15 templates
 - terminal_reporter: Terminal ANSI/ASCII test matrix table formatter

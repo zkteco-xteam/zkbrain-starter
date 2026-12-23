@@ -16,8 +16,8 @@ To provide absolute protection for enterprise intellectual property and eliminat
 ```mermaid
 flowchart TD
     subgraph HARDWARE["1. BCI Hardware Layer"]
-        HW1["TGAM ASIC Chip<br/>(3.3V Direct UART @ 57600)"]
-        HW2["ZKBrain / NeuroSky Headband<br/>(2.4GHz BLE Advertising)"]
+        HW1["UART-EEG ASIC Chip<br/>(3.3V Direct UART @ 57600)"]
+        HW2["ZKBrain / Standard-EEG Headband<br/>(2.4GHz BLE Advertising)"]
     end
 
     subgraph BINARY["2. Precompiled Static Binary (lib/ZKBrain/src/*/libzkbrain.a)"]
@@ -91,18 +91,18 @@ void loop() {
 
 | Function | Signal | Classic ESP32 (WROOM-32) | ESP32-S3 | ESP32-C3 | Description |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TGAM Direct UART** | TGAM TX $\to$ ESP32 RX | **GPIO 16 (RX2)** | GPIO 16 | GPIO 4 | 57600 baud rate, 3.3V TTL |
-| **TGAM Direct UART** | TGAM RX $\to$ ESP32 TX | **GPIO 17 (TX2)** | GPIO 17 | GPIO 5 | Internal command dispatch |
+| **UART-EEG Direct UART** | UART-EEG TX $\to$ ESP32 RX | **GPIO 16 (RX2)** | GPIO 16 | GPIO 4 | 57600 baud rate, 3.3V TTL |
+| **UART-EEG Direct UART** | UART-EEG RX $\to$ ESP32 TX | **GPIO 17 (TX2)** | GPIO 17 | GPIO 5 | Internal command dispatch |
 | **I2C OLED Display** | OLED SDA | **GPIO 21** | GPIO 21 | GPIO 8 | 0.96" SSD1306 128x64 |
 | **I2C OLED Display** | OLED SCL | **GPIO 22** | GPIO 22 | GPIO 9 | Default I2C address: `0x3C` |
 | **Attention PWM LED** | LED Anode (via resistor) | **GPIO 2** | GPIO 2 | GPIO 2 | Mapped from Attention (0~100) |
 | **Fatigue / Alarm Buzzer**| Active Buzzer Signal | **GPIO 18** | GPIO 18 | GPIO 6 | Triggered on distraction / low focus |
 | **Mind-Triggered Relay** | Relay Input IN | **GPIO 19** | GPIO 19 | GPIO 7 | Closes when Attention $\ge 75$ |
 
-### 4.2 TGAM Direct Wiring Diagram
+### 4.2 UART-EEG Direct Wiring Diagram
 
 ```
-  TGAM ASIC Module            ESP32 Development Board
+  UART-EEG ASIC Module            ESP32 Development Board
 ┌──────────────────┐        ┌──────────────────┐
 │  VCC (3.3V)      │───────>│  3V3             │
 │  GND             │───────>│  GND             │
@@ -112,7 +112,7 @@ void loop() {
 ```
 
 > [!CAUTION]
-> TGAM operating voltage must strictly be **3.3V**. Connecting to a 5V supply will destroy the ASIC!
+> UART-EEG operating voltage must strictly be **3.3V**. Connecting to a 5V supply will destroy the ASIC!
 
 ---
 
@@ -140,7 +140,7 @@ pio device monitor
 1. Copy `templates/mcu-esp32/lib/ZKBrain` to your Arduino `libraries/` folder;
 2. Conforms to the official Arduino 1.5 precompiled library specification (`library.properties` + precompiled `.a` per architecture);
 3. Open any example sketch:
-   - [`examples/01_uart_direct_tgam/01_uart_direct_tgam.ino`](examples/01_uart_direct_tgam/01_uart_direct_tgam.ino)
+   - [`examples/01_uart_direct_UART-EEG/01_uart_direct_UART-EEG.ino`](examples/01_uart_direct_UART-EEG/01_uart_direct_UART-EEG.ino)
    - [`examples/02_ble_central_headband/02_ble_central_headband.ino`](examples/02_ble_central_headband/02_ble_central_headband.ino)
    - [`examples/03_mind_controlled_actuator/03_mind_controlled_actuator.ino`](examples/03_mind_controlled_actuator/03_mind_controlled_actuator.ino)
 4. Select board and port, then click Upload.
@@ -159,7 +159,7 @@ pio device monitor
 [ESP32] [HARDWARE] SSD1306 OLED initialized at 0x3C.
 [ZKBrain] [BLE] Initializing Central BLE subsystem...
 [ZKBrain] [BLE] Scanner started. Searching for BCI peripherals...
-[ZKBrain] [BLE] Compatible peripheral found: MindWave Mobile [AA:BB:CC:DD:EE:FF]
+[ZKBrain] [BLE] Compatible peripheral found: Standard-EEG-Headband [AA:BB:CC:DD:EE:FF]
 [ESP32] [SDK] Status -> CONNECTING to BCI device...
 [ZKBrain] [BLE] Physical GATT connection established.
 [ZKBrain] [BLE] Hardware ignition sequence verified.

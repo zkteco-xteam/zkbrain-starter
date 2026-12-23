@@ -1,5 +1,5 @@
 /**
- * 微信小程序 / 纯 JS 高性能 AES-256-GCM 加密器
+ * 微信小程序端侧安全加密模块
  *
  * 100% 严格对齐 Python cipher_module(1).py 与 Standard Cipher 标准规范
  * 物理封包结构：

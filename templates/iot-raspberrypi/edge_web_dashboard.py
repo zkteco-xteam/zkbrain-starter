@@ -120,7 +120,7 @@ HTML_CONTENT = """<!DOCTYPE html>
         <span id="val-battery" style="background:#dcfce7; color:#16a34a; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">85%</span>
       </div>
       <div id="val-device-name" style="font-size:16px; font-weight:bold; margin-top:6px;">ZKBrain-PRO-8801 (Smart Helmet / In-Vehicle Terminal)</div>
-      <div id="val-mac" style="font-size:11px; color:#64748b; font-family:monospace; margin-bottom:8px;">MAC: DC:23:4F:9A:88:01 | 型号: NRF52832 | GPIO 18 报警已就绪</div>
+      <div id="val-mac" style="font-size:11px; color:#64748b; font-family:monospace; margin-bottom:8px;">MAC: DC:23:4F:9A:88:01 | 型号: ZK-BLE | GPIO 18 报警已就绪</div>
     </div>
 
     <div class="card">

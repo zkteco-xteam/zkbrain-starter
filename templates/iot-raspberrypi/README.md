@@ -7,7 +7,7 @@
 ## Key Features
 
 1. **Background Fatigue Alert Daemon (`daemon_fatigue_alert.py`)**:
-   - Auto-scans and reconnects to ZKBrain / NeuroSky hardware in seconds;
+   - Auto-scans and reconnects to ZKBrain / Standard-EEG hardware in seconds;
    - Real-time distraction and fatigue index evaluation;
    - Triggers Raspberry Pi physical GPIO pin 18 (driving high-level buzzer, vibration motor, or relay) upon threshold breach.
 2. **LAN 1:1 Web Monitoring Dashboard (`edge_web_dashboard.py`)**:

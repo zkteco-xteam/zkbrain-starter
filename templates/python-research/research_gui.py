@@ -77,7 +77,7 @@ def extract_adv_sn(adv_data) -> str:
 
 
 def make_xmw_packet(op_code: int) -> bytearray:
-    """Constructs standard 20-byte NeuroSky XMW binary command packet."""
+    """Constructs standard 20-byte Standard XMW binary command packet."""
     pkt = bytearray(20)
     pkt[0] = 0x77
     pkt[1] = 0x01
@@ -114,7 +114,7 @@ class ResearchGuiApp(tk.Tk):
         self.conn_state = "disconnected"  # disconnected | connecting | connected
         self.device_name = "ZKBrain-PRO-8801"
         self.device_mac = "DC:23:4F:9A:88:01"
-        self.device_model = "NRF52832"
+        self.device_model = "ZK-BLE"
         self.device_sn = "--"
         self.battery = 0
 
@@ -844,8 +844,8 @@ class ResearchGuiApp(tk.Tk):
                     band_pkt = make_xmw_packet(0x17)
                     await self.ble_client.write_gatt_char(self.write_char.uuid, band_pkt)
                     self.after(0, lambda: self._append_log(t(
-                        "[自动点火] NeuroSky 20 字节标准点火帧 (0x15 Raw + 0x17 Band) 下发成功！实时脑电数据流已开启。",
-                        "[Auto-Ignition] NeuroSky 20-byte standard frames (0x15 Raw + 0x17 Band) dispatched successfully! Live stream active."
+                        "[自动点火] Standard 20 字节标准点火帧 (0x15 Raw + 0x17 Band) 下发成功！实时脑电数据流已开启。",
+                        "[Auto-Ignition] Standard 20-byte standard frames (0x15 Raw + 0x17 Band) dispatched successfully! Live stream active."
                     )))
 
                 def on_connected_ui():

@@ -16,8 +16,8 @@
 ```mermaid
 flowchart TD
     subgraph HARDWARE["1. 脑电物理硬件"]
-        HW1["TGAM ASIC 芯片<br/>(3.3V 串口直连 57600)"]
-        HW2["ZKBrain / NeuroSky 头环<br/>(BLE 2.4GHz 无线广播)"]
+        HW1["UART-EEG ASIC 芯片<br/>(3.3V 串口直连 57600)"]
+        HW2["ZKBrain / Standard-EEG 头环<br/>(BLE 2.4GHz 无线广播)"]
     end
 
     subgraph BINARY["2. 纯预编译静态库 (lib/ZKBrain/src/*/libzkbrain.a)"]
@@ -91,18 +91,18 @@ void loop() {
 
 | 功能模块 | 信号引脚 | 经典 ESP32 (WROOM-32) | ESP32-S3 | ESP32-C3 | 说明 |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **TGAM 串口直连** | TGAM TX $\to$ ESP32 RX | **GPIO 16 (RX2)** | GPIO 16 | GPIO 4 | 57600 波特率，3.3V 电平 |
-| **TGAM 串口直连** | TGAM RX $\to$ ESP32 TX | **GPIO 17 (TX2)** | GPIO 17 | GPIO 5 | 内部指令透传 |
+| **UART-EEG 串口直连** | UART-EEG TX $\to$ ESP32 RX | **GPIO 16 (RX2)** | GPIO 16 | GPIO 4 | 57600 波特率，3.3V 电平 |
+| **UART-EEG 串口直连** | UART-EEG RX $\to$ ESP32 TX | **GPIO 17 (TX2)** | GPIO 17 | GPIO 5 | 内部指令透传 |
 | **I2C OLED 显示屏** | OLED SDA | **GPIO 21** | GPIO 21 | GPIO 8 | 0.96" SSD1306 128x64 |
 | **I2C OLED 显示屏** | OLED SCL | **GPIO 22** | GPIO 22 | GPIO 9 | I2C 地址默认为 `0x3C` |
 | **意念 PWM 调光灯** | LED 阳极 (通过限流电阻) | **GPIO 2** | GPIO 2 | GPIO 2 | 专注度 0~100 映射为 PWM |
 | **疲劳走神报警蜂鸣器** | 有源蜂鸣器信号脚 | **GPIO 18** | GPIO 18 | GPIO 6 | 低专注或走神触发警报 |
 | **高专注意念继电器** | 继电器输入控制脚 IN | **GPIO 19** | GPIO 19 | GPIO 7 | 专注度 $\ge 75$ 吸合，控制电机/门禁 |
 
-### 4.2 TGAM 硬件模块接线示意
+### 4.2 UART-EEG 硬件模块接线示意
 
 ```
-  TGAM ASIC 模块              ESP32 开发板
+  UART-EEG ASIC 模块              ESP32 开发板
 ┌──────────────────┐        ┌──────────────────┐
 │  VCC (3.3V)      │───────>│  3V3             │
 │  GND             │───────>│  GND             │
@@ -112,7 +112,7 @@ void loop() {
 ```
 
 > [!CAUTION]
-> TGAM 工作电压必须为 **3.3V**。严禁接入 5V 电源，否则将永久损坏 TGAM 核心芯片！
+> UART-EEG 工作电压必须为 **3.3V**。严禁接入 5V 电源，否则将永久损坏 UART-EEG 核心芯片！
 
 ---
 
@@ -142,7 +142,7 @@ PlatformIO 预置了开箱即用的静态库自动链接配置：
 1. 将 `templates/mcu-esp32/lib/ZKBrain` 文件夹复制至个人电脑的 Arduino 库目录（`我的文档/Arduino/libraries/`）；
 2. 库内遵循 Arduino 1.5 官方预编译标准（包含 `library.properties` 与架构子目录下的 `.a` 文件），Arduino IDE 会自动匹配目标开发板的架构并完成静态库链接；
 3. 打开示例工程：
-   - [`examples/01_uart_direct_tgam/01_uart_direct_tgam.ino`](examples/01_uart_direct_tgam/01_uart_direct_tgam.ino)：基于 SDK 的 TGAM 极简串口读取
+   - [`examples/01_uart_direct_UART-EEG/01_uart_direct_UART-EEG.ino`](examples/01_uart_direct_UART-EEG/01_uart_direct_UART-EEG.ino)：基于 SDK 的 UART-EEG 极简串口读取
    - [`examples/02_ble_central_headband/02_ble_central_headband.ino`](examples/02_ble_central_headband/02_ble_central_headband.ino)：基于 SDK 的蓝牙主机自连
    - [`examples/03_mind_controlled_actuator/03_mind_controlled_actuator.ino`](examples/03_mind_controlled_actuator/03_mind_controlled_actuator.ino)：意念控制继电器与防走神报警
 4. 选择对应的端口与波特率（`115200`），点击上传。
@@ -161,7 +161,7 @@ PlatformIO 预置了开箱即用的静态库自动链接配置：
 [ESP32] [HARDWARE] SSD1306 OLED initialized at 0x3C.
 [ZKBrain] [BLE] Initializing Central BLE subsystem...
 [ZKBrain] [BLE] Scanner started. Searching for BCI peripherals...
-[ZKBrain] [BLE] Compatible peripheral found: MindWave Mobile [AA:BB:CC:DD:EE:FF]
+[ZKBrain] [BLE] Compatible peripheral found: Standard-EEG-Headband [AA:BB:CC:DD:EE:FF]
 [ESP32] [SDK] Status -> CONNECTING to BCI device...
 [ZKBrain] [BLE] Physical GATT connection established.
 [ZKBrain] [BLE] Hardware ignition sequence verified.

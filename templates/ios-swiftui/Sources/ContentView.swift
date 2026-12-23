@@ -756,7 +756,7 @@ struct NeuroSkyConsoleCard: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Text("⚙️")
-                Text(i18n.t("NeuroSky / MindWave 协议控制台", "NeuroSky / MindWave Protocol Console"))
+                Text(i18n.t("Standard 20B EEG 协议控制台", "Standard 20B EEG Protocol Console"))
                     .font(.subheadline).bold()
             }
             Text(i18n.t("1. 数据流控制 (Raw 与 8 频段能量)", "1. Stream Control (Raw & 8-Band Power)"))

@@ -7,13 +7,13 @@
 ## 🛑 1. Hardware Communication & Protocol Safeguards
 
 ### ❌ DON'T: Assume connecting to Bluetooth immediately yields EEG data
-- **Pitfall**: For **NeuroSky MindWave** hardware, after physical BLE connection succeeds, **the hardware will NOT actively send any EEG data**!
+- **Pitfall**: For **Standard 20B Binary EEG** hardware, after physical BLE connection succeeds, **the hardware will NOT actively send any EEG data**!
 - **✅ DO**:
   - The SDK automatically sends the 20-byte ignition packet (`0x15` for 512Hz Raw + `0x17` for 8 bands) upon connection.
   - During hardware debugging, do NOT arbitrarily disable the Raw stream, or the 1Hz composite data stream will be truncated by hardware firmware.
 
 ### ❌ DON'T: Immediately reconnect when user rapidly toggles hardware power switch
-- **Pitfall**: Devices like MindWave use physical toggle switches. When turned off, **the hardware capacitor requires 2~3 seconds to fully discharge**. If toggled off and immediately on, the BLE chip enters a half-reset deadlock state, causing 100% reconnection timeout.
+- **Pitfall**: Devices like Standard-EEG use physical toggle switches. When turned off, **the hardware capacitor requires 2~3 seconds to fully discharge**. If toggled off and immediately on, the BLE chip enters a half-reset deadlock state, causing 100% reconnection timeout.
 - **✅ DO**:
   - Prompt user in UI: "If restarting the device, please wait 3 seconds before powering back on."
 

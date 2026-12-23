@@ -13,7 +13,7 @@
 2. **1:1 Device Management Console (`DeviceScreenUI.cs`)**:
    - Full 4x3 tri-color EEG Spectrum matrix (Pink, Cyan, Yellow);
    - 6-axis MEMS Euler angles and Quaternion spatial attitude mapping;
-   - NeuroSky XMW binary ignition packet and hardware command terminal.
+   - Standard-EEG XMW binary ignition packet and hardware command terminal.
 3. **Cross-Platform Deployment**:
    - Supports Windows / Mac Standalone, Android / iOS native build, Meta Quest 2/3/Pro, Pico 4, Apple Vision Pro.
 

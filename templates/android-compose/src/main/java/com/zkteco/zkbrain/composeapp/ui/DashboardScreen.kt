@@ -560,7 +560,7 @@ fun DashboardScreen() {
                                     .padding(horizontal = 6.dp, vertical = 2.dp)
                             ) {
                                 Text(
-                                    text = if (isNeuroSky) t("NeuroSky (神念)", "NeuroSky (MindWave)") else t("ZKBrain 自研设备", "ZKBrain Native Device"),
+                                    text = if (isNeuroSky) t("标准 20B 协议设备", "Standard 20B EEG") else t("ZKBrain 自研设备", "ZKBrain Native Device"),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isNeuroSky) Color(0xFFE65100) else Color(0xFF2E7D32)
@@ -620,7 +620,7 @@ fun DashboardScreen() {
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "MAC: ${dev.address}" + if (dev.model.isNotEmpty()) "  |  ${t("型号", "Model")}: ${dev.model}" else "  |  ${t("型号", "Model")}: NRF52832",
+                                text = "MAC: ${dev.address}" + if (dev.model.isNotEmpty()) "  |  ${t("型号", "Model")}: ${dev.model}" else "  |  ${t("型号", "Model")}: ZK-BLE",
                                 fontSize = 11.sp,
                                 fontFamily = FontFamily.Monospace,
                                 color = Color(0xFF616161)
@@ -729,7 +729,7 @@ fun DashboardScreen() {
         }
 
         // ==========================================
-        // Section 5: NeuroSky / MindWave 20-Byte Protocol Console
+        // Section 5: Standard 20B EEG 20-Byte Protocol Console
         // ==========================================
         item {
             Column(
@@ -746,7 +746,7 @@ fun DashboardScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = t("NeuroSky / MindWave 20字节协议控制台", "NeuroSky / MindWave 20-Byte Protocol Console"),
+                        text = t("Standard 20B EEG 20字节协议控制台", "Standard 20B EEG 20-Byte Protocol Console"),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFE65100),
@@ -1513,7 +1513,7 @@ fun DashboardScreen() {
                     ) {
                         Column {
                             Text(t("DFU 固件升级", "DFU Firmware Upgrade"), fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1E293B))
-                            Text(t("Nordic / 杰理 OTA 管理器", "Nordic / Jieli OTA Manager"), fontSize = 12.sp, color = Color(0xFF64748B))
+                            Text(t("无线固件 OTA 管理器", "Wireless OTA Manager"), fontSize = 12.sp, color = Color(0xFF64748B))
                         }
                         Button(
                             onClick = { startDfuScanWithPermissionCheck() },

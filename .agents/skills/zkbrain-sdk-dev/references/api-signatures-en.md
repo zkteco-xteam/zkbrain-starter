@@ -78,10 +78,10 @@ Package: `com.zkteco.zkbrain.bean.ZKBrainDevice`
 ```kotlin
 data class ZKBrainDevice(
     val address: String,            // Hardware MAC address (Android/Win) or UUID string (iOS/macOS)
-    val name: String?,              // Advertising Bluetooth name (e.g. "ZKBrain-PRO-8801", "MindWave Mobile")
+    val name: String?,              // Advertising Bluetooth name (e.g. "ZKBrain-PRO-8801", "Standard-EEG-Headband")
     val rssi: Int = 0,              // Signal RSSI (dBm)
     val sn: String? = null,         // Hardware Serial Number SN
-    val isNeuroSky: Boolean = false // Whether device uses NeuroSky XMW protocol
+    val isStandard-EEG: Boolean = false // Whether device uses Standard-EEG XMW protocol
 )
 ```
 
@@ -151,7 +151,7 @@ val commandResponse: SharedFlow<String>
    - `eeg_data_rate:512` / `256` / `128`: Set sampling rate
    - `battery:?`: Query battery level percentage
    - `version:?`: Query hardware firmware version
-2. **NeuroSky XMW 20B Binary Protocol**:
+2. **Standard-EEG XMW 20B Binary Protocol**:
    - `0x15` (`CMD_XMW_RAW_ON`): Start Raw 512Hz stream
    - `0x16` (`CMD_XMW_RAW_OFF`): Stop Raw 512Hz stream
    - `0x17` (`CMD_XMW_BAND_ON`): Start 8-band power spectrum

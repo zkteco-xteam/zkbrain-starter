@@ -109,7 +109,7 @@ class MainActivity : AppCompatActivity() {
                 cb.text = t(spec.zhLabel, spec.enLabel)
             }
         }
-        binding.tvNeuroSkyTitle.text = t("NeuroSky / MindWave 20字节控制台", "NeuroSky / MindWave 20-Byte Console")
+        binding.tvNeuroSkyTitle.text = t("Standard 20B EEG 20字节控制台", "Standard 20B EEG 20-Byte Console")
         binding.tvNeuroSkySubtitle.text = t("适用于 MindWave / MW / TGAM (20 字节 XMW 二进制协议)", "For MindWave / MW / TGAM (20-Byte XMW Binary Protocol)")
         binding.btnIgnite.text = t("点火 (0x15/17)", "Ignite (0x15/17)")
         binding.btnStopStream.text = t("停止 (0x16/18)", "Stop (0x16/18)")
@@ -227,7 +227,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // NeuroSky / MindWave 20B 独立指令组 (必须通过 XmwProtocol.buildCommand 构造标准 20 字节帧)
+        // Standard 20B EEG 20B 独立指令组 (必须通过 XmwProtocol.buildCommand 构造标准 20 字节帧)
         binding.btnIgnite.setOnClickListener {
             val dev = ZKBrainManager.connectedDevice.value ?: return@setOnClickListener toastNeedConnect()
             ZKBrainManager.writeCommand(dev.address, XmwProtocol.buildCommand(XmwProtocol.CMD_XMW_RAW_ON))

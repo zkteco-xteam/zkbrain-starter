@@ -14,7 +14,7 @@ const recorder = ZKBrainWebRecordManager.getInstance();
 let isConnected = false;
 let deviceName = 'ZKBrain Headband';
 let deviceMac = 'DC:23:4F:9A:88:01';
-let deviceModel = 'NRF52832';
+let deviceModel = 'ZK-BLE';
 let deviceSn = '--';
 let batteryLevel = 0;
 
@@ -345,7 +345,7 @@ async function triggerConnect() {
 mainConnectBtn.addEventListener('click', triggerConnect);
 topSearchBtn.addEventListener('click', triggerConnect);
 
-// Section 5: NeuroSky / MindWave 20-Byte Protocol Console
+// Section 5: Standard 20B EEG 20-Byte Protocol Console
 document.getElementById('btnIgnition')!.addEventListener('click', () => {
   addLog(t('logXmwIgnition'));
   sdk.enableRawWave(true).catch(() => {});

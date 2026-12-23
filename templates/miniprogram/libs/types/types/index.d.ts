@@ -100,7 +100,7 @@ export interface ZKBrainDevice {
     otaSn?: string;
     /** 固件版本号 (如 "V1.1.4") */
     firmwareVersion?: string;
-    /** 硬件型号 (如 DIS 0x2A24: "NRF52832" 或设备型号) */
+    /** 硬件型号 (如标准设备信息型号) */
     model?: string;
     /** 🌟 是否为 NeuroSky (MindWave / TGAM / xpain 等) 协议架构设备 */
     isNeuroSky?: boolean;
@@ -151,7 +151,7 @@ export interface ZKBrainEvents {
     quaternion: (data: Quaternion) => void;
     /** 硬件配置回包与响应流 (ASCII 回包与 XMW 响应) */
     commandResponse: (response: string) => void;
-    /** 硬件故障与无数据诊断流 (eer:101/102/103/eer:0 与无数据超时) */
+    /** 硬件故障与无数据评估流 (eer:101/102/103/eer:0 与无数据超时) */
     hardwareError: (event: ZKBrainHardwareErrorEvent) => void;
     /** 连接状态变更 */
     connectionStateChange: (state: ZKBrainConnectionState, device?: ZKBrainDevice) => void;
@@ -187,11 +187,11 @@ export interface OtaProgress {
     error?: string;
 }
 /**
- * 脑电硬件故障与链路诊断错误类型 
+ * 脑电硬件故障与链路评估错误类型 
  */
 export type ZKBrainHardwareErrorType = 'EEG_MODULE_DISCONNECTED' | 'EEG_COMM_UNSTABLE' | 'BLE_COMM_UNSTABLE' | 'NO_DATA_TIMEOUT' | 'UNKNOWN_HARDWARE_ERROR';
 /**
- * 硬件故障与无数据诊断事件
+ * 硬件故障与无数据评估事件
  */
 export interface ZKBrainHardwareErrorEvent {
     type: ZKBrainHardwareErrorType;

@@ -391,7 +391,7 @@ struct Index {
                 .width('100%')
                 .margin({ top: 8 })
 
-              Text(`MAC: ${this.connectedDev ? this.connectedDev.address : '--:--:--:--:--:--'}  |  ${t(this.lang, '型号', 'Model')}: ${this.connectedDev && this.connectedDev.model.length > 0 ? this.connectedDev.model : 'NRF52832'}  |  SN: ${this.connectedDev && this.connectedDev.sn.length > 0 ? this.connectedDev.sn : '--'}`)
+              Text(`MAC: ${this.connectedDev ? this.connectedDev.address : '--:--:--:--:--:--'}  |  ${t(this.lang, '型号', 'Model')}: ${this.connectedDev && this.connectedDev.model.length > 0 ? this.connectedDev.model : 'ZK-BLE'}  |  SN: ${this.connectedDev && this.connectedDev.sn.length > 0 ? this.connectedDev.sn : '--'}`)
                 .fontSize(11)
                 .fontColor('#64748B')
                 .width('100%')
@@ -401,7 +401,7 @@ struct Index {
                 this.chipBadge(t(this.lang, 'ZKBrain 核心', 'ZKBrain Core'), 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)')
                 this.chipBadge(t(this.lang, '单通道 (FP1)', 'Single-Ch (FP1)'), 'rgba(13, 148, 136, 0.12)', '#0D9488', 'rgba(13, 148, 136, 0.4)')
                 this.chipBadge('ASCII + MEMS', 'rgba(124, 58, 237, 0.12)', '#7C3AED', 'rgba(124, 58, 237, 0.4)')
-                this.chipBadge(`${t(this.lang, '型号', 'Model')}: ${this.connectedDev && this.connectedDev.model.length > 0 ? this.connectedDev.model : 'NRF52832'}`, 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)')
+                this.chipBadge(`${t(this.lang, '型号', 'Model')}: ${this.connectedDev && this.connectedDev.model.length > 0 ? this.connectedDev.model : 'ZK-BLE'}`, 'rgba(2, 132, 199, 0.12)', '#0284C7', 'rgba(2, 132, 199, 0.4)')
               }
               .width('100%')
               .margin({ bottom: 6 })
@@ -495,9 +495,9 @@ struct Index {
             .backgroundColor('#FFFFFF')
             .borderRadius(12)
 
-            // Section 5: NeuroSky / MindWave Protocol Console
+            // Section 5: Standard 20B EEG Protocol Console
             Column({ space: 6 }) {
-              Text(t(this.lang, 'NeuroSky / MindWave 协议控制台', 'NeuroSky / MindWave Protocol Console'))
+              Text(t(this.lang, 'Standard 20B EEG 协议控制台', 'Standard 20B EEG Protocol Console'))
                 .fontSize(15)
                 .fontWeight(FontWeight.Bold)
                 .fontColor('#1E293B')

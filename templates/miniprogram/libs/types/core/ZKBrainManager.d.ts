@@ -105,14 +105,7 @@ export declare class ZKBrainManager {
      * 设置工频滤波模式 (50Hz / 60Hz)
      */
     setNotchFilter(frequency: 50 | 60): Promise<void>;
-    /**
-     * 主动发送 0xF4 或 sn:? 读取 SN
-     */
-    querySn(): Promise<void>;
-    /**
-     * 主动发送 0xFC 探测经典蓝牙 MAC
-     */
-    queryClassicMac(): Promise<void>;
+
     /**
      * 主动查询固件错误标志 (eer:?)
      */

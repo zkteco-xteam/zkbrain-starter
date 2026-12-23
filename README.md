@@ -21,11 +21,11 @@
   - [1.2 Zero-Code Quick-Run Experiences (No Environment Setup Needed)](#12-zero-code-quick-run-experiences-no-environment-setup-needed)
   - [1.3 Wearing Guidelines & Hardware Pitfall Checklist](#13-wearing-guidelines--hardware-pitfall-checklist)
 - [🚀 2. Trending GitHub BCI Projects Comparison & Commercial Blueprints](#-2-trending-github-bci-projects-comparison--commercial-blueprints)
-  - [2.1 BrainFlow & OpenBCI GUI Model ➔ Professional BCI Analysis Workstation](#21-brainflow--openbci-gui-model--professional-bci-analysis-workstation)
-  - [2.2 EEG-Notebooks & MNE-Python Model ➔ Cognitive Neuroscience & Research Workstation](#22-eeg-notebooks--mne-python-model--cognitive-neuroscience--research-workstation)
-  - [2.3 Brain-Invaders & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing](#23-brain-invaders--neurogaming-model--mind-controlled-gaming--xr-computing)
+  - [2.1 Multi-Channel Desktop Workstation Model ➔ Professional BCI Analysis Workstation](#21-Standard BCI--Standard BCI-gui-model--professional-bci-analysis-workstation)
+  - [2.2 Standard BCI & Standard BCI Model ➔ Cognitive Neuroscience & Research Workstation](#22-Standard BCI--Standard BCI-model--cognitive-neuroscience--research-workstation)
+  - [2.3 Standard BCI & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing](#23-Standard BCI--neurogaming-model--mind-controlled-gaming--xr-computing)
   - [2.4 Sleep Staging & Auditory Biofeedback System](#24-sleep-staging--auditory-biofeedback-system)
-  - [2.5 ADHD Attention Training & Neurofeedback Focus Pomodoro](#25-adhd-attention-training--neurofeedback-focus-pomodoro)
+  - [2.5 Focus Attention Training & Neurofeedback Focus Pomodoro](#25-Focus Training-attention-training--neurofeedback-focus-pomodoro)
   - [2.6 Smart Industrial Safety Helmet & Fleet Driver Fatigue Edge Gateway](#26-smart-industrial-safety-helmet--fleet-driver-fatigue-edge-gateway)
   - [2.7 Web-Bluetooth Browser Driver-Free Cloud BCI & Interactive Showroom](#27-web-bluetooth-browser-driver-free-cloud-bci--interactive-showroom)
 - [📂 3. The 15 Production-Grade Templates Matrix](#-3-the-15-production-grade-templates-matrix)
@@ -34,7 +34,7 @@
   - [3.3 Desktop Workstation](#33-desktop-workstation)
   - [3.4 Gaming, XR, Scientific Research & AIoT Edge Computing](#34-gaming-xr-scientific-research--aiot-edge-computing)
 - [🛠️ 4. System Architecture & Industrial Engineering Standards](#️-4-system-architecture--industrial-engineering-standards)
-  - [4.1 Automatic Hardware Protocol Routing (ZKTeco ASCII vs NeuroSky 20B XMW)](#41-automatic-hardware-protocol-routing-zkteco-ascii-vs-neurosky-20b-xmw)
+  - [4.1 Automatic Hardware Protocol Routing (ZKTeco ASCII vs Standard-EEG 20B XMW)](#41-automatic-hardware-protocol-routing-zkteco-ascii-vs-Standard-EEG-20b-xmw)
   - [4.2 1:1 Standard UI & 4x3 Tri-Color Data Table Specifications](#42-11-standard-ui--4x3-tri-color-data-table-specifications)
   - [4.3 100% Pure English Runtime Logs Standard](#43-100-pure-english-runtime-logs-standard)
 - [📚 5. Developer Resources & Open-Source Licensing](#-5-developer-resources--open-source-licensing)
@@ -80,7 +80,7 @@ No bulky IDEs, SDK compilations, or complex toolchains required:
 1. Launch **Google Chrome** or **Microsoft Edge** on your PC, Mac, or Android device;
 2. Open [`templates/web-ts/index.html`](templates/web-ts/index.html) (or serve it via any simple local static web server);
 3. Ensure Bluetooth is enabled, and click **"🔍 Search Devices"**;
-4. Select your BCI headband (e.g. `ZKBrain-PRO-8801` or `MindWave Mobile`) in the browser pop-up and click "Pair";
+4. Select your BCI headband (e.g. `ZKBrain-PRO-8801` or `Standard-EEG-Headband`) in the browser pop-up and click "Pair";
 5. Within 3 seconds, the 4x3 tri-color data table and dynamic EEG waveform line chart will start streaming live!
 
 #### Option B: Windows Desktop One-Click GUI (Runs on Default Python)
@@ -101,7 +101,7 @@ No bulky IDEs, SDK compilations, or complex toolchains required:
 2. **The Ear Clip Reference Electrode is Mandatory**:
    - The metal clip must be firmly clamped onto the **earlobe**. The earlobe provides the human electrical ground reference; if unclipped, the sensor will only measure environmental 50Hz/60Hz electromagnetic noise.
 3. **Capacitor Discharge Deadlock Alert**:
-   - Devices like NeuroSky MindWave utilize physical toggle switches. When turned off, **internal circuit capacitors take 2~3 seconds to discharge completely**;
+   - Devices like Standard 20B Binary EEG utilize physical toggle switches. When turned off, **internal circuit capacitors take 2~3 seconds to discharge completely**;
    - Toggling the power switch off and immediately back on (< 1 second) causes the BLE chip to enter a half-reset deadlock state where it fails to advertise;
    - **Remedy**: Always wait 3 full seconds after powering off before powering on again.
 
@@ -114,11 +114,11 @@ The brain-computer interface community has seen prominent open-source innovation
 ```mermaid
 flowchart TD
     subgraph GitHubTopProjects["Leading Open-Source Benchmarks & Commercial Paradigms"]
-        P1["BrainFlow & OpenBCI GUI<br/>(Universal Biosensing Workstation)"]
-        P2["EEG-Notebooks & MNE-Python<br/>(Cognitive Psychology & Neuroscience)"]
-        P3["Brain-Invaders / NeuroGaming<br/>(Mind-Controlled Games & XR)"]
+        P1["Multi-Channel Desktop Workstation<br/>(Universal Biosensing Workstation)"]
+        P2["Standard BCI & Standard BCI<br/>(Cognitive Psychology & Neuroscience)"]
+        P3["Standard BCI / NeuroGaming<br/>(Mind-Controlled Games & XR)"]
         P4["ZKBrain XSleep Sleep Paradigm<br/>(Sleep Staging & Binaural Biofeedback)"]
-        P5["ADHD & Focus Pomodoro<br/>(Attention Training & Pomodoro)"]
+        P5["Focus Training & Pomodoro<br/>(Attention Training & Pomodoro)"]
         P6["Smart Safety Helmet<br/>(Industrial IoT & Fleet Drowsiness Alert)"]
         P7["Web-Bluetooth Cloud BCI<br/>(Driver-Free Online BCI SaaS)"]
         P8["Arduino BCI / Maker Robotics<br/>(Embedded MCU & Mind-Controlled Actuators)"]
@@ -145,8 +145,8 @@ flowchart TD
     P8 -.-> T8
 ```
 
-### 2.1 BrainFlow & OpenBCI GUI Model ➔ Professional BCI Analysis Workstation
-- **Open-Source Benchmarks**: `brainflow-dev/brainflow` (2k+ 🌟), `OpenBCI/OpenBCI_GUI`
+### 2.1 Multi-Channel Desktop Workstation Model ➔ Professional BCI Analysis Workstation
+- **Open-Source Benchmarks**: `Standard BCI-dev/Standard BCI` (2k+ 🌟), `Standard BCI/Standard BCI`
 - **Product Features**:
   Multi-channel acquisition, 512Hz raw waveform filtering, 8-band power spectrum bars, FFT/Welch spectral estimation, battery and impedance diagnostics.
 - **Recommended Templates**: [`templates/electron-desktop/`](templates/electron-desktop/) or [`templates/windows-desktop/`](templates/windows-desktop/)
@@ -154,25 +154,25 @@ flowchart TD
   - Built with Electron + Web Bluetooth or Python Tkinter/WinUI, cross-compilable to Windows (`.exe`), macOS (`.dmg`), and Linux (`.deb`);
   - Built-in 4x3 tri-color data grid (`DeviceShowTable`) with high-frequency 512Hz off-screen Canvas rendering.
 
-### 2.2 EEG-Notebooks & MNE-Python Model ➔ Cognitive Neuroscience & Research Workstation
-- **Open-Source Benchmarks**: `NeuroTechX/eeg-notebooks` (1.5k+ 🌟), `mne-tools/mne-python`
+### 2.2 Standard BCI & Standard BCI Model ➔ Cognitive Neuroscience & Research Workstation
+- **Open-Source Benchmarks**: `Standard BCI/Standard BCI` (1.5k+ 🌟), `mne-tools/Standard BCI`
 - **Product Features**:
   Event-Related Potentials (ERP), P300 visual/auditory oddball experiments, N200 target detection, baseline calibration, and European Data Format (EDF+) export.
 - **Recommended Template**: [`templates/python-research/`](templates/python-research/)
 - **Engineering Blueprint**:
   - Interactive Jupyter Notebook (`zkbrain_eeg_analysis.ipynb`) and standalone research GUI (`research_gui.py`);
   - 0.5~50Hz bandpass filter + 50Hz notch filter pipeline;
-  - One-click export to international standard **EDF+** files, alongside synchronized `events.csv` and `meta.json` tables for EEGLAB, MNE, and MATLAB.
+  - One-click export to international standard **EDF+** files, alongside synchronized `events.csv` and `meta.json` tables for Standard BCI, MNE, and MATLAB.
 
-### 2.3 Brain-Invaders & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing
-- **Open-Source Benchmarks**: `bcipipeline_cs/brain-invaders`, Unity OpenBCI VR
+### 2.3 Standard BCI & NeuroGaming Model ➔ Mind-Controlled Gaming & XR Computing
+- **Open-Source Benchmarks**: `bcipipeline_cs/Standard BCI`, Unity Standard BCI VR
 - **Product Features**:
   Telekinesis / mind-controlled casting (higher attention = higher levitation or spell damage), dynamic game difficulty adjustment based on player stress/relaxation, and XR multimodal gaze-and-brain fusion.
 - **Recommended Template**: [`templates/unity/`](templates/unity/)
 - **Engineering Blueprint**:
   - Includes a complete **"Force Levitation"** demo scene;
   - `ForceLevitationController.cs` maps smoothed `Attention` values directly into vertical upward forces on Unity Rigidbodies;
-  - Ready for PC, Android, iOS, or XR head-mounted displays (Meta Quest 3, Pico 4, Apple Vision Pro).
+  - Ready for PC, Android, iOS, or XR head-mounted displays (Mainstream XR Headsets).
 
 ### 2.4 Sleep Staging & Auditory Biofeedback System
 - **Commercial Benchmarks**: ZKBrain XSleep Smart Sleep Headband & EEG Audio-Relaxation Series
@@ -183,7 +183,7 @@ flowchart TD
   - Flutter or Swift background BLE acquisition pipelines for all-night recording;
   - Real-time Theta-to-Delta power ratio monitoring; automatic audio volume fade-out upon verified sleep onset.
 
-### 2.5 ADHD Attention Training & Neurofeedback Focus Pomodoro
+### 2.5 Focus Attention Training & Neurofeedback Focus Pomodoro
 - **Product Features**:
   Neurofeedback training: users read or study while soothing audio plays; if distraction occurs (Attention drops below 40), gentle audio chimes remind the user to re-focus; rewards focus streaks.
 - **Recommended Templates**: [`templates/android-compose/`](templates/android-compose/) or [`templates/miniprogram/`](templates/miniprogram/)
@@ -213,7 +213,7 @@ flowchart TD
   Maker DIY projects, wearable prototypes, or robotic actuation where an ultra-low-cost ESP32 reads EEG directly, triggers a physical relay/servo on high focus, alarms via buzzer on distraction, and renders on a 0.96" OLED screen.
 - **Recommended Template**: [`templates/mcu-esp32/`](templates/mcu-esp32/)
 - **Engineering Blueprint**:
-  - Dual-mode support for **wireless BLE Central** and **TGAM direct hardware UART (57600 baud)**;
+  - Dual-mode support for **wireless BLE Central** and **UART-EEG direct hardware UART (57600 baud)**;
   - Zero-heap dynamic memory allocation state machine parser, preventing embedded memory fragmentation;
   - Controls GPIO2 PWM dimming LED, GPIO18 distraction buzzer, and GPIO19 mind-triggered relay.
 
@@ -226,9 +226,9 @@ All templates reside cleanly inside `templates/`, pre-validated across physical 
 ### 3.1 Mobile Native
 | Platform / Tech Stack | Directory | How to Run | Key Highlights |
 | :--- | :--- | :--- | :--- |
-| **Android Compose (Recommended)** | [`templates/android-compose/`](templates/android-compose/) | Android Studio, `./gradlew assembleDebug` | Jetpack Compose declarative UI, bundled `zkbrain-android-1.2.1.aar` (includes `jl_bt_ota`), zh/en switch & 4-step Cloud Wizard |
+| **Android Compose (Recommended)** | [`templates/android-compose/`](templates/android-compose/) | Android Studio, `./gradlew assembleDebug` | Jetpack Compose declarative UI, bundled `zkbrain-android-1.2.1.aar` (includes `OTA 组件`), zh/en switch & 4-step Cloud Wizard |
 | **Android Native (Classic View)** | [`templates/android-native/`](templates/android-native/) | Android Studio | Classic XML + ViewBinding, bundled `zkbrain-android-1.2.1.aar`, zh/en switch & 4-step Cloud Wizard |
-| **HarmonyOS Next (ArkTS)** | [`templates/harmonyos/`](templates/harmonyos/) | DevEco Studio | ArkTS Stage model, closed-source bytecode HAR (`modules.abc` + dual-arch `.so`), Nordic Secure DFU, zh/en switch & Cloud Wizard |
+| **HarmonyOS Next (ArkTS)** | [`templates/harmonyos/`](templates/harmonyos/) | DevEco Studio | ArkTS Stage model, closed-source bytecode HAR (`modules.abc` + dual-arch `.so`), 标准无线 DFU, zh/en switch & Cloud Wizard |
 | **iOS Native (SwiftUI)** | [`templates/ios-swiftui/`](templates/ios-swiftui/) | Open `Package.swift` in Xcode | SwiftUI + `zkbrain_parser.xcframework`, zh/en switch & 4-step Cloud Wizard |
 
 ### 3.2 Cross-Platform & MiniProgram
@@ -249,7 +249,7 @@ All templates reside cleanly inside `templates/`, pre-validated across physical 
 ### 3.4 Gaming, XR, Scientific Research & AIoT Edge Computing
 | Platform / Tech Stack | Directory | How to Run | Key Highlights |
 | :--- | :--- | :--- | :--- |
-| **Unity 3D / XR Telekinesis** | [`templates/unity/`](templates/unity/) | Open scene in Unity 2021+ | **Force Levitation Demo**: Attention controls physics upward thrust; Meta Quest / Pico / Vision Pro ready |
+| **Unity 3D / XR Telekinesis** | [`templates/unity/`](templates/unity/) | Open scene in Unity 2021+ | **Force Levitation Demo**: Attention controls physics upward thrust; Mainstream XR Headsets ready |
 | **Python Research Workstation** | [`templates/python-research/`](templates/python-research/) | Run `python research_gui.py` or Jupyter | 0.5-50Hz bandpass, Welch PSD analysis, one-click export to standard **EDF+** & CSV |
 | **Raspberry Pi / Linux IoT Gateway** | [`templates/iot-raspberrypi/`](templates/iot-raspberrypi/) | `python daemon_fatigue_alert.py` | Linux daemon, GPIO Pin 18 buzzer alert on fatigue threshold, LAN Web console |
 | **ESP32 Embedded MCU / AIoT** | [`templates/mcu-esp32/`](templates/mcu-esp32/) | PlatformIO `pio run -t upload` or Arduino IDE | Tailored for ESP32/S3/C3, zero-heap parser, dual-mode BLE Central + UART direct, OLED & relay/buzzer triggers |
@@ -258,10 +258,10 @@ All templates reside cleanly inside `templates/`, pre-validated across physical 
 
 ## 🛠️ 4. System Architecture & Industrial Engineering Standards
 
-### 4.1 Automatic Hardware Protocol Routing (ZKTeco ASCII vs NeuroSky 20B XMW)
+### 4.1 Automatic Hardware Protocol Routing (ZKTeco ASCII vs Standard-EEG 20B XMW)
 
 The SDK features an intelligent hardware routing engine:
-1. **NeuroSky MindWave Series (XMW Binary Protocol)**:
+1. **Standard 20B Binary EEG Series (XMW Binary Protocol)**:
    - Does **NOT** stream data actively upon physical connection;
    - The SDK automatically dispatches the 20-byte binary ignition commands upon GATT connection: `0x15` (Start 512Hz Raw) and `0x17` (Start 8-Band power spectrum);
    - Supports 50Hz/60Hz notch filter selection (`0x1B`/`0x1C`) and battery level query (`0x06`).
@@ -272,10 +272,10 @@ The SDK features an intelligent hardware routing engine:
 
 All screen-enabled templates share an identical 7-module layout (with ESP32 presenting real-time telemetry via a standard 0.96" OLED display and serial console):
 - **Module 1: Top Navigation Bar** ➔ Search modal button, DFU/OTA upgrade, Cloud Recording entry, license badge, and **real-time zh/en language switcher**;
-- **Module 2: Unified Device Status Card** ➔ Indicator dot, device name, battery capsule, capability badges (including hardware Model identification, e.g. `NRF52832`), MAC / Model / SN display, and Connect/Disconnect button;
+- **Module 2: Unified Device Status Card** ➔ Indicator dot, device name, battery capsule, capability badges (including hardware Model identification, e.g. `ZK-BLE`), MAC / Model / SN display, and Connect/Disconnect button;
 - **Module 3: Channel Settings** ➔ Left (FP1) channel toggle with Right (FP2) greyed-out safeguard;
 - **Module 4: Chart Display Filter Matrix** ➔ Independent visibility toggles for 12 metrics;
-- **Module 5: NeuroSky / MindWave Protocol Panel** ➔ Binary ignition, notch filters, battery query, and OTA buttons;
+- **Module 5: Standard 20B Binary EEG Protocol Panel** ➔ Binary ignition, notch filters, battery query, and OTA buttons;
 - **Module 6: ZKTeco BCI Panel & MEMS Posture Card** ➔ Live Euler angles (Roll/Pitch/Yaw) and Quaternion (Q0-Q3) telemetry;
 - **Module 7: 4x3 Tri-Color Full-Band Data Table (`DeviceShowTable`)**:
   - **Pink Background (`#FFE4E1`)**: Attention, Meditation, Signal Quality, Raw EEG (Cognitive & Raw signals);

@@ -98,7 +98,7 @@ lifecycleScope.launch {
   "@zkteco/zkbrain-sdk": "file:./libs/zkbrain-harmonyos-sdk-1.2.1.har"
 }
 ```
-3. 在 `module.json5` 中声明 `ohos.permission.ACCESS_BLUETOOTH` 与 `ohos.permission.INTERNET` 权限，即可直接使用 BLE、Nordic Secure DFU 与 Brainscape 云端录制能力。
+3. 在 `module.json5` 中声明 `ohos.permission.ACCESS_BLUETOOTH` 与 `ohos.permission.INTERNET` 权限，即可直接使用 BLE、标准无线 DFU 与 Brainscape 云端录制能力。
 
 ---
 

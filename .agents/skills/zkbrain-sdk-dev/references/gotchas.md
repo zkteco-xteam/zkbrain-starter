@@ -10,8 +10,8 @@
 
 ### ❌ DON'T: Assume connecting to Bluetooth immediately yields EEG data
 ### ❌ DON'T: 以为连上蓝牙设备就能直接收到脑电数据
-- **Pitfall / 陷阱**: For **NeuroSky MindWave** hardware, after physical BLE connection succeeds, **the hardware will NOT actively send any EEG data**!
-  对于 **NeuroSky MindWave** 系列硬件，物理建连成功后，**硬件不会主动发送任何脑电数据**！
+- **Pitfall / 陷阱**: For **Standard 20B Binary EEG** hardware, after physical BLE connection succeeds, **the hardware will NOT actively send any EEG data**!
+  对于 **Standard 20B Binary EEG** 系列硬件，物理建连成功后，**硬件不会主动发送任何脑电数据**！
 - **✅ DO**:
   - The SDK automatically sends the 20-byte ignition packet (`0x15` for 512Hz Raw + `0x17` for 8 bands) upon connection.
     SDK 内部已在建连成功后自动下发 20 字节点火包（`0x15` 开启 512Hz Raw + `0x17` 开启 8 频段）；
@@ -20,8 +20,8 @@
 
 ### ❌ DON'T: Immediately reconnect when user rapidly toggles hardware power switch
 ### ❌ DON'T: 用户物理秒关秒开设备时频繁发起重连
-- **Pitfall / 陷阱**: Devices like MindWave use physical toggle switches. When turned off, **the hardware capacitor requires 2~3 seconds to fully discharge**. If toggled off and immediately on, the BLE chip enters a half-reset deadlock state, causing 100% reconnection timeout.
-  NeuroSky 等设备采用物理拨动开关，关机时**硬件电容残留电量需要 2~3 秒完全放电**。如果秒关秒开，BLE 芯片处于未完全复位的死锁半状态，直接重连会百分之百超时。
+- **Pitfall / 陷阱**: Devices like Standard-EEG use physical toggle switches. When turned off, **the hardware capacitor requires 2~3 seconds to fully discharge**. If toggled off and immediately on, the BLE chip enters a half-reset deadlock state, causing 100% reconnection timeout.
+  Standard-EEG 等设备采用物理拨动开关，关机时**硬件电容残留电量需要 2~3 秒完全放电**。如果秒关秒开，BLE 芯片处于未完全复位的死锁半状态，直接重连会百分之百超时。
 - **✅ DO**:
   - Prompt user in UI: "If restarting the device, please wait 3 seconds before powering back on."
     当监测到设备断开时，UI 提示用户：“若重启设备，请等待 3 秒后再打开电源”。

@@ -117,8 +117,8 @@ namespace ZKBrain.Windows.Demo
                 "[Device Info] Model: {0} | SN: {1} | Battery: {2}%"
             ),
             ["ignite_start"] = (
-                "\n[自动点火] 正在下发 NeuroSky 20 字节标准 XMW 点火帧...",
-                "\n[Auto-Ignition] Dispatching NeuroSky 20-byte standard XMW ignition frames..."
+                "\n[自动点火] 正在下发 Standard 20 字节标准 XMW 点火帧...",
+                "\n[Auto-Ignition] Dispatching Standard 20-byte standard XMW ignition frames..."
             ),
             ["ignite_ok"] = (
                 "[自动点火] 20 字节标准点火序列下发完成，脑电数据流已激活。",
@@ -141,7 +141,7 @@ namespace ZKBrain.Windows.Demo
                 "  3. ZKTeco Query battery level:       await bleManager.SendCommandAsync(\"battery:?\\n\");"
             ),
             ["cmd_ex_4"] = (
-                "  4. NeuroSky 20B 点火包：            await bleManager.SendBytesAsync(MakeXmwPacket(0x15)); await Task.Delay(150); await bleManager.SendBytesAsync(MakeXmwPacket(0x17));",
+                "  4. Standard 20B 点火包：            await bleManager.SendBytesAsync(MakeXmwPacket(0x15)); await Task.Delay(150); await bleManager.SendBytesAsync(MakeXmwPacket(0x17));",
                 "  4. Sky (NeuroSky) Ignition packet:   await bleManager.SendBytesAsync(MakeXmwPacket(0x15)); await Task.Delay(150); await bleManager.SendBytesAsync(MakeXmwPacket(0x17));"
             ),
             ["cmd_ex_5"] = (
@@ -363,7 +363,7 @@ namespace ZKBrain.Windows.Demo
         }
 
         /// <summary>
-        /// Constructs standard 20-byte NeuroSky XMW binary command packet (0x77 header + 0x01 length + opCode + 16 zero padding + XOR checksum)
+        /// Constructs standard 20-byte Standard XMW binary command packet (0x77 header + 0x01 length + opCode + 16 zero padding + XOR checksum)
         /// </summary>
         public static byte[] MakeXmwPacket(byte opCode)
         {

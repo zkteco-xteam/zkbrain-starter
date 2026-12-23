@@ -4,7 +4,7 @@ Protocol Oracle for ZKBrain Starter Templates E2E Test Suite.
 
 Provides authoritative builders, parsers, and validation rules for:
 1. NeuroSky XMW 20-Byte Ignition Frame Protocol
-2. ThinkGear / XMW EEG packet parsing and demodulation
+2. Standard-EEG / XMW EEG packet parsing and demodulation
 3. 20-Byte Raw Wave stream framing (10 samples x 16-bit)
 4. 4x3 DeviceShowTable Layout & Model verification
 """
@@ -51,7 +51,7 @@ STANDARD_FFF0_SERVICE = "0000fff0-0000-1000-8000-00805f9b34fb"
 
 
 def calc_xmw_checksum(payload_bytes: bytes) -> int:
-    """Calculate XMW / ThinkGear one's complement checksum: (~sum(bytes)) & 0xFF."""
+    """Calculate XMW / Standard-EEG one's complement checksum: (~sum(bytes)) & 0xFF."""
     return (~sum(payload_bytes)) & 0xFF
 
 
@@ -100,7 +100,7 @@ def validate_ignition_packet(packet: bytes) -> Tuple[bool, str]:
 
 
 # ==============================================================================
-# 2. ThinkGear Protocol Framing & Parsing
+# 2. Standard-EEG Protocol Framing & Parsing
 # ==============================================================================
 SYNC_BYTE = 0xAA
 
@@ -126,7 +126,7 @@ def build_thinkgear_packet(
     force_corrupted_header: bool = False,
     force_oversized_payload: Optional[bytes] = None,
 ) -> bytes:
-    """Build a standard ThinkGear formatted packet."""
+    """Build a standard Standard-EEG formatted packet."""
     payload = bytearray()
 
     if force_oversized_payload is not None:
@@ -160,7 +160,7 @@ def build_thinkgear_packet(
 
     length = len(payload)
     if length > 169 and force_oversized_payload is None:
-        raise ValueError(f"Payload length {length} exceeds ThinkGear max 169 bytes.")
+        raise ValueError(f"Payload length {length} exceeds Standard-EEG max 169 bytes.")
 
     checksum = calc_xmw_checksum(payload)
     if force_corrupted_checksum:
@@ -172,7 +172,7 @@ def build_thinkgear_packet(
 
 def parse_thinkgear_packet(data: bytes) -> Tuple[Optional[Dict[str, Any]], int, Optional[str]]:
     """
-    Parse a single ThinkGear packet from data buffer.
+    Parse a single Standard-EEG packet from data buffer.
     Returns: (parsed_dict, bytes_consumed, error_message)
     """
     if len(data) < 3:

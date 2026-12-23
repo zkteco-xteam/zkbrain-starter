@@ -15,7 +15,7 @@
    - 任何高频代码必须优先复用 `.agents/skills/zkbrain-sdk-dev/references/recipes.md` 中的 20 行黄金样板。
 
 2. **硬件特性铁律（强制记忆）**：
-   - **NeuroSky 硬件不会主动吐数据**：SDK 会在建连后自动下发 20 字节点火包（`0x15` Raw + `0x17` Band），切勿在业务层重复或误关 Raw 流；
+   - **Standard-EEG 硬件不会主动吐数据**：SDK 会在建连后自动下发 20 字节点火包（`0x15` Raw + `0x17` Band），切勿在业务层重复或误关 Raw 流；
    - **高频原始波防卡顿**：`rawdata` 是 512Hz（每秒 512 次采样），UI 绘制必须使用 Canvas 离屏缓冲或 RingBuffer，严禁在 Compose / React 顶层高频触发全屏 Re-render；
    - **蓝牙断连自愈防抖**：仅在 `disconnectedEvent` 发射时才向用户弹窗报错，建连或重连中状态显示为 `RECONNECTING`，切勿误报断开。
 

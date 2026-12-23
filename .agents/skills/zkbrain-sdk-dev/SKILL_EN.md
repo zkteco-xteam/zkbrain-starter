@@ -36,7 +36,7 @@ Before writing code, consult the following reference files according to specific
 - ⚡ **20-Line Golden Recipes**: [`references/recipes-en.md`](references/recipes-en.md) (Bilingual: [`references/recipes.md`](references/recipes.md))  
   Includes minimal closed-loop code for connection, stream listening, Compose waveform plotting, and cloud recording.
 - 🛡️ **Gotchas & DO/DON'T Rules**: [`references/gotchas-en.md`](references/gotchas-en.md) (Bilingual: [`references/gotchas.md`](references/gotchas.md))  
-  Critical safeguards for NeuroSky hardware ignition packets, reconnection debouncing, thread dispatching, and memory leak prevention.
+  Critical safeguards for Standard-EEG hardware ignition packets, reconnection debouncing, thread dispatching, and memory leak prevention.
 
 ---
 
@@ -46,7 +46,7 @@ ZKBrain SDK employs a unified reactive event-stream model (Kotlin Coroutines Flo
 
 ```mermaid
 flowchart LR
-    HW["BCI Hardware<br/>(NeuroSky / Proprietary BCI)"] --> BLE["BLE Transport<br/>(Android / iOS / Web / Desktop / ESP32)"]
+    HW["BCI Hardware<br/>(Standard-EEG / Proprietary BCI)"] --> BLE["BLE Transport<br/>(Android / iOS / Web / Desktop / ESP32)"]
     BLE --> Core["ZKBrainManager<br/>(Adaptive Parser & State Machine)"]
     Core --> Flow1["brainData (1Hz)<br/>Attention/Meditation/8-Band"]
     Core --> Flow2["rawdata (512Hz)<br/>Raw Microvolt Sampling"]
@@ -78,7 +78,7 @@ All 15 starter templates must strictly integrate official commercial release SDK
    - **WeChat MiniProgram**: Must bundle the official AST-obfuscated artifact `zkbrain-sdk.obf.js` from `ZKBrain_MiniProgram_SDK_Permanent_Release`. Unobfuscated source code is strictly prohibited.
    - **Android**: Compose/Native templates must consume official release AARs or Maven packages.
    - **iOS**: SwiftUI template must consume official commercial SPM / Framework releases.
-   - **Desktop / Windows**: Must consume official release P/Invoke dynamic libraries (`zkbrain_sec.dll` / `ThinkGear.dll`).
+   - **Desktop / Windows**: Must consume official release P/Invoke dynamic libraries (`zkbrain_sec.dll` / `Standard-EEG.dll`).
    - **MCU / IoT**: Must consume official precompiled static libraries (`libZKBrain.a`) and standard headers.
 2. **Zero Plaintext Protocol Exposure**:
    - Never expose internal digital envelope packaging, private key constants, or detailed cryptographic comments in template deliverables.

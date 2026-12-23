@@ -463,13 +463,13 @@
       </div>
 
       <div class="device-name" id="deviceName">ZKBrain Headband PRO</div>
-      <div class="device-mac" id="deviceMac">MAC: DC:23:4F:9A:88:01  |  Model: NRF52832  |  SN: --</div>
+      <div class="device-mac" id="deviceMac">MAC: DC:23:4F:9A:88:01  |  Model: ZK-BLE  |  SN: --</div>
 
       <div class="badges-row">
         <div class="chip chip-blue">Nordic BLE 5.0</div>
         <div class="chip chip-teal">ASCII 512Hz</div>
-        <div class="chip chip-purple">NeuroSky XMW</div>
-        <div class="chip chip-blue" id="deviceModelChip">Model: NRF52832</div>
+        <div class="chip chip-purple">Standard XMW</div>
+        <div class="chip chip-blue" id="deviceModelChip">Model: ZK-BLE</div>
       </div>
 
       <button id="mainConnectBtn" class="btn-connect">Connect Device</button>
@@ -492,9 +492,9 @@
       <div class="chart-chips" id="chartChipsContainer"></div>
     </div>
 
-    <!-- Section 5: NeuroSky XMW Binary Protocol Console -->
+    <!-- Section 5: Standard XMW Binary Protocol Console -->
     <div class="card">
-      <div class="card-title" data-i18n="cardNeuroskyTitle">NeuroSky XMW Binary Hardware Console</div>
+      <div class="card-title" data-i18n="cardNeuroskyTitle">Standard XMW Binary Hardware Console</div>
       <div class="card-subtitle" data-i18n="cardNeuroskySub">Directly control TGAM / MindWave registers and streaming switches</div>
       <div class="btn-console-grid">
         <button id="btnIgnition" class="btn-act act-green" data-i18n="btnIgnition">Ignition (0x15+0x17)</button>
@@ -597,8 +597,8 @@
         </div>
         <p style="font-size: 12px; color: #64748b; margin-bottom: 12px;" data-i18n="modalHint">Scan complete. Choose a device to connect:</p>
         <div class="device-item">
-          <div><strong>ZKBrain-PRO-8801</strong><br><span style="font-size: 11px; color: #64748b;">DC:23:4F:9A:88:01 | Model: NRF52832 | -58 dBm</span></div>
-          <button class="btn-item-connect" data-i18n="modalBtnConnect" onclick="connectMock('ZKBrain-PRO-8801', 'DC:23:4F:9A:88:01', 'NRF52832')">Connect</button>
+          <div><strong>ZKBrain-PRO-8801</strong><br><span style="font-size: 11px; color: #64748b;">DC:23:4F:9A:88:01 | Model: ZK-BLE | -58 dBm</span></div>
+          <button class="btn-item-connect" data-i18n="modalBtnConnect" onclick="connectMock('ZKBrain-PRO-8801', 'DC:23:4F:9A:88:01', 'ZK-BLE')">Connect</button>
         </div>
         <div class="device-item">
           <div><strong>MindWave Mobile 2</strong><br><span style="font-size: 11px; color: #64748b;">AA:BB:CC:11:22:33 | Model: MW-02 | -72 dBm</span></div>

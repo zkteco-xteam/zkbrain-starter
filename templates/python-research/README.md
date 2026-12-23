@@ -1,6 +1,6 @@
 # ZKBrain Python Research & Algorithm Workstation
 
-> Designed for academic research teams, neuroscience laboratories, and algorithm engineers: integrated MNE-Python filtering pipeline, Welch PSD power spectral density estimation, standard EDF+/CSV dataset export, and 1:1 `DeviceScreen + DeviceShowTable` desktop console.
+> Designed for academic research teams, neuroscience laboratories, and algorithm engineers: integrated Standard BCI filtering pipeline, Welch PSD power spectral density estimation, standard EDF+/CSV dataset export, and 1:1 `DeviceScreen + DeviceShowTable` desktop console.
 
 ---
 
@@ -10,7 +10,7 @@
    - 0.5~50Hz zero-phase Butterworth bandpass filter + 50Hz notch filter;
    - Standard 10-20 system forehead single-channel (FP1) montage montage assembly;
    - Welch PSD algorithm computing Delta / Theta / Alpha / Beta / Gamma 8-band absolute power;
-   - One-click export to international clinical and research standard **EDF+** and **CSV** files, seamlessly compatible with **EEGLAB**, **BrainVision Analyzer**, and **Polyman**.
+   - One-click export to international clinical and research standard **EDF+** and **CSV** files, seamlessly compatible with **Standard BCI**, **BrainVision Analyzer**, and **Polyman**.
 2. **1:1 Desktop Console (`research_gui.py`)**:
    - 4x3 color-coded EEG spectrum metrics table;
    - 6-axis MEMS attitude sensing and command terminal monitor;

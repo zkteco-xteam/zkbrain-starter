@@ -138,7 +138,7 @@ def handle_ble_notification(characteristic: BleakGATTCharacteristic, data: bytea
         zkbrain.zkbrain_parser_parse(parser_handle, c_bytes, len(data))
 
 def make_xmw_packet(op_code: int) -> bytearray:
-    """Constructs standard 20-byte NeuroSky XMW binary command packet."""
+    """Constructs standard 20-byte Standard XMW binary command packet."""
     pkt = bytearray(20)
     pkt[0] = 0x77
     pkt[1] = 0x01
@@ -294,7 +294,7 @@ async def run_ble_workflow():
                 await asyncio.sleep(0.15)
                 band_pkt = make_xmw_packet(0x17)
                 await client.write_gatt_char(write_char.uuid, band_pkt)
-                print("   [Auto-Ignition] Dispatched NeuroSky standard 20-byte ignition sequence (0x15 Raw + 0x17 Band).")
+                print("   [Auto-Ignition] Dispatched Standard 20-byte ignition sequence (0x15 Raw + 0x17 Band).")
             except Exception as e:
                 print(f"   [Auto-Ignition Warning] {e}")
 
@@ -303,11 +303,11 @@ async def run_ble_workflow():
             print("      - Enable MEMS stream:   await client.write_gatt_char(write_char.uuid, b'mems_on:1;\\n')")
             print("      - Switch 512Hz rate:    await client.write_gatt_char(write_char.uuid, b'eeg_data_rate:512;\\n')")
             print("      - Query battery level:  await client.write_gatt_char(write_char.uuid, b'battery:?\\n')")
-            print("   2. Sky (NeuroSky / MindWave) XMW 20B Binary Protocol:")
+            print("   2. Sky (Standard 20B EEG) XMW 20B Binary Protocol:")
             print("      - Raw 512Hz ignition: await client.write_gatt_char(write_char.uuid, make_xmw_packet(0x15))")
             print("      - Band power spectrum: await client.write_gatt_char(write_char.uuid, make_xmw_packet(0x17))")
             print("      - 50Hz notch filter: await client.write_gatt_char(write_char.uuid, make_xmw_packet(0x1B))")
-            print("   2. Sky (NeuroSky / MindWave) XMW 20B Binary Protocol:")
+            print("   2. Sky (Standard 20B EEG) XMW 20B Binary Protocol:")
             print("      - Ignition packet (0x15 Raw + 0x17 Band): await client.write_gatt_char(write_char.uuid, bytearray([0x02, 0x15, 0x17]))")
             print("      - 50Hz notch filter (0x1B):              await client.write_gatt_char(write_char.uuid, bytearray([0x02, 0x1B]))")
 

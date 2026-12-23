@@ -7,19 +7,19 @@
 
 ## 1. 概述与架构定位
 
-`ZKBrainCloudRecordManager` 是 ZKBrain 脑机接口生态中面向**云端预签名存储直传与认知算法分析全链路**的统一录制管理器。核心提供以下闭环能力：
+`ZKBrainCloudRecordManager` 是 ZKBrain 脑机接口生态中面向**云端云端安全授权存储直传与认知算法分析全链路**的统一录制管理器。核心提供以下闭环能力：
 
 1. **云端鉴权与客户端配置**：支持生产级代理令牌（`BrainscapeTokenProvider` 动态续期）与联调阶段应用凭证直连；
 2. **高频脑电采集与信号质量守卫**：自动订阅脑环 Raw（256Hz/512Hz）与 8 频段能量流，实时计算佩戴接触质量（`signal == 0`）与有效采集时长；
 3. **用户基线校准与自适应裁剪**：支持独立 30s 基线采集、超限尾段自动收敛裁剪与云端基线复用（复用基线后单次任务仅需 $\ge 60\text{s}$）；
 4. **端侧安全加密封包与直传**：自动构建标准三表结构（`eeg_raw.csv`、`eeg_bands.csv`、`events.csv`）与元数据，完成端侧安全加密封包、数字签名及云端安全存储上传通道直传；
 5. **弱网/断网容灾与未决队列自愈**：断网环境下支持离线开录与本地加密持久化；恢复联网后自动转正会话并补传，无需人工干预；
-6. **分析触发与报告获取**：内置分析任务启动、状态轮询、历史会话分页查询及分析报告预签名下载链接获取。
+6. **分析触发与报告获取**：内置分析任务启动、状态轮询、历史会话分页查询及分析报告云端安全授权下载链接获取。
 
 > [!IMPORTANT]
 > **两大录制体系严格隔离原则**：
 > - **体系 A：`ZKBrainRecordManager`**（个人版 / 企业版业务接口体系）：通过业务网关 API 管理账号登录、录制与报告列表；
-> - **体系 B：`ZKBrainCloudRecordManager`**（云端安全存储预签名直传与离线自愈体系）：直连云端安全存储通道，内置离线容灾队列与自动转正机制；
+> - **体系 B：`ZKBrainCloudRecordManager`**（云端安全存储云端安全授权直传与离线自愈体系）：直连云端安全存储通道，内置离线容灾队列与自动转正机制；
 > - **严禁混用实例**：同一业务流程中，在哪套体系下调用开录接口，就必须由同一套体系完成停录与上传。
 
 ---
@@ -451,7 +451,7 @@ await cloudMgr.StartSessionAsync(sessionId);
 
 #### Python 接入示例（`zkbrain_cloud_record.py`）
 
-- 核心封装类 `NativeCloudBlackbox` 自动加载 `bin/x64/zkbrain_sec.dll`，提供 `zkbrain_cloud_seal_bytes`、`zkbrain_cloud_seal_zip`、`zkbrain_cloud_hmac_sign` 等黑盒接口，外部脚本严禁自行实现加密或硬编码签名私钥（私钥通过环境变量 `ZKBRAIN_SIGNING_KEY_PEM` 注入）。
+- 核心封装类 `NativeCloudBlackbox` 自动加载 `bin/x64/zkbrain_sec.dll`，提供 `zkbrain_cloud_seal_bytes`、`zkbrain_cloud_seal_zip`、`zkbrain_cloud_hmac_sign` 等安全封装接口，外部脚本严禁自行实现加密或硬编码签名私钥（私钥通过环境变量 `ZKBRAIN_SIGNING_KEY_PEM` 注入）。
 
 ---
 
@@ -498,7 +498,7 @@ const report = await cloudMgr.pollReportPresignUntilComplete(res.sessionId);
 | `configClient` / `configClientWithId` | 应用凭证直连配置 | ✅ | ✅ (`cloudConfigClient`) | ✅ | ✅ | ✅ | ✅ |
 | `configClientWithToken` | 生产代理令牌 + 自动续期 | ✅ | ✅ (`cloudConfigClientWithToken`) | ✅ | ✅ | ✅ | ✅ |
 | `setExternalToken` | 运行期刷新外部令牌 | ✅ | ✅ (`cloudSetExternalToken`) | ✅ | ✅ | ✅ | ➖ |
-| `setPresignedUploadProxy` | 预签名上传代理重定向 | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ |
+| `setPresignedUploadProxy` | 云端安全授权上传代理重定向 | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ |
 | `setApiClient` / `getApiClient` | 注入或获取底层客户端 | ✅ | ➖ | ✅ | ➖ | ➖ | ➖ |
 | `setFileSigningPrivateKey` | 注入文件数字签名私钥 | ✅ | ➖ | ➖ | ➖ | ✅ | ➖ |
 | `login` | 主动认证并缓存访问令牌 | ✅ | ➖ | ✅ | ✅ | ✅ | ➖ |
@@ -553,7 +553,7 @@ const report = await cloudMgr.pollReportPresignUntilComplete(res.sessionId);
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `fetchUserSessionHistory` / `fetchSessionHistory` / `fetchCurrentDeviceSessionHistory` | 分页/按用户/按设备查询历史会话 | ✅ | ✅ (`cloudFetchSessionHistory` / `cloudFetchUserSessionHistory`) | ✅ | ✅ | ✅ | ✅ |
 | `fetchSessionDetail` | 获取会话分析详情 | ✅ | ✅ (`cloudFetchSessionDetail`) | ✅ | ✅ | ✅ | ✅ |
-| `fetchReportPresign` / `pollReportPresignUntilComplete` | 获取或轮询分析报告预签名链接 | ✅ | ✅ (`cloudFetchReportPresign` / `cloudPollReportPresign`) | ✅ | ✅ | ✅ | ✅ |
+| `fetchReportPresign` / `pollReportPresignUntilComplete` | 获取或轮询分析报告云端安全授权链接 | ✅ | ✅ (`cloudFetchReportPresign` / `cloudPollReportPresign`) | ✅ | ✅ | ✅ | ✅ |
 | `registerDevice` / `fetchDeviceBySn` / `fetchDeviceList` / `fetchDevicesByUserId` / `updateDevice` | 硬件设备登记、查询与更新 | ✅ | ✅ (`cloudRegisterDevice` / `cloudFetchDeviceBySn`) | ✅ | ✅ | ✅ | ➖ |
 
 ---

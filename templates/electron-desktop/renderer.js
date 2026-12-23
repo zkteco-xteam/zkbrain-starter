@@ -14,7 +14,7 @@ let currentBattery = 0;
 let currentDeviceName = 'ZKBrain Headband PRO';
 let currentDeviceMac = 'DC:23:4F:9A:88:01';
 let currentDeviceSn = '--';
-let currentDeviceModel = 'NRF52832';
+let currentDeviceModel = 'ZK-BLE';
 let asciiRxBuf = '';
 
 const statusDot = document.getElementById('statusDot');
@@ -53,7 +53,7 @@ terminalClearBtn.addEventListener('click', () => {
 });
 
 /**
- * Constructs standard 20-byte NeuroSky XMW command packet
+ * Constructs standard 20-byte Standard XMW command packet
  */
 function makeXmwPacket(opCode) {
   const pkt = new Uint8Array(20);
@@ -69,7 +69,7 @@ function makeXmwPacket(opCode) {
 }
 
 /**
- * TGAM / ThinkGear binary streaming parser state machine
+ * TGAM / Standard-EEG binary streaming parser state machine
  */
 class TgamStreamParser {
   constructor() {
@@ -225,7 +225,7 @@ async function triggerBleConnect() {
           'device_information',
           0xffe0,
           0xfff0,
-          '039afff0-2c94-11e3-9e06-0002a5d5c51b', // NeuroSky MindWave primary service
+          '039afff0-2c94-11e3-9e06-0002a5d5c51b', // Standard 20B EEG primary service
           '6e400001-b5a3-f393-e0a9-e50e24dcca9e'  // Nordic UART Service
         ]
       });
@@ -254,7 +254,7 @@ async function triggerBleConnect() {
 
       currentBattery = 0;
       currentDeviceSn = '--';
-      currentDeviceModel = 'NRF52832';
+      currentDeviceModel = 'ZK-BLE';
       asciiRxBuf = '';
       updateBatteryUI(0);
 
@@ -343,7 +343,7 @@ async function triggerBleConnect() {
       setConnectedUI(device.name || 'MindWave Mobile', device.id);
       scanModal.classList.remove('open');
 
-      // Dispatch 20-byte standard XMW auto-ignition frames for NeuroSky MindWave hardware
+      // Dispatch 20-byte standard XMW auto-ignition frames for Standard 20B EEG hardware
       setTimeout(async () => {
         try {
           if (activeRxChar) {
@@ -432,7 +432,7 @@ function handleAsciiTelemetry(bytes) {
 
 function setConnectedUI(name, mac, model = currentDeviceModel, sn = currentDeviceSn) {
   isConnected = true;
-  currentDeviceModel = model || 'NRF52832';
+  currentDeviceModel = model || 'ZK-BLE';
   currentDeviceSn = sn || '--';
   statusDot.classList.add('connected');
   statusText.classList.add('connected');
@@ -477,7 +477,7 @@ mainConnectBtn.addEventListener('click', () => {
   }
 });
 
-window.connectMock = function(name, mac, model = 'NRF52832') {
+window.connectMock = function(name, mac, model = 'ZK-BLE') {
   setConnectedUI(name, mac, model);
   scanModal.classList.remove('open');
   // Auto ignition log
@@ -673,7 +673,7 @@ async function sendHardwareBytes(bytes, desc) {
   }
 }
 
-// Hardware command bindings: NeuroSky XMW 20-byte commands
+// Hardware command bindings: Standard XMW 20-byte commands
 const bindXmwCmd = (id, opCode, descKey) => {
   const el = document.getElementById(id);
   if (el) {

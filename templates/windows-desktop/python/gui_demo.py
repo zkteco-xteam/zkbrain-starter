@@ -81,7 +81,7 @@ def extract_adv_sn(adv_data) -> str:
 
 
 def make_xmw_packet(op_code: int) -> bytearray:
-    """Constructs standard 20-byte NeuroSky XMW binary command packet."""
+    """Constructs standard 20-byte Standard XMW binary command packet."""
     pkt = bytearray(20)
     pkt[0] = 0x77
     pkt[1] = 0x01
@@ -121,7 +121,7 @@ class DeviceScreenApp(tk.Tk):
         self.is_connecting = False
         self.device_name = "ZKBrain Headband"
         self.device_mac = "DC:23:4F:9A:88:01"
-        self.device_model = "NRF52832"
+        self.device_model = "ZK-BLE"
         self.device_sn = "--"
         self.battery_val = 0
 
@@ -394,7 +394,7 @@ class DeviceScreenApp(tk.Tk):
                 row_idx += 1
 
         # ==========================================
-        # Section 5: NeuroSky / MindWave 20-Byte Protocol Console
+        # Section 5: Standard 20B EEG 20-Byte Protocol Console
         # ==========================================
         card5 = tk.Frame(self.console_frame, bg="white", padx=16, pady=12, relief="ridge", bd=1)
         card5.pack(fill="x", pady=6)

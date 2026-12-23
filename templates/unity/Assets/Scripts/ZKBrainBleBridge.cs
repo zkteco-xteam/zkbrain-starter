@@ -12,7 +12,7 @@ namespace ZKBrain.Unity
     /// Meta Quest, Pico VR, and Apple Vision Pro games.
     /// Features:
     ///   - Dual-mode architecture: Editor Simulation (Mock) vs Native Physical BLE
-    ///   - Official NeuroSky XMW 20-byte binary ignition frame generator (0x15 Raw + 0x17 Band)
+    ///   - Official Standard XMW 20-byte binary ignition frame generator (0x15 Raw + 0x17 Band)
     ///   - 12 real-time physiological metrics (Attention, Meditation, Quality, Raw EEG, 8 Bands)
     ///   - 6-Axis MEMS spatial attitude (Euler angles & Quaternions)
     ///   - Native BLE bridge interfaces for WinRT, Android JNI, and iOS CoreBluetooth
@@ -47,7 +47,7 @@ namespace ZKBrain.Unity
                 sn = s;
             }
 
-            public DiscoveredDevice(string n, string m, int r) : this(n, m, "NRF52832", r, "") { }
+            public DiscoveredDevice(string n, string m, int r) : this(n, m, "ZK-BLE", r, "") { }
         }
 
         public List<DiscoveredDevice> discoveredDevices = new List<DiscoveredDevice>();
@@ -56,7 +56,7 @@ namespace ZKBrain.Unity
         public bool isConnected = false;
         public string deviceName = "ZKBrain Headband PRO";
         public string deviceMac = "DC:23:4F:9A:88:01";
-        public string deviceModel = "NRF52832";
+        public string deviceModel = "ZK-BLE";
         public string deviceSn = "--";
         public int batteryLevel = 0;
 
@@ -134,7 +134,7 @@ namespace ZKBrain.Unity
         }
 
         // --------------------------------------------------------------------
-        // Standard NeuroSky 20-Byte Binary Ignition Generator
+        // Standard Standard 20-Byte Binary Ignition Generator
         // --------------------------------------------------------------------
         /// <summary>
         /// Generates official NeuroSky / XMW standard 20-byte binary ignition frame.
@@ -232,9 +232,9 @@ namespace ZKBrain.Unity
         {
             // Simulate realistic progressive BLE device discovery
             yield return new WaitForSeconds(0.4f);
-            discoveredDevices.Add(new DiscoveredDevice("ZKBrain-PRO-8801", "DC:23:4F:9A:88:01", "NRF52832", -54, "ZK264400001"));
+            discoveredDevices.Add(new DiscoveredDevice("ZKBrain-PRO-8801", "DC:23:4F:9A:88:01", "ZK-BLE", -54, "ZK264400001"));
             OnDeviceDiscovered?.Invoke(discoveredDevices);
-            Log("[BLE] Found device: ZKBrain-PRO-8801 (-54 dBm, Model: NRF52832, SN: ZK264400001)");
+            Log("[BLE] Found device: ZKBrain-PRO-8801 (-54 dBm, Model: ZK-BLE, SN: ZK264400001)");
 
             yield return new WaitForSeconds(0.6f);
             discoveredDevices.Add(new DiscoveredDevice("MindWave Mobile", "E2:64:9E:31:12:98", "MW-02", -68, "MW02001298"));
@@ -242,9 +242,9 @@ namespace ZKBrain.Unity
             Log("[BLE] Found device: MindWave Mobile (-68 dBm, Model: MW-02, SN: MW02001298)");
 
             yield return new WaitForSeconds(0.8f);
-            discoveredDevices.Add(new DiscoveredDevice("XMind-Pro", "F1:22:33:44:55:66", "NRF52832", -72, "XM20005566"));
+            discoveredDevices.Add(new DiscoveredDevice("XMind-Pro", "F1:22:33:44:55:66", "ZK-BLE", -72, "XM20005566"));
             OnDeviceDiscovered?.Invoke(discoveredDevices);
-            Log("[BLE] Found device: XMind-Pro (-72 dBm, Model: NRF52832, SN: XM20005566)");
+            Log("[BLE] Found device: XMind-Pro (-72 dBm, Model: ZK-BLE, SN: XM20005566)");
 
             yield return new WaitForSeconds(1.2f);
             isScanning = false;
@@ -255,7 +255,7 @@ namespace ZKBrain.Unity
         // --------------------------------------------------------------------
         // Connection & Hardware Ignition
         // --------------------------------------------------------------------
-        public void ConnectDevice(string name, string mac, string model = "NRF52832", string sn = "--")
+        public void ConnectDevice(string name, string mac, string model = "ZK-BLE", string sn = "--")
         {
             StopScan();
             deviceName = name;
@@ -323,7 +323,7 @@ namespace ZKBrain.Unity
         }
 
         /// <summary>
-        /// Dispatches standard 20-byte NeuroSky XMW ignition sequence.
+        /// Dispatches standard 20-byte Standard XMW ignition sequence.
         /// Sends 0x15 (Raw 512Hz) followed by 0x17 (8-Band spectrum).
         /// </summary>
         public void SendIgnitionPacket()

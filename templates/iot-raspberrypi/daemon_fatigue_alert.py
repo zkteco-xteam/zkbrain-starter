@@ -3,8 +3,8 @@ ZKBrain Raspberry Pi / Linux IoT Edge Fatigue Alert Daemon
 Technical Support: ZKTeco Brain-Computer Interface Division
 Features:
   - Real Bleak BLE client with service and characteristic enumeration
-  - NeuroSky XMW 20-byte standard ignition packet dispatch (0x15 Raw + 0x17 Band)
-  - Real-time binary EEG streaming and ThinkGear / XMW / ASCII protocol parser
+  - Standard XMW 20-byte standard ignition packet dispatch (0x15 Raw + 0x17 Band)
+  - Real-time binary EEG streaming and Standard-EEG / XMW / ASCII protocol parser
   - Dynamic cognitive fatigue index computation and threshold alerting
   - Raspberry Pi GPIO buzzer actuation with graceful non-Pi emulation fallback
   - Watchdog auto-healing and reconnection state machine
@@ -92,7 +92,7 @@ def trigger_hardware_alarm(enable: bool) -> bool:
     return enable
 
 # -----------------------------------------------------------------------------
-# NeuroSky 20-Byte Standard XMW Ignition Frame Generator
+# Standard 20-Byte Standard XMW Ignition Frame Generator
 # -----------------------------------------------------------------------------
 def make_xmw_packet(op_code: int) -> bytearray:
     """
@@ -140,11 +140,11 @@ def compute_fatigue(attention: int, meditation: int, bands: Dict[str, int]) -> i
     return base_fatigue
 
 # -----------------------------------------------------------------------------
-# ThinkGear / XMW Binary Stream Parser
+# Standard-EEG / XMW Binary Stream Parser
 # -----------------------------------------------------------------------------
-class ThinkGearStreamParser:
+class StandardEegStreamParser:
     """
-    Streaming binary parser for ThinkGear / XMW packets.
+    Streaming binary parser for Standard-EEG / XMW packets.
     Extracts signal quality, attention, meditation, 8-band powers, and raw microvolt EEG.
     """
     def __init__(self):
@@ -353,7 +353,7 @@ async def run_daemon(force_emulation: bool = False, max_loops: Optional[int] = N
         await run_emulation_loop(max_loops)
         return
 
-    parser = ThinkGearStreamParser()
+    parser = StandardEegStreamParser()
     consecutive_scan_failures = 0
 
     while True:
@@ -448,7 +448,7 @@ async def run_daemon(force_emulation: bool = False, max_loops: Optional[int] = N
                             f"Notification subscribe warning: {ex}"
                         ))
 
-                # Send NeuroSky 20-byte standard ignition sequence
+                # Send Standard 20-byte standard ignition sequence
                 if write_char:
                     print(f"[{time.strftime('%H:%M:%S')}] " + tr(
                         "正在下发 20 字节 NeuroSky 标准点火指令...",

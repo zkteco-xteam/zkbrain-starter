@@ -46,7 +46,7 @@
      - `eeg_data_on:1` / `0`: 开启 / 关闭脑电数据流
      - `battery:?`: 读取电池电量百分比
      - `version:?`: 读取硬件固件版本号
-  2. **Sky (NeuroSky / MindWave 系列) 二进制 XMW 协议**:
+  2. **Sky (Standard 20B Binary EEG) 二进制 XMW 协议**:
      - `0x15`: 点火开启 512Hz 原始脑电波形数据流 (`CMD_XMW_RAW_ON`)
      - `0x17`: 点火开启 1Hz 8 频段绝对能量谱 (`CMD_XMW_BAND_ON`)
      - `0x1B`: 设置 50Hz 工频陷波滤波 (`CMD_XMW_50HZ`)

@@ -1,6 +1,6 @@
 # ZKBrain 脑电设备指令下发与硬件协议集成指南
 
-本文档全面阐述 ZKBrain KMP 跨平台 SDK 针对 **Sky (NeuroSky / MindWave 系列)** 与 **ZKTeco (ZKBrain 自研脑电系列)** 两大硬件设备族的控制指令格式、下发 API、日志监控与最佳集成规范。
+本文档全面阐述 ZKBrain KMP 跨平台 SDK 针对 **Sky (Standard 20B Binary EEG)** 与 **ZKTeco (ZKBrain 自研脑电系列)** 两大硬件设备族的控制指令格式、下发 API、日志监控与最佳集成规范。
 
 ---
 
@@ -8,7 +8,7 @@
 
 1. [硬件协议架构划分](#1-硬件协议架构划分)
 2. [SDK 保护与稳定机制](#2-sdk-保护与稳定机制)
-3. [Sky (NeuroSky / MindWave 系列) 二进制 XMW 协议控制指南](#3-sky-neurosky--mindwave-系列-二进制-xmw-协议控制指南)
+3. [Sky (Standard 20B Binary EEG) 二进制 XMW 协议控制指南](#3-sky-Standard-EEG--Standard-EEG-系列-二进制-xmw-协议控制指南)
 4. [ZKTeco (ZKBrain 自研脑电系列) ASCII 键值对协议控制指南](#4-zkteco-zkbrain-自研脑电系列-ascii-键值对协议控制指南)
 5. [控制台日志输出与排查指南](#5-控制台日志输出与排查指南)
 6. [跨端 App (Android / iOS / 小程序 / Web) 最佳调用范例](#6-跨端-app-android--ios--小程序--web-最佳调用范例)
@@ -21,7 +21,7 @@ ZKBrain SDK 在底层通信层将支持的脑电设备划分为两大核心设�
 
 | 设备族标识 | 兼容设备类型 | 通信数据格式 | 物理传输通道 |
 | :--- | :--- | :--- | :--- |
-| **Sky (NeuroSky / XMW)** | MindWave Mobile、TGAM 模块、xpain 等 | 20 字节定长二进制帧（包头 `0xAA 0xAA` 或 `0x77`） | BLE / 经典蓝牙 SPP |
+| **Sky (Standard-EEG / XMW)** | Standard-EEG-Headband、UART-EEG 模块、xpain 等 | 20 字节定长二进制帧（包头 `0xAA 0xAA` 或 `0x77`） | BLE / 经典蓝牙 SPP |
 | **ZKTeco (自研脑电)** | ZKBrain EEG、XMind、XFocus、XSleep 系列 | 文本化 ASCII 字符串 / Key-Value 键值对（如 `eeg_data_on:1`） | BLE GATT Notify/Write |
 
 ---
@@ -43,7 +43,7 @@ ZKBrain SDK 在底层通信层将支持的脑电设备划分为两大核心设�
 
 ---
 
-## 3. Sky (NeuroSky / MindWave 系列) 二进制 XMW 协议控制指南
+## 3. Sky (Standard 20B Binary EEG) 二进制 XMW 协议控制指南
 
 ### 3.1 协议封包格式
 Sky 设备接收 20 字节固定长度的二进制指令帧。标准封包结构如下：
@@ -128,7 +128,7 @@ ZKBrainManager.writeCommand(macAddress, "eeg_data_on:1;".encodeToByteArray())
 
 ### 5.1 指令下发日志分类标识
 
-1. **Sky (NeuroSky 二进制) 指令发送**：
+1. **Sky (Standard-EEG 二进制) 指令发送**：
    ```text
    🚀 [BLE 蓝牙写通道] [Sky (XMW 二进制帧)] 向 [12:34:56:78:9A:BC] 成功下发 20B | Hex: [AA AA 02 15 00 00 ... 17]
    ```

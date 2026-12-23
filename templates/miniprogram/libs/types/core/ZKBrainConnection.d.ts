@@ -90,11 +90,7 @@ export declare class ZKBrainConnection {
     /**
      * 主动查询设备硬件 SN
      */
-    querySn(): Promise<void>;
-    /**
-     * 主动发送 0xFC 探测经典蓝牙 MAC 地址
-     */
-    queryClassicMac(): Promise<void>;
+
     /**
      * 写入控制指令到脑机设备 (支持 write 与 writeNoResponse 双模自动切换)
      */

@@ -10,7 +10,7 @@
 ## Security Practices / 安全基线
 
 - **No Hardcoded Secrets**：公开模板中不包含任何私钥、真实 `clientSecret` 或内部测试凭据；云端体验页凭据均需开发者自行申请并填入。
-- **Closed-Source Core SDKs**：各平台核心协议解析、端侧安全封包与防伪校验逻辑均以编译二进制（`.aar` / `.xcframework` / 字节码 `.har` / `.dll` / `.a`）或深层 AST 混淆黑盒形式交付。
+- **Closed-Source Core SDKs**：各平台核心协议解析、端侧安全封包与防伪校验逻辑均以编译二进制（`.aar` / `.xcframework` / 字节码 `.har` / `.dll` / `.a`）或深层 AST 混淆安全封装形式交付。
 - **No Factory Opcodes**：对外模板严禁包含产线烧录、SN 写入等硬件工装指令。
 
 ## Reporting a Vulnerability / 漏洞反馈
