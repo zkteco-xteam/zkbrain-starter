@@ -17,6 +17,9 @@
 #include <Adafruit_SSD1306.h>
 
 #include "Config.h"
+#if !MODE_UART_DIRECT
+#include <BLEDevice.h>
+#endif
 #include <ZKBrain.h>
 
 // ----------------------------------------------------------------------------
@@ -39,6 +42,8 @@ static bool hasOled = false;
 
 // Cached BCI Telemetry Data
 static ZKBrainData g_eeg;
+static volatile int16_t g_lastRaw = 0;
+static volatile uint32_t g_rawCount = 0;
 static unsigned long lastTelemetryTime = 0;
 static unsigned long lastDisplayTime = 0;
 
@@ -225,6 +230,11 @@ void setup() {
         handleActuators(data);
     });
 
+    bci.onRawWave([](int16_t raw) {
+        g_lastRaw = raw;
+        g_rawCount++;
+    });
+
     bci.onStatusChanged([](ZKBrainStatus status) {
         switch (status) {
             case ZKBRAIN_STATUS_SCANNING:
@@ -301,13 +311,19 @@ void loop() {
             ? ZK_T("触发", "ACTIVE")
             : ZK_T("待机", "STANDBY");
 
+        uint32_t rawHz = g_rawCount;
+        g_rawCount = 0;
+        int16_t rawVal = g_lastRaw;
+
         Serial.printf(
-            ZK_T("[ESP32] [脑电] 信号: %3d (%s) | 专注: %3d | 放松: %3d | 电量: %2d%% | 执行器: %s\n",
-                 "[ESP32] [BCI] Signal: %3d (%s) | Attn: %3d | Medi: %3d | Bat: %2d%% | Actuator: %s\n"),
+            ZK_T("[ESP32] [脑电] 信号: %3d (%s) | 专注: %3d | 放松: %3d | Raw: %5d (%luHz) | 电量: %2d%% | 执行器: %s\n",
+                 "[ESP32] [BCI] Signal: %3d (%s) | Attn: %3d | Medi: %3d | Raw: %5d (%luHz) | Bat: %2d%% | Actuator: %s\n"),
             g_eeg.signal,
             contactStr,
             g_eeg.attention,
             g_eeg.meditation,
+            rawVal,
+            static_cast<unsigned long>(rawHz),
             g_eeg.battery > 0 ? g_eeg.battery : 100,
             actuatorStr
         );

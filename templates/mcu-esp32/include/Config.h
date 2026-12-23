@@ -50,7 +50,7 @@
 // ----------------------------------------------------------------------------
 // I2C OLED Display Pins (0.96" SSD1306 128x64)
 // ----------------------------------------------------------------------------
-#if defined(CONFIG_IDF_TARGET_ESP32C3)
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || defined(CONFIG_IDF_TARGET_ESP32S3)
   #define PIN_OLED_SDA      8
   #define PIN_OLED_SCL      9
 #else
@@ -65,9 +65,16 @@
 // ----------------------------------------------------------------------------
 // Physical Actuator & Indicator Pins
 // ----------------------------------------------------------------------------
-#define PIN_LED_ATTENTION   2   // On-board LED / Green LED: Brightness reflects Attention
-#define PIN_BUZZER_ALARM    18  // Active Buzzer: Sounds on high fatigue or severe distraction
-#define PIN_RELAY_TRIGGER   19  // Relay or Servo control signal pin
+#if defined(CONFIG_IDF_TARGET_ESP32S3)
+  // NOTE: On ESP32-S3, GPIO19/20 are native USB D-/D+; never assign them to GPIO!
+  #define PIN_LED_ATTENTION   2   // On-board LED / Green LED: Brightness reflects Attention
+  #define PIN_BUZZER_ALARM    18  // Active Buzzer: Sounds on high fatigue or severe distraction
+  #define PIN_RELAY_TRIGGER   15  // Relay or Servo control signal pin (avoids USB D- GPIO19)
+#else
+  #define PIN_LED_ATTENTION   2   // On-board LED / Green LED: Brightness reflects Attention
+  #define PIN_BUZZER_ALARM    18  // Active Buzzer: Sounds on high fatigue or severe distraction
+  #define PIN_RELAY_TRIGGER   19  // Relay or Servo control signal pin
+#endif
 
 // ----------------------------------------------------------------------------
 // BCI Cognitive Thresholds
